@@ -1,0 +1,116 @@
+# Aventura RPG — Contexto do projeto
+
+Referência para sessões de desenvolvimento. Atualizado em 19/12/2026. O código e
+o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
+
+- Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
+- Arte, licenças e instalação dos packs: [ASSETS.md](ASSETS.md)
+
+## Arquitetura
+
+    Godot → Partida → Motor
+
+| Camada | Responsável por |
+|---|---|
+| `Motor/` (.NET 8) | Combate, HP, XP, ouro, inventário, armas, quests, loot, morte, save/load. Não depende do Godot |
+| `Motor/Partida.cs` | Fachada: toda ação de gameplay passa por ela e devolve as mensagens a exibir |
+| `AventuraRPG.Godot/` | Cenários, física, colisões, input, câmera, HUD, sprites, animações |
+
+O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
+
+- `Jogo.cs`: raiz. Cria a Partida, troca de área, trata input e contém o AutoTeste.
+- `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
+  monta o cenário por código.
+- `World/Inimigo2D.cs`: corpo de um `Monstro` específico. Persegue e sinaliza o
+  ataque; o dano é do Motor.
+- `World/SaidaLocal.cs`: saída de área (tecla E).
+
+Mapa:
+
+    Jardim ⇄ Cabana ⇄ Praça ⇄ Casa
+                        ├─ Posto ⇄ Ponte ⇄ Floresta
+                        └─ Fazenda ⇄ Área dos Camponeses
+
+## Funcionalidades (Fases 1–14)
+
+9 locais, 2 quests, combate com vários inimigos por área (HP, ataque e cooldown
+próprios), loot, XP e level, inventário, troca de arma, poções e save/load.
+
+### Save/load
+
+Um slot em `user://save.json` (F5 salva, F9 carrega), sem carregamento
+automático. Guarda IDs e números; level, dados do Mundo e tudo que é visual são
+reconstruídos. Um arquivo inválido não altera a partida. A escrita usa um
+temporário e só então substitui o save anterior.
+
+## Build e testes
+
+    .\verificar.ps1        # usa GODOT_PATH ou -Godot <caminho>
+
+Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
+recursos e roda os AutoTests. Use antes de cada commit.
+
+- Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
+- AutoTests: rodam sozinhos em modo headless (250 checks) e encerram com código
+  0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
+- Os AutoTests usam um save temporário e conferem que o save real não mudou.
+- AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
+
+O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
+abertos. `[editor_overrides]` no `project.godot` impede isso: não remover.
+
+## Godot MCP (opcional, só desenvolvimento)
+
+Permite ao Claude Code rodar o jogo, inspecionar a cena e tirar screenshots.
+Usa o `godot-mcp` 3.1.0 (github.com/tugcantopaloglu/godot-mcp), instalado fora
+do repositório. Registro, só para este projeto e este usuário:
+
+    claude mcp add godot --scope local -e GODOT_PATH=<Godot_mono.exe> -e GODOT_MCP_ALLOWED_DIRS=<repo>\AventuraRPG.Godot -- node <godot-mcp>\build\index.js
+
+Desativar: `claude mcp remove godot -s local`.
+
+- `run_project` injeta um autoload e `mcp_interaction_server.gd` no projeto;
+  `stop_project` os remove. Enquanto o jogo roda, há um servidor em
+  `127.0.0.1:9090` que executa código arbitrário, sem autenticação.
+- Pare sempre com `stop_project`. Sobra uma seção `[autoload]` vazia no
+  `project.godot`: descarte-a antes de commitar.
+- Se o servidor MCP for morto com o jogo aberto, o autoload fica no projeto.
+  `verificar.ps1` falha nesse caso; remova a linha `McpInteractionServer`. O
+  script é ignorado pelo Git. **Não exporte o jogo sem essa verificação.**
+- `GODOT_MCP_ALLOWED_DIRS` só restringe `run_project`. As outras ferramentas
+  aceitam qualquer caminho: mantenha a aprovação manual do Claude Code.
+
+## Fase 15 — Visual (em andamento)
+
+Só apresentação: nenhuma mudança de gameplay. Ordem: Casa → Praça → Jardim;
+validar o estilo com o proprietário antes de expandir.
+
+| Item | Estado |
+|---|---|
+| Jogador | Pronto: idle e walk em 4 direções |
+| Casa | Pronta; aguarda aprovação artística |
+| Praça, Jardim e demais locais | Formas simples |
+| Inimigos, itens, HUD | Sem arte |
+
+Convenções em uso:
+
+- Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
+- Câmera vista do sul: parede norte mostra a face interna, laterais só o topo,
+  parede sul a fachada. A borda interna da parede coincide com a colisão.
+- A origem dos personagens fica nos pés; sprites em posições inteiras.
+- Quem usa um pack chama `AreaLocal.ArteDisponivel` e tem alternativa simples.
+
+## Pendências conhecidas
+
+- A porta da Casa é vista pela fachada; de dentro, a saída é indicada só pelo
+  texto "E — Ir para Praça".
+- Os packs atuais não têm sprites de monstros: escolher a fonte antes do Jardim.
+- Nas áreas ainda sem arte, o entorno é o cinza padrão do Godot.
+- O título e o HUD cobrem parte do cenário no topo da tela.
+- Não há preset de exportação.
+
+## Princípios
+
+YAGNI: menor mudança necessária, sem dependências, sistemas genéricos ou
+refatorações sem motivo concreto. Não alterar gameplay para facilitar arte.
+Assets ou serviços pagos exigem decisão do proprietário.

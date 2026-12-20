@@ -48,7 +48,7 @@ if ($LASTEXITCODE -ne 0) { Stop-Falha 'build' }
 Write-Host '== Motor.Tests'
 $testes = dotnet run --no-build --project (Join-Path $raiz 'Motor.Tests')
 $codigo = $LASTEXITCODE
-$testes | Select-String 'FALHA' -CaseSensitive | ForEach-Object { Write-Host $_ }
+$testes | Select-String 'FALHA' -CaseSensitive | Select-Object -Unique | ForEach-Object { Write-Host $_ }
 Write-Host $testes[-1]
 if ($codigo -ne 0) { Stop-Falha 'Motor.Tests' }
 
@@ -58,7 +58,7 @@ if ($r.Codigo -ne 0) { $r.Texto | Write-Host; Stop-Falha 'importacao' }
 
 Write-Host '== AutoTests do Godot'
 $r = Invoke-Godot '--fixed-fps 60' 180
-$r.Texto | Select-String 'FALHA |CHECK|ERROR|\[Arte\]' -CaseSensitive | ForEach-Object { Write-Host $_ }
+$r.Texto | Select-String 'FALHA |CHECK|ERROR|\[Arte\]' -CaseSensitive | Select-Object -Unique | ForEach-Object { Write-Host $_ }
 if ($r.Codigo -ne 0 -or -not ($r.Texto -match 'TODOS OS CHECKS OK')) { Stop-Falha 'AutoTests' }
 if ($r.Texto -match '^(SCRIPT )?ERROR') { Stop-Falha 'erros do Godot durante os AutoTests' }
 

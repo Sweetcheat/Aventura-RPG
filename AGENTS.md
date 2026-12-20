@@ -20,6 +20,8 @@
 
 \## Before Changes
 
+\- Read PROJECT_CONTEXT.md for the architecture and current state.
+
 \- Inspect the relevant code before modifying it.
 
 \- Clearly identify which files and areas need to change.
@@ -31,6 +33,8 @@
 \## Build and Testing
 
 \- After implementation, review the complete diff.
+
+\- Run `verificar.ps1` (build, Motor tests, Godot AutoTests) before each commit.
 
 \- Build the solution when applicable.
 
@@ -57,6 +61,8 @@
 \- Only push when the user explicitly authorizes the push.
 
 \- Before committing, review the diff and verify that only task-related changes are included.
+
+\- Never version third-party art packs (see ASSETS.md): the repository is public.
 
 \- Before pushing, run `git status` and verify the working tree is clean.
 
