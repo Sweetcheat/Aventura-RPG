@@ -25,6 +25,11 @@ window/stretch/aspect="expand"
 
 project/assembly_name="AventuraRPG.Godot"
 
+[editor_overrides]
+
+text_editor/behavior/indent/type=1
+text_editor/behavior/files/convert_indent_on_save=false
+
 [input]
 
 mover_cima={
