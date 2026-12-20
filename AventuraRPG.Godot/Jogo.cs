@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -27,6 +28,11 @@ public partial class Jogo : Node2D
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
 
+    // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
+    // (user:// do Godot, fora do repositório). O Jogo só decide o caminho; o
+    // AutoTeste o troca por um arquivo temporário para nunca tocar no save real
+    private string _caminhoSave = ProjectSettings.GlobalizePath("user://save.json");
+
     public override void _Ready()
     {
         CriaInterface();
@@ -44,7 +50,7 @@ public partial class Jogo : Node2D
                  $"Ouro: {_partida.Jogador.Ouro}");
 
         if (DisplayServer.GetName() == "headless")
-            _ = AutoTeste();
+            _ = ExecutaAutoTeste();
     }
 
     // Layout provisório: painéis em coluna vertical, por cima do mundo 2D.
@@ -340,17 +346,11 @@ public partial class Jogo : Node2D
         AtualizaInterface();
     }
 
-    // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
-    // (user:// do Godot, fora do repositório). O Jogo só decide o caminho e
-    // reexibe o resultado: o conteúdo é todo estado do Motor (Salvamento).
-    private string CaminhoSave()
-    {
-        return ProjectSettings.GlobalizePath("user://save.json");
-    }
-
+    // O Jogo só reexibe o resultado do save/load: o conteúdo é todo estado do
+    // Motor (Salvamento).
     private void SalvarJogo()
     {
-        if (_partida.Salvar(CaminhoSave()))
+        if (_partida.Salvar(_caminhoSave))
             _mensagens.AdicionaMensagem("Jogo salvo.");
         else
             _mensagens.AdicionaMensagem("Falha ao salvar o jogo.");
@@ -358,7 +358,7 @@ public partial class Jogo : Node2D
 
     private void CarregarJogo()
     {
-        if (_partida.Carregar(CaminhoSave()))
+        if (_partida.Carregar(_caminhoSave))
         {
             _mensagens.AdicionaMensagem("Jogo carregado.");
             // Reexibe a interface a partir do estado restaurado: HUD e
@@ -393,11 +393,46 @@ public partial class Jogo : Node2D
             _painelQuests.Atualizar(jogador);
     }
 
+    // Roda o AutoTeste isolado do save real do jogador e encerra o processo com
+    // o código dos checks (uma exceção conta como falha: sem isto o processo
+    // headless ficaria aberto para sempre)
+    private async Task ExecutaAutoTeste()
+    {
+        string saveReal = _caminhoSave;
+        byte[] conteudoReal = File.Exists(saveReal) ? File.ReadAllBytes(saveReal) : null;
+        _caminhoSave = Path.Combine(Path.GetTempPath(), $"aventura_autoteste_{Guid.NewGuid():N}.json");
+
+        int falhas;
+        try
+        {
+            falhas = await AutoTeste();
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"[AutoTeste] exceção: {e}");
+            falhas = 1;
+        }
+        finally
+        {
+            File.Delete(_caminhoSave);
+        }
+
+        bool saveIntacto = conteudoReal == null
+            ? !File.Exists(saveReal)
+            : File.Exists(saveReal) && File.ReadAllBytes(saveReal).SequenceEqual(conteudoReal);
+        GD.Print($"[AutoTeste] {(saveIntacto ? "OK   " : "FALHA")} save real do jogador intocado pelos testes");
+        if (!saveIntacto)
+            falhas++;
+
+        GD.Print(falhas == 0 ? "[AutoTeste] TODOS OS CHECKS OK" : $"[AutoTeste] {falhas} CHECK(S) FALHARAM");
+        GetTree().Quit(falhas == 0 ? 0 : 1);
+    }
+
     // Validação automática (apenas em modo headless): percorre os fluxos de
     // navegação, os painéis e o mundo 2D (movimento, colisão, transição
     // Casa <-> Praça) pela mesma rota da apresentação e confere as decisões
-    // do Motor.
-    private async Task AutoTeste()
+    // do Motor. Devolve o número de falhas.
+    private async Task<int> AutoTeste()
     {
         int falhas = 0;
 
@@ -410,8 +445,11 @@ public partial class Jogo : Node2D
 
         async Task Frames(int n)
         {
+            // PhysicsFrame (e não ProcessFrame): em headless o loop de processo
+            // não acompanha a física (60 ticks/s); contar frames de processo
+            // tornava o teste dependente da velocidade da máquina
             for (int i = 0; i < n; i++)
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         }
 
         var jogador = _partida.Jogador;
@@ -1210,17 +1248,15 @@ public partial class Jogo : Node2D
         Verificar(_areaAtiva is AreaJardim && _partida.MonstrosAtuais.Count == 3 && _areaAtiva.Inimigos.Count == 3,
             "F13: o Jardim recria os 3 monstros (Motor) com 3 inimigos (apresentação)");
 
-        // ---- Fase 14: save/load (estado do Motor em JSON; arquivo em
-        // user://, fora do repositório; o Godot só decide o caminho) ----
+        // ---- Fase 14: save/load (estado do Motor em JSON; aqui em um arquivo
+        // temporário, ver ExecutaAutoTeste) ----
 
         Verificar(InputMap.HasAction("salvar_jogo") && InputMap.HasAction("carregar_jogo"),
             "F14: Input Map tem as ações de save/load");
         Verificar(ConteemTecla("salvar_jogo", Key.F5), "F14: tecla F5 mapeada para salvar_jogo");
         Verificar(ConteemTecla("carregar_jogo", Key.F9), "F14: tecla F9 mapeada para carregar_jogo");
 
-        string caminhoSave = ProjectSettings.GlobalizePath("user://save.json");
-        if (File.Exists(caminhoSave))
-            File.Delete(caminhoSave);
+        string caminhoSave = _caminhoSave;
 
         // Estado a ser salvo (fim da F13: Jardim, 3 Ratos): derrota um Rato e
         // marca o primeiro sobrevivente como ferido — o save deve guardar os
@@ -1243,7 +1279,7 @@ public partial class Jogo : Node2D
         _partida.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
 
         SalvarJogo();
-        Verificar(File.Exists(caminhoSave), "F14: salvar (F5) cria o arquivo em user://");
+        Verificar(File.Exists(caminhoSave), "F14: salvar (F5) cria o arquivo de save");
 
         // Muda o estado de verdade: sai do Jardim (monstros limpos, cura na Casa)
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA));
@@ -1305,12 +1341,7 @@ public partial class Jogo : Node2D
                 && _partida.MonstrosAtuais.Count == 2 && _partida.MonstrosAtuais[0].VidaAtual == 2,
             "F14: arquivo corrompido não altera o estado");
 
-        File.Delete(caminhoSave);
-
-        GD.Print(falhas == 0 ? "[AutoTeste] TODOS OS CHECKS OK" : $"[AutoTeste] {falhas} CHECK(S) FALHARAM");
-
-        // Em modo headless o processo encerra com o código dos checks
-        GetTree().Quit(falhas == 0 ? 0 : 1);
+        return falhas;
     }
 
     private static bool ConteemTecla(string acao, Key tecla)
