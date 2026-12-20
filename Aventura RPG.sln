@@ -1,8 +1,13 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.9.12120.119
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Motor", "Motor\Motor.csproj", "{373890BE-DF63-4D46-9453-A519408C2901}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Motor.Tests", "Motor.Tests\Motor.Tests.csproj", "{42F696DE-1070-44B0-9BDC-85B897FDC858}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AventuraRPG.Godot", "AventuraRPG.Godot\AventuraRPG.Godot.csproj", "{04A7E3D9-9BBC-4A87-B2A7-99AF6602EA89}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,6 +19,14 @@ Global
 		{373890BE-DF63-4D46-9453-A519408C2901}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{373890BE-DF63-4D46-9453-A519408C2901}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{373890BE-DF63-4D46-9453-A519408C2901}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42F696DE-1070-44B0-9BDC-85B897FDC858}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42F696DE-1070-44B0-9BDC-85B897FDC858}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42F696DE-1070-44B0-9BDC-85B897FDC858}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42F696DE-1070-44B0-9BDC-85B897FDC858}.Release|Any CPU.Build.0 = Release|Any CPU
+		{04A7E3D9-9BBC-4A87-B2A7-99AF6602EA89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{04A7E3D9-9BBC-4A87-B2A7-99AF6602EA89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{04A7E3D9-9BBC-4A87-B2A7-99AF6602EA89}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{04A7E3D9-9BBC-4A87-B2A7-99AF6602EA89}.Release|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
