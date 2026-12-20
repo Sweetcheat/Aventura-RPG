@@ -553,6 +553,7 @@ public partial class Jogo : Node2D
         Verificar(_areaAtiva != null && _areaAtiva.Local.ID == Mundo.LOCAL_ID_PRACA, "representação visual troca para a Praça");
         Verificar(_hud.TextoLocal.Contains("Praça"), "HUD reflete o novo Local");
         Verificar(_areaAtiva.Jogador != null && _areaAtiva.Jogador.Position.IsFinite(), "jogador aparece na Praça");
+        Verificar(_areaAtiva.IsAncestorOf(GetViewport().GetCamera2D()), "câmera passa para a nova área imediatamente");
 
         // O texto existir no componente não basta: precisa estar na tela
         await Frames(2); // o layout da UI é recalculado no quadro seguinte

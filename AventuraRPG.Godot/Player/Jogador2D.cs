@@ -23,8 +23,12 @@ public partial class Jogador2D : CharacterBody2D
 		corpo.Polygon = CriaCirculo(10f, 12);
 		AddChild(corpo);
 
-		// A câmera acompanha o personagem
-		AddChild(new Camera2D());
+		// A câmera acompanha o personagem. MakeCurrent: na troca de área a
+		// câmera da área antiga ainda existe por 1 s e continuaria ativa,
+		// mostrando uma tela vazia
+		var camera = new Camera2D();
+		AddChild(camera);
+		camera.MakeCurrent();
 	}
 
 	public override void _PhysicsProcess(double delta)
