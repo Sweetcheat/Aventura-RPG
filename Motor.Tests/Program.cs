@@ -594,6 +594,39 @@ static class Program
         }
     }
 
+    static void FalhasDeEscritaDoSave()
+    {
+        Cabecalho("Save: falhas de escrita não lançam exceção nem destroem o save anterior");
+
+        string pasta = Path.Combine(Path.GetTempPath(), "motor_teste_save_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(pasta);
+        try
+        {
+            var p = NovaPartida();
+
+            Verificar(!p.Salvar(Path.Combine(pasta, "inexistente", "save.json")), "diretório inexistente => salvar falha");
+
+            // O destino é um diretório: o sistema nega o acesso
+            string ocupado = Path.Combine(pasta, "ocupado");
+            Directory.CreateDirectory(ocupado);
+            Verificar(!p.Salvar(ocupado), "acesso negado ao destino => salvar falha");
+
+            // Escrita interrompida (o temporário não pode ser criado)
+            string caminho = Path.Combine(pasta, "save.json");
+            p.Jogador.Ouro = 42;
+            Verificar(p.Salvar(caminho), "save inicial gravado");
+            Verificar(!File.Exists(caminho + ".tmp"), "salvar não deixa arquivo temporário");
+            Directory.CreateDirectory(caminho + ".tmp");
+            p.Jogador.Ouro = 99;
+            Verificar(!p.Salvar(caminho), "escrita interrompida => salvar falha");
+            Verificar(p.Carregar(caminho) && p.Jogador.Ouro == 42, "o save anterior continua íntegro após a falha");
+        }
+        finally
+        {
+            Directory.Delete(pasta, true);
+        }
+    }
+
     static int Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -611,6 +644,7 @@ static class Program
         RegrasPocaoSemPoção();
         RegrasMultiplosMonstros();
         CenarioSalvamento();
+        FalhasDeEscritaDoSave();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

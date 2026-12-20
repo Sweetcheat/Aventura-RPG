@@ -88,15 +88,20 @@ namespace Motor
             return estado;
         }
 
-        // Grava o estado em JSON no caminho informado. false = falha de escrita.
+        // Grava o estado em JSON no caminho informado. false = falha de escrita
+        // (disco, permissão, diretório inexistente). Escreve em um temporário e
+        // só então substitui o arquivo: uma falha no meio da escrita não destrói
+        // o save anterior.
         public static bool EscreverArquivo(string caminho, EstadoJogo estado)
         {
             try
             {
-                File.WriteAllText(caminho, JsonSerializer.Serialize(estado, Opcoes));
+                string temporario = caminho + ".tmp";
+                File.WriteAllText(temporario, JsonSerializer.Serialize(estado, Opcoes));
+                File.Move(temporario, caminho, true);
                 return true;
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
             }
