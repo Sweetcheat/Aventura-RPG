@@ -351,23 +351,23 @@ public partial class Jogo : Node2D
     private void SalvarJogo()
     {
         if (_partida.Salvar(_caminhoSave))
-            _mensagens.AdicionaMensagem("Jogo salvo.");
+            _mensagens.AdicionaMensagem("Jogo salvo.\n");
         else
-            _mensagens.AdicionaMensagem("Falha ao salvar o jogo.");
+            _mensagens.AdicionaMensagem("Falha ao salvar o jogo.\n");
     }
 
     private void CarregarJogo()
     {
         if (_partida.Carregar(_caminhoSave))
         {
-            _mensagens.AdicionaMensagem("Jogo carregado.");
+            _mensagens.AdicionaMensagem("Jogo carregado.\n");
             // Reexibe a interface a partir do estado restaurado: HUD e
             // painéis relêem o Motor; a área troca se o Local mudou (senão os
             // inimigos são reconstruídos a partir dos MonstrosAtuais novos)
             AtualizaInterface();
         }
         else
-            _mensagens.AdicionaMensagem("Nenhum save válido encontrado.");
+            _mensagens.AdicionaMensagem("Nenhum save válido encontrado.\n");
     }
 
     private void AtualizaInterface()
@@ -553,6 +553,12 @@ public partial class Jogo : Node2D
         Verificar(_areaAtiva != null && _areaAtiva.Local.ID == Mundo.LOCAL_ID_PRACA, "representação visual troca para a Praça");
         Verificar(_hud.TextoLocal.Contains("Praça"), "HUD reflete o novo Local");
         Verificar(_areaAtiva.Jogador != null && _areaAtiva.Jogador.Position.IsFinite(), "jogador aparece na Praça");
+
+        // O texto existir no componente não basta: precisa estar na tela
+        await Frames(2); // o layout da UI é recalculado no quadro seguinte
+        Verificar(_mensagens.IsVisibleInTree() && _mensagens.LinhasVisiveis >= 4
+                && GetViewport().GetVisibleRect().Encloses(_mensagens.GetGlobalRect()),
+            "painel de mensagens visível na tela (4 linhas ou mais)");
 
         // ---- Combate espacial: o Rato da Praça (MonstrosAtuais do Motor) ----
         // Manipulação de teste: posiciona o jogador em relação ao inimigo

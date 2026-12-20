@@ -11,8 +11,13 @@ public partial class PainelMensagens : PanelContainer
     // buffer separado que não reflete textos adicionados via AppendText
     public string Texto => _texto != null ? _texto.GetParsedText() : "";
 
+    // Linhas realmente visíveis na tela (validação automática: o texto existir
+    // no componente não garante que o jogador o veja)
+    public int LinhasVisiveis => _texto != null ? _texto.GetVisibleLineCount() : 0;
+
     public override void _Ready()
     {
+        Visible = false; // sem mensagens, não cobre o cenário
         AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.08f, 0.09f, 0.11f) });
 
         var margem = new MarginContainer
@@ -29,6 +34,11 @@ public partial class PainelMensagens : PanelContainer
         {
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            // Sem altura mínima o layout do Jogo reduzia o painel a uma faixa
+            // vazia (o RichTextLabel não pede espaço para o próprio
+            // texto); 115 px = 5 linhas
+            CustomMinimumSize = new Vector2(0, 115),
+            ScrollFollowing = true, // sempre mostra a mensagem mais recente
         };
         margem.AddChild(_texto);
     }
@@ -36,6 +46,6 @@ public partial class PainelMensagens : PanelContainer
     public void AdicionaMensagem(string mensagem)
     {
         _texto.AppendText(mensagem);
-        _texto.ScrollToLine(_texto.GetLineCount());
+        Visible = true;
     }
 }
