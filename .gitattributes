@@ -1,0 +1,6 @@
+# Texto sempre em LF (o Godot grava em LF; evita diffs só de fim de linha)
+* text=auto eol=lf
+*.sln text eol=crlf
+
+*.png binary
+*.ttf binary

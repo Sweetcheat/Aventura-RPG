@@ -22,3 +22,14 @@ Backup/
 
 # Local OpenCode config
 opencode.json
+
+# Backups de editor/ferramentas
+*.bak
+
+# Assets de terceiros: as licenças proíbem redistribuição (ver ASSETS.md)
+AventuraRPG.Godot/assets/packs/
+# Origem desconhecida e sem uso no jogo: não publicar
+AventuraRPG.Godot/assets/tiles/floor_wood.png*
+
+# Godot MCP: injetado pelo servidor enquanto o jogo roda; nunca versionar
+AventuraRPG.Godot/mcp_interaction_server.gd*
