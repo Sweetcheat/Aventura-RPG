@@ -536,6 +536,15 @@ public partial class Jogo : Node2D
         await Frames(20);
         Input.ActionRelease("mover_direita");
         Verificar(jogador2d.Position.X > posicaoInicial.X + 10f, "WASD move o personagem (mover_direita)");
+        await Frames(2);
+        Verificar(jogador2d.Animacao == "idle_right", "parado, o personagem mantém a última direção");
+
+        Input.ActionPress("mover_esquerda");
+        Input.ActionPress("mover_cima");
+        await Frames(2);
+        Verificar(jogador2d.Animacao == "run_left", "na diagonal, a animação segue a direção horizontal");
+        Input.ActionRelease("mover_esquerda");
+        Input.ActionRelease("mover_cima");
 
         Input.ActionPress("mover_baixo");
         await Frames(100);

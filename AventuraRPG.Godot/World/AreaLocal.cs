@@ -52,6 +52,17 @@ public abstract partial class AreaLocal : Node2D
         AddChild(Jogador);
     }
 
+    // A arte vem de packs de terceiros que não são versionados (ver
+    // ASSETS.md): quem usa um pack confere aqui se todos os arquivos existem
+    // e, se faltar algum, desenha formas simples no lugar
+    public static bool ArteDisponivel(params string[] caminhos)
+    {
+        string ausente = caminhos.FirstOrDefault(caminho => !ResourceLoader.Exists(caminho));
+        if (ausente != null)
+            GD.Print($"[Arte] usando formas simples: falta {ausente}");
+        return ausente == null;
+    }
+
     // Cria uma saída para um Local vizinho do grafo (ex.: Local.LocalParaNorte)
     // e devolve a saída criada (para a área definir o ponto de entrada no destino)
     protected SaidaLocal CriaSaida(Vector2 posicao, Local destino)

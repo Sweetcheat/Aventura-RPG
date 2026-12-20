@@ -1,10 +1,16 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /* O jogador no mundo 2D: movimentação por WASD/setas (ações mover_* do
    Input Map), colisão com o cenário (paredes/limites) e a câmera que o
    acompanha. Toda a movimentação é apresentação (Godot); o estado do jogo
-   (Local, HP, XP...) é do Motor. */
+   (Local, HP, XP...) é do Motor.
+   Visual: MainCharacter (idle/walk × 4 direções + sombra) do pack
+   "Top-Down RPG 32x32 by Mixel v1.7"; sem o pack (não versionado, ver
+   ASSETS.md), um círculo. A origem do CharacterBody2D fica nos pés e os
+   sprites são deslocados para casar com ela. */
 public partial class Jogador2D : CharacterBody2D
 {
 	private const float Velocidade = 150f;
@@ -12,16 +18,39 @@ public partial class Jogador2D : CharacterBody2D
 	// A apresentação pode pausar o jogador (ex.: um painel aberto)
 	public bool Ativo { get; set; } = true;
 
+	private const string BaseSprite =
+		"res://assets/packs/Godot 4.2.2 Ready Top-Down RPG 32x32 by Mixel v1.7" +
+		"/Top-Down RPG 32x32 by Mixel v1.7/MainCharacter v.1.0";
+
+	// Animação => folha do pack (quadros de 32x33 lado a lado)
+	private static readonly Dictionary<string, string> Folhas = new Dictionary<string, string>
+	{
+		["idle_down"] = BaseSprite + "/MainC_Idle_Front.PNG",
+		["idle_up"] = BaseSprite + "/MainC_Idle_Back.PNG",
+		["idle_left"] = BaseSprite + "/MainC_Idle_Left.PNG",
+		["idle_right"] = BaseSprite + "/MainC_Idle_Right.PNG",
+		["run_down"] = BaseSprite + "/MainC_Walk_Front.PNG",
+		["run_up"] = BaseSprite + "/MainC_Walk_Back.PNG",
+		["run_left"] = BaseSprite + "/MainC_Walk_Left.PNG",
+		["run_right"] = BaseSprite + "/MainC_Walk_Right.PNG",
+	};
+	private const string FolhaSombra = BaseSprite + "/MainC_Shadow.png";
+
+	private AnimatedSprite2D _sprite; // nulo quando o pack não está instalado
+
+	// Animação em uso (a direção do personagem é só apresentação)
+	public string Animacao { get; private set; } = "idle_down";
+
 	public override void _Ready()
 	{
-		// Colisão (círculo)
+		// Colisão (círculo, nos pés)
 		var forma = new CollisionShape2D { Shape = new CircleShape2D { Radius = 10f } };
 		AddChild(forma);
 
-		// Visual simples (placeholder de círculo, sem arte)
-		var corpo = new Polygon2D { Color = new Color(0.85f, 0.65f, 0.35f) };
-		corpo.Polygon = CriaCirculo(10f, 12);
-		AddChild(corpo);
+		if (AreaLocal.ArteDisponivel(Folhas.Values.Append(FolhaSombra).ToArray()))
+			CriaVisual();
+		else
+			AddChild(new Polygon2D { Color = new Color(0.85f, 0.65f, 0.35f), Polygon = CriaCirculo(10f, 12) });
 
 		// A câmera acompanha o personagem. MakeCurrent: na troca de área a
 		// câmera da área antiga ainda existe por 1 s e continuaria ativa,
@@ -29,6 +58,45 @@ public partial class Jogador2D : CharacterBody2D
 		var camera = new Camera2D();
 		AddChild(camera);
 		camera.MakeCurrent();
+	}
+
+	private void CriaVisual()
+	{
+		// Posições inteiras pelo canto do quadro: centralizar um quadro de
+		// 33 px de altura cairia em meio pixel e deformaria a pixel art
+		AddChild(new Sprite2D
+		{
+			Texture = GD.Load<Texture2D>(FolhaSombra),
+			Centered = false,
+			Position = new Vector2(-13, -14),
+			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+		});
+
+		_sprite = new AnimatedSprite2D
+		{
+			SpriteFrames = CriaSpriteFrames(),
+			Centered = false,
+			Position = new Vector2(-16, -30),
+			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+		};
+		AddChild(_sprite);
+		_sprite.Play(Animacao);
+	}
+
+	// Animações do pack: idle (9 quadros) e walk (4 quadros) por direção, 6 fps
+	private static SpriteFrames CriaSpriteFrames()
+	{
+		var frames = new SpriteFrames();
+		foreach (var (animacao, folha) in Folhas)
+		{
+			var textura = GD.Load<Texture2D>(folha);
+			frames.AddAnimation(animacao);
+			frames.SetAnimationSpeed(animacao, 6f);
+			for (int x = 0; x < textura.GetWidth(); x += 32)
+				frames.AddFrame(animacao, new AtlasTexture { Atlas = textura, Region = new Rect2(x, 0, 32, 33) });
+		}
+
+		return frames;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -48,6 +116,27 @@ public partial class Jogador2D : CharacterBody2D
 
 		Velocity = direcao.Normalized() * Velocidade;
 		MoveAndSlide();
+		AtualizaAnimacao(direcao);
+	}
+
+	// Escolhe a animação conforme a direção do movimento (mesma regra do
+	// Player.gd do pack: na diagonal vale a horizontal; parado mantém a
+	// última direção, em idle)
+	private void AtualizaAnimacao(Vector2 direcao)
+	{
+		string alvo;
+		if (direcao == Vector2.Zero)
+			alvo = Animacao.Replace("run", "idle");
+		else if (direcao.X != 0)
+			alvo = direcao.X > 0 ? "run_right" : "run_left";
+		else
+			alvo = direcao.Y > 0 ? "run_down" : "run_up";
+
+		if (alvo == Animacao)
+			return;
+
+		Animacao = alvo;
+		_sprite?.Play(alvo);
 	}
 
 	private static Vector2[] CriaCirculo(float raio, int pontos)

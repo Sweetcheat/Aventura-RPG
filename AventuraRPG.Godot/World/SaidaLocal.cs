@@ -38,7 +38,9 @@ public partial class SaidaLocal : Area2D
         {
             Text = "E — Ir para " + (Destino != null ? Destino.Nome : "?"),
             Visible = false,
-            Position = new Vector2(-80, -36),
+            // Acima da cabeça do personagem e desenhado por cima dele
+            Position = new Vector2(-80, -60),
+            ZIndex = 1,
         };
         AddChild(_prompt);
 
