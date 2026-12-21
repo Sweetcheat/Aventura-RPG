@@ -47,6 +47,24 @@ public static class Efeitos
         tween.TweenCallback(Callable.From(rotulo.QueueFree));
     }
 
+    // O que o jogador ganhou (ouro, loot): sobe devagar de onde o inimigo
+    // caiu, um rótulo por linha (ordem), e fica tempo suficiente para ler
+    public static void Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem)
+    {
+        var rotulo = Estilo.RotuloMundo(texto, Estilo.Latao, zoom, 18);
+        rotulo.Position += posicao + new Vector2(0, -40 - 10 * ordem);
+        rotulo.ZIndex = Camada;
+        rotulo.Modulate = new Color(1f, 1f, 1f, 0f);
+        area.AddChild(rotulo);
+
+        var tween = rotulo.CreateTween();
+        tween.TweenProperty(rotulo, "modulate:a", 1f, 0.15).SetDelay(0.25 + 0.15 * ordem);
+        tween.Parallel().TweenProperty(rotulo, "position:y", rotulo.Position.Y - 16f, 1.4).SetDelay(0.25 + 0.15 * ordem)
+            .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        tween.TweenProperty(rotulo, "modulate:a", 0f, 0.4);
+        tween.TweenCallback(Callable.From(rotulo.QueueFree));
+    }
+
     // Nuvem de poeira quando um inimigo é derrotado
     public static void Poeira(Node2D area, Vector2 posicao)
     {

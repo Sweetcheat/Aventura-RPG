@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -92,7 +93,7 @@ public partial class Jogo : Node2D
             AnchorTop = 1f,
             AnchorBottom = 1f,
             OffsetLeft = 12f,
-            OffsetRight = 652f,
+            OffsetRight = 552f,
             OffsetTop = -12f,
             OffsetBottom = -12f,
             GrowVertical = Control.GrowDirection.Begin,
@@ -367,6 +368,8 @@ void fragment() {
             return;
 
         int vidaAntes = alvo.Monstro.VidaAtual;
+        int ouroAntes = _partida.Jogador.Ouro;
+        var itensAntes = _partida.Jogador.Inventario.GroupBy(ii => ii.Detalhes.ID).ToDictionary(g => g.Key, g => g.Sum(ii => ii.Quantidade));
         foreach (var mensagem in _partida.AtaqueDoJogador(arma, alvo.Monstro))
             _mensagens.AdicionaMensagem(mensagem);
 
@@ -382,7 +385,21 @@ void fragment() {
         else
             Efeitos.Texto(_areaAtiva, alvo.Position, "errou", Estilo.Pergaminho, zoom);
         if (alvo.Monstro.VidaAtual <= 0)
+        {
             Efeitos.Poeira(_areaAtiva, alvo.Position);
+
+            // A recompensa que o Motor creditou (diferença de ouro e de
+            // inventário) sobe de onde o inimigo caiu
+            int ordem = 0;
+            if (_partida.Jogador.Ouro > ouroAntes)
+                Efeitos.Ganho(_areaAtiva, alvo.Position, $"+{_partida.Jogador.Ouro - ouroAntes} ouro", zoom, ordem++);
+            foreach (var item in _partida.Jogador.Inventario)
+            {
+                int ganho = item.Quantidade - itensAntes.GetValueOrDefault(item.Detalhes.ID);
+                if (ganho > 0)
+                    Efeitos.Ganho(_areaAtiva, alvo.Position, $"+{ganho} {item.Detalhes.Nome}", zoom, ordem++);
+            }
+        }
 
         AtualizaInterface();
     }
@@ -463,6 +480,14 @@ void fragment() {
         // Os inimigos visuais refletem os MonstrosAtuais do Motor (aparecem,
         // perdem HP ou desaparecem conforme o estado real)
         _areaAtiva?.AtualizaInimigos(_partida.MonstrosAtuais);
+
+        // A alquimista da Cabana comenta a quest conforme o estado no Motor
+        if (_areaAtiva is AreaCabana cabana)
+        {
+            var quest = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
+            cabana.DefineFala(jogador.QuestEstaCompletada(quest) ? "O jardim respira de novo.\nObrigada!"
+                : jogador.TemEstaQuest(quest) ? "Ratos no meu jardim!\nTraga-me as caudas." : "");
+        }
 
         // Mantém os painéis abertos sincronizados com o estado real do Motor
         if (_painelInventario.Visible)
@@ -809,6 +834,21 @@ void fragment() {
                 && Mathf.Abs(_areaAtiva.Jogador.Position.Y - 345f) < 1f,
             "spawn contextual: jogador aparece no ponto de entrada da Cabana");
 
+        // Os móveis da Cabana não podem bloquear spawn, entradas nem saídas
+        await Frames(3);
+        Verificar(PontosLivres(new[] { new Vector2(300, 200), new Vector2(300, 100), new Vector2(300, 345) }),
+            "Cabana: spawn, entradas e saídas livres de obstáculos");
+        var cameraCabana = GetViewport().GetCamera2D();
+        // Os limites cobrem o cenário da Cabana (x -32..632, y -96..496) e o
+        // mantêm centralizado quando a vista é maior que ele (o tamanho da
+        // vista depende da janela; em headless é outro)
+        Verificar(cameraCabana.LimitLeft <= -32 && cameraCabana.LimitRight >= 632
+                && cameraCabana.LimitTop <= -96 && cameraCabana.LimitBottom >= 496
+                && cameraCabana.LimitLeft + cameraCabana.LimitRight == 600
+                && cameraCabana.LimitTop + cameraCabana.LimitBottom == 400,
+            "Cabana: a câmera se limita ao cenário (limites)");
+        Verificar(((AreaCabana)_areaAtiva).Fala.Contains("caudas"), "Cabana: a alquimista pede as caudas (quest em andamento no Motor)");
+
         // Quest: já recebida ao entrar na Cabana (fluxo anterior do teste); estado no Motor
         var questJardim = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
         Verificar(_partida.Jogador.TemEstaQuest(questJardim) && !_partida.Jogador.QuestEstaCompletada(questJardim),
@@ -830,6 +870,17 @@ void fragment() {
         Verificar(_partida.MonstrosAtuais.Count == 3 && _partida.MonstrosAtuais[0].ID == Mundo.MONSTRO_ID_RATO,
             "MonstrosAtuais do Motor = 3 Ratos do Jardim");
         Verificar(_areaAtiva.Inimigos.Count == 3, "3 Ratos aparecem no Jardim (representação visual)");
+
+        // A decoração do Jardim não pode bloquear spawn, entrada, saída, os
+        // Ratos nem os pontos onde os testes posicionam o jogador e os Ratos
+        await Frames(3);
+        Verificar(PontosLivres(new[]
+        {
+            new Vector2(400, 300), new Vector2(400, 520),
+            new Vector2(550, 300), new Vector2(620, 340), new Vector2(480, 340),
+            new Vector2(510, 300), new Vector2(580, 340), new Vector2(440, 340),
+            new Vector2(200, 200), new Vector2(260, 260),
+        }), "Jardim: spawn, entrada, saída, Ratos e pontos de teste livres de obstáculos");
 
         // Quest: derrota os 3 Ratos do Jardim (drop determinístico de cauda de
         // rato em cada um) e volte à Cabana. Manipulação de teste: HP alto para
@@ -858,6 +909,8 @@ void fragment() {
 
         Verificar(_partida.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_CAUDA_DE_RATO && ii.Quantidade >= 3),
             "3 caudas de rato no inventário (loot do Motor)");
+        Verificar(_areaAtiva.GetChildren().OfType<Label>().Any(l => l.Text.Contains("Cauda")),
+            "loot do Motor aparece no mundo onde o Rato caiu (Efeitos.Ganho)");
 
         // Jardim -> Cabana: voltar com as 3 caudas completa a quest (Motor)
         int ouroAntesQuest = _partida.Jogador.Ouro;
@@ -874,6 +927,7 @@ void fragment() {
             "spawn contextual: jogador aparece no ponto de entrada da Cabana");
 
         Verificar(_partida.Jogador.QuestEstaCompletada(questJardim), "quest completada ao voltar à Cabana com as caudas (Motor)");
+        Verificar(((AreaCabana)_areaAtiva).Fala.Contains("Obrigada"), "Cabana: a alquimista agradece (quest completada no Motor)");
         Verificar(_mensagens.Texto.Contains("completou 'Limpe o Jardim dos Alquimistas'"), "mensagem de conclusão da quest vem do Motor");
         Verificar(_partida.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA && ii.Quantidade > 0),
             "recompensa da quest: pocao de cura (Motor)");

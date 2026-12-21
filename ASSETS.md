@@ -30,8 +30,11 @@ usa a fonte padrão do Godot.
 
 ## Arte original do projeto
 
-Rato, móveis da Casa (cama, baú, mesa, vela, lareira e fogo) e os efeitos de
-luz e partículas foram feitos para o Aventura RPG e são versionados. Fonte em
+Rato, móveis da Casa (cama, baú, mesa, vela, lareira e fogo), toda a Cabana
+e o Jardim dos Alquimistas (piso, paredes, porta, janela, estantes, ervas,
+caldeirão, bancada, alquimista, vasos, barril, sacos, caixote, frascos, grama,
+muro, lajes, canteiros, poço, árvore, tocas, cogumelos, regador) e os efeitos
+de luz e partículas foram feitos para o Aventura RPG e são versionados. Fonte em
 `ferramentas/arte/*.txt`, PNGs gerados em `AventuraRPG.Godot/assets/arte/` por
 `ferramentas/gerar-arte.ps1`.
 

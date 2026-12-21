@@ -1,0 +1,39 @@
+# Maços de ervas secando num cordão: 46x24.
+k 2b1e24
+d 9c6c3f
+h 2e5a34
+i 4a7e3e
+j 74a64e
+l a8cc6a
+x 3e2550
+y 6a3f86
+z 9a6cc0
+B 7a3e14
+C c47a22
+P 5a4030
+Q 7a5a40
+---
+..............................................
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+QQQQQBBBQQQQQQQQBBBQQQQQQQQBBBQQQQQQQQBBBQQQQQ
+....kBCBk......kBCBk......kBCBk......kBCBk....
+....kBBBk......kBBBk......kBBBk......kBBBk....
+.....khk........kxk........kPk........khk.....
+....khhhk......kxxxk.......PPP.......khhhk....
+....khhhk......kxxxk.......PPP.......khhhk....
+...kiiihk.....kyyyyxk.....QQQP......kiiiihk...
+...khhhhhk....kxxxxxyk....PPPPQ.....khhhhhik..
+..kiiiiihk...kyyyyyxk....QQQQQP....kiiiiihk...
+..khkhhhhjk...kxxxxzxk....PPPPPQ...khkhhhihk..
+.kiihiiihk...kyxyyxyxk..QPQQQQP...kihiiihihk..
+.kkhhihhihk..kxxyxzxkxk..PQPPPQP..kkhihhihkhk.
+kihihihiihk.kyyxyxyxyxk.QPQQPQQP.kihkiihihihk.
+.khihihjhhjkkkxxyxzxzxzkP.P.PdPPQ.khlhkhihihlk
+kihihihihihkyxyxyxyxkzkQPQPQPQQP.kihihihihklk.
+khkijihihihjkxxkyxyzzk..PdPQPQPQP.kllhlhlhlk..
+kjkkkihkjkjkyxzkyxkkk.QP.kdkdQPQP..kihklihk...
+.k...khjk.k.kzykkxzk..kdQ.k.k.PQPQ..khlkkkhk..
+....kihk.....kkkyxk....k......QPdk..klk..klk..
+.....khjk.......kzzk..........kddk...k....k...
+.....kjk.........kk............kk.............
+......k.......................................

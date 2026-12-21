@@ -118,6 +118,9 @@ public partial class AreaPraca : AreaLocal
     // Luz de fim de tarde, levemente dourada
     protected override Color Luz => new Color(1f, 0.96f, 0.9f);
 
+    // Inclui os telhados ao norte e as árvores além da cerca ao sul
+    protected override Rect2 LimitesCamera => new Rect2(-160, -260, 1120, 1230);
+
     // O Rato da Praça fica ao lado da fonte, ao alcance do jogador
     protected override List<Vector2> PosicoesInimigos => new List<Vector2>
     {

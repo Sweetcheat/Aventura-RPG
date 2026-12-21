@@ -1,0 +1,41 @@
+# Barril de ervas: 24x30.
+k 2b1e24
+a 3a2618
+b 5a3a24
+c 7a5232
+d 9c6c3f
+i 4a7e3e
+j 74a64e
+l a8cc6a
+V 34343c
+---
+........................
+........................
+.........kkkkkkk........
+.....kkkkbbbbbbbkkkk....
+...kkbbbbaaaaaaabbbbkk..
+..kbbaaiijiiiiiiaaaabbk.
+.kbbaaaiiiiiiiliaaaaabbk
+.kbbbaaaaaaaaaaaaaaabbk.
+.kbbcbbbbaaaaaaabbbbbak.
+.kVVVVVVVbbbbbbbVVVVVVk.
+.kVVVVVVVVVVVVVVVVVVVVk.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kVVVVVVVVVVVVVVVVVVVVk.
+.kVVVVVVVVVVVVVVVVVVVVk.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kbbcccbcccdcccbccccbak.
+.kaaaaaaaaaaaaaaaaaaaaak
+..kaaaaaaaaaaaaaaaaaaak.
+...kkaaaaaaaaaaaaaaakk..
+.....kkkkkkkakkkkkkk....

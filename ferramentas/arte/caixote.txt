@@ -1,0 +1,35 @@
+# Caixote com frascos na palha: 26x24.
+a 3a2618
+b 5a3a24
+c 7a5232
+d 9c6c3f
+e c08a52
+n 2f8a7e
+o 5fd0a8
+C c47a22
+D f0b440
+---
+eeeeeeeeeeeeeeeeeeeeeeeeee
+ddddddddDdddddddoddddddddd
+ddbbbbDDDDCbbboooonbbbbbdd
+ddbDbbDDDDCbDboooonbbDbbdd
+ddbbCbCDCCCbbCnonnnCbbCbdd
+ddbbbbbbCbbbbbbbnbbbbbbbdd
+dddddddddddddddddddddddddd
+dddddddddddddddddddddddddd
+bbbbbbbbbbbbbbbbbbbbbbbbaa
+bbccccccccccccccccccccccaa
+bbddccccccccccccccccccccaa
+bbccddccccccccccccccccccaa
+bbccccddccccccccccccccccaa
+bbccccccdcccccccccccccccaa
+bbcccccccddcccccccccccccaa
+bbbbbbbbbbbddbbbbbbbbbbbaa
+bbcccccccccccddcccccccccaa
+bbcccccccccccccddcccccccaa
+bbcccccccccccccccdccccccaa
+bbccccccccccccccccddccccaa
+bbccccccccccccccccccddccaa
+bbccccccccccccccccccccddaa
+bbbbbbbbbbbbbbbbbbbbbbbbaa
+bbccccccccccccccccccccccaa

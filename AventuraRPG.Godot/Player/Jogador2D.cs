@@ -21,6 +21,9 @@ public partial class Jogador2D : CharacterBody2D
 	// Zoom da câmera que acompanha o jogador (definido pela área)
 	public float ZoomCamera { get; set; } = 1f;
 
+	// Região que a câmera pode mostrar (definida pela área; vazia = sem limites)
+	public Rect2 LimitesCamera { get; set; }
+
 	private const string BaseSprite =
 		"res://assets/packs/Godot 4.2.2 Ready Top-Down RPG 32x32 by Mixel v1.7" +
 		"/Top-Down RPG 32x32 by Mixel v1.7/MainCharacter v.1.0";
@@ -66,6 +69,34 @@ public partial class Jogador2D : CharacterBody2D
 		_camera = new Camera2D { Zoom = new Vector2(ZoomCamera, ZoomCamera) };
 		AddChild(_camera);
 		_camera.MakeCurrent();
+		AplicaLimitesCamera();
+		// A vista muda com a janela (aspect expand): os limites acompanham
+		GetViewport().SizeChanged += AplicaLimitesCamera;
+	}
+
+	public override void _ExitTree()
+	{
+		GetViewport().SizeChanged -= AplicaLimitesCamera;
+	}
+
+	// A câmera não mostra o vazio além do cenário. Numa direção em que o
+	// cenário é menor que a vista, os limites se abrem por igual e ele fica
+	// centralizado
+	private void AplicaLimitesCamera()
+	{
+		if (!LimitesCamera.HasArea())
+			return;
+
+		var vista = GetViewportRect().Size / ZoomCamera;
+		var limites = LimitesCamera;
+		float sobraX = Mathf.Max(0f, vista.X - limites.Size.X) / 2f;
+		float sobraY = Mathf.Max(0f, vista.Y - limites.Size.Y) / 2f;
+		limites = limites.GrowIndividual(sobraX, sobraY, sobraX, sobraY);
+
+		_camera.LimitLeft = Mathf.FloorToInt(limites.Position.X);
+		_camera.LimitTop = Mathf.FloorToInt(limites.Position.Y);
+		_camera.LimitRight = Mathf.CeilToInt(limites.End.X);
+		_camera.LimitBottom = Mathf.CeilToInt(limites.End.Y);
 	}
 
 	private void CriaVisual()

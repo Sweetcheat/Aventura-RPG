@@ -1,0 +1,16 @@
+# Toca de rato com terra revirada: 16x10.
+K 1a1216
+O 3a2a20
+P 5a4030
+Q 7a5a40
+---
+................
+................
+........Q.......
+...OQQQQQQQQQ...
+..QQQQKKKKKQQOQ.
+.PQQQKKKKKKKQQQP
+.PQQKKKKKKKKKQQP
+.PPPQKKKKKKKQPPP
+..PPPPKKKKKPOPP.
+....PPPPPPPPP...

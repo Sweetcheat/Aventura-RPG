@@ -1,0 +1,41 @@
+# Cogumelos luminosos: 22x16, 2 quadros (pintas piscando).
+0 9ae4ff
+1 e8dcc0
+k 2b1e24
+m 1c4f52
+N ffffff
+Z 3aa0c8
+---
+......................
+......................
+......................
+..................k...
+......k.........kk0kk.
+...kkk0kkk.....k00N0Zk
+..k000000Zk....k000Zmk
+.k000N00ZZmk.kkkZZZmmk
+.k00000ZNmmkk000k1mkk.
+.kZZZZZZmmm00N00Z11k..
+..kmmmmmmmk0000ZZ11k..
+...kk1mkkkkZZZZmm11k..
+....k11k...kkmmmk11k..
+....k11k....k11kk11k..
+....k11k....k11kk11k..
+.....kk......kk..kk...
+---
+......................
+......................
+......................
+..................k...
+......k.........kk0kk.
+...kkk0kkk.....k0000Zk
+..k0000N0Zk....k0N0Zmk
+.k000000ZZmk.kkkZZZmmk
+.k00N00ZZmmkk000k1mkk.
+.kZZZZZZmmm0000NZ11k..
+..kmmmmmmmk0000ZZ11k..
+...kk1mkkkkZZZZmm11k..
+....k11k...kkmmmk11k..
+....k11k....k11kk11k..
+....k11k....k11kk11k..
+.....kk......kk..kk...

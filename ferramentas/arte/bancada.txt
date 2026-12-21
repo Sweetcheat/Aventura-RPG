@@ -1,0 +1,79 @@
+# Bancada do alquimista: alambique, almofariz, livro e vela. 76x48.
+0 9ae4ff
+1 e8dcc0
+2 bfae8c
+k 2b1e24
+a 3a2618
+b 5a3a24
+c 7a5232
+d 9c6c3f
+e c08a52
+t 5c5764
+u 7d7884
+v a09aa4
+r d2c4a3
+j 74a64e
+m 1c4f52
+n 2f8a7e
+o 5fd0a8
+w b6f5d6
+B 7a3e14
+C c47a22
+D f0b440
+E ffe48a
+G a8352e
+I 6b3f22
+J a8653a
+M dff2ee
+N ffffff
+V 34343c
+Z 3aa0c8
+---
+............................................................................
+..............kkkk..........................................................
+.............kNMJJkkkk......................................................
+.............kMMIIJJJJkkk...................................................
+.............kMMMkIIIIJJJkkkk...............................................
+.............kMMMkkkkkIIIJJJJkkk............................................
+............kkMMMkk...kkkIIIIJJIk...........................................
+...........kwwwwwook.....kkkkIJIk...........................................
+..........kwwNwwwwonk........kkJIk..........................................
+.........kwwMwwwwwonmk........kJIk..........................................
+.........kwwwwwwwoonnk........kJIk.....................................k....
+.........kwwwwwwwoonmk.........kJIk...................................kEk...
+........kowwwwwwoonnmmk........kMMMk................k.................kDk...
+.........kowwwooonnmmk.........kMMMk...............kvk................kDk...
+.........koooooonnmmmk.........kMMMk..............kuk................k1rrk..
+.........knnonnnnmmmmk........kEEEEDk.............kuk................k1rrk..
+..........knnnnmmmmmk........kEEEEEDCk...........kuk.................k1rrk..
+..........kkmmmmmmmk.........kEEEEDDCk........k.kuk..................k1rrk..
+.........kVVkkkmkkVVk.......kDEEEEDCBBk...kkkkvkkuk.....kkkkkkkkkkkkkk1rrk..
+.........kVVk..k.kVVk........kDDDDCCBk...kvvvvvvuvvk...k111111122111111rrk..
+.........kVVk.kZkkVVk........kCDCCCBBk..kvvvjjjjjvvvk..k122222122122221rrk..
+........kkVVkk00kkVVkk........kBBBBBk...ktvvjjjjjvvtk..k111n11122111111rrk..
+.......kVVVVVVVVVVVVVVk........kkBkk.....kttttvttttk...k1222221221222221k...
+kkkkkkkkVVVVVVVVVVVVVVkkkkkkkkkkkkkkkkkkkkktttttttkkkkkk111111122111G111kkkk
+eeeeeeeeVVVVVVVVVVVVVVeeeeeeeeeeeeeeeeeeeeeeeeteeeeeeeeeGGGGGGGGGGGGGGGGeeee
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+kkaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaakk
+.kaaaak............................kaaaak............................kaaaak.
+.kaaaak............................kaaaak............................kaaaak.
+.kaaaak............................kaaaak............................kaaaak.
+.kaaaak............................kaaaak............................kaaaak.
+.kaaaak............................kaaaak............................kaaaak.

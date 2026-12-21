@@ -99,6 +99,76 @@ public static class Ambiente
         });
     }
 
+    // Círculo alquímico gravado no chão, com brilho somado: círculos,
+    // triângulo e quadrado que giram devagar e pulsam. Símbolo dos
+    // Alquimistas, no piso da Cabana e no centro do Jardim
+    public static void Sigilo(Node pai, Vector2 centro, float raio, Color cor)
+    {
+        // Achatado na vertical: deitado no chão, visto do sul
+        var sigilo = new Node2D
+        {
+            Position = centro,
+            Scale = new Vector2(1f, 0.8f),
+            ZIndex = -2,
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+        };
+        var desenho = new Node2D { UseParentMaterial = true };
+        sigilo.AddChild(desenho);
+
+        void Traco(int lados, float r, float giro)
+        {
+            var pontos = new Vector2[lados];
+            for (int i = 0; i < lados; i++)
+                pontos[i] = Vector2.FromAngle(giro + Mathf.Tau * i / lados) * r;
+            desenho.AddChild(new Line2D { Points = pontos, Closed = true, Width = 1f, DefaultColor = cor, UseParentMaterial = true });
+        }
+        Traco(48, raio, 0f);
+        Traco(44, raio * 0.88f, 0f);
+        Traco(3, raio * 0.88f, -Mathf.Pi / 2f);
+        Traco(3, raio * 0.88f, Mathf.Pi / 2f);
+        Traco(4, raio * 0.44f, Mathf.Pi / 4f);
+        Traco(20, raio * 0.2f, 0f);
+        pai.AddChild(sigilo);
+
+        desenho.CreateTween().SetLoops().TweenProperty(desenho, "rotation", Mathf.Tau, 90.0).AsRelative();
+        var pulso = sigilo.CreateTween().SetLoops();
+        pulso.TweenProperty(sigilo, "modulate:a", 0.45f, 2.2).SetTrans(Tween.TransitionType.Sine);
+        pulso.TweenProperty(sigilo, "modulate:a", 1f, 2.2).SetTrans(Tween.TransitionType.Sine);
+    }
+
+    // Vaga-lumes: pontos de luz que vagam e piscam devagar
+    public static void Vagalumes(Node pai, Rect2 regiao, int quantidade)
+    {
+        var pisca = new Gradient();
+        pisca.SetColor(0, new Color(1f, 1f, 1f, 0f));
+        pisca.AddPoint(0.25f, Colors.White);
+        pisca.AddPoint(0.45f, new Color(1f, 1f, 1f, 0.15f));
+        pisca.AddPoint(0.7f, Colors.White);
+        pisca.SetColor(pisca.GetPointCount() - 1, new Color(1f, 1f, 1f, 0f));
+
+        pai.AddChild(new CpuParticles2D
+        {
+            Position = regiao.GetCenter(),
+            Amount = quantidade,
+            Lifetime = 6.0,
+            Preprocess = 6.0,
+            EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle,
+            EmissionRectExtents = regiao.Size / 2f,
+            Direction = Vector2.Up,
+            Spread = 180f,
+            Gravity = Vector2.Zero,
+            InitialVelocityMin = 3f,
+            InitialVelocityMax = 10f,
+            Texture = Halo,
+            ScaleAmountMin = 0.05f,
+            ScaleAmountMax = 0.08f,
+            Color = new Color(0.8f, 1f, 0.45f),
+            ColorRamp = pisca,
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+            ZIndex = 3,
+        });
+    }
+
     // Brilhos rápidos na superfície da água
     public static void Cintilar(Node pai, Rect2 regiao, int quantidade)
     {

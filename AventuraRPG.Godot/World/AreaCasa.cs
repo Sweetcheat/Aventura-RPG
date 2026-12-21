@@ -30,6 +30,9 @@ public partial class AreaCasa : AreaLocal
     // Interior à meia-luz, mais quente: o fogo e a vela se destacam
     protected override Color Luz => new Color(0.86f, 0.78f, 0.70f);
 
+    // Paredes incluídas: topo da parede norte em y = -80 e fachada até y = 480
+    protected override Rect2 LimitesCamera => new Rect2(-32, -80, 664, 560);
+
     protected override void CriaCenario()
     {
         if (ArteDisponivel(TexturaGrama, TexturaPiso, TexturaParede, TexturaPorta, TexturaJanela))
@@ -213,32 +216,6 @@ public partial class AreaCasa : AreaLocal
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
         });
         Ambiente.Brilho(this, new Vector2(513, 98), 40f, new Color(1f, 0.75f, 0.35f, 0.35f), true);
-    }
-
-    // Móvel posicionado pela base (centro do pé), com colisão no pé
-    private Sprite2D Movel(string textura, Vector2 baseMovel, Vector2 colisao)
-    {
-        var sprite = new Sprite2D
-        {
-            Texture = GD.Load<Texture2D>(textura),
-            Centered = false,
-            Position = baseMovel,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
-        sprite.Offset = new Vector2(-Mathf.Floor(sprite.Texture.GetWidth() / 2f), -sprite.Texture.GetHeight());
-        AddChild(sprite);
-        AdicionaParede(baseMovel - new Vector2(0, colisao.Y / 2), colisao);
-        return sprite;
-    }
-
-    private static SpriteFrames Quadros(string textura, int largura)
-    {
-        var folha = GD.Load<Texture2D>(textura);
-        var quadros = new SpriteFrames();
-        quadros.SetAnimationSpeed("default", 5f);
-        for (int x = 0; x < folha.GetWidth(); x += largura)
-            quadros.AddFrame("default", new AtlasTexture { Atlas = folha, Region = new Rect2(x, 0, largura, folha.GetHeight()) });
-        return quadros;
     }
 
     private void AdicionaParede(Vector2 posicao, Vector2 tamanho)

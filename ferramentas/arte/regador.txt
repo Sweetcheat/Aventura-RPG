@@ -1,0 +1,18 @@
+# Regador de cobre: 16x12.
+k 2b1e24
+I 6b3f22
+J a8653a
+L d99a5c
+---
+...............k
+......kk......kL
+...kkkIIk.....kJ
+..kIIIkLIkk..kJk
+...kLLLLLIJkkJk.
+..kLLLLLLLJIJk..
+..kLLLLLLJJJk...
+.kJLLLLLJJJIIk..
+..kLLLJJJJIIk...
+..kJJJJJIIIIk...
+...kIIIIIIIk....
+....kkkIkkk.....

@@ -40,12 +40,16 @@ public abstract partial class AreaLocal : Node2D
     // inimigo; a i-ésima posição é do i-ésimo monstro do local)
     protected virtual List<Vector2> PosicoesInimigos => new List<Vector2>();
 
-    // Zoom da câmera do jogador. Casa e Praça usam 2 (escala inteira, sem
-    // distorcer a pixel art, mesmo sem os packs); as demais ficam em 1
+    // Zoom da câmera do jogador. Casa, Praça, Cabana e Jardim usam 2 (escala
+    // inteira, sem distorcer a pixel art, mesmo sem os packs); as demais ficam em 1
     protected virtual float ZoomCamera => 1f;
 
     // Cor da luz ambiente da área (CanvasModulate): branco = sem efeito
     protected virtual Color Luz => Colors.White;
+
+    // Região do mundo que a câmera pode mostrar: o cenário desenhado, sem o
+    // vazio além dele (vazia = sem limites)
+    protected virtual Rect2 LimitesCamera => new Rect2();
 
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
@@ -57,7 +61,12 @@ public abstract partial class AreaLocal : Node2D
         if (Luz != Colors.White)
             AddChild(new CanvasModulate { Color = Luz });
 
-        Jogador = new Jogador2D { Position = spawnDestino ?? PosicaoSpawn, ZoomCamera = ZoomCamera };
+        Jogador = new Jogador2D
+        {
+            Position = spawnDestino ?? PosicaoSpawn,
+            ZoomCamera = ZoomCamera,
+            LimitesCamera = LimitesCamera,
+        };
         AddChild(Jogador);
     }
 
@@ -101,6 +110,52 @@ public abstract partial class AreaLocal : Node2D
         };
         AddChild(sprite);
         return sprite;
+    }
+
+    // Objeto com volume (móvel, canteiro, árvore), posicionado pela base
+    // (centro do pé) e ordenado por Y com os personagens; a colisão fica no
+    // pé (Vector2.Zero = sem colisão). Numa folha com vários quadros lado a
+    // lado, largura e quadro escolhem o recorte
+    protected Sprite2D Movel(string textura, Vector2 baseMovel, Vector2 colisao, int largura = 0, int quadro = 0)
+    {
+        var folha = GD.Load<Texture2D>(textura);
+        if (largura == 0)
+            largura = folha.GetWidth();
+        var sprite = new Sprite2D
+        {
+            Texture = folha,
+            RegionEnabled = true,
+            RegionRect = new Rect2(quadro * largura, 0, largura, folha.GetHeight()),
+            Centered = false,
+            Position = baseMovel,
+            Offset = new Vector2(-Mathf.Floor(largura / 2f), -folha.GetHeight()),
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        AddChild(sprite);
+        if (colisao != Vector2.Zero)
+        {
+            var corpo = new StaticBody2D { Position = baseMovel - new Vector2(0, colisao.Y / 2) };
+            corpo.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = colisao } });
+            AddChild(corpo);
+        }
+        return sprite;
+    }
+
+    // Animação com os quadros de uma folha (lado a lado, da largura dada)
+    protected static SpriteFrames Quadros(string textura, int largura, float fps = 5f)
+    {
+        var folha = GD.Load<Texture2D>(textura);
+        var quadros = new SpriteFrames();
+        quadros.SetAnimationSpeed("default", fps);
+        for (int x = 0; x < folha.GetWidth(); x += largura)
+            quadros.AddFrame("default", new AtlasTexture { Atlas = folha, Region = new Rect2(x, 0, largura, folha.GetHeight()) });
+        return quadros;
+    }
+
+    // Variação estável de um tile (a mesma célula sempre escolhe a mesma)
+    protected static int Variacao(int coluna, int linha, int opcoes)
+    {
+        return (int)((uint)(coluna * 73856093 ^ linha * 19349663) % (uint)opcoes);
     }
 
     // A arte vem de packs de terceiros que não são versionados (ver
