@@ -40,6 +40,10 @@ public abstract partial class AreaLocal : Node2D
     // inimigo; a i-ésima posição é do i-ésimo monstro do local)
     protected virtual List<Vector2> PosicoesInimigos => new List<Vector2>();
 
+    // Zoom da câmera do jogador. Casa e Praça usam 2 (escala inteira, sem
+    // distorcer a pixel art, mesmo sem os packs); as demais ficam em 1
+    protected virtual float ZoomCamera => 1f;
+
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
     // informado (entrada contextual vinda de uma saída), o jogador aparece
@@ -48,8 +52,50 @@ public abstract partial class AreaLocal : Node2D
     {
         CriaCenario();
 
-        Jogador = new Jogador2D { Position = spawnDestino ?? PosicaoSpawn };
+        Jogador = new Jogador2D { Position = spawnDestino ?? PosicaoSpawn, ZoomCamera = ZoomCamera };
         AddChild(Jogador);
+    }
+
+    // Camada de tiles 32x32 de uma folha, com os tiles (coordenadas no atlas)
+    // que a área vai usar
+    protected TileMapLayer CriaCamada(string nome, string textura, params Vector2I[] tiles)
+    {
+        var fonte = new TileSetAtlasSource
+        {
+            Texture = GD.Load<Texture2D>(textura),
+            TextureRegionSize = new Vector2I(32, 32),
+        };
+        foreach (var tile in tiles)
+            fonte.CreateTile(tile);
+
+        var tileSet = new TileSet { TileSize = new Vector2I(32, 32) };
+        tileSet.AddSource(fonte, 0);
+
+        var camada = new TileMapLayer
+        {
+            Name = nome,
+            TileSet = tileSet,
+            // pixel art: filtro nearest, local ao node (sem mudança global)
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        AddChild(camada);
+        return camada;
+    }
+
+    // Recorte de uma folha, posicionado pelo canto superior esquerdo
+    protected Sprite2D CriaSprite(string textura, Rect2 regiao, Vector2 posicao)
+    {
+        var sprite = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>(textura),
+            RegionEnabled = true,
+            RegionRect = regiao,
+            Centered = false,
+            Position = posicao,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        AddChild(sprite);
+        return sprite;
     }
 
     // A arte vem de packs de terceiros que não são versionados (ver

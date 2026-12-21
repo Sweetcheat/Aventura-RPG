@@ -25,6 +25,8 @@ public partial class AreaCasa : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoSala.X / 2, TamanhoSala.Y / 2);
 
+    protected override float ZoomCamera => 2f;
+
     protected override void CriaCenario()
     {
         if (ArteDisponivel(TexturaGrama, TexturaPiso, TexturaParede, TexturaPorta, TexturaJanela))
@@ -136,44 +138,6 @@ public partial class AreaCasa : AreaLocal
             CriaSprite(TexturaJanela, new Rect2(47, 288, 66, 44), new Vector2(x, -54)); // parede norte
         foreach (float x in new[] { 87f, 267f })
             CriaSprite(TexturaJanela, new Rect2(47, 288, 66, 44), new Vector2(x, 426)); // fachada sul
-    }
-
-    private TileMapLayer CriaCamada(string nome, string textura, params Vector2I[] tiles)
-    {
-        var fonte = new TileSetAtlasSource
-        {
-            Texture = GD.Load<Texture2D>(textura),
-            TextureRegionSize = new Vector2I(32, 32),
-        };
-        foreach (var tile in tiles)
-            fonte.CreateTile(tile);
-
-        var tileSet = new TileSet { TileSize = new Vector2I(32, 32) };
-        tileSet.AddSource(fonte, 0);
-
-        var camada = new TileMapLayer
-        {
-            Name = nome,
-            TileSet = tileSet,
-            // pixel art: filtro nearest, local ao node (sem mudança global)
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
-        AddChild(camada);
-        return camada;
-    }
-
-    // Recorte de uma folha, posicionado pelo canto superior esquerdo
-    private void CriaSprite(string textura, Rect2 regiao, Vector2 posicao)
-    {
-        AddChild(new Sprite2D
-        {
-            Texture = GD.Load<Texture2D>(textura),
-            RegionEnabled = true,
-            RegionRect = regiao,
-            Centered = false,
-            Position = posicao,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        });
     }
 
     private void AdicionaParede(Vector2 posicao, Vector2 tamanho)

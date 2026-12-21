@@ -570,6 +570,22 @@ public partial class Jogo : Node2D
                 && GetViewport().GetVisibleRect().Encloses(_mensagens.GetGlobalRect()),
             "painel de mensagens visível na tela (4 linhas ou mais)");
 
+        // A decoração da Praça não pode bloquear spawn, entradas, saídas nem
+        // o ponto do Rato: um corpo do tamanho do jogador cabe em cada um
+        var pontosLivres = new[]
+        {
+            new Vector2(400, 300), new Vector2(400, 740), new Vector2(550, 80),
+            new Vector2(700, 400), new Vector2(100, 400), new Vector2(550, 450),
+        }.Concat(_areaAtiva.Saidas.Select(s => s.Position));
+        var consulta = new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = 10f } };
+        bool pontosOk = pontosLivres.All(ponto =>
+        {
+            consulta.Transform = new Transform2D(0f, ponto);
+            return GetWorld2D().DirectSpaceState.IntersectShape(consulta)
+                .All(c => c["collider"].As<GodotObject>() is not StaticBody2D);
+        });
+        Verificar(pontosOk, "Praça: spawn, entradas, saídas e o Rato livres de obstáculos");
+
         // ---- Combate espacial: o Rato da Praça (MonstrosAtuais do Motor) ----
         // Manipulação de teste: posiciona o jogador em relação ao inimigo
         await Frames(3);
@@ -611,7 +627,7 @@ public partial class Jogo : Node2D
 
         // O Rato persegue o jogador no canto da Praça: deve permanecer na sala
         jogadorPraca.Position = new Vector2(760f, 760f);
-        inimigo.Position = new Vector2(400f, 400f);
+        inimigo.Position = new Vector2(660f, 660f); // fora da fonte e ao alcance da percepção
         await Frames(120);
         Verificar(inimigo.Position.X > 0f && inimigo.Position.X < 800f
                 && inimigo.Position.Y > 0f && inimigo.Position.Y < 800f,

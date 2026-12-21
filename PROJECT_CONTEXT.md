@@ -1,6 +1,6 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 19/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 21/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
@@ -51,7 +51,7 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (250 checks) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (251 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
@@ -89,12 +89,21 @@ validar o estilo com o proprietário antes de expandir.
 |---|---|
 | Jogador | Pronto: idle e walk em 4 direções |
 | Casa | Pronta; aguarda aprovação artística |
-| Praça, Jardim e demais locais | Formas simples |
+| Praça | Pronta (Fase 15-B); aguarda aprovação artística |
+| Jardim e demais locais | Formas simples |
 | Inimigos, itens, HUD | Sem arte |
 
 Convenções em uso:
 
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
+- Câmera com zoom 2 na Casa e na Praça (`AreaLocal.ZoomCamera`): escala inteira,
+  personagem de 64 px na tela (também sem os packs). As demais seguem em 1.
+- Na Praça, objetos com volume (casas, árvores, bancas) são posicionados pela
+  base e ordenados por Y com o jogador e os inimigos; o chão usa ZIndex
+  negativo. Decoração fora dos limites não tem colisão; a de dentro tem uma
+  colisão pequena na base, e um AutoTest confere que spawn, entradas, saídas
+  e o ponto do Rato continuam livres.
+- `AreaLocal.CriaCamada` e `CriaSprite` são compartilhados pelas áreas com arte.
 - Câmera vista do sul: parede norte mostra a face interna, laterais só o topo,
   parede sul a fachada. A borda interna da parede coincide com a colisão.
 - A origem dos personagens fica nos pés; sprites em posições inteiras.
@@ -106,7 +115,11 @@ Convenções em uso:
   texto "E — Ir para Praça".
 - Os packs atuais não têm sprites de monstros: escolher a fonte antes do Jardim.
 - Nas áreas ainda sem arte, o entorno é o cinza padrão do Godot.
-- O título e o HUD cobrem parte do cenário no topo da tela.
+- O título e o HUD cobrem parte do cenário no topo da tela. Com o zoom 2, o
+  painel de mensagens também cobre a fachada da Casa quando o jogador chega da
+  Praça (a porta aparece ao descer um pouco).
+- O Rato ainda é um quadrado (sem arte de monstros); as portas das casas da
+  Praça são só decoração.
 - Não há preset de exportação.
 
 ## Princípios

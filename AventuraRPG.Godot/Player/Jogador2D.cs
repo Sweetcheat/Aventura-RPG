@@ -18,6 +18,9 @@ public partial class Jogador2D : CharacterBody2D
 	// A apresentação pode pausar o jogador (ex.: um painel aberto)
 	public bool Ativo { get; set; } = true;
 
+	// Zoom da câmera que acompanha o jogador (definido pela área)
+	public float ZoomCamera { get; set; } = 1f;
+
 	private const string BaseSprite =
 		"res://assets/packs/Godot 4.2.2 Ready Top-Down RPG 32x32 by Mixel v1.7" +
 		"/Top-Down RPG 32x32 by Mixel v1.7/MainCharacter v.1.0";
@@ -55,7 +58,7 @@ public partial class Jogador2D : CharacterBody2D
 		// A câmera acompanha o personagem. MakeCurrent: na troca de área a
 		// câmera da área antiga ainda existe por 1 s e continuaria ativa,
 		// mostrando uma tela vazia
-		var camera = new Camera2D();
+		var camera = new Camera2D { Zoom = new Vector2(ZoomCamera, ZoomCamera) };
 		AddChild(camera);
 		camera.MakeCurrent();
 	}

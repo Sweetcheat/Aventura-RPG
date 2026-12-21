@@ -11,7 +11,7 @@ simples no lugar da arte (o console mostra `[Arte] usando formas simples`).
 | Autor | schwarnhild | Mixel (MixelSlime) |
 | Versão | 1.0 | 1.7 (distribuição "Godot Ready") |
 | Origem | https://schwarnhild.itch.io/summer-village | https://mixelslime.itch.io/free-top-down-rpg-32x32-tile-set |
-| Uso no jogo | Casa: grama, piso, paredes, porta, janelas | Jogador: idle, walk e sombra |
+| Uso no jogo | Casa: grama, piso, paredes, porta, janelas. Praça: grama, pedra cinza, água, balaustrada de mármore, cerca de corda, casas, árvores, arbustos, flores, bancos, placas e feira (`assets/houses.png`, `nature_assets.png`, `market_assets.png`) | Jogador: idle, walk e sombra |
 | Uso comercial | Permitido | Permitido |
 | Modificar | Permitido | Não publicar sob outro nome |
 | Redistribuir | **Proibido** | **Proibido**, com ou sem modificação (exceto dentro do jogo compilado) |
