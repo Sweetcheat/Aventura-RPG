@@ -11,7 +11,7 @@ simples no lugar da arte (o console mostra `[Arte] usando formas simples`).
 | Autor | schwarnhild | Mixel (MixelSlime) |
 | Versão | 1.0 | 1.7 (distribuição "Godot Ready") |
 | Origem | https://schwarnhild.itch.io/summer-village | https://mixelslime.itch.io/free-top-down-rpg-32x32-tile-set |
-| Uso no jogo | Casa: grama, piso, paredes, porta, janelas. Praça: grama, pedra cinza, água, balaustrada de mármore, cerca de corda, casas, árvores, arbustos, flores, bancos, placas e feira (`assets/houses.png`, `nature_assets.png`, `market_assets.png`) | Jogador: idle, walk e sombra |
+| Uso no jogo | Casa: grama, piso, paredes, porta, janelas. Praça: grama, pedra cinza, água, balaustrada de mármore, cerca de corda, casas, árvores, arbustos, flores, bancos, placas e feira (`assets/houses.png`, `nature_assets.png`, `market_assets.png`) | Jogador: idle, walk e sombra. Fonte Adventurer na interface |
 | Uso comercial | Permitido | Permitido |
 | Modificar | Permitido | Não publicar sob outro nome |
 | Redistribuir | **Proibido** | **Proibido**, com ou sem modificação (exceto dentro do jogo compilado) |
@@ -25,7 +25,15 @@ assets em projetos comerciais, o que pressupõe distribuí-los no jogo; na dúvi
 confirmar com o autor antes de publicar um executável.
 
 O pack do Mixel inclui a fonte Adventurer, de Brian J Smith (CC BY 3.0, crédito
-obrigatório). O jogo ainda não a usa.
+obrigatório). O jogo a usa na interface quando o pack está instalado; sem ele,
+usa a fonte padrão do Godot.
+
+## Arte original do projeto
+
+Rato, móveis da Casa (cama, baú, mesa, vela, lareira e fogo) e os efeitos de
+luz e partículas foram feitos para o Aventura RPG e são versionados. Fonte em
+`ferramentas/arte/*.txt`, PNGs gerados em `AventuraRPG.Godot/assets/arte/` por
+`ferramentas/gerar-arte.ps1`.
 
 ## Instalação
 
@@ -48,3 +56,4 @@ Depois, abrir o projeto no Godot (ou rodar `verificar.ps1`) para importar.
 
 - *Summer Village*, por schwarnhild
 - *Free Top-Down RPG 32x32*, por Mixel
+- Fonte *Adventurer*, por Brian J Smith (CC BY 3.0)

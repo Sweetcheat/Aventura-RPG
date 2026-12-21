@@ -13,7 +13,7 @@ public static class Estilo
     public static readonly Color TextoSuave = new Color("b9a88a");
     public static readonly Color Vida = new Color("c8413a");
     public static readonly Color VidaFundo = new Color("3d1714");
-    public static readonly Color Dano = new Color("ff6b57");
+    public static readonly Color Dano = new Color("ff4f3a");
     public static readonly Color Cura = new Color("7fd36a");
 
     private const string CaminhoFonte =
@@ -78,9 +78,9 @@ public static class Estilo
     }
 
     // Texto no mundo (nome de inimigo, número de dano), centrado em x = 0:
-    // fonte de 16 px com escala 1/zoom, que a câmera devolve a 16 px na tela
+    // fonte com escala 1/zoom, que a câmera devolve ao mesmo tamanho na tela
     // (nítido, sem ampliar a fonte)
-    public static Label RotuloMundo(string texto, Color cor, float zoom)
+    public static Label RotuloMundo(string texto, Color cor, float zoom, int tamanho = 16)
     {
         const float largura = 160f;
         var rotulo = new Label
@@ -93,10 +93,10 @@ public static class Estilo
         };
         if (Fonte != null)
             rotulo.AddThemeFontOverride("font", Fonte);
-        rotulo.AddThemeFontSizeOverride("font_size", 16);
+        rotulo.AddThemeFontSizeOverride("font_size", tamanho);
         rotulo.AddThemeColorOverride("font_color", cor);
         rotulo.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
-        rotulo.AddThemeConstantOverride("outline_size", 2);
+        rotulo.AddThemeConstantOverride("outline_size", tamanho > 16 ? 6 : 2);
         return rotulo;
     }
 }

@@ -232,7 +232,7 @@ void fragment() {
                 Efeitos.Texto(_areaAtiva, jogador2d.Position, $"-{dano}", Estilo.Dano, jogador2d.ZoomCamera);
             }
             else
-                Efeitos.Texto(_areaAtiva, jogador2d.Position, "errou", Estilo.TextoSuave, jogador2d.ZoomCamera);
+                Efeitos.Texto(_areaAtiva, jogador2d.Position, "errou", Estilo.Pergaminho, jogador2d.ZoomCamera);
         }
 
         if (_partida.Jogador.LocalAtual.ID != localAntes)
@@ -375,11 +375,12 @@ void fragment() {
         float zoom = jogador2d.ZoomCamera;
         if (dano > 0)
         {
-            alvo.MostraGolpe();
+            if (alvo.Monstro.VidaAtual > 0) // derrotado, ele some na poeira
+                alvo.MostraGolpe();
             Efeitos.Texto(_areaAtiva, alvo.Position, $"-{dano}", Estilo.Dano, zoom);
         }
         else
-            Efeitos.Texto(_areaAtiva, alvo.Position, "errou", Estilo.TextoSuave, zoom);
+            Efeitos.Texto(_areaAtiva, alvo.Position, "errou", Estilo.Pergaminho, zoom);
         if (alvo.Monstro.VidaAtual <= 0)
             Efeitos.Poeira(_areaAtiva, alvo.Position);
 
@@ -650,6 +651,7 @@ void fragment() {
         jogador2d.Position = saidaCasa.Position;
         await Frames(10);
         Verificar(saidaCasa.NaProximidade, "proximidade da saída ativa a interação");
+        Verificar(_dica.Visible, "a dica \"E  Ir para ...\" aparece perto da saída");
 
         saidaCasa.Interagir();
         Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_PRACA, "E chama Partida.MoverPara(Praça) e o Motor muda o Local");

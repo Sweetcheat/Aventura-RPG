@@ -15,7 +15,9 @@ $destino = Join-Path $raiz 'AventuraRPG.Godot/assets/arte'
 New-Item -ItemType Directory -Force $destino | Out-Null
 
 foreach ($arquivo in Get-ChildItem (Join-Path $PSScriptRoot 'arte/*.txt')) {
-    $paleta = @{ '.' = [System.Drawing.Color]::Transparent }
+    # Dicionário (e não @{}): as letras da paleta diferenciam maiúsculas de minúsculas
+    $paleta = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
+    $paleta['.'] = [System.Drawing.Color]::Transparent
     $quadros = @()
     $atual = $null
     foreach ($linha in Get-Content $arquivo -Encoding UTF8) {

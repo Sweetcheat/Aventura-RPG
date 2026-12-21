@@ -188,7 +188,7 @@ public partial class AreaCasa : AreaLocal
         AddChild(tapete);
 
         // Lareira na parede norte, com o fogo na boca e o brilho na sala
-        var lareira = Movel(arte + "lareira.png", new Vector2(300, 14), new Vector2(48, 14));
+        var lareira = Movel(arte + "lareira.png", new Vector2(300, 14), new Vector2(48, 24)); // colisão funda: o jogador não tapa o fogo
         var fogo = new AnimatedSprite2D
         {
             SpriteFrames = Quadros(arte + "fogo.png", 16),

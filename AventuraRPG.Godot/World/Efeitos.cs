@@ -36,14 +36,14 @@ public static class Efeitos
     // Número (dano, cura) ou palavra ("errou") que sobe e some
     public static void Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
     {
-        var rotulo = Estilo.RotuloMundo(texto, cor, zoom);
-        rotulo.Position += posicao + new Vector2(0, -44);
+        var rotulo = Estilo.RotuloMundo(texto, cor, zoom, 26);
+        rotulo.Position += posicao + new Vector2(0, -50);
         rotulo.ZIndex = Camada;
         area.AddChild(rotulo);
 
         var tween = rotulo.CreateTween();
-        tween.TweenProperty(rotulo, "position:y", rotulo.Position.Y - 14f, 0.7).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-        tween.Parallel().TweenProperty(rotulo, "modulate:a", 0f, 0.35).SetDelay(0.35);
+        tween.TweenProperty(rotulo, "position:y", rotulo.Position.Y - 12f, 0.45).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        tween.Parallel().TweenProperty(rotulo, "modulate:a", 0f, 0.2).SetDelay(0.3);
         tween.TweenCallback(Callable.From(rotulo.QueueFree));
     }
 

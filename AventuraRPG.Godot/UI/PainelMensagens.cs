@@ -37,8 +37,8 @@ public partial class PainelMensagens : PanelContainer
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             // Sem altura mínima o layout do Jogo reduzia o painel a uma faixa
             // vazia (o RichTextLabel não pede espaço para o próprio
-            // texto); 115 px = 5 linhas
-            CustomMinimumSize = new Vector2(0, 115),
+            // texto); 96 px = 4 linhas com a fonte do tema
+            CustomMinimumSize = new Vector2(0, 96),
             ScrollFollowing = true, // sempre mostra a mensagem mais recente
         };
         margem.AddChild(_texto);

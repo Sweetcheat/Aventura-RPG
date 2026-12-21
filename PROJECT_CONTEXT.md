@@ -51,7 +51,7 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (251 checks) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (253 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
@@ -88,20 +88,40 @@ validar o estilo com o proprietário antes de expandir.
 | Item | Estado |
 |---|---|
 | Jogador | Pronto: idle e walk em 4 direções |
-| Casa | Pronta; aguarda aprovação artística |
-| Praça | Pronta (Fase 15-B); aguarda aprovação artística |
+| Casa | Pronta, com mobília original, fogo e luz; aguarda aprovação |
+| Praça | Pronta, com pólen e água cintilando; aguarda aprovação |
+| Rato | Pixel art original (andar em 2 quadros) |
+| HUD e interface | Estilo próprio (madeira, latão, pergaminho) |
 | Jardim e demais locais | Formas simples |
-| Inimigos, itens, HUD | Sem arte |
+| Outros inimigos, itens | Sem arte (inimigos sem arte usam o quadrado) |
+
+## Direção de arte
+
+Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
+contornos escuros arroxeados (2b1e24) e uma interface de madeira escura com
+moldura de latão e texto cor de pergaminho (`UI/Estilo.cs`). O combate é
+legível por feedback imediato: arco do golpe, número de dano, clarão e tremor.
+
+- Arte original: `ferramentas/arte/*.txt` (pixel art escrita como texto) é
+  convertida em PNG por `ferramentas/gerar-arte.ps1`, que grava em
+  `assets/arte/` (versionado, presente mesmo sem os packs). Depois de gerar,
+  importar (`verificar.ps1` ou o editor).
+- Atmosfera por código (`World/Ambiente.cs`): halo de luz somado, feixes,
+  partículas; luz ambiente por área (`AreaLocal.Luz`); vinheta na tela.
+- Texto no mundo usa `Estilo.RotuloMundo` (fonte de 16 px com escala 1/zoom:
+  nítido). Dicas e HUD ficam na interface, em pixels da tela.
+- Efeitos de combate (`World/Efeitos.cs`) só mostram a diferença de HP que o
+  Motor produziu.
 
 Convenções em uso:
 
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
 - Câmera com zoom 2 na Casa e na Praça (`AreaLocal.ZoomCamera`): escala inteira,
   personagem de 64 px na tela (também sem os packs). As demais seguem em 1.
-- Na Praça, objetos com volume (casas, árvores, bancas) são posicionados pela
+- Na Casa e na Praça, objetos com volume (casas, árvores, bancas) são posicionados pela
   base e ordenados por Y com o jogador e os inimigos; o chão usa ZIndex
   negativo. Decoração fora dos limites não tem colisão; a de dentro tem uma
-  colisão pequena na base, e um AutoTest confere que spawn, entradas, saídas
+  colisão pequena na base, e AutoTests conferem que spawn, entradas, saídas
   e o ponto do Rato continuam livres.
 - `AreaLocal.CriaCamada` e `CriaSprite` são compartilhados pelas áreas com arte.
 - Câmera vista do sul: parede norte mostra a face interna, laterais só o topo,
@@ -111,15 +131,13 @@ Convenções em uso:
 
 ## Pendências conhecidas
 
-- A porta da Casa é vista pela fachada; de dentro, a saída é indicada só pelo
-  texto "E — Ir para Praça".
-- Os packs atuais não têm sprites de monstros: escolher a fonte antes do Jardim.
+- A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
+  dica "E  Ir para Praça".
+- Só o Rato tem arte: os demais monstros precisam de sprites (o pipeline de
+  arte original serve) antes do Jardim.
 - Nas áreas ainda sem arte, o entorno é o cinza padrão do Godot.
-- O título e o HUD cobrem parte do cenário no topo da tela. Com o zoom 2, o
-  painel de mensagens também cobre a fachada da Casa quando o jogador chega da
-  Praça (a porta aparece ao descer um pouco).
-- O Rato ainda é um quadrado (sem arte de monstros); as portas das casas da
-  Praça são só decoração.
+- As portas das casas da Praça são só decoração.
+- Sem o pack do Mixel, a interface usa a fonte padrão (menos personalidade).
 - Não há preset de exportação.
 
 ## Princípios
