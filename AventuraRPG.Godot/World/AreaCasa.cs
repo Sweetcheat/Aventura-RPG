@@ -27,12 +27,20 @@ public partial class AreaCasa : AreaLocal
 
     protected override float ZoomCamera => 2f;
 
+    // Interior à meia-luz, mais quente: o fogo e a vela se destacam
+    protected override Color Luz => new Color(0.86f, 0.78f, 0.70f);
+
     protected override void CriaCenario()
     {
         if (ArteDisponivel(TexturaGrama, TexturaPiso, TexturaParede, TexturaPorta, TexturaJanela))
             CriaVisual();
         else
             CriaVisualSimples();
+
+        // Jogador e móveis são desenhados na ordem da posição Y (o piso fica
+        // abaixo pelo ZIndex)
+        YSortEnabled = true;
+        CriaMobilia();
 
         // Paredes (limites da área)
         AdicionaParede(new Vector2(TamanhoSala.X / 2, -20), new Vector2(TamanhoSala.X + 40, 40));               // topo
@@ -59,6 +67,7 @@ public partial class AreaCasa : AreaLocal
                 new Vector2(0f, TamanhoSala.Y),
             },
         };
+        chao.ZIndex = -3;
         AddChild(chao);
 
         var porta = new ColorRect
@@ -82,11 +91,13 @@ public partial class AreaCasa : AreaLocal
         var centro = new Vector2I(1, 1);
 
         var grama = CriaCamada("Grama", TexturaGrama, centro);
+        grama.ZIndex = -3;
         for (int coluna = -21; coluna < 40; coluna++)
             for (int linha = -14; linha < 28; linha++)
                 grama.SetCell(new Vector2I(coluna, linha), 0, centro);
 
         var piso = CriaCamada("Piso", TexturaPiso, centro);
+        piso.ZIndex = -3;
         for (int coluna = 0; coluna < colunas; coluna++)
             for (int linha = 0; linha < linhas; linha++)
                 piso.SetCell(new Vector2I(coluna, linha), 0, centro);
@@ -119,6 +130,7 @@ public partial class AreaCasa : AreaLocal
         }
 
         var paredes = CriaCamada("Paredes", TexturaParede, tilesParede);
+        paredes.ZIndex = -1; // abaixo de portas, janelas, móveis e personagens
         for (int coluna = 0; coluna < colunas; coluna++)
         {
             Frente(paredes, coluna, -3);         // norte: face interna, y -80..0
@@ -129,6 +141,7 @@ public partial class AreaCasa : AreaLocal
         // A largura da sala não é múltipla de 32: a parede leste tem camada
         // própria, deslocada para começar exatamente em x = 600
         var paredeLeste = CriaCamada("ParedeLeste", TexturaParede, tilesParede);
+        paredeLeste.ZIndex = -1;
         paredeLeste.Position = new Vector2(TamanhoSala.X, 0);
         Lateral(paredeLeste, 0);
 
@@ -138,6 +151,94 @@ public partial class AreaCasa : AreaLocal
             CriaSprite(TexturaJanela, new Rect2(47, 288, 66, 44), new Vector2(x, -54)); // parede norte
         foreach (float x in new[] { 87f, 267f })
             CriaSprite(TexturaJanela, new Rect2(47, 288, 66, 44), new Vector2(x, 426)); // fachada sul
+
+        // Sol da tarde entrando pelas janelas do norte, com poeira no ar
+        foreach (float x in new[] { 117f, 417f })
+        {
+            Ambiente.Feixe(this, new[]
+            {
+                new Vector2(x + 14, -12), new Vector2(x + 52, -12),
+                new Vector2(x + 96, 170), new Vector2(x + 40, 170),
+            }, new Color(1f, 0.86f, 0.6f, 0.09f));
+            Ambiente.Particulas(this, new Rect2(x + 20, 10, 60, 140), new Color(1f, 0.93f, 0.75f, 0.8f), 8, new Vector2(3, 2));
+        }
+    }
+
+    // Móveis de arte original (assets/arte, versionada: aparecem também sem
+    // os packs). Cada um é posicionado pela base, com colisão no pé; o
+    // centro, a porta e o caminho até ela ficam livres
+    private void CriaMobilia()
+    {
+        const string arte = "res://assets/arte/";
+
+        // Tapete no centro da sala (sem volume)
+        var tapete = new Node2D { Position = new Vector2(236, 160), ZIndex = -2 };
+        void Faixa(int margem, Color cor) => tapete.AddChild(new ColorRect
+        {
+            Position = new Vector2(margem, margem),
+            Size = new Vector2(128 - 2 * margem, 80 - 2 * margem),
+            Color = cor,
+        });
+        Faixa(0, new Color("6b2a24"));
+        Faixa(2, new Color("c9a14e"));
+        Faixa(4, new Color("7e2f2a"));
+        Faixa(10, new Color("9a3d33"));
+        Faixa(12, new Color("c9a14e"));
+        Faixa(13, new Color("7e2f2a"));
+        AddChild(tapete);
+
+        // Lareira na parede norte, com o fogo na boca e o brilho na sala
+        var lareira = Movel(arte + "lareira.png", new Vector2(300, 14), new Vector2(48, 14));
+        var fogo = new AnimatedSprite2D
+        {
+            SpriteFrames = Quadros(arte + "fogo.png", 16),
+            Centered = false,
+            Position = new Vector2(-8, -19), // na boca da lareira (relativo à base)
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        lareira.AddChild(fogo);
+        fogo.Play();
+        Ambiente.Brilho(this, new Vector2(300, 6), 110f, new Color(1f, 0.55f, 0.2f, 0.45f), true);
+
+        Movel(arte + "cama.png", new Vector2(20, 50), new Vector2(28, 40));
+        Movel(arte + "bau.png", new Vector2(20, 72), new Vector2(22, 10));
+
+        // Mesa com uma vela acesa
+        var mesa = Movel(arte + "mesa.png", new Vector2(520, 120), new Vector2(40, 14));
+        mesa.AddChild(new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>(arte + "vela.png"),
+            Centered = false,
+            Position = new Vector2(-10, -23), // sobre o tampo (relativo à base)
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        });
+        Ambiente.Brilho(this, new Vector2(513, 98), 40f, new Color(1f, 0.75f, 0.35f, 0.35f), true);
+    }
+
+    // Móvel posicionado pela base (centro do pé), com colisão no pé
+    private Sprite2D Movel(string textura, Vector2 baseMovel, Vector2 colisao)
+    {
+        var sprite = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>(textura),
+            Centered = false,
+            Position = baseMovel,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        sprite.Offset = new Vector2(-Mathf.Floor(sprite.Texture.GetWidth() / 2f), -sprite.Texture.GetHeight());
+        AddChild(sprite);
+        AdicionaParede(baseMovel - new Vector2(0, colisao.Y / 2), colisao);
+        return sprite;
+    }
+
+    private static SpriteFrames Quadros(string textura, int largura)
+    {
+        var folha = GD.Load<Texture2D>(textura);
+        var quadros = new SpriteFrames();
+        quadros.SetAnimationSpeed("default", 5f);
+        for (int x = 0; x < folha.GetWidth(); x += largura)
+            quadros.AddFrame("default", new AtlasTexture { Atlas = folha, Region = new Rect2(x, 0, largura, folha.GetHeight()) });
+        return quadros;
     }
 
     private void AdicionaParede(Vector2 posicao, Vector2 tamanho)

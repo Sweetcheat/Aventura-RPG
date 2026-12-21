@@ -60,7 +60,19 @@ public partial class Jogo : Node2D
     // centro da tela fica livre para o mundo
     private void CriaInterface()
     {
-        var camada = new CanvasLayer();
+        // Vinheta: escurece de leve as bordas da tela e concentra o olhar no
+        // personagem (entre o mundo e a interface)
+        var vinheta = new CanvasLayer { Layer = 1 };
+        vinheta.AddChild(new ColorRect
+        {
+            AnchorRight = 1f,
+            AnchorBottom = 1f,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Material = new ShaderMaterial { Shader = new Shader { Code = ShaderVinheta } },
+        });
+        AddChild(vinheta);
+
+        var camada = new CanvasLayer { Layer = 2 };
         AddChild(camada);
 
         var raiz = new Control
@@ -117,6 +129,13 @@ public partial class Jogo : Node2D
         _painelQuests = new PainelQuests { Visible = false };
         raiz.AddChild(_painelQuests);
     }
+
+    private const string ShaderVinheta = @"
+shader_type canvas_item;
+void fragment() {
+    vec2 d = (UV - 0.5) * vec2(1.0, 0.72);
+    COLOR = vec4(0.07, 0.04, 0.03, smoothstep(0.30, 0.75, length(d)) * 0.55);
+}";
 
     // A dica "E  Ir para ..." acompanha o personagem enquanto há uma saída
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
@@ -501,6 +520,19 @@ public partial class Jogo : Node2D
                 falhas++;
         }
 
+        // Um corpo do tamanho do jogador cabe em cada ponto (e nas saídas da
+        // área ativa) sem tocar em paredes nem objetos com colisão
+        bool PontosLivres(Vector2[] pontos)
+        {
+            var consulta = new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = 10f } };
+            return pontos.Concat(_areaAtiva.Saidas.Select(s => s.Position)).All(ponto =>
+            {
+                consulta.Transform = new Transform2D(0f, ponto);
+                return GetWorld2D().DirectSpaceState.IntersectShape(consulta)
+                    .All(c => c["collider"].As<GodotObject>() is not StaticBody2D);
+            });
+        }
+
         async Task Frames(int n)
         {
             // PhysicsFrame (e não ProcessFrame): em headless o loop de processo
@@ -586,6 +618,10 @@ public partial class Jogo : Node2D
 
         Verificar(_areaAtiva != null && _areaAtiva.Local.ID == Mundo.LOCAL_ID_CASA, "área visual inicial = Casa");
 
+        // Os móveis da Casa não podem bloquear spawn, entrada nem saída
+        Verificar(PontosLivres(new[] { new Vector2(300, 200), new Vector2(455, 300) }),
+            "Casa: spawn, entrada e saída livres de obstáculos");
+
         var jogador2d = _areaAtiva.Jogador;
         Vector2 posicaoInicial = jogador2d.Position;
         Verificar(jogador2d != null && posicaoInicial.IsFinite(), "jogador 2D existe com posição inicial válida");
@@ -630,19 +666,11 @@ public partial class Jogo : Node2D
 
         // A decoração da Praça não pode bloquear spawn, entradas, saídas nem
         // o ponto do Rato: um corpo do tamanho do jogador cabe em cada um
-        var pontosLivres = new[]
+        Verificar(PontosLivres(new[]
         {
             new Vector2(400, 300), new Vector2(400, 740), new Vector2(550, 80),
             new Vector2(700, 400), new Vector2(100, 400), new Vector2(550, 450),
-        }.Concat(_areaAtiva.Saidas.Select(s => s.Position));
-        var consulta = new PhysicsShapeQueryParameters2D { Shape = new CircleShape2D { Radius = 10f } };
-        bool pontosOk = pontosLivres.All(ponto =>
-        {
-            consulta.Transform = new Transform2D(0f, ponto);
-            return GetWorld2D().DirectSpaceState.IntersectShape(consulta)
-                .All(c => c["collider"].As<GodotObject>() is not StaticBody2D);
-        });
-        Verificar(pontosOk, "Praça: spawn, entradas, saídas e o Rato livres de obstáculos");
+        }), "Praça: spawn, entradas, saídas e o Rato livres de obstáculos");
 
         // ---- Combate espacial: o Rato da Praça (MonstrosAtuais do Motor) ----
         // Manipulação de teste: posiciona o jogador em relação ao inimigo

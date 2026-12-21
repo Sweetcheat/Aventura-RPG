@@ -5,6 +5,7 @@ using Godot;
 public partial class PainelMensagens : PanelContainer
 {
     private RichTextLabel _texto;
+    private Tween _esmaecer;
 
     // Texto completo (usado apenas pela validação automática em modo headless).
     // GetParsedText() lê o conteúdo real do tag stack: a propriedade Text é um
@@ -47,5 +48,15 @@ public partial class PainelMensagens : PanelContainer
     {
         _texto.AppendText(mensagem);
         Visible = true;
+
+        // Em destaque ao chegar; sem novidades por alguns segundos, esmaece
+        // para não disputar a atenção com o mundo (continua legível)
+        _esmaecer?.Kill();
+        Modulate = Colors.White;
+        if (IsInsideTree())
+        {
+            _esmaecer = CreateTween();
+            _esmaecer.TweenProperty(this, "modulate:a", 0.45f, 1.0).SetDelay(6.0);
+        }
     }
 }

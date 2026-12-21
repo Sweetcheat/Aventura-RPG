@@ -1,0 +1,58 @@
+# Lareira de pedra: 48x48, encostada na parede norte (gerada por padrão de tijolos).
+k 2b1e24
+s 4a4650
+S 77737e
+T 9c98a3
+d 2a1f1d
+D 1a1312
+L b07a45
+W 8f5b33
+---
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk
+kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk
+kWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+..kTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTk..
+..kSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSk..
+..kSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSk..
+..kSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSk..
+..kssssssssssssssssssssssssssssssssssssssssssk..
+..kTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsk..
+..kSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsk..
+..kSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsk..
+..kSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsk..
+..kssssssssssssssssssssssssssssssssssssssssssk..
+..kTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTTTTsTTTTk..
+..kSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSk..
+..kSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSSSSsTSSSk..
+..kSSSSSsTSSSSSkkkkkkkkkkkkkkkkkkTSSSSSSsTSSSk..
+..kssssssssssskDDDDDDDDDDDDDDDDDDksssssssssssk..
+..kTsTTTTTTTskDDDDDDDDDDDDDDDDDDDDkTsTTTTTTTsk..
+..kSsTSSSSSSkDDDDDDDDDDDDDDDDDDDDDDksTSSSSSSsk..
+..kSsTSSSSSSkDDDDDDDDDDDDDDDDDDDDDDksTSSSSSSsk..
+..kSsTSSSSSSkDDDDDDDDDDDDDDDDDDDDDDksTSSSSSSsk..
+..kssssssssskDDDDDDDDDDDDDDDDDDDDDDksssssssssk..
+..kTTTTTsTTTkDDDDDDDDDDDDDDDDDDDDDDkTTTTsTTTTk..
+..kSSSSSsTSSkDDDDDDDDDDDDDDDDDDDDDDkSSSSsTSSSk..
+..kSSSSSsTSSkDDDDDDDDDDDDDDDDDDDDDDkSSSSsTSSSk..
+..kSSSSSsTSSkDDDDDDDDDDDDDDDDDDDDDDkSSSSsTSSSk..
+..kssssssssskDDDDDDDDDDDDDDDDDDDDDDksssssssssk..
+..kTsTTTTTTTkddddddddddddddddddddddksTTTTTTTsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kssssssssskddddddddddddddddddddddksssssssssk..
+..kTTTTTsTTTkddddddddddddddddddddddkTTTTsTTTTk..
+..kSSSSSsTSSkddddddddddddddddddddddkSSSSsTSSSk..
+..kSSSSSsTSSkddddddddddddddddddddddkSSSSsTSSSk..
+..kSSSSSsTSSkddddddddddddddddddddddkSSSSsTSSSk..
+..kssssssssskddddddddddddddddddddddksssssssssk..
+..kTsTTTTTTTkddddddddddddddddddddddksTTTTTTTsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kSsTSSSSSSkddddddddddddddddddddddksTSSSSSSsk..
+..kssssssssskddddddddddddddddddddddksssssssssk..
+..kTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTsTTTTk..
+..kSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsTSSSk..
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..

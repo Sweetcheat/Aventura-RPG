@@ -1,0 +1,27 @@
+# Baú: 22x16.
+k 2b1e24
+w 6b4226
+W 8f5b33
+L b07a45
+r 8e2b2b
+R b8433a
+c ecdfc2
+C c4b48e
+g d9a441
+---
+...kkkkkkkkkkkkkkkk...
+..kLLLLLLLLLLLLLLLLk..
+.kWWWWWWWWWWWWWWWWWWk.
+.kWWWWWWWWWWWWWWWWWWk.
+.kwwwwwwwwwwwwwwwwwwk.
+.kggggggggggggggggggk.
+.kWWWWWWWWggWWWWWWWWk.
+.kWWWWWWWgkkgWWWWWWWk.
+.kWWWWWWWWggWWWWWWWWk.
+.kWWWWWWWWWWWWWWWWWWk.
+.kWLWWWWWWWWWWWWWWLWk.
+.kWWWWWWWWWWWWWWWWWWk.
+.kwwwwwwwwwwwwwwwwwwk.
+.kggggggggggggggggggk.
+.kwwwwwwwwwwwwwwwwwwk.
+.kkkkkkkkkkkkkkkkkkkk.

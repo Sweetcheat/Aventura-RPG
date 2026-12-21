@@ -44,6 +44,9 @@ public abstract partial class AreaLocal : Node2D
     // distorcer a pixel art, mesmo sem os packs); as demais ficam em 1
     protected virtual float ZoomCamera => 1f;
 
+    // Cor da luz ambiente da área (CanvasModulate): branco = sem efeito
+    protected virtual Color Luz => Colors.White;
+
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
     // informado (entrada contextual vinda de uma saída), o jogador aparece
@@ -51,6 +54,8 @@ public abstract partial class AreaLocal : Node2D
     public void Cria(Vector2? spawnDestino = null)
     {
         CriaCenario();
+        if (Luz != Colors.White)
+            AddChild(new CanvasModulate { Color = Luz });
 
         Jogador = new Jogador2D { Position = spawnDestino ?? PosicaoSpawn, ZoomCamera = ZoomCamera };
         AddChild(Jogador);

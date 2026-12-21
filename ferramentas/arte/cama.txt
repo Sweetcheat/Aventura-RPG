@@ -1,0 +1,55 @@
+# Cama: 28x44, vista de cima com a cabeceira encostada na parede norte.
+k 2b1e24
+w 6b4226
+W 8f5b33
+L b07a45
+r 8e2b2b
+R b8433a
+c ecdfc2
+C c4b48e
+g d9a441
+---
+.kkkkkkkkkkkkkkkkkkkkkkkkkk.
+.kLLLLLLLLLLLLLLLLLLLLLLLLk.
+.kWWWWWWWWWWWWWWWWWWWWWWWWk.
+.kWwWWWWWwWWWWWWwWWWWWWwWWk.
+.kWWWWWWWWWWWWWWWWWWWWWWWWk.
+.kkkkkkkkkkkkkkkkkkkkkkkkkk.
+.kwccccccccccccccccccccccwk.
+.kwcccccccccccccccccccccCwk.
+.kwCCCCCCCCCCCCCCCCCCCCCCwk.
+.kwRRRRRRRRRRRRRRRRRRRRRRwk.
+.kwccccccccccccccccccccccwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrgrrrrrgrrrrrgrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrgrrrrrgrrrrrgrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwRrrrrrrrrrrrrrrrrrrrrrwk.
+.kwkkkkkkkkkkkkkkkkkkkkkkwk.
+.kWWWWWWWWWWWWWWWWWWWWWWWWk.
+.kLLLLLLLLLLLLLLLLLLLLLLLLk.
+.kWWWWWWWWWWWWWWWWWWWWWWWWk.
+.kkkkkkkkkkkkkkkkkkkkkkkkkk.
+.kk......................kk.
+............................

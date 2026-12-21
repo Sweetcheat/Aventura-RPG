@@ -115,6 +115,9 @@ public partial class AreaPraca : AreaLocal
 
     protected override float ZoomCamera => 2f;
 
+    // Luz de fim de tarde, levemente dourada
+    protected override Color Luz => new Color(1f, 0.96f, 0.9f);
+
     // O Rato da Praça fica ao lado da fonte, ao alcance do jogador
     protected override List<Vector2> PosicoesInimigos => new List<Vector2>
     {
@@ -232,6 +235,10 @@ public partial class AreaPraca : AreaLocal
             var regiao = new Rect2(424 + 14 * quadro.X, new[] { 8, 20, 32, 46 }[quadro.Y], 14, 12);
             CriaSprite(TexturaNatureza, regiao, posicao).ZIndex = -2;
         }
+
+        // Pólen no ar e brilho na água da fonte
+        Ambiente.Particulas(this, new Rect2(-200, -100, 1200, 1000), new Color(1f, 0.97f, 0.75f, 0.75f), 60, new Vector2(6, 3));
+        Ambiente.Cintilar(this, new Rect2(344, 330, 112, 56), 5);
 
         // Objetos com volume, posicionados pela base (pixels inteiros)
         foreach (var objeto in Cenario)
