@@ -114,3 +114,16 @@ When the user explicitly authorizes a push:
 
 \- Prefer focused, reversible changes.
 
+
+
+\## Subagents
+
+\- The main agent implements and decides. Use only `rpg-explorer` (investigate), `rpg-tester` (validate) and `rpg-reviewer` (review), defined in `.claude/agents/`.
+
+\- At most three at once, no nested delegation, no other subagent types.
+
+\- Delegate only when it saves context or adds independence: broad searches, validation with screenshots, review before a relevant commit. Do small lookups and trivial edits directly.
+
+\- Run independent tasks in parallel; never give two subagents the same question.
+
+\- Each prompt states the goal, the scope (files or diff), what is already known and the expected report.
