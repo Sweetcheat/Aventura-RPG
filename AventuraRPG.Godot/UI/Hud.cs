@@ -4,11 +4,12 @@ using Motor;
 
 /* HUD: mostra o estado real do jogador (vem da Partida/Jogador do Motor);
    o Godot não guarda cópia independente de estado.
-   Posição e aparência são provisórias: o HUD pode ser reposicionado no
-   futuro (topo/lateral/inferior) sem tocar nas regras. */
+   Cartão compacto no canto superior esquerdo (Estilo): Local, barra de
+   vida, nível e XP, ouro e poções, arma. */
 public partial class Hud : PanelContainer
 {
 	private Label _labelLocal;
+	private ProgressBar _barraVida;
 	private Label _labelVida;
 	private Label _labelExperiencia;
 	private Label _labelLevel;
@@ -18,26 +19,60 @@ public partial class Hud : PanelContainer
 
 	public override void _Ready()
 	{
-		AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.10f, 0.11f, 0.14f) });
+		CustomMinimumSize = new Vector2(270, 0);
+		AddThemeStyleboxOverride("panel", Estilo.Painel(0.86f, 10));
 
-		var linha = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		linha.AddThemeConstantOverride("separation", 24);
-		AddChild(linha);
+		var coluna = new VBoxContainer();
+		coluna.AddThemeConstantOverride("separation", 4);
+		AddChild(coluna);
 
-		_labelLocal       = CriaRotulo(linha);
-		_labelVida        = CriaRotulo(linha);
-		_labelExperiencia = CriaRotulo(linha);
-		_labelLevel       = CriaRotulo(linha);
-		_labelOuro        = CriaRotulo(linha);
-		_labelArma        = CriaRotulo(linha);
-		_labelPocoes      = CriaRotulo(linha);
+		_labelLocal = CriaRotulo(coluna, 20, Estilo.Latao);
+
+		var linhaVida = CriaLinha(coluna);
+		_barraVida = new ProgressBar
+		{
+			ShowPercentage = false,
+			CustomMinimumSize = new Vector2(130, 12),
+			SizeFlagsVertical = SizeFlags.ShrinkCenter,
+		};
+		_barraVida.AddThemeStyleboxOverride("background", Barra(Estilo.VidaFundo));
+		_barraVida.AddThemeStyleboxOverride("fill", Barra(Estilo.Vida));
+		linhaVida.AddChild(_barraVida);
+		_labelVida = CriaRotulo(linhaVida, 16, Estilo.Pergaminho);
+
+		var linhaNivel = CriaLinha(coluna);
+		_labelLevel = CriaRotulo(linhaNivel, 16, Estilo.Pergaminho);
+		_labelExperiencia = CriaRotulo(linhaNivel, 16, Estilo.TextoSuave);
+
+		var linhaBolsa = CriaLinha(coluna);
+		_labelOuro = CriaRotulo(linhaBolsa, 16, Estilo.Latao);
+		_labelPocoes = CriaRotulo(linhaBolsa, 16, Estilo.Cura);
+
+		_labelArma = CriaRotulo(coluna, 16, Estilo.TextoSuave);
 	}
 
-	private Label CriaRotulo(HBoxContainer linha)
+	private static HBoxContainer CriaLinha(VBoxContainer coluna)
+	{
+		var linha = new HBoxContainer();
+		linha.AddThemeConstantOverride("separation", 14);
+		coluna.AddChild(linha);
+		return linha;
+	}
+
+	private static Label CriaRotulo(Container pai, int tamanho, Color cor)
 	{
 		var rotulo = new Label { Text = " " };
-		linha.AddChild(rotulo);
+		rotulo.AddThemeFontSizeOverride("font_size", tamanho);
+		rotulo.AddThemeColorOverride("font_color", cor);
+		pai.AddChild(rotulo);
 		return rotulo;
+	}
+
+	private static StyleBoxFlat Barra(Color cor)
+	{
+		var caixa = new StyleBoxFlat { BgColor = cor, BorderColor = Estilo.LataoEscuro };
+		caixa.SetBorderWidthAll(1);
+		return caixa;
 	}
 
 	// Texto do rótulo de Local (usado apenas pela validação automática em modo headless)
@@ -56,10 +91,12 @@ public partial class Hud : PanelContainer
 	{
 		var jogador = partida.Jogador;
 
-		_labelLocal.Text       = $"Local: {jogador.LocalAtual.Nome}";
+		_labelLocal.Text       = jogador.LocalAtual.Nome;
+		_barraVida.MaxValue    = jogador.VidaMaximaEfetiva;
+		_barraVida.Value       = jogador.VidaAtual;
 		_labelVida.Text        = $"HP: {jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}";
-		_labelExperiencia.Text = $"XP: {jogador.PontosExperiencia}";
-		_labelLevel.Text       = $"LV: {jogador.Level}";
+		_labelLevel.Text       = $"Nível {jogador.Level}";
+		_labelExperiencia.Text = $"XP {jogador.PontosExperiencia}";
 		_labelOuro.Text        = $"Ouro: {jogador.Ouro}";
 		_labelArma.Text        = $"Arma: {partida.ArmaSelecionada?.Nome ?? "-"}";
 

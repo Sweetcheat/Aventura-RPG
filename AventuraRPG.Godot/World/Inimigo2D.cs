@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Motor;
 
@@ -37,6 +38,7 @@ public partial class Inimigo2D : CharacterBody2D
     private readonly Jogador2D _jogador;
     private double _tempoSemAtaque;
 
+    private Node2D _visual;
     private ColorRect _barraFundo;
     private ColorRect _barraVida;
 
@@ -53,40 +55,97 @@ public partial class Inimigo2D : CharacterBody2D
         var forma = new CollisionShape2D { Shape = new CircleShape2D { Radius = 10f } };
         AddChild(forma);
 
-        // Visual simples (placeholder quadrado, sem arte)
-        var corpo = new ColorRect
+        // Sombra (elipse) nos pés
+        AddChild(new Polygon2D
         {
-            Position = new Vector2(-12, -12),
-            Size = new Vector2(24, 24),
-            Color = new Color(0.65f, 0.20f, 0.20f),
-        };
-        AddChild(corpo);
+            Color = new Color(0f, 0f, 0f, 0.28f),
+            Polygon = Elipse(11f, 3.5f),
+            Position = new Vector2(0, 6),
+        });
 
-        var rotulo = new Label
+        // Visual: arte original quando existe para este monstro (ver
+        // ferramentas/arte); senão, o quadrado provisório
+        if (Folhas.TryGetValue(Monstro.ID, out var folha))
         {
-            Text = Monstro.Nome,
-            Position = new Vector2(-60, -36),
-            Size = new Vector2(120, 18),
-            HorizontalAlignment = HorizontalAlignment.Center,
-        };
+            var textura = GD.Load<Texture2D>(folha.Caminho);
+            var quadros = new SpriteFrames();
+            quadros.SetAnimationSpeed("default", 8f);
+            for (int x = 0; x < textura.GetWidth(); x += folha.Largura)
+                quadros.AddFrame("default", new AtlasTexture { Atlas = textura, Region = new Rect2(x, 0, folha.Largura, textura.GetHeight()) });
+            _visual = new AnimatedSprite2D
+            {
+                SpriteFrames = quadros,
+                Centered = false,
+                // pés na base do círculo de colisão, em pixels inteiros
+                Position = new Vector2(-folha.Largura / 2, 7 - textura.GetHeight()),
+                TextureFilter = TextureFilterEnum.Nearest,
+            };
+        }
+        else
+        {
+            _visual = new Node2D();
+            _visual.AddChild(new ColorRect
+            {
+                Position = new Vector2(-12, -12),
+                Size = new Vector2(24, 24),
+                Color = new Color(0.65f, 0.20f, 0.20f),
+            });
+        }
+        AddChild(_visual);
+
+        // Nome e barra de vida acima do corpo, em pixels do mundo (nítidos
+        // com o zoom da câmera); o texto tem 16 px na tela em qualquer zoom
+        float zoom = _jogador.ZoomCamera;
+        var rotulo = Estilo.RotuloMundo(Monstro.Nome, Estilo.Pergaminho, zoom);
+        rotulo.Position = new Vector2(rotulo.Position.X, -18 - 24f / zoom);
         AddChild(rotulo);
 
         _barraFundo = new ColorRect
         {
-            Position = new Vector2(-30, 16),
-            Size = new Vector2(60, 6),
-            Color = new Color(0.15f, 0.10f, 0.10f),
+            Position = new Vector2(-13, -17),
+            Size = new Vector2(26, 4),
+            Color = new Color("1a1010"),
         };
         AddChild(_barraFundo);
 
         _barraVida = new ColorRect
         {
-            Position = new Vector2(-30, 16),
-            Color = new Color(0.70f, 0.15f, 0.15f),
+            Position = new Vector2(-12, -16),
+            Color = Estilo.Vida,
         };
         AddChild(_barraVida);
 
         AtualizarHp();
+    }
+
+    // Arte original por monstro (gerada por ferramentas/gerar-arte.ps1):
+    // folha com os quadros lado a lado
+    private static readonly Dictionary<int, (string Caminho, int Largura)> Folhas = new()
+    {
+        [Mundo.MONSTRO_ID_RATO] = ("res://assets/arte/rato.png", 24),
+    };
+
+    // Reação visual a um golpe que acertou: clarão e tremor (só apresentação)
+    public void MostraGolpe()
+    {
+        float x = _visual.Position.X;
+        _visual.Modulate = new Color(4f, 4f, 4f);
+        var tween = CreateTween();
+        tween.TweenProperty(_visual, "modulate", Colors.White, 0.2);
+        tween.Parallel().TweenProperty(_visual, "position:x", x + 3f, 0.05);
+        tween.Parallel().TweenProperty(_visual, "position:x", x, 0.08).SetDelay(0.05);
+    }
+
+    private static Vector2[] Elipse(float raioX, float raioY)
+    {
+        var pontos = new Vector2[12];
+        for (int i = 0; i < pontos.Length; i++)
+        {
+            float angulo = Mathf.Tau * i / pontos.Length;
+            pontos[i] = new Vector2(Mathf.Cos(angulo) * raioX, Mathf.Sin(angulo) * raioY);
+        }
+
+        return pontos;
     }
 
     public override void _PhysicsProcess(double delta)
@@ -101,6 +160,17 @@ public partial class Inimigo2D : CharacterBody2D
             Velocity = (_jogador.Position - Position).Normalized() * Velocidade;
 
         MoveAndSlide();
+
+        // Anda virado para o lado em que se move; parado, fica no 1º quadro
+        if (_visual is AnimatedSprite2D animado)
+        {
+            if (Velocity.X != 0f)
+                animado.FlipH = Velocity.X < 0f;
+            if (Velocity == Vector2.Zero)
+                animado.Stop();
+            else if (!animado.IsPlaying())
+                animado.Play();
+        }
 
         // Ataque espacial: dentro do alcance, a cada AtaqueCooldown o inimigo
         // sinaliza que está em posição de atacar (o Jogo pergunta ao Motor).
@@ -124,6 +194,6 @@ public partial class Inimigo2D : CharacterBody2D
     public void AtualizarHp()
     {
         float razao = Monstro.VidaMaxima > 0 ? (float)Monstro.VidaAtual / Monstro.VidaMaxima : 0f;
-        _barraVida.Size = new Vector2(60f * Mathf.Clamp(razao, 0f, 1f), 6f);
+        _barraVida.Size = new Vector2(Mathf.Round(24f * Mathf.Clamp(razao, 0f, 1f)), 2f);
     }
 }

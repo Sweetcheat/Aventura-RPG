@@ -6,8 +6,8 @@ using Motor;
    ação "interagir" do Input Map) para ir a outro Local. O destino é o Local
    REAL do grafo do Motor (a apresentação não duplica o mundo) e a decisão
    do movimento é sempre da Partida.MoverPara (Motor).
-   O prompt só aparece quando o jogador está perto E o Local atual do Motor
-   é a área que esta saída representa. */
+   A dica "E  Ir para ..." (DicaInteracao, na interface) só aparece quando o
+   jogador está perto E o Local atual do Motor é a área desta saída. */
 public partial class SaidaLocal : Area2D
 {
     // O Local da área onde esta saída está (ex.: a Casa)
@@ -24,7 +24,6 @@ public partial class SaidaLocal : Area2D
 
     private Local _localAtual;
     private bool _jogadorProximo;
-    private Label _prompt;
 
     public bool NaProximidade => _jogadorProximo;
     public bool PodeInteragir => _jogadorProximo && ReferenceEquals(_localAtual, Area);
@@ -34,16 +33,6 @@ public partial class SaidaLocal : Area2D
         var forma = new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(90, 70) } };
         AddChild(forma);
 
-        _prompt = new Label
-        {
-            Text = "E — Ir para " + (Destino != null ? Destino.Nome : "?"),
-            Visible = false,
-            // Acima da cabeça do personagem e desenhado por cima dele
-            Position = new Vector2(-80, -60),
-            ZIndex = 1,
-        };
-        AddChild(_prompt);
-
         BodyEntered += _AoEntrarCorpo;
         BodyExited += _AoSairDoCorpo;
     }
@@ -51,31 +40,19 @@ public partial class SaidaLocal : Area2D
     private void _AoEntrarCorpo(Node2D corpo)
     {
         if (corpo is Jogador2D)
-        {
             _jogadorProximo = true;
-            AtualizaPrompt();
-        }
     }
 
     private void _AoSairDoCorpo(Node2D corpo)
     {
         if (corpo is Jogador2D)
-        {
             _jogadorProximo = false;
-            AtualizaPrompt();
-        }
     }
 
     // O Local atual vem do Motor (a apresentação atualiza após cada movimento)
     public void Atualizar(Local local)
     {
         _localAtual = local;
-        AtualizaPrompt();
-    }
-
-    private void AtualizaPrompt()
-    {
-        _prompt.Visible = PodeInteragir;
     }
 
     public override void _UnhandledInput(InputEvent evento)

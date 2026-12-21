@@ -40,6 +40,8 @@ public partial class Jogador2D : CharacterBody2D
 	private const string FolhaSombra = BaseSprite + "/MainC_Shadow.png";
 
 	private AnimatedSprite2D _sprite; // nulo quando o pack não está instalado
+	private Node2D _visual;            // o sprite ou o círculo (para os efeitos)
+	private Camera2D _camera;
 
 	// Animação em uso (a direção do personagem é só apresentação)
 	public string Animacao { get; private set; } = "idle_down";
@@ -53,14 +55,17 @@ public partial class Jogador2D : CharacterBody2D
 		if (AreaLocal.ArteDisponivel(Folhas.Values.Append(FolhaSombra).ToArray()))
 			CriaVisual();
 		else
-			AddChild(new Polygon2D { Color = new Color(0.85f, 0.65f, 0.35f), Polygon = CriaCirculo(10f, 12) });
+		{
+			_visual = new Polygon2D { Color = new Color(0.85f, 0.65f, 0.35f), Polygon = CriaCirculo(10f, 12) };
+			AddChild(_visual);
+		}
 
 		// A câmera acompanha o personagem. MakeCurrent: na troca de área a
 		// câmera da área antiga ainda existe por 1 s e continuaria ativa,
 		// mostrando uma tela vazia
-		var camera = new Camera2D { Zoom = new Vector2(ZoomCamera, ZoomCamera) };
-		AddChild(camera);
-		camera.MakeCurrent();
+		_camera = new Camera2D { Zoom = new Vector2(ZoomCamera, ZoomCamera) };
+		AddChild(_camera);
+		_camera.MakeCurrent();
 	}
 
 	private void CriaVisual()
@@ -84,6 +89,23 @@ public partial class Jogador2D : CharacterBody2D
 		};
 		AddChild(_sprite);
 		_sprite.Play(Animacao);
+		_visual = _sprite;
+	}
+
+	// Para onde o personagem está virado (pela animação em uso)
+	public Vector2 Direcao => Animacao.EndsWith("up") ? Vector2.Up
+		: Animacao.EndsWith("left") ? Vector2.Left
+		: Animacao.EndsWith("right") ? Vector2.Right
+		: Vector2.Down;
+
+	// Reação visual ao dano (só apresentação): tom vermelho e tremor da câmera
+	public void MostraDano()
+	{
+		_visual.Modulate = new Color(1f, 0.35f, 0.35f);
+		CreateTween().TweenProperty(_visual, "modulate", Colors.White, 0.3);
+		var tremor = CreateTween();
+		foreach (var deslocamento in new[] { new Vector2(3, -2), new Vector2(-3, 2), new Vector2(2, 1), Vector2.Zero })
+			tremor.TweenProperty(_camera, "offset", deslocamento, 0.04);
 	}
 
 	// Animações do pack: idle (9 quadros) e walk (4 quadros) por direção, 6 fps

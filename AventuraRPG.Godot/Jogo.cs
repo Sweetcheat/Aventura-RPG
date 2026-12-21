@@ -27,6 +27,7 @@ public partial class Jogo : Node2D
     private PainelMensagens _mensagens;
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
+    private DicaInteracao _dica;
 
     // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
     // (user:// do Godot, fora do repositório). O Jogo só decide o caminho; o
@@ -53,55 +54,80 @@ public partial class Jogo : Node2D
             _ = ExecutaAutoTeste();
     }
 
-    // Layout provisório: painéis em coluna vertical, por cima do mundo 2D.
-    // As posições não são definitivas (o HUD pode ser reposicionado no futuro).
+    // Interface sobre o mundo 2D (Estilo): cartão de status no canto
+    // superior esquerdo, registro de mensagens no inferior esquerdo, atalhos
+    // no inferior direito e a dica de interação acima do personagem; o
+    // centro da tela fica livre para o mundo
     private void CriaInterface()
     {
         var camada = new CanvasLayer();
         AddChild(camada);
 
-        var layout = new VBoxContainer
+        var raiz = new Control
         {
-            AnchorLeft = 0f,
-            AnchorTop = 0f,
             AnchorRight = 1f,
             AnchorBottom = 1f,
-            OffsetLeft = 8f,
-            OffsetTop = 8f,
-            OffsetRight = -8f,
-            OffsetBottom = -8f,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Theme = Estilo.CriaTema(),
         };
-        layout.AddThemeConstantOverride("separation", 8);
-        camada.AddChild(layout);
+        camada.AddChild(raiz);
 
-        var titulo = new Label
+        _hud = new Hud { Position = new Vector2(12f, 12f) };
+        raiz.AddChild(_hud);
+
+        _mensagens = new PainelMensagens
         {
-            Text = "AVENTURA RPG",
-            HorizontalAlignment = HorizontalAlignment.Center,
+            AnchorTop = 1f,
+            AnchorBottom = 1f,
+            OffsetLeft = 12f,
+            OffsetRight = 652f,
+            OffsetTop = -12f,
+            OffsetBottom = -12f,
+            GrowVertical = Control.GrowDirection.Begin,
         };
-        titulo.AddThemeFontSizeOverride("font_size", 32);
-        layout.AddChild(titulo);
+        raiz.AddChild(_mensagens);
 
-        _hud = new Hud();
-        layout.AddChild(_hud);
-
-        // Espaço central transparente: o mundo 2D (área ativa) fica atrás da UI
-        var espaco = new Control
+        var atalhos = new Label
         {
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            SizeFlagsStretchRatio = 2,
+            Text = "Espaço atacar   E interagir   R poção   F arma\nI inventário   Q diário   F5 salvar   F9 carregar",
+            HorizontalAlignment = HorizontalAlignment.Right,
+            AnchorLeft = 1f,
+            AnchorRight = 1f,
+            AnchorTop = 1f,
+            AnchorBottom = 1f,
+            OffsetLeft = -12f,
+            OffsetRight = -12f,
+            OffsetTop = -12f,
+            OffsetBottom = -12f,
+            GrowHorizontal = Control.GrowDirection.Begin,
+            GrowVertical = Control.GrowDirection.Begin,
+            Modulate = new Color(1f, 1f, 1f, 0.75f),
         };
-        layout.AddChild(espaco);
+        atalhos.AddThemeFontSizeOverride("font_size", 14);
+        atalhos.AddThemeColorOverride("font_color", Estilo.TextoSuave);
+        raiz.AddChild(atalhos);
 
-        _mensagens = new PainelMensagens();
-        layout.AddChild(_mensagens);
+        _dica = new DicaInteracao();
+        raiz.AddChild(_dica);
 
         // Overlays: inventário (tecla I) e diário de quests (tecla Q) —
         // começam ocultos e ficam sobre a interface principal
         _painelInventario = new PainelInventario { Visible = false };
-        camada.AddChild(_painelInventario);
+        raiz.AddChild(_painelInventario);
         _painelQuests = new PainelQuests { Visible = false };
-        camada.AddChild(_painelQuests);
+        raiz.AddChild(_painelQuests);
+    }
+
+    // A dica "E  Ir para ..." acompanha o personagem enquanto há uma saída
+    // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
+    public override void _Process(double delta)
+    {
+        var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
+        if (saida == null)
+            _dica.Esconde();
+        else
+            _dica.Mostra("Ir para " + saida.Destino.Nome,
+                _areaAtiva.Jogador.GetGlobalTransformWithCanvas().Origin);
     }
 
     // Os Locais que já têm mapa 2D. Novos Locais = nova classe de área +
@@ -171,9 +197,24 @@ public partial class Jogo : Node2D
     private void AoInimigoAtacou(Inimigo2D inimigo)
     {
         int localAntes = _partida.Jogador.LocalAtual.ID;
+        int vidaAntes = _partida.Jogador.VidaAtual;
 
         foreach (var mensagem in _partida.AtaqueDoMonstro(inimigo.Monstro))
             _mensagens.AdicionaMensagem(mensagem);
+
+        // Apresentação do resultado (só se o jogador continua na área)
+        if (_partida.Jogador.LocalAtual.ID == localAntes)
+        {
+            var jogador2d = _areaAtiva.Jogador;
+            int dano = vidaAntes - _partida.Jogador.VidaAtual;
+            if (dano > 0)
+            {
+                jogador2d.MostraDano();
+                Efeitos.Texto(_areaAtiva, jogador2d.Position, $"-{dano}", Estilo.Dano, jogador2d.ZoomCamera);
+            }
+            else
+                Efeitos.Texto(_areaAtiva, jogador2d.Position, "errou", Estilo.TextoSuave, jogador2d.ZoomCamera);
+        }
 
         if (_partida.Jogador.LocalAtual.ID != localAntes)
             CallDeferred(nameof(AtualizaInterface));
@@ -279,20 +320,18 @@ public partial class Jogo : Node2D
     // extra.
     private void AtacarInimigo()
     {
-        if (_areaAtiva?.Inimigos.Count == 0)
-            return;
-
         var arma = _partida.ArmaSelecionada;
-        if (arma == null)
+        if (_areaAtiva == null || arma == null)
             return;
 
         // Alvo: o inimigo mais próximo dentro do alcance
         // (alcance é apresentação, não regra do Motor)
+        var jogador2d = _areaAtiva.Jogador;
         Inimigo2D alvo = null;
         float distanciaMinima = ALCANCE_ATAQUE;
         foreach (var inimigo in _areaAtiva.Inimigos)
         {
-            float distancia = _areaAtiva.Jogador.Position.DistanceTo(inimigo.Position);
+            float distancia = jogador2d.Position.DistanceTo(inimigo.Position);
             if (distancia <= distanciaMinima)
             {
                 distanciaMinima = distancia;
@@ -300,11 +339,30 @@ public partial class Jogo : Node2D
             }
         }
 
+        // O golpe aparece sempre (resposta imediata à tecla): na direção do
+        // alvo ou, no vazio, para onde o personagem está virado
+        Efeitos.Golpe(_areaAtiva, jogador2d.Position,
+            alvo != null ? (alvo.Position - jogador2d.Position).Normalized() : jogador2d.Direcao);
+
         if (alvo == null)
             return;
 
+        int vidaAntes = alvo.Monstro.VidaAtual;
         foreach (var mensagem in _partida.AtaqueDoJogador(arma, alvo.Monstro))
             _mensagens.AdicionaMensagem(mensagem);
+
+        // Apresentação do resultado decidido pelo Motor (diferença de HP)
+        int dano = vidaAntes - alvo.Monstro.VidaAtual;
+        float zoom = jogador2d.ZoomCamera;
+        if (dano > 0)
+        {
+            alvo.MostraGolpe();
+            Efeitos.Texto(_areaAtiva, alvo.Position, $"-{dano}", Estilo.Dano, zoom);
+        }
+        else
+            Efeitos.Texto(_areaAtiva, alvo.Position, "errou", Estilo.TextoSuave, zoom);
+        if (alvo.Monstro.VidaAtual <= 0)
+            Efeitos.Poeira(_areaAtiva, alvo.Position);
 
         AtualizaInterface();
     }

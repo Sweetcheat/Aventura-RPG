@@ -58,7 +58,7 @@ public partial class PainelInventario : Control
         AddChild(centro);
 
         var caixa = new PanelContainer { CustomMinimumSize = new Vector2(560, 0) };
-        caixa.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.10f, 0.11f, 0.14f) });
+        caixa.AddThemeStyleboxOverride("panel", Estilo.Painel(0.97f, 16));
         centro.AddChild(caixa);
 
         var coluna = new VBoxContainer();
@@ -71,6 +71,7 @@ public partial class PainelInventario : Control
             HorizontalAlignment = HorizontalAlignment.Center,
         };
         titulo.AddThemeFontSizeOverride("font_size", 24);
+        titulo.AddThemeColorOverride("font_color", Estilo.Latao);
         coluna.AddChild(titulo);
 
         var rolagem = new ScrollContainer

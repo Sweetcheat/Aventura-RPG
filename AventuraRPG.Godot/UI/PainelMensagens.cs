@@ -18,7 +18,7 @@ public partial class PainelMensagens : PanelContainer
     public override void _Ready()
     {
         Visible = false; // sem mensagens, não cobre o cenário
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.08f, 0.09f, 0.11f) });
+        AddThemeStyleboxOverride("panel", Estilo.Painel(0.80f, 4));
 
         var margem = new MarginContainer
         {
