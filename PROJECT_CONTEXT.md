@@ -51,7 +51,7 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (259 checks) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (280 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
@@ -94,6 +94,10 @@ Jardim (15-C); validar o estilo com o proprietário antes de expandir.
 | HUD e interface | Estilo próprio (madeira, latão, pergaminho) |
 | Cabana dos Alquimistas | Pronta (15-C), toda em arte original: oficina com estantes, caldeirão, bancada, alquimista e círculo alquímico |
 | Jardim dos Alquimistas | Pronto (15-C), toda em arte original: horto murado ao anoitecer, canteiros, poço, tocas, cogumelos e vaga-lumes |
+| Casa de Fazenda | Pronta (15-D), toda em arte original: terreiro dourado, casa de palha com janelas acesas e fumaça, fazendeiro com fala conforme a quest, feno, carroça, horta, galinhas e trigal |
+| Area dos Camponeses | Pronta (15-D), toda em arte original: lavoura cercada com a toca e os rastros da Cobra, plantas roídas e murchas; ferramentas largadas antes da quest e camponesas de volta depois |
+| Cobra | Pixel art original (rastejar em 4 quadros) |
+| Sons | Sintetizados por código (`World/Som.cs`): passos, golpe, acerto, dano, derrota, ganho e quest concluída |
 | Demais locais | Formas simples |
 | Outros inimigos, itens | Sem arte (inimigos sem arte usam o quadrado) |
 
@@ -114,8 +118,16 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 - Região dos Alquimistas: verde-azulado (caldeirão, alambique, círculo) e roxo
   (manto, lavanda) contra o laranja da Casa. A Cabana é fria e iluminada pelos
   objetos; o Jardim, atrás dela, é azulado ao anoitecer, com a luz quente das
-  janelas da Cabana. A alquimista é decoração: a fala (`AreaCabana.DefineFala`)
+  janelas da Cabana. A alquimista é decoração: a fala (`AreaLocal.DefineFala`)
   é escolhida pelo Jogo a partir do estado da quest no Motor.
+- Região Agrícola (Fazenda e Area dos Camponeses): ouro do trigo e da palha,
+  madeira e terracota sob uma luz de fim de tarde mais quente que a da Praça.
+  Cercas e trigal (`AreaLocal.CercaETrigal`) unem as duas áreas. O problema
+  da quest aparece no cenário: rastros e toca da Cobra, plantas estragadas perto
+  dela e a lavoura abandonada; concluída a quest (estado do Motor, informado
+  pelo Jogo em `AreaCamponeses.DefineLavouraLivre`), as camponesas voltam.
+- Quem entrega uma quest fala num balão (`AreaLocal.CriaFala`); o texto vem de
+  `Jogo.FalasQuest` conforme o estado da quest no Motor.
 - Texto no mundo usa `Estilo.RotuloMundo` (fonte de 16 px com escala 1/zoom:
   nítido). Dicas e HUD ficam na interface, em pixels da tela.
 - Efeitos de combate (`World/Efeitos.cs`) só mostram a diferença de HP que o
@@ -124,13 +136,13 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 Convenções em uso:
 
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
-- Câmera com zoom 2 na Casa, Praça, Cabana e Jardim (`AreaLocal.ZoomCamera`):
+- Câmera com zoom 2 na Casa, Praça, Cabana, Jardim, Fazenda e Camponeses (`AreaLocal.ZoomCamera`):
   escala inteira, personagem de 64 px na tela (também sem os packs). As demais
   seguem em 1.
-- Limites da câmera nessas quatro áreas (`AreaLocal.LimitesCamera`): a vista
+- Limites da câmera nessas seis áreas (`AreaLocal.LimitesCamera`): a vista
   não passa do cenário desenhado; se o cenário é menor que a vista, fica
   centralizado.
-- Na Casa, Praça, Cabana e Jardim, objetos com volume (casas, árvores, bancas) são posicionados pela
+- Nas áreas com arte, objetos com volume (casas, árvores, bancas) são posicionados pela
   base e ordenados por Y com o jogador e os inimigos; o chão usa ZIndex
   negativo. Decoração fora dos limites não tem colisão; a de dentro tem uma
   colisão pequena na base, e AutoTests conferem que spawn, entradas, saídas
@@ -150,13 +162,13 @@ Convenções em uso:
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Só o Rato tem arte: os demais monstros precisam de sprites (o pipeline de
-  arte original serve).
+- Só o Rato e a Cobra têm arte: a Aranha ainda usa o quadrado.
+- O protagonista depende do pack do Mixel; sem ele é um círculo.
 - Nas áreas ainda sem arte, o entorno é o cinza padrão do Godot.
 - As portas das casas da Praça são só decoração.
 - Sem o pack do Mixel, a interface usa a fonte padrão (menos personalidade).
 - Não há preset de exportação.
-- Sem sons: passos, combate e ambiente ainda não foram experimentados.
+- Sem música nem som ambiente (só efeitos curtos).
 
 ## Princípios
 

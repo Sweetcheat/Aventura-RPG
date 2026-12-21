@@ -229,6 +229,7 @@ void fragment() {
             int dano = vidaAntes - _partida.Jogador.VidaAtual;
             if (dano > 0)
             {
+                Som.Toca(this, "dano", -6f, 0.08f);
                 jogador2d.MostraDano();
                 Efeitos.Texto(_areaAtiva, jogador2d.Position, $"-{dano}", Estilo.Dano, jogador2d.ZoomCamera);
             }
@@ -326,8 +327,11 @@ void fragment() {
         if (destino == null)
             return;
 
+        int concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         foreach (var mensagem in _partida.MoverPara(destino))
             _mensagens.AdicionaMensagem(mensagem);
+        if (_partida.Jogador.Quests.Count(q => q.Completado) > concluidasAntes)
+            Som.Toca(this, "quest", -4f);
 
         AtualizaInterface();
     }
@@ -361,8 +365,10 @@ void fragment() {
 
         // O golpe aparece sempre (resposta imediata à tecla): na direção do
         // alvo ou, no vazio, para onde o personagem está virado
-        Efeitos.Golpe(_areaAtiva, jogador2d.Position,
-            alvo != null ? (alvo.Position - jogador2d.Position).Normalized() : jogador2d.Direcao);
+        var direcaoGolpe = alvo != null ? (alvo.Position - jogador2d.Position).Normalized() : jogador2d.Direcao;
+        Efeitos.Golpe(_areaAtiva, jogador2d.Position, direcaoGolpe);
+        jogador2d.MostraAtaque(direcaoGolpe);
+        Som.Toca(this, "golpe", -8f, 0.1f);
 
         if (alvo == null)
             return;
@@ -378,6 +384,7 @@ void fragment() {
         float zoom = jogador2d.ZoomCamera;
         if (dano > 0)
         {
+            Som.Toca(this, "acerto", -6f, 0.1f);
             if (alvo.Monstro.VidaAtual > 0) // derrotado, ele some na poeira
                 alvo.MostraGolpe();
             Efeitos.Texto(_areaAtiva, alvo.Position, $"-{dano}", Estilo.Dano, zoom);
@@ -387,6 +394,7 @@ void fragment() {
         if (alvo.Monstro.VidaAtual <= 0)
         {
             Efeitos.Poeira(_areaAtiva, alvo.Position);
+            Som.Toca(this, "derrota", -8f);
 
             // A recompensa que o Motor creditou (diferença de ouro e de
             // inventário) sobe de onde o inimigo caiu
@@ -399,6 +407,8 @@ void fragment() {
                 if (ganho > 0)
                     Efeitos.Ganho(_areaAtiva, alvo.Position, $"+{ganho} {item.Detalhes.Nome}", zoom, ordem++);
             }
+            if (ordem > 0)
+                Som.Toca(this, "moeda", -10f);
         }
 
         AtualizaInterface();
@@ -465,6 +475,13 @@ void fragment() {
             _mensagens.AdicionaMensagem("Nenhum save válido encontrado.\n");
     }
 
+    // O que diz quem entrega cada quest: com ela em andamento e concluída
+    private static readonly Dictionary<int, (string EmAndamento, string Concluida)> FalasQuest = new()
+    {
+        [Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS] = ("Ratos no meu jardim!\nTraga-me as caudas.", "O jardim respira de novo.\nObrigada!"),
+        [Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES] = ("Cobras na lavoura! Os camponeses fugiram.\nTraga-me 3 presas de cobra.", "A lavoura voltou a viver!\nMostre o passe ao guarda do Posto."),
+    };
+
     private void AtualizaInterface()
     {
         var jogador = _partida.Jogador;
@@ -481,13 +498,16 @@ void fragment() {
         // perdem HP ou desaparecem conforme o estado real)
         _areaAtiva?.AtualizaInimigos(_partida.MonstrosAtuais);
 
-        // A alquimista da Cabana comenta a quest conforme o estado no Motor
-        if (_areaAtiva is AreaCabana cabana)
-        {
-            var quest = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
-            cabana.DefineFala(jogador.QuestEstaCompletada(quest) ? "O jardim respira de novo.\nObrigada!"
-                : jogador.TemEstaQuest(quest) ? "Ratos no meu jardim!\nTraga-me as caudas." : "");
-        }
+        // Quem entrega a quest do Local (a alquimista, o fazendeiro) comenta
+        // conforme o estado dela no Motor
+        var quest = _areaAtiva?.Local.QuestDisponivelAqui;
+        if (quest != null && FalasQuest.TryGetValue(quest.ID, out var fala))
+            _areaAtiva.DefineFala(jogador.QuestEstaCompletada(quest) ? fala.Concluida
+                : jogador.TemEstaQuest(quest) ? fala.EmAndamento : "");
+
+        // A lavoura mostra se os camponeses já voltaram (quest concluída)
+        if (_areaAtiva is AreaCamponeses lavoura)
+            lavoura.DefineLavouraLivre(jogador.QuestEstaCompletada(Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES)));
 
         // Mantém os painéis abertos sincronizados com o estado real do Motor
         if (_painelInventario.Visible)
@@ -1514,6 +1534,75 @@ void fragment() {
         Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS
                 && _partida.MonstrosAtuais.Count == 2 && _partida.MonstrosAtuais[0].VidaAtual == 2,
             "F14: arquivo corrompido não altera o estado");
+
+        // ---- Fase 15-D: a jornada da segunda quest pela apresentação —
+        // Fazenda, Area dos Camponeses, combate com a Cobra, loot, recompensa,
+        // Passe e o Posto de Guarda (regras todas do Motor) ----
+
+        foreach (var nome in Som.Duracoes.Keys)
+            Verificar(Som.Gera(nome).Data.Length > 0, $"F15-D: som '{nome}' sintetizado");
+
+        var questLavoura = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES);
+        Verificar(_partida.Jogador.TemEstaQuest(questLavoura) && !_partida.Jogador.QuestEstaCompletada(questLavoura),
+            "F15-D: a segunda quest está em andamento (Motor)");
+        // Sem o Passe: ele deve vir da recompensa da quest
+        _partida.Jogador.Inventario.RemoveAll(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PASSE_AVENTUREIRO);
+        _partida.Jogador.VidaAtual = 200; // a Cobra ataca durante a amostra
+
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));
+        await Frames(3);
+        Verificar(_areaAtiva is AreaFazenda, "F15-D: área visual = Fazenda");
+        Verificar(PontosLivres(new[] { new Vector2(300, 200), new Vector2(500, 200), new Vector2(100, 200) }),
+            "F15-D: Fazenda: spawn, entradas e saídas livres de colisão");
+        Verificar(_areaAtiva.Fala.Contains("presas"), "F15-D: o fazendeiro pede as presas (quest em andamento no Motor)");
+
+        _areaAtiva.Jogador.Position = _areaAtiva.Saidas.First(s => s.Destino.ID == Mundo.LOCAL_ID_AREA_DOS_CAMPONESES).Position;
+        await Frames(10);
+        _areaAtiva.Saidas.First(s => s.Destino.ID == Mundo.LOCAL_ID_AREA_DOS_CAMPONESES).Interagir();
+        Verificar(_areaAtiva is AreaCamponeses lavoura && !lavoura.LavouraLivre, "F15-D: lavoura abandonada enquanto a quest não termina");
+        Verificar(PontosLivres(new[] { new Vector2(400, 300), new Vector2(700, 300) }),
+            "F15-D: Lavoura: ponto da Cobra e entrada livres de colisão");
+        Verificar(_areaAtiva.Inimigos.Count == 1 && _areaAtiva.Inimigos[0].GetChildren().OfType<AnimatedSprite2D>().Any(),
+            "F15-D: a Cobra aparece com a arte original");
+
+        // Combate de verdade: golpes até a Cobra cair; sai e volta (o Motor a
+        // recria) até juntar 3 presas; na Fazenda o Motor conclui a quest
+        int ouroAntesLavoura = _partida.Jogador.Ouro;
+        int cobrasDerrotadas = 0;
+        for (int visita = 0; visita < 25 && !_partida.Jogador.QuestEstaCompletada(questLavoura); visita++)
+        {
+            for (int golpe = 0; golpe < 40 && _partida.MonstrosAtuais.Count > 0; golpe++)
+            {
+                var cobra2d = _areaAtiva.Inimigos[0];
+                _areaAtiva.Jogador.Position = cobra2d.Position + new Vector2(-30f, 0f);
+                await Frames(1);
+                AtacarInimigo();
+            }
+            if (_partida.MonstrosAtuais.Count == 0)
+                cobrasDerrotadas++;
+            MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));
+            if (!_partida.Jogador.QuestEstaCompletada(questLavoura))
+                MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_AREA_DOS_CAMPONESES));
+            await Frames(2);
+        }
+        Verificar(cobrasDerrotadas >= 3, $"F15-D: Cobras derrotadas em combate ({cobrasDerrotadas})");
+        Verificar(_partida.Jogador.QuestEstaCompletada(questLavoura), "F15-D: quest concluída ao voltar à Fazenda com 3 presas (Motor)");
+        Verificar(_partida.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PASSE_AVENTUREIRO && ii.Quantidade > 0),
+            "F15-D: o Passe de Aventureiro foi recebido como recompensa");
+        Verificar(_partida.Jogador.Ouro >= ouroAntesLavoura + 20, "F15-D: o ouro da recompensa foi creditado");
+        Verificar(_areaAtiva is AreaFazenda && _areaAtiva.Fala.Contains("passe"), "F15-D: o fazendeiro agradece e lembra do passe");
+
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_AREA_DOS_CAMPONESES));
+        Verificar(_areaAtiva is AreaCamponeses { LavouraLivre: true }, "F15-D: as camponesas voltam à lavoura");
+
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
+        await Frames(3);
+        var saidaPosto = _areaAtiva.Saidas.First(s => s.Destino.ID == Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+        _areaAtiva.Jogador.Position = saidaPosto.Position;
+        await Frames(10);
+        saidaPosto.Interagir();
+        Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_POSTO_DE_GUARDA && _areaAtiva is AreaPosto,
+            "F15-D: com o Passe da quest, o Posto de Guarda libera a entrada");
 
         return falhas;
     }

@@ -123,6 +123,7 @@ public partial class Inimigo2D : CharacterBody2D
     private static readonly Dictionary<int, (string Caminho, int Largura)> Folhas = new()
     {
         [Mundo.MONSTRO_ID_RATO] = ("res://assets/arte/rato.png", 24),
+        [Mundo.MONSTRO_ID_COBRA] = ("res://assets/arte/cobra.png", 32),
     };
 
     // Reação visual a um golpe que acertou: clarão e tremor (só apresentação)

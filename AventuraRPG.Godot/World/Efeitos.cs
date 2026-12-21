@@ -52,7 +52,7 @@ public static class Efeitos
     public static void Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem)
     {
         var rotulo = Estilo.RotuloMundo(texto, Estilo.Latao, zoom, 18);
-        rotulo.Position += posicao + new Vector2(0, -40 - 10 * ordem);
+        rotulo.Position += posicao + new Vector2(0, -40 - 14 * ordem);
         rotulo.ZIndex = Camada;
         rotulo.Modulate = new Color(1f, 1f, 1f, 0f);
         area.AddChild(rotulo);

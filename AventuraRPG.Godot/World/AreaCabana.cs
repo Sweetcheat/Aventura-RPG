@@ -18,8 +18,6 @@ public partial class AreaCabana : AreaLocal
 
     // A alquimista fica ao lado da bancada; a fala aparece com o jogador perto
     private static readonly Vector2 PosicaoAlquimista = new Vector2(416, 118);
-    private const float DistanciaFala = 120f;
-    private Label _fala;
 
     public AreaCabana(Local local)
         : base(local)
@@ -57,20 +55,6 @@ public partial class AreaCabana : AreaLocal
         // Saída: porta norte -> LocalParaNorte (Jardim); entrada no Jardim perto da porta sul dele
         var saidaNorte = CriaSaida(new Vector2(300, 60), Local.LocalParaNorte);
         saidaNorte.PosicaoEntradaDestino = new Vector2(400, 520);
-    }
-
-    // O que a alquimista diz (o Jogo escolhe pelo estado da quest no Motor;
-    // vazio = nada a dizer)
-    public string Fala => _fala.Text;
-
-    public void DefineFala(string fala)
-    {
-        _fala.Text = fala;
-    }
-
-    public override void _Process(double delta)
-    {
-        _fala.Visible = _fala.Text != "" && Jogador.Position.DistanceTo(PosicaoAlquimista) < DistanciaFala;
     }
 
     private void CriaPisoEParedes()
@@ -174,11 +158,7 @@ public partial class AreaCabana : AreaLocal
         AdicionaParede(PosicaoAlquimista - new Vector2(0, 4), new Vector2(16, 8));
         Ambiente.Brilho(this, PosicaoAlquimista + new Vector2(0, -14), 20f, new Color(0.3f, 1f, 0.7f, 0.35f), false);
 
-        _fala = Estilo.RotuloMundo("", Estilo.Pergaminho, ZoomCamera);
-        _fala.Position += PosicaoAlquimista + new Vector2(0, -64);
-        _fala.ZIndex = 10;
-        _fala.Visible = false;
-        AddChild(_fala);
+        CriaFala(PosicaoAlquimista, 70f);
 
         // Anel de pedras sob o caldeirão; lenha e ervas armazenadas na parede
         // oeste e no canto sudoeste

@@ -33,8 +33,11 @@ usa a fonte padrão do Godot.
 Rato, móveis da Casa (cama, baú, mesa, vela, lareira e fogo), toda a Cabana
 e o Jardim dos Alquimistas (piso, paredes, porta, janela, estantes, ervas,
 caldeirão, bancada, alquimista, vasos, barril, sacos, caixote, frascos, grama,
-muro, lajes, canteiros, poço, árvore, tocas, cogumelos, regador) e os efeitos
-de luz e partículas foram feitos para o Aventura RPG e são versionados. Fonte em
+muro, lajes, canteiros, poço, árvore, tocas, cogumelos, regador), a Cobra, a
+região Agrícola (casa de fazenda, fazendeiro, camponesa, galinha, grama,
+caminho, solo arado, plantas, trigo, espantalho, feno, cerca, carroça e
+utensílios), os efeitos de luz e partículas e os sons (sintetizados por código
+em `World/Som.cs`) foram feitos para o Aventura RPG e são versionados. Fonte em
 `ferramentas/arte/*.txt`, PNGs gerados em `AventuraRPG.Godot/assets/arte/` por
 `ferramentas/gerar-arte.ps1`.
 

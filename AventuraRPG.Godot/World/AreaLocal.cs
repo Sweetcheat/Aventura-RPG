@@ -152,6 +152,58 @@ public abstract partial class AreaLocal : Node2D
         return quadros;
     }
 
+    // Cerca de madeira em volta (fora dos limites, sem colisão), aberta no
+    // caminho (a linha dele e as duas seguintes; a oeste, só se a área tem
+    // saída para lá), e o trigal além da cerca norte. Usada pela Fazenda e
+    // pela Area dos Camponeses
+    protected void CercaETrigal(Vector2 tamanho, int linhaCaminho, bool oeste = true)
+    {
+        var horizontal = new Vector2I(0, 0);
+        var vertical = new Vector2I(1, 0);
+        TileMapLayer Cerca(Vector2 posicao)
+        {
+            var camada = CriaCamada("Cerca", "res://assets/arte/cerca.png", horizontal, vertical);
+            camada.ZIndex = -1;
+            camada.Position = posicao;
+            return camada;
+        }
+
+        int colunas = Mathf.CeilToInt(tamanho.X / 32);
+        var norte = Cerca(new Vector2(0, -28));
+        var sul = Cerca(new Vector2(0, tamanho.Y - 20));
+        for (int coluna = 0; coluna < colunas; coluna++)
+        {
+            norte.SetCell(new Vector2I(coluna, 0), 0, horizontal);
+            sul.SetCell(new Vector2I(coluna, 0), 0, horizontal);
+        }
+        foreach (float x in new[] { -16f, tamanho.X - 16f })
+        {
+            var lateral = Cerca(new Vector2(x, -16));
+            for (int linha = 0; linha <= (int)(tamanho.Y / 32); linha++)
+                if (linha < linhaCaminho || linha > linhaCaminho + 2 || (x < 0 && !oeste))
+                    lateral.SetCell(new Vector2I(0, linha), 0, vertical);
+        }
+
+        // Trigal maduro balançando além da cerca norte
+        var quadrosTrigo = Quadros("res://assets/arte/trigo.png", 18, 1.1f);
+        for (int fila = 0; fila < 3; fila++) // bases em y = -40, -28 e -16
+            for (float x = -48 + fila % 2 * 7; x < tamanho.X + 62; x += 14)
+            {
+                var trigo = new AnimatedSprite2D
+                {
+                    SpriteFrames = quadrosTrigo,
+                    Centered = false,
+                    Position = new Vector2(x, -40 + fila * 12),
+                    Offset = new Vector2(-9, -32),
+                    TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+                    ZIndex = -2,
+                };
+                AddChild(trigo);
+                trigo.Play();
+                trigo.Frame = Variacao((int)x, fila, 2);
+            }
+    }
+
     // Variação estável de um tile (a mesma célula sempre escolhe a mesma)
     protected static int Variacao(int coluna, int linha, int opcoes)
     {
@@ -167,6 +219,43 @@ public abstract partial class AreaLocal : Node2D
         if (ausente != null)
             GD.Print($"[Arte] usando formas simples: falta {ausente}");
         return ausente == null;
+    }
+
+    // Fala de quem entrega a quest da área (decoração): o Jogo escolhe o
+    // texto pelo estado da quest no Motor (vazio = nada a dizer); aparece
+    // acima do personagem com o jogador perto
+    private const float DistanciaFala = 120f;
+    private Label _fala;
+    private Vector2 _falante;
+
+    public string Fala => _fala?.Text ?? "";
+
+    public void DefineFala(string fala)
+    {
+        if (_fala != null)
+            _fala.Text = fala;
+    }
+
+    protected void CriaFala(Vector2 falante, float altura)
+    {
+        _falante = falante;
+        // Num balão com o painel da interface: legível sobre qualquer fundo.
+        // Mais largo que o rótulo padrão, para a fala caber centrada
+        const float largura = 280f;
+        _fala = Estilo.RotuloMundo("", Estilo.Pergaminho, ZoomCamera);
+        _fala.Size = new Vector2(largura, 0f);
+        _fala.Position = falante + new Vector2(-largura / 2f / ZoomCamera, -altura);
+        _fala.AddThemeStyleboxOverride("normal", Estilo.Painel(0.85f, 6));
+        _fala.GrowHorizontal = Control.GrowDirection.Both; // fala longa cresce centrada
+        _fala.ZIndex = 10;
+        _fala.Visible = false;
+        AddChild(_fala);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_fala != null)
+            _fala.Visible = _fala.Text != "" && Jogador.Position.DistanceTo(_falante) < DistanciaFala;
     }
 
     // Cria uma saída para um Local vizinho do grafo (ex.: Local.LocalParaNorte)

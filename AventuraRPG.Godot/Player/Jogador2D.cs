@@ -44,6 +44,8 @@ public partial class Jogador2D : CharacterBody2D
 
 	private AnimatedSprite2D _sprite; // nulo quando o pack não está instalado
 	private Node2D _visual;            // o sprite ou o círculo (para os efeitos)
+	private Vector2 _posicaoVisual;    // posição de repouso do visual
+	private double _tempoPasso;        // até o próximo som de passo
 	private Camera2D _camera;
 
 	// Animação em uso (a direção do personagem é só apresentação)
@@ -62,6 +64,8 @@ public partial class Jogador2D : CharacterBody2D
 			_visual = new Polygon2D { Color = new Color(0.85f, 0.65f, 0.35f), Polygon = CriaCirculo(10f, 12) };
 			AddChild(_visual);
 		}
+
+		_posicaoVisual = _visual.Position;
 
 		// A câmera acompanha o personagem. MakeCurrent: na troca de área a
 		// câmera da área antiga ainda existe por 1 s e continuaria ativa,
@@ -139,6 +143,14 @@ public partial class Jogador2D : CharacterBody2D
 			tremor.TweenProperty(_camera, "offset", deslocamento, 0.04);
 	}
 
+	// Avanço curto do corpo na direção do golpe (só apresentação)
+	public void MostraAtaque(Vector2 direcao)
+	{
+		var avanco = CreateTween();
+		avanco.TweenProperty(_visual, "position", _posicaoVisual + (direcao * 4f).Round(), 0.05);
+		avanco.TweenProperty(_visual, "position", _posicaoVisual, 0.1);
+	}
+
 	// Animações do pack: idle (9 quadros) e walk (4 quadros) por direção, 6 fps
 	private static SpriteFrames CriaSpriteFrames()
 	{
@@ -173,6 +185,16 @@ public partial class Jogador2D : CharacterBody2D
 		Velocity = direcao.Normalized() * Velocidade;
 		MoveAndSlide();
 		AtualizaAnimacao(direcao);
+
+		// Passos: um som a cada 0,3 s enquanto anda de fato (não contra a parede)
+		_tempoPasso -= delta;
+		if (direcao == Vector2.Zero || GetRealVelocity().Length() < 20f)
+			_tempoPasso = 0;
+		else if (_tempoPasso <= 0)
+		{
+			_tempoPasso = 0.3;
+			Som.Toca(this, "passo", -16f, 0.15f);
+		}
 	}
 
 	// Escolhe a animação conforme a direção do movimento (mesma regra do

@@ -1,0 +1,92 @@
+# Fazendeiro da Casa de Fazenda (decoração): 24x36, 2 quadros de respiração.
+# Chapéu de palha, lenço, jardineira e ancinho.
+8 e8b08a
+9 b9785a
+k 2b1e24
+K 1a1216
+t b8902e
+u e0bc4a
+v f4dc84
+S b4553a
+X e8d8b0
+W c8b490
+n 34446a
+m 52689a
+b 5a3a24
+d 9c6c3f
+V a09aa4
+M d8d0c0
+---
+..................k.k.k.
+.................kVkVkVk
+.......kkkkkkkkkkkVkVkVk
+......kuvvvvvvvvukVkVkVk
+......kuuuuuuuuuukVkVkVk
+......kuuuuuuuuuukVVVVVk
+.....kkSSSSSSSSSSkkkdkk.
+..kkkuuuuuuuuuuuuuukdk..
+.kuuuuuuuuuuuuuuuuuuuuk.
+..kttttttttttttttttttk..
+...kkkkk88888889kkkkdk..
+.......k88K88K89k..kdk..
+.......k88898889k..kdk..
+.......k8MMMMMM9k..kdk..
+.......k99999999k..kdk..
+......kkSSSSSSSSkk.kdk..
+....kkXXSSSSSSSSXXkkdk..
+...kXXXXXnXXXXnXXXXXdk..
+...kXXXXXnXXXXnXXXXXdk..
+...kXXXXXnnnnnnXXXXXdk..
+...kXXXXXmmmmmmXXXXXdk..
+...kXXXXXmummumXXXX88k..
+...kXXWWWmmmmmmXXXX88k..
+...kXXWWWmmmmmmXXXkkdk..
+...k88WWWmmmmmmXXXkkdk..
+...k88XXXmmmmmmXXXkkdk..
+....kkkmmnnnnnnnnk.kdk..
+......kmmnnnnnnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+.....kbbbbbkkbbbbbkkdk..
+.....kbbbbbkkbbbbbkkdk..
+......kkkkk..kkkkk..k...
+........................
+---
+..................k.k.k.
+.................kVkVkVk
+.................kVkVkVk
+.......kkkkkkkkkkkVkVkVk
+......kuvvvvvvvvukVkVkVk
+......kuuuuuuuuuukVVVVVk
+......kuuuuuuuuuukkkdkk.
+.....kkSSSSSSSSSSkkkdk..
+..kkkuuuuuuuuuuuuuukdk..
+.kuuuuuuuuuuuuuuuuuuuuk.
+..kttttttttttttttttttk..
+...kkkkk88888889kkkkdk..
+.......k88K88K89k..kdk..
+.......k88898889k..kdk..
+.......k8MMMMMM9k..kdk..
+.......k99999999k..kdk..
+......kkSSSSSSSSkk.kdk..
+....kkXXSSSSSSSSXXkkdk..
+...kXXXXXnXXXXnXXXXXdk..
+...kXXXXXnnnnnnXXXXXdk..
+...kXXXXXmmmmmmXXXXXdk..
+...kXXXXXmummumXXXX88k..
+...kXXWWWmmmmmmXXXX88k..
+...kXXWWWmmmmmmXXXXXdk..
+...k88WWWmmmmmmXXXkkdk..
+...k88XXXmmmmmmXXXkkdk..
+....kkkmmnnnnnnnnk.kdk..
+......kmmnnnnnnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+......kmmnnkknnnnk.kdk..
+.....kbbbbbkkbbbbbkkdk..
+.....kbbbbbkkbbbbbkkdk..
+......kkkkk..kkkkk..k...
+........................
