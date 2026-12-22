@@ -57,13 +57,89 @@ public static class Ambiente
         return brilho;
     }
 
-    // Feixe de luz (polígono somado à cena), ex.: sol entrando pela janela
-    public static void Feixe(Node pai, Vector2[] pontos, Color cor)
+    // Luz que ilumina de fato o cenário escurecido pela luz ambiente
+    public static PointLight2D Luz(Node pai, Vector2 centro, float raio, Color cor, float energia)
     {
+        var luz = new PointLight2D
+        {
+            Texture = Halo,
+            TextureScale = raio * 2f / 128f,
+            Position = centro,
+            Color = cor,
+            Energy = energia,
+        };
+        pai.AddChild(luz);
+        return luz;
+    }
+
+    // Névoa rasteira: manchas largas e translúcidas que derivam devagar
+    public static void Nevoa(Node pai, Rect2 regiao, Color cor, int quantidade, float deriva)
+    {
+        var aparece = new Gradient();
+        aparece.SetColor(0, new Color(1f, 1f, 1f, 0f));
+        aparece.AddPoint(0.5f, Colors.White);
+        aparece.SetColor(aparece.GetPointCount() - 1, new Color(1f, 1f, 1f, 0f));
+
+        pai.AddChild(new CpuParticles2D
+        {
+            Position = regiao.GetCenter(),
+            Amount = quantidade,
+            Lifetime = 14.0,
+            Preprocess = 14.0,
+            EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle,
+            EmissionRectExtents = regiao.Size / 2f,
+            Direction = Vector2.Right,
+            Spread = 12f,
+            Gravity = Vector2.Zero,
+            InitialVelocityMin = deriva * 0.5f,
+            InitialVelocityMax = deriva,
+            Texture = Halo,
+            ScaleAmountMin = 1.2f,
+            ScaleAmountMax = 2.4f,
+            Color = cor,
+            ColorRamp = aparece,
+            ZIndex = 3,
+        });
+    }
+
+    // Pares de olhos na escuridão além da mata: abrem, piscam e somem. Não
+    // recebem a luz ambiente
+    public static void Olhos(Node pai, Vector2 posicao, double atraso)
+    {
+        var olhos = new Node2D
+        {
+            Position = posicao,
+            ZIndex = 2,
+            Modulate = new Color(1f, 1f, 1f, 0f),
+            Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded },
+        };
+        foreach (int x in new[] { 0, 5 })
+            olhos.AddChild(new ColorRect { Position = new Vector2(x, 0), Size = new Vector2(2, 2), Color = new Color("ff7a4a"), UseParentMaterial = true });
+        pai.AddChild(olhos);
+
+        var tween = olhos.CreateTween().SetLoops();
+        tween.TweenInterval(atraso);
+        tween.TweenProperty(olhos, "modulate:a", 0.85f, 0.4);
+        tween.TweenInterval(1.6);
+        tween.TweenProperty(olhos, "modulate:a", 0f, 0.06);
+        tween.TweenInterval(0.12);
+        tween.TweenProperty(olhos, "modulate:a", 0.85f, 0.06);
+        tween.TweenInterval(1.1);
+        tween.TweenProperty(olhos, "modulate:a", 0f, 0.7);
+        tween.TweenInterval(2.5);
+    }
+
+    // Feixe de luz (polígono somado à cena), ex.: sol entrando pela janela.
+    // corFinal: a cor nos dois últimos pontos (o feixe se desfaz no caminho)
+    public static void Feixe(Node pai, Vector2[] pontos, Color cor, Color? corFinal = null)
+    {
+        var cores = new Color[pontos.Length];
+        for (int i = 0; i < cores.Length; i++)
+            cores[i] = i < cores.Length - 2 ? cor : corFinal ?? cor;
         pai.AddChild(new Polygon2D
         {
             Polygon = pontos,
-            Color = cor,
+            VertexColors = cores,
             Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
             ZIndex = -1,
         });

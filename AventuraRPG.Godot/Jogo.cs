@@ -29,6 +29,7 @@ public partial class Jogo : Node2D
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
     private DicaInteracao _dica;
+    private readonly Ambiencia _ambiencia = new Ambiencia();
 
     // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
     // (user:// do Godot, fora do repositório). O Jogo só decide o caminho; o
@@ -38,6 +39,7 @@ public partial class Jogo : Node2D
     public override void _Ready()
     {
         CriaInterface();
+        AddChild(_ambiencia);
 
         // Inicialização da sessão: cria a Partida e faz o primeiro
         // MoverPara para a Casa
@@ -53,6 +55,15 @@ public partial class Jogo : Node2D
 
         if (DisplayServer.GetName() == "headless")
             _ = ExecutaAutoTeste();
+    }
+
+    // Ao encerrar, solta já os objetos do Godot que o C# não usa mais (quadros
+    // de animação, tweens das áreas visitadas): se o coletor de lixo os
+    // finalizar durante o desligamento do motor, o processo cai
+    public override void _ExitTree()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     // Interface sobre o mundo 2D (Estilo): cartão de status no canto
@@ -138,10 +149,13 @@ void fragment() {
     COLOR = vec4(0.07, 0.04, 0.03, smoothstep(0.30, 0.75, length(d)) * 0.55);
 }";
 
-    // A dica "E  Ir para ..." acompanha o personagem enquanto há uma saída
+    // O som ambiente da área e a dica "E  Ir para ...", que acompanha o personagem enquanto há uma saída
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
     public override void _Process(double delta)
     {
+        if (_areaAtiva != null)
+            _ambiencia.Atualiza(_areaAtiva.SonsAmbiente, delta);
+
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
         if (saida == null)
             _dica.Esconde();
@@ -231,6 +245,7 @@ void fragment() {
             {
                 Som.Toca(this, "dano", -6f, 0.08f);
                 jogador2d.MostraDano();
+                Efeitos.Mordida(_areaAtiva, jogador2d.Position);
                 Efeitos.Texto(_areaAtiva, jogador2d.Position, $"-{dano}", Estilo.Dano, jogador2d.ZoomCamera);
             }
             else
@@ -327,6 +342,7 @@ void fragment() {
         if (destino == null)
             return;
 
+        var origem = _partida.Jogador.LocalAtual;
         int concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         foreach (var mensagem in _partida.MoverPara(destino))
             _mensagens.AdicionaMensagem(mensagem);
@@ -334,6 +350,24 @@ void fragment() {
             Som.Toca(this, "quest", -4f);
 
         AtualizaInterface();
+        ApresentaPasse(origem, destino);
+    }
+
+    // Chegando do povoado a um Local que exige um item (o Posto e o Passe de
+    // Aventureiro), o passe é mostrado: aceito, se o Motor deixou entrar;
+    // recusado, se o jogador continua onde estava
+    private void ApresentaPasse(Local origem, Local destino)
+    {
+        if (destino.ItemNecessarioEntrar == null || ReferenceEquals(origem, destino) || !ReferenceEquals(origem, destino.LocalParaOeste))
+            return;
+
+        bool aceito = ReferenceEquals(_partida.Jogador.LocalAtual, destino);
+        if (!aceito)
+            _spawnDestino = null; // a saída recusada não vale para a próxima
+        Som.Toca(this, aceito ? "selo" : "negado", -5f);
+        Efeitos.Passe(_areaAtiva, _areaAtiva.Jogador.Position, aceito);
+        if (_areaAtiva is AreaPosto posto)
+            posto.Continencia();
     }
 
     // Ataque corpo a corpo: o Godot só decide o alvo (o inimigo mais próximo
@@ -367,7 +401,7 @@ void fragment() {
         // alvo ou, no vazio, para onde o personagem está virado
         var direcaoGolpe = alvo != null ? (alvo.Position - jogador2d.Position).Normalized() : jogador2d.Direcao;
         Efeitos.Golpe(_areaAtiva, jogador2d.Position, direcaoGolpe);
-        jogador2d.MostraAtaque(direcaoGolpe);
+        jogador2d.MostraAtaque(direcaoGolpe, arma.ID);
         Som.Toca(this, "golpe", -8f, 0.1f);
 
         if (alvo == null)
@@ -387,13 +421,14 @@ void fragment() {
             Som.Toca(this, "acerto", -6f, 0.1f);
             if (alvo.Monstro.VidaAtual > 0) // derrotado, ele some na poeira
                 alvo.MostraGolpe();
-            Efeitos.Texto(_areaAtiva, alvo.Position, $"-{dano}", Estilo.Dano, zoom);
+            Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Dano, zoom);
         }
         else
-            Efeitos.Texto(_areaAtiva, alvo.Position, "errou", Estilo.Pergaminho, zoom);
+            Efeitos.Texto(_areaAtiva, alvo.PontoDano, "errou", Estilo.Pergaminho, zoom);
         if (alvo.Monstro.VidaAtual <= 0)
         {
             Efeitos.Poeira(_areaAtiva, alvo.Position);
+            alvo.MostraQueda();
             Som.Toca(this, "derrota", -8f);
 
             // A recompensa que o Motor creditou (diferença de ouro e de
@@ -504,6 +539,17 @@ void fragment() {
         if (quest != null && FalasQuest.TryGetValue(quest.ID, out var fala))
             _areaAtiva.DefineFala(jogador.QuestEstaCompletada(quest) ? fala.Concluida
                 : jogador.TemEstaQuest(quest) ? fala.EmAndamento : "");
+
+        // A guarda comenta o que o jogador carrega (inventário do Motor)
+        bool Tem(int itemId) => jogador.Inventario.Any(ii => ii.Detalhes.ID == itemId && ii.Quantidade > 0);
+        if (_areaAtiva is AreaPraca)
+            _areaAtiva.DefineFala(Tem(Mundo.ITEM_ID_PASSE_AVENTUREIRO)
+                ? "Passe em ordem.\nO capitão guarda o portão."
+                : "Alto! Daqui em diante,\nsó com o Passe de Aventureiro.");
+        else if (_areaAtiva is AreaPosto)
+            _areaAtiva.DefineFala(Tem(Mundo.ITEM_ID_PRESA_DE_ARANHA) || Tem(Mundo.ITEM_ID_SEDA_DE_ARANHA)
+                ? "Você enfrentou a Aranha\ne voltou andando? Respeito."
+                : "Além da ponte não há patrulha.\nSe vir teias, volte.");
 
         // A lavoura mostra se os camponeses já voltaram (quest concluída)
         if (_areaAtiva is AreaCamponeses lavoura)
@@ -1539,8 +1585,15 @@ void fragment() {
         // Fazenda, Area dos Camponeses, combate com a Cobra, loot, recompensa,
         // Passe e o Posto de Guarda (regras todas do Motor) ----
 
-        foreach (var nome in Som.Duracoes.Keys)
-            Verificar(Som.Gera(nome).Data.Length > 0, $"F15-D: som '{nome}' sintetizado");
+        // O pico de cada som: audível e sem estourar
+        static float Pico(AudioStreamWav som)
+        {
+            byte[] dados = som.Data; // cada leitura da propriedade copia tudo
+            return Enumerable.Range(0, dados.Length / 2).Max(i => Mathf.Abs((float)BitConverter.ToInt16(dados, i * 2))) / 32768f;
+        }
+        foreach (var nome in Som.Duracoes.Keys.Concat(Som.Lacos.Keys))
+            Verificar(Pico(Som.Obtem(nome)) is > 0.05f and < 0.915f, $"F15-D: som '{nome}' audível e sem estourar ({Pico(Som.Obtem(nome)):0.00})");
+        Verificar(Som.Lacos.Keys.All(n => Som.Obtem(n).LoopMode == AudioStreamWav.LoopModeEnum.Forward), "F15-E: os sons de ambiente se repetem");
 
         var questLavoura = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES);
         Verificar(_partida.Jogador.TemEstaQuest(questLavoura) && !_partida.Jogador.QuestEstaCompletada(questLavoura),
@@ -1603,6 +1656,156 @@ void fragment() {
         saidaPosto.Interagir();
         Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_POSTO_DE_GUARDA && _areaAtiva is AreaPosto,
             "F15-D: com o Passe da quest, o Posto de Guarda libera a entrada");
+
+        // ---- Fase 15-E: além dos portões — Posto, Ponte, Floresta, combate
+        // com a Aranha, save/load e volta (regras todas do Motor) ----
+
+        AnimatedSprite2D Corpo(Node2D dono) => dono.GetChildren().OfType<AnimatedSprite2D>().First();
+        Sprite2D PasseVisto() => _areaAtiva.GetChildren().OfType<Sprite2D>().FirstOrDefault(s => s.Texture?.ResourcePath.EndsWith("passe.png") == true);
+        bool PasseNaTela() => PasseVisto() != null;
+        bool PasseRiscado() => PasseVisto()?.GetChildren().OfType<Line2D>().Count() == 2;
+        async Task Usa(int destinoId)
+        {
+            var saida = _areaAtiva.Saidas.First(s => s.Destino.ID == destinoId);
+            _areaAtiva.Jogador.Position = saida.Position;
+            await Frames(10);
+            saida.Interagir();
+            await Frames(3);
+        }
+
+        Verificar(PasseNaTela() && !PasseRiscado(), "F15-E: o passe aceito é mostrado ao chegar ao Posto");
+        Verificar(_areaAtiva.Fala.Contains("teias"), "F15-E: o capitão avisa sobre a mata");
+        Verificar(PontosLivres(new[] { new Vector2(300, 200), new Vector2(100, 200), new Vector2(500, 200) }),
+            "F15-E: Posto: spawn, entradas e saídas livres de colisão");
+
+        // Sem o passe (retirado só para o teste), a sentinela barra na Praça
+        await Usa(Mundo.LOCAL_ID_PRACA);
+        Verificar(_areaAtiva.Fala.Contains("em ordem"), "F15-E: a sentinela reconhece o passe (inventário do Motor)");
+        Verificar(PontosLivres(new[] { new Vector2(700, 400), new Vector2(400, 300) }), "F15-E: a sentinela não bloqueia a entrada da Praça");
+        var itemPasse = _partida.Jogador.Inventario.First(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PASSE_AVENTUREIRO);
+        _partida.Jogador.Inventario.Remove(itemPasse);
+        await Usa(Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+        Verificar(_areaAtiva is AreaPraca && PasseRiscado() && _areaAtiva.Fala.Contains("Alto"),
+            "F15-E: sem o passe, a recusa aparece na Praça (passe riscado e sentinela)");
+        Verificar(_spawnDestino == null, "F15-E: a saída recusada não muda o próximo ponto de entrada");
+        _partida.Jogador.Inventario.Add(itemPasse);
+        await Usa(Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+
+        // A travessia: a luz escurece e os sons mudam com o jogador
+        await Usa(Mundo.LOCAL_ID_PONTE);
+        Verificar(_areaAtiva is AreaPonte, "F15-E: do Posto à Ponte");
+        Verificar(!PasseNaTela(), "F15-E: o passe só é mostrado na entrada do Posto");
+        Verificar(PontosLivres(new[] { new Vector2(400, 150), new Vector2(100, 150), new Vector2(700, 150) }),
+            "F15-E: Ponte: spawn, entradas e saídas livres de colisão");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var luzPonte = _areaAtiva.GetChildren().OfType<CanvasModulate>().First();
+        float claridadeOeste = luzPonte.Color.Luminance;
+        _areaAtiva.Jogador.Position = new Vector2(100, 150);
+        Input.ActionPress("mover_direita");
+        await Frames(270);
+        Input.ActionRelease("mover_direita");
+        await Frames(2);
+        Verificar(_areaAtiva.Jogador.Position.X > 700f, "F15-E: o jogador atravessa a Ponte a pé, sem obstáculos");
+        Verificar(luzPonte.Color.Luminance < claridadeOeste - 0.2f && _areaAtiva.Jogador.Lanterna > 0.4f,
+            "F15-E: a noite cai durante a travessia e a lanterna se acende");
+        _areaAtiva.Jogador.Position = new Vector2(400, 150);
+        Input.ActionPress("mover_cima");
+        await Frames(60);
+        Input.ActionRelease("mover_cima");
+        Verificar(_areaAtiva.Jogador.Position.Y > 86f, "F15-E: o parapeito impede cair no rio");
+        Verificar(_ambiencia.Volume("agua") > 0.3f, "F15-E: ouve-se o rio na Ponte");
+
+        await Usa(Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS);
+        Verificar(_areaAtiva is AreaFloresta, "F15-E: da Ponte à Floresta");
+        Verificar(PontosLivres(new[] { new Vector2(400, 300), new Vector2(100, 300), new Vector2(500, 300) }),
+            "F15-E: Floresta: spawn, entrada e ponto da Aranha livres de colisão");
+
+        // A Aranha: percebe, persegue, avisa, ataca e se vira para o jogador
+        var aranha2d = _areaAtiva.Inimigos[0];
+        var corpoAranha = Corpo(aranha2d);
+        Verificar(corpoAranha.SpriteFrames.HasAnimation("aviso"), "F15-E: a Aranha aparece com a arte original e seus gestos");
+        _partida.Jogador.VidaAtual = 500;
+        aranha2d.Monstro.VidaAtual = 1000; // não morre durante a amostra
+        aranha2d.Position = new Vector2(500, 300);
+        _areaAtiva.Jogador.Position = new Vector2(420, 300);
+        await Frames(20);
+        Verificar(aranha2d.Position.X < 495f && corpoAranha.FlipH, "F15-E: a Aranha persegue, virada para o jogador (esquerda)");
+        var gestos = new HashSet<string>();
+        for (int i = 0; i < 150; i++)
+        {
+            await Frames(1);
+            gestos.Add(corpoAranha.Animation);
+        }
+        Verificar(gestos.Contains("aviso") && gestos.Contains("bote"), "F15-E: ela se ergue antes de atacar e dá o bote");
+        _areaAtiva.Jogador.Position = aranha2d.Position + new Vector2(25f, 0f);
+        await Frames(3);
+        Verificar(!corpoAranha.FlipH, "F15-E: parada, ela se vira se o jogador passa para o outro lado");
+
+        // O jogador: golpe, arma em uso e ferimento
+        var corpoJogador = Corpo(_areaAtiva.Jogador);
+        _areaAtiva.Jogador.MostraDano();
+        Verificar(corpoJogador.Animation.ToString().StartsWith("ferido"), "F15-E: o jogador reage ao dano");
+        AtacarInimigo();
+        Verificar(corpoJogador.Animation == "ataque_right" && corpoJogador.FlipH && corpoJogador.GetChildren().OfType<Sprite2D>().Any(a => a.Visible),
+            "F15-E: o jogador golpeia virado para o alvo, com a arma na mão");
+        await Frames(20);
+        Verificar(_areaAtiva.Jogador.Animacao == "idle_left" && corpoJogador.Animation == "idle_right"
+                && corpoJogador.GetChildren().OfType<Sprite2D>().All(a => !a.Visible),
+            "F15-E: depois do golpe, volta a ficar parado");
+
+        // Save/load no meio do combate
+        _partida.MonstrosAtuais[0].VidaAtual = 6;
+        _partida.Jogador.VidaAtual = 7;
+        SalvarJogo();
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PONTE));
+        CarregarJogo();
+        await Frames(3);
+        Verificar(_areaAtiva is AreaFloresta && _partida.MonstrosAtuais.Count == 1 && _partida.MonstrosAtuais[0].VidaAtual == 6
+                && _partida.Jogador.VidaAtual == 7 && _areaAtiva.Inimigos.Count == 1,
+            "F15-E: save/load na Floresta mantém a Aranha ferida e a vida do jogador");
+
+        // Combate até o fim, com o loot e a progressão do Motor
+        _partida.Jogador.VidaAtual = 500;
+        int xpAntesAranha = _partida.Jogador.PontosExperiencia, ouroAntesAranha = _partida.Jogador.Ouro;
+        for (int golpe = 0; golpe < 40 && _partida.MonstrosAtuais.Count > 0; golpe++)
+        {
+            _areaAtiva.Jogador.Position = _areaAtiva.Inimigos[0].Position + new Vector2(-30f, 0f);
+            await Frames(2);
+            AtacarInimigo();
+        }
+        Verificar(_partida.MonstrosAtuais.Count == 0 && _areaAtiva.Inimigos.Count == 0, "F15-E: a Aranha gigante é derrotada");
+        Verificar(_partida.Jogador.PontosExperiencia == xpAntesAranha + 20 && _partida.Jogador.Ouro == ouroAntesAranha + 40,
+            "F15-E: XP (20) e ouro (40) da Aranha creditados pelo Motor");
+        Verificar(_partida.Jogador.Inventario.Any(ii => ii.Detalhes.ID is Mundo.ITEM_ID_PRESA_DE_ARANHA or Mundo.ITEM_ID_SEDA_DE_ARANHA),
+            "F15-E: loot da Aranha no inventário");
+        Verificar(_areaAtiva.GetChildren().OfType<Sprite2D>().Any(s => s.Texture is AtlasTexture a && a.Atlas.ResourcePath.EndsWith("aranha.png")),
+            "F15-E: o corpo da Aranha fica no chão");
+
+        // De volta ao povoado
+        await Usa(Mundo.LOCAL_ID_PONTE);
+        await Usa(Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+        Verificar(_areaAtiva is AreaPosto && _areaAtiva.Fala.Contains("Respeito"), "F15-E: na volta, o capitão reconhece o feito");
+        Verificar(!PasseNaTela(), "F15-E: voltando da Ponte, o passe não é pedido de novo");
+        await Usa(Mundo.LOCAL_ID_PRACA);
+        Verificar(_areaAtiva is AreaPraca, "F15-E: de volta à Praça");
+
+        // Pendências da Fase 15-D: save/load na Fazenda e orientação da Cobra
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));
+        SalvarJogo();
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
+        CarregarJogo();
+        await Frames(3);
+        Verificar(_areaAtiva is AreaFazenda && _partida.Jogador.QuestEstaCompletada(questLavoura) && _areaAtiva.Fala.Contains("passe"),
+            "F15-E: save/load na Fazenda restaura a área, a quest e a fala");
+        MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_AREA_DOS_CAMPONESES));
+        await Frames(3);
+        foreach (int lado in new[] { 1, -1 })
+        {
+            var cobra = _areaAtiva.Inimigos[0];
+            _areaAtiva.Jogador.Position = cobra.Position + new Vector2(100f * lado, 0f);
+            await Frames(5);
+            Verificar(Corpo(cobra).FlipH == lado < 0, $"F15-E: a Cobra se vira para o jogador ({(lado > 0 ? "direita" : "esquerda")})");
+        }
 
         return falhas;
     }

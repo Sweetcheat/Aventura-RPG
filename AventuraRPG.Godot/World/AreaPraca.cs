@@ -8,7 +8,8 @@ using Motor;
    (LocalParaOeste) do grafo do Motor.
    Visual (pack Summer Village v1.0, câmera vista do sul): largo de pedra com
    fonte de mármore, casas na borda norte, feira, árvores e cerca ao sul; os
-   caminhos de pedra levam às saídas. Sem o pack (não versionado, ver
+   caminhos de pedra levam às saídas. Uma sentinela (arte original) guarda a
+   estrada do Posto e pede o Passe de Aventureiro. Sem o pack (não versionado, ver
    ASSETS.md), formas simples; colisões, spawn e saídas são os mesmos. */
 public partial class AreaPraca : AreaLocal
 {
@@ -113,8 +114,6 @@ public partial class AreaPraca : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoArea.X / 2, 300f);
 
-    protected override float ZoomCamera => 2f;
-
     // Luz de fim de tarde, levemente dourada
     protected override Color Luz => new Color(1f, 0.96f, 0.9f);
 
@@ -126,6 +125,16 @@ public partial class AreaPraca : AreaLocal
     {
         new Vector2(550, 450),
     };
+
+    // Pedra no largo e nos quatro caminhos (ver CriaPedra); grama no resto
+    protected override string Superficie(Vector2 ponto) =>
+        (ponto.X is > 176 and < 624 && ponto.Y is > 208 and < 560)
+        || ponto.Y is > 352 and < 448
+        || (ponto.X is > 512 and < 608 && ponto.Y < 208)
+        || (ponto.X is > 352 and < 448 && ponto.Y > 560) ? "pedra" : "grama";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["agua"] = 0.12f, ["passaros"] = 0.35f, ["vento"] = 0.12f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {
@@ -148,6 +157,13 @@ public partial class AreaPraca : AreaLocal
             if (objeto.Colisao != Vector2.Zero)
                 AdicionaParede(objeto.Base - new Vector2(0, objeto.Colisao.Y / 2), objeto.Colisao);
         }
+
+        // A sentinela na estrada do Posto (quem decide a passagem é o Motor;
+        // a fala vem do Jogo)
+        var sentinela = new Vector2(772, 356);
+        MovelAnimado("res://assets/arte/sentinela.png", sentinela, 34, 1.1f).FlipH = true;
+        AdicionaParede(sentinela - new Vector2(0, 4), new Vector2(16, 8));
+        CriaFala(sentinela, 76);
 
         // Saída: porta sul -> LocalParaSul (Casa); entrada na Casa perto da porta sul dela
         var saidaSul = CriaSaida(new Vector2(400, 700), Local.LocalParaSul);

@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-/* Sons curtos do jogo, sintetizados por código na primeira vez que tocam
-   (sem arquivos de áudio: funcionam sem os packs). Só apresentação: quem
-   toca um som apenas reage ao que o Motor decidiu. */
+/* Sons do jogo, sintetizados por código na primeira vez que tocam (sem
+   arquivos de áudio: funcionam sem os packs): efeitos curtos e laços de
+   ambiente (ver Ambiencia). Só apresentação: quem toca um som apenas reage ao
+   que o Motor decidiu. */
 public static class Som
 {
     private const int Taxa = 22050;
@@ -19,24 +20,50 @@ public static class Som
         ["dano"] = 0.2f,     // o jogador foi ferido
         ["derrota"] = 0.4f,  // o inimigo caiu
         ["moeda"] = 0.22f,   // ouro ou loot recebido
-        ["passo"] = 0.05f,   // um passo
+        ["passo_grama"] = 0.08f,   // passos, conforme o chão (AreaLocal.Superficie)
+        ["passo_terra"] = 0.07f,
+        ["passo_pedra"] = 0.07f,
+        ["passo_madeira"] = 0.09f,
         ["quest"] = 0.7f,    // quest concluída
+        ["guincho"] = 0.18f, // o Rato percebeu o jogador
+        ["silvo"] = 0.5f,    // a Cobra
+        ["chiado"] = 0.6f,   // a Aranha gigante
+        ["bote"] = 0.22f,    // mordida de um inimigo
+        ["negado"] = 0.35f,  // passagem recusada
+        ["selo"] = 0.45f,    // Passe de Aventureiro aceito
+    };
+
+    // Laços de ambiente e a duração de cada um (s)
+    public static readonly Dictionary<string, float> Lacos = new()
+    {
+        ["agua"] = 6f,      // rio (alto) ou fonte (baixo)
+        ["vento"] = 8f,
+        ["insetos"] = 5f,   // grilos
+        ["passaros"] = 9f,
+        ["fogo"] = 5f,
+        ["mata"] = 12f,     // o fundo grave da Floresta, com a coruja ao longe
     };
 
     // Toca o som (variacao: desvio aleatório de altura, para não repetir igual)
     public static void Toca(Node pai, string nome, float volumeDb = 0f, float variacao = 0f)
     {
-        if (!Gerados.TryGetValue(nome, out var som))
-            Gerados[nome] = som = Gera(nome);
         var tocador = new AudioStreamPlayer
         {
-            Stream = som,
+            Stream = Obtem(nome),
             VolumeDb = volumeDb,
             PitchScale = 1f + variacao * (float)(Sorteio.NextDouble() * 2 - 1),
         };
         pai.AddChild(tocador);
         tocador.Finished += tocador.QueueFree;
         tocador.Play();
+    }
+
+    // O som pronto para tocar (sintetizado só uma vez)
+    public static AudioStreamWav Obtem(string nome)
+    {
+        if (!Gerados.TryGetValue(nome, out var som))
+            Gerados[nome] = som = Lacos.ContainsKey(nome) ? GeraLaco(nome) : Gera(nome);
+        return som;
     }
 
     public static AudioStreamWav Gera(string nome)
@@ -54,13 +81,13 @@ public static class Som
             {
                 case "golpe": // ruído com filtro que abre e fecha
                     filtrado += (branco - filtrado) * (0.05f + 0.35f * Mathf.Sin(Mathf.Pi * u));
-                    v = filtrado * Mathf.Sin(Mathf.Pi * u) * 1.4f;
+                    v = filtrado * Mathf.Sin(Mathf.Pi * u) * 1.1f;
                     break;
                 case "acerto": // baque grave que cai de altura, com estalo
                 case "dano":
                     float grave = nome == "acerto" ? 150f : 95f;
                     fase += Mathf.Tau * grave * (1f - 0.5f * u) / Taxa;
-                    v = Mathf.Sin(fase) * (1f - u) * (1f - u) + (t < 0.02f ? branco * 0.6f : 0f);
+                    v = Mathf.Sin(fase) * (1f - u) * (1f - u) * 0.75f + (t < 0.02f ? branco * 0.2f : 0f);
                     if (nome == "dano")
                         v = Mathf.Clamp(v * 1.6f, -0.8f, 0.8f);
                     break;
@@ -74,9 +101,48 @@ public static class Som
                     fase += Mathf.Tau * nota / Taxa;
                     v = Mathf.Sign(Mathf.Sin(fase)) * 0.25f * Mathf.Exp(-(t < 0.06f ? t : t - 0.06f) * 18f);
                     break;
-                case "passo": // ruído abafado e curto
-                    filtrado += (branco - filtrado) * 0.08f;
-                    v = filtrado * 2.5f * (1f - u);
+                case "passo_grama": // folhas: ruído claro que abre e fecha
+                    filtrado += (branco - filtrado) * 0.45f;
+                    v = filtrado * 0.7f * Mathf.Sin(Mathf.Pi * u) * (1f - u);
+                    break;
+                case "passo_terra": // ruído abafado e curto
+                    filtrado += (branco - filtrado) * 0.1f;
+                    v = filtrado * 1.6f * (1f - u);
+                    break;
+                case "passo_pedra": // sola na pedra: estalo seco e um toque médio
+                    filtrado += (branco - filtrado) * 0.3f;
+                    v = filtrado * Mathf.Exp(-t * 90f) * 1.3f + Mathf.Sin(Mathf.Tau * 320f * t) * 0.35f * Mathf.Exp(-t * 80f);
+                    break;
+                case "passo_madeira": // tábua oca
+                    filtrado += (branco - filtrado) * 0.12f;
+                    v = filtrado * Mathf.Exp(-t * 60f) + Mathf.Sin(Mathf.Tau * 165f * t) * 0.6f * Mathf.Exp(-t * 45f);
+                    break;
+                case "guincho": // dois guinchos agudos
+                    fase += Mathf.Tau * (1900f + 900f * Mathf.Sin(Mathf.Tau * 2f * u)) / Taxa;
+                    v = Mathf.Sin(fase) * 0.45f * Mathf.Abs(Mathf.Sin(Mathf.Tau * u)) * (1f - 0.5f * u);
+                    break;
+                case "silvo": // sopro agudo e contínuo
+                    filtrado += (branco - filtrado) * 0.25f;
+                    v = (branco - filtrado) * 0.4f * Mathf.Sin(Mathf.Pi * Mathf.Sqrt(u));
+                    break;
+                case "chiado": // estalos rápidos das quelíceras sobre um ronco
+                    filtrado += (branco - filtrado) * 0.35f;
+                    fase += Mathf.Tau * Mathf.Lerp(85f, 60f, u) / Taxa;
+                    float estalo = Mathf.Exp(-(t * 26f % 1f) * 7f);
+                    v = ((branco - filtrado) * 0.7f * estalo + Mathf.Sin(fase + 2f * Mathf.Sin(fase * 0.5f)) * 0.45f) * Mathf.Sin(Mathf.Pi * u);
+                    break;
+                case "bote": // investida e o fechar da mordida
+                    filtrado += (branco - filtrado) * 0.2f;
+                    v = filtrado * u * 1.2f * (1f - u) + (t > 0.12f ? (branco * 0.5f + Mathf.Sin(Mathf.Tau * 210f * t)) * 0.6f * Mathf.Exp(-(t - 0.12f) * 45f) : 0f);
+                    break;
+                case "negado": // duas batidas graves da lança no chão
+                    float batida = t < 0.16f ? t : t - 0.16f;
+                    v = (Mathf.Sin(Mathf.Tau * 110f * batida) + branco * 0.25f * Mathf.Exp(-batida * 120f)) * 0.8f * Mathf.Exp(-batida * 26f);
+                    break;
+                case "selo": // carimbo e um acorde claro
+                    v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);
+                    if (t > 0.08f)
+                        v += (Mathf.Sin(Mathf.Tau * 587f * t) + Mathf.Sin(Mathf.Tau * 880f * t)) * 0.22f * Mathf.Exp(-(t - 0.08f) * 8f);
                     break;
                 default: // "quest": arpejo ascendente (dó, mi, sol, dó)
                     float[] notas = { 523f, 659f, 784f, 1047f };
@@ -91,6 +157,101 @@ public static class Som
             amostras[i] = v * Mathf.Min(1f, Mathf.Min(i, n - 1 - i) / 40f);
         }
 
+        return Converte(amostras);
+    }
+
+    // Um laço de ambiente: a cauda se mistura ao começo, então a emenda não
+    // se ouve. Os ritmos têm um número inteiro de ciclos na duração
+    private static AudioStreamWav GeraLaco(string nome)
+    {
+        int n = (int)(Lacos[nome] * Taxa), emenda = Taxa / 2;
+        var bruto = new float[n + emenda];
+        var sorteio = new Random(nome.Length * 7919);
+        float a = 0f, b = 0f, c = 0f, fase = 0f, evento = 0f, altura = 0f;
+        for (int i = 0; i < bruto.Length; i++)
+        {
+            float t = (float)i / Taxa, giro = Mathf.Tau * i / n;
+            float branco = (float)(sorteio.NextDouble() * 2 - 1);
+            float v;
+            switch (nome)
+            {
+                case "agua": // corrente (ruído em duas faixas) e borbulhas
+                    a += (branco - a) * 0.06f;
+                    b += (branco - b) * (0.22f + 0.06f * Mathf.Sin(giro * 3f));
+                    if (sorteio.NextDouble() < 14.0 / Taxa)
+                        (evento, altura) = (1f, 280f + 500f * (float)sorteio.NextDouble());
+                    evento *= 0.9988f;
+                    fase += Mathf.Tau * altura * (1.6f - 0.6f * evento) / Taxa;
+                    v = a * 1.1f + (b - a) * 0.35f * (1f + 0.3f * Mathf.Sin(giro * 5f)) + Mathf.Sin(fase) * evento * 0.05f;
+                    break;
+                case "vento": // ruído cuja abertura sobe e desce em rajadas
+                    float rajada = 0.5f + 0.3f * Mathf.Sin(giro) + 0.2f * Mathf.Sin(giro * 3f + 1f);
+                    a += (branco - a) * (0.012f + 0.035f * rajada);
+                    b += (a - b) * 0.3f;
+                    v = b * (0.8f + 1.8f * rajada);
+                    break;
+                case "insetos": // dois grilos, cada um no seu ritmo
+                    float g1 = Mathf.Max(0f, Mathf.Sin(giro * 6f)) * (0.5f + 0.5f * Mathf.Sin(giro * 150f));
+                    float g2 = Mathf.Max(0f, Mathf.Sin(giro * 4f + 2f)) * (0.5f + 0.5f * Mathf.Sin(giro * 115f));
+                    v = Mathf.Sin(Mathf.Tau * 4100f * t) * g1 * 0.16f + Mathf.Sin(Mathf.Tau * 3350f * t) * g2 * 0.12f;
+                    break;
+                case "passaros": // trinados espaçados
+                    float canto = t % Lacos[nome], nota = 0f;
+                    foreach (var (inicio, tom, notas) in new[] { (0.6f, 2600f, 4), (3.1f, 3300f, 6), (5.0f, 2300f, 3), (7.2f, 2900f, 5) })
+                    {
+                        float d = canto - inicio;
+                        if (d < 0f || d >= notas * 0.13f)
+                            continue;
+                        float k = d / 0.13f % 1f;
+                        fase += Mathf.Tau * (tom + 700f * Mathf.Sin(k * Mathf.Pi)) / Taxa;
+                        nota = Mathf.Sin(fase) * Mathf.Sin(k * Mathf.Pi) * 0.2f;
+                    }
+                    v = nota;
+                    break;
+                case "fogo": // ronco baixo e estalos da lenha
+                    a += (branco - a) * 0.03f;
+                    if (sorteio.NextDouble() < 9.0 / Taxa)
+                        evento = 0.25f + 0.6f * (float)sorteio.NextDouble();
+                    evento *= 0.992f;
+                    v = a * 0.9f + branco * evento * 0.5f;
+                    break;
+                default: // "mata": dois graves que batem entre si, ar parado e a coruja
+                    a += (branco - a) * 0.02f;
+                    c += (branco - c) * 0.15f;
+                    float grave = Mathf.Sin(giro * 660f) + 0.8f * Mathf.Sin(giro * 666f) + 0.4f * Mathf.Sin(giro * 990f);
+                    v = grave * 0.07f * (0.7f + 0.3f * Mathf.Sin(giro * 2f)) + a * 0.7f + (c - a) * 0.02f;
+                    foreach (var (inicio, tamanho) in new[] { (4.0f, 0.25f), (4.45f, 0.7f) })
+                    {
+                        float d = (t % Lacos[nome] - inicio) / tamanho;
+                        if (d >= 0f && d < 1f)
+                            v += Mathf.Sin(Mathf.Tau * 390f * t + 2f * Mathf.Sin(d * Mathf.Pi)) * Mathf.Sin(d * Mathf.Pi) * 0.13f;
+                    }
+                    break;
+            }
+            bruto[i] = v;
+        }
+
+        // Uma folga dos dois lados repete o fim e o começo: ao reamostrar, o
+        // tocador lê vizinhos além do laço, e o silêncio ali daria um estalo
+        const int folga = 16;
+        var amostras = new float[n + 2 * folga];
+        for (int j = 0; j < amostras.Length; j++)
+        {
+            int i = (j - folga + n) % n;
+            float k = Mathf.Min(1f, (float)i / emenda);
+            amostras[j] = i < emenda ? bruto[i] * Mathf.Sqrt(k) + bruto[n + i] * Mathf.Sqrt(1f - k) : bruto[i];
+        }
+
+        var som = Converte(amostras);
+        som.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+        som.LoopBegin = folga;
+        som.LoopEnd = folga + n;
+        return som;
+    }
+
+    private static AudioStreamWav Converte(float[] amostras)
+    {
+        int n = amostras.Length;
         var dados = new byte[n * 2];
         for (int i = 0; i < n; i++)
         {

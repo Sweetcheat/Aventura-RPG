@@ -1,0 +1,67 @@
+# Parapeito norte da Ponte: 32x26, inteiro e quebrado.
+k 2b1e24
+a a9a7b2
+b 8b8996
+c 55535f
+d 72707c
+e 3a3846
+f 9694a0
+g 494754
+h 676572
+i 83818e
+j 6f6d7a
+l 575563
+---
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbcbbbbbbbbbbbbbbbb
+cccccccccccccccccccccccccccccccc
+dddddddddddddddefffffffffffffffe
+dccccccgccccccgefbbbbbbbbbbbbbhe
+dccgccccccccccgefbbbbbbbbbbbbbhe
+dcccccccccccccgefbbbbbbbbbbbbbhe
+dcccccccccccccgefbbbhbbbbbbbbbhe
+dccccccccccgccgefbbbbbbbbbbbbbhe
+dggggggggggggggefhhhhhhhhhhhhhhe
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffffeiiiiiiiiiiiiiiieffffffff
+bbbbbbheijjjjjjjjjjjjjlefbbbbbbb
+bbbbbbheijjjjjjjjjjjjjlefbbbbbbb
+bbbbbbheijjjjljjjjjjjjlefbbbbbbb
+bbbbbbheijjjjjjjjljjjjlefbbbbbbb
+bbbbbbheijjjjjjjjjjjjjlefbbbbbbb
+hhhhhhheillllllllllllllefhhhhhhh
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+iiiiiiiiiiiiiiieiiiiiiiiiiiiiiie
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+---
+kkkk.........................kkk
+aaaa.........................aaa
+bbbb.........................bbb
+bbbb.........................bbb
+bbbb.........................bbb
+bbbb.........................bbb
+cccc.........................ccc
+iiii........................kdde
+iljjk.....................kkccge
+ijjljk....................ccccge
+ijjjjjkkk.................ccccge
+ijjjjjjjjk...............kccccge
+ijjjjjjjjlk.............kcccccge
+illllllllll..........kkkggggggge
+eeeeeeeeeeekkk.kk.kkkeeeeeeeeeee
+iiiiiiieiiiiiikiikiiiiieiiiiiiii
+jjjjjjleiljjjjjjjjljjjleijjjjjjj
+jjjjjjleijjjjjjjjjjjjjleijjjjjjj
+jjjjjjleijjjjjjjjjjjjjleijjjjjlj
+jljjjjleijjjjjjjjjjljjleijjjljjj
+jjjjjjleijjjjjjjjjjjjjleijjjjjjj
+llllllleilllllllllllllleilllllll
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+iiiiiiiiiiiiiiieiiiiiiiiiiiiiiie
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

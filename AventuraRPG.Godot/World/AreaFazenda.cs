@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Motor;
 
@@ -27,13 +28,16 @@ public partial class AreaFazenda : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoSala.X / 2, TamanhoSala.Y / 2);
 
-    protected override float ZoomCamera => 2f;
-
     // Fim de tarde dourado: mais quente que a Praça
     protected override Color Luz => new Color(1f, 0.9f, 0.76f);
 
     // Inclui o trigal além da cerca norte e a cerca sul
     protected override Rect2 LimitesCamera => new Rect2(-48, -72, 696, 504);
+
+    protected override string Superficie(Vector2 ponto) => ponto.Y is > 160 and < 224 ? "terra" : "grama";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["passaros"] = 0.4f, ["vento"] = 0.25f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {

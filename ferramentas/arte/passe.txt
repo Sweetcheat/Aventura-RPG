@@ -1,0 +1,39 @@
+# Passe de Aventureiro: pergaminho com o selo da guarda (26x22).
+k 2b1e24
+a fff3d0
+b ead29a
+c c9a868
+d f1e0b4
+e d8c08a
+f 8a6a48
+g ea6a4c
+h c93c36
+i e0b048
+j 8c2532
+l 2f4a86
+m 22335f
+n d8b878
+o a98a50
+---
+..........................
+..kkkkkkkkkkkkkkkkkkkkkk..
+.kaaaaaaaaaaaaaaaaaaaaaak.
+.kbbbbbbbbbbbbbbbbbbbbbbk.
+.kcccccccccccccccccccccck.
+..kkdddddddeddddddddddkk..
+...kedddddddddddddddddk...
+...kdddffffffffffffdedk...
+...kdddddddddeddddddddk...
+...kddeffffffffffddgddk...
+...kdddddddddddddggghhk...
+...kdddfffffffdedgghhhk...
+...kddddedddddddgghihhjk..
+...kdddddddddddddhhhhjk...
+...kdddddddddddddhhhjjk...
+..kkddddddeddddddlljmmkk..
+.kbbbbbbbbbbbbbbbllbmmbbk.
+.knnnnnnnnnnnnnnnllnmmnnk.
+.kooooooooooooooollommook.
+..kkkkkkkkkkkkkkkkkkkkkk..
+..........................
+..........................

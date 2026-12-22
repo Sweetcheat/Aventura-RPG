@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Motor;
 
@@ -26,13 +27,16 @@ public partial class AreaCabana : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoSala.X / 2, TamanhoSala.Y / 2);
 
-    protected override float ZoomCamera => 2f;
-
     // Penumbra fria: o caldeirão, o alambique e a vela dão a cor da sala
     protected override Color Luz => new Color(0.72f, 0.76f, 0.82f);
 
     // Paredes incluídas: topo norte em y = -96 e fachada sul até y = 496
     protected override Rect2 LimitesCamera => new Rect2(-32, -96, 664, 592);
+
+    protected override string Superficie(Vector2 ponto) => "madeira";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["fogo"] = 0.25f, ["agua"] = 0.05f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {

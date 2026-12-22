@@ -1,0 +1,161 @@
+# Muralha vista de frente: 32x72, lisa e com hera.
+k 2b1e24
+a a9a7b2
+b 83818e
+c 6f6d7a
+d 575563
+e 3a3846
+f 9694a0
+g 8b8996
+h 676572
+i 55535f
+j 72707c
+l 494754
+m 5f8a3e
+n 3c5e34
+---
+................................
+.kkkkkkkkkk......kkkkkkkkkk.....
+kaaaaaaaaaak....kaaaaaaaaaak....
+kaaaaaaaaaak....kaaaaaaaaaak....
+kbcccccccdek....kbcccccccdek....
+kbcccccccdek....kbccccccddek....
+kbcccccccdek....kbcccccccdek....
+kbddddddddek....kbddddddddek....
+keeeeeeeeeek....keeeeeeeeeek....
+kffffebbbbbk....kbbbbefffffk....
+kggghebcccck....kcccdefhhggk....
+kggghebcdcck....kcccdefggggk....
+kghghebdccck....kcccdefggggk....
+khhhhebddddkiiiikddddefhhhhkiiii
+keeeeeeeeeekiiiikeeeeeeeeeekiiii
+bcccccccccccccdebcccccccccccccde
+bcccccccccccccdebccccccdccccccde
+bcccccccccccccdebcccccccccccccde
+bcccccdcccccccdebcccccccccccccde
+bccdccccccdcccdebcccccccccccccde
+bddddddddddddddebdddddddddddddde
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbebbbbbbbbbbbbbbbeffffffff
+dcccccdebccccccccccccddefggggggg
+dcccccdebcccccccccccccdefggggggg
+ccccccdebcccccccccccccdefggggggg
+ccccccdebcccdcccccccccdefggggggg
+ccccccdebcccccccccccccdefghggggg
+dddddddebddddddddddddddefhhhhhhh
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbebbbbbbbbbbbbbbbe
+bcccccccccccccdebcccccccccccccde
+bcccccccccccccdebdccccccccccccde
+bcdccccccccccddebcccccdcdcccddde
+bcccccccccccccdebdccdccccccdccde
+bcccccccccccccdebcccccccccccccde
+bddddddddddddddebdddddddddddddde
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffffebbbbbbbbbbbbbbbebbbbbbbb
+gggggghebcccccccccccccdebccccccc
+gggggghebcccccccdcccccdebccccccc
+gghggghebcccccccccccccdebccccccc
+gggggghebccccdccdcccccdebccccccc
+ggghgghebcccccccccccccdebcdccdcc
+hhhhhhhebddddddddddddddebddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+jjjjjjjjjjjjjjjebbbbbbbbbbbbbbbe
+jiliilliiiiiiilebcccccccccccccde
+jliiiiiiiiiiiilebccdccccccccdcde
+jiliiiiiiiiiiilebcccccccccccccde
+jiiiiiiiiiiiillebccccdccccccccde
+jiiiiiiiiiiiiilebcccccccccccccde
+jllllllllllllllebdddddddddddddde
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbefffffffffffffffebbbbbbbb
+ccccccdefggggggggggggghebccccccc
+ccccccdefggghggggggggghebccccccd
+ccccccdefggggggghggggghebccccccc
+ccccccdefgggggggggghgghebdcccccc
+ccccccdefggggggggggggghebccccccc
+dddddddefhhhhhhhhhhhhhhebddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+fffffffffffffffebbbbbbbbbbbbbbbe
+fggggggggggggghebcccccdcccccccde
+fggggggghggghghebccccdccccccccde
+fmggggmmmgggmmhebcmmdmccmccccmdm
+fggmggghggggggmebccccccccmccccde
+fggggggggghggghmmcccmcmcccccccde
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+---
+................................
+.kkkkkkkkkk......kkkkkkkkkk.....
+kaaaaaaaaaak....kaaaaaaaaaak....
+kaaaaaaaaaak....kaaaaaaaaaak....
+kbcccccccdek....kfhgggggghek....
+kbcccccccdek....kfggggggghek....
+kbcccccccdek....kfhgghghghek....
+kbddddddddek....kfhhhhhhhhek....
+keeeeeeeeeek....keeeeeeeeeek....
+kbbbbebbbbbk....kbbbbejjjjjk....
+kcccdebcccck....kcccdejiiiik....
+kcccdebcccck....kcccdejlilik....
+kcccdebcccck....kcccdejiiiik....
+kddddebddddkiiiikddddejllllkiiii
+keeeeeeeeeekiiiikeeeeeeeeeekiiii
+bccccdccccdcccdejiiiiiiiiiiiiile
+bcccccmccccccmdejimiiiimiimiiile
+bcccccnccccccndejiniiiiniiniiile
+bcdccccncccccndejnliiiininiiiile
+bccccccmdccccmdejmiiiiimimiiiile
+bddddddndddddndejnlllllnlnllllle
+eeeeeeeneeeeeneeneeeeeneeneeeeee
+bbbbbbbmbbbbbbmbmbbbbbmebmbbbbbb
+cdccccdnbcccccncncccccnebncccccc
+ccccccnebcccccncnccccndebncccccc
+dcccccmebccccccmmccccmdebcmccccc
+ccccccnebccccccnnccccndebcnccccc
+cccccndebdcccccnncccdndebcnccccc
+dddddmdebddddddmdmdddmdebddmdddd
+eeeeeneeeeeeeeeneneeeneeeeeneeee
+bbbbbnbbbbbbbbbnbnbbbnbbbbbnbbbe
+bccccmccccccccdebcmcccmccccmccde
+bcccdnccccccccdebcncccnccccnccde
+bcdccnccccccccdebcnccdnccccnccde
+bccdccccccccccdebcmccccmccmcccde
+bcdcccccccccccdebdnccccnccnccdde
+bddddddddddddddebdnddddnddndddde
+eeeeeeeeeeeeeeeeemeeeeememeeeeee
+jjjjjjjebbbbbbbbbnbbbbbnjnjjjjjj
+iiiiiilebcdccccccnccccdnjniiiiii
+iiiiiilebcccccccmcccccmejmiiiiii
+iiiiiilebcccccccncccccnejniiiiii
+iiiililebdccccccncccccnejiiiiiil
+iiiiiilebccdccccmccccmdejiiiiiii
+lllllllebddddddddddddndejlllllll
+eeeeeeeeeeeeeeeeeeeeeneeeeeeeeee
+bbbbbbbbbbbbbbbebbbbbmbbbbbbbbbe
+bcccccccccccccdebccccnccccccdcde
+bcccdccccccccddebccccncdccccccde
+bcccccccccccccdebcccdmccccccccde
+bcccccccccccccdebcccccncccccccde
+bcccccccccccccdebcccdcncccccccde
+bddddddddddddddebdddddddddddddde
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbebbbbbbbbbbbbbbbejjjjjjjj
+ccccccdebcccccccccccccdejiiiiiii
+cdccccdebdccdccccccccddejiiiiiii
+ccccdcdebcccccccccccccdejiiliiii
+ccccccdebccccdccccccccdejiliilii
+ccccccdebcccccccccccccdejiiiiiii
+dddddddebddddddddddddddejlllllll
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbebbbbbbbbbbbbbbbe
+bcccccccccccccdebcccccccccccccde
+bcccccccccccccdebcccccccdcccccde
+bccccmcmccccccdmmccmcccdcdmcdcde
+bcdcccccccccccdebmmccccccccmmcme
+bdccccccmccmcmdebccccccccmcdccde
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

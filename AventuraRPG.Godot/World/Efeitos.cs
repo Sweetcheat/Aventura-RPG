@@ -7,6 +7,73 @@ public static class Efeitos
 {
     private const int Camada = 10;
 
+    // Sombra (elipse) sob um personagem
+    public static Polygon2D Sombra(float raioX, float raioY, float y)
+    {
+        var pontos = new Vector2[16];
+        for (int i = 0; i < pontos.Length; i++)
+        {
+            float angulo = Mathf.Tau * i / pontos.Length;
+            pontos[i] = new Vector2(Mathf.Cos(angulo) * raioX, Mathf.Sin(angulo) * raioY);
+        }
+
+        return new Polygon2D { Color = new Color(0f, 0f, 0f, 0.28f), Polygon = pontos, Position = new Vector2(0, y) };
+    }
+
+    // Duas presas que se fecham sobre quem foi mordido
+    public static void Mordida(Node2D area, Vector2 pes)
+    {
+        foreach (int lado in new[] { -1, 1 })
+        {
+            var presa = new Line2D
+            {
+                Points = new[] { new Vector2(lado * 9, -9), new Vector2(lado * 5, -5), new Vector2(lado * 3, 4) },
+                Width = 2f,
+                DefaultColor = Estilo.Pergaminho,
+                Position = pes + new Vector2(lado * 5, -14),
+                ZIndex = Camada,
+            };
+            area.AddChild(presa);
+            var tween = presa.CreateTween();
+            tween.TweenProperty(presa, "position", pes + new Vector2(0, -12), 0.07);
+            tween.TweenProperty(presa, "modulate:a", 0f, 0.13);
+            tween.TweenCallback(Callable.From(presa.QueueFree));
+        }
+    }
+
+    // O Passe de Aventureiro erguido acima do personagem: aceito, brilha e o
+    // selo aparece; recusado (o jogador não o tem), treme, riscado de vermelho
+    public static void Passe(Node2D area, Vector2 pes, bool aceito)
+    {
+        var passe = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/arte/passe.png"),
+            Position = pes + new Vector2(0, -68), // acima da dica de interação
+            Modulate = aceito ? Colors.White : new Color(0.75f, 0.5f, 0.5f, 0.85f),
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            ZIndex = Camada,
+        };
+        area.AddChild(passe);
+
+        var tween = passe.CreateTween();
+        if (aceito)
+        {
+            Ambiente.Brilho(passe, Vector2.Zero, 34f, new Color(1f, 0.8f, 0.4f, 0.55f), false).ZIndex = -1;
+            tween.TweenProperty(passe, "position:y", passe.Position.Y - 12f, 0.35).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Back);
+            tween.TweenInterval(1.1);
+        }
+        else
+        {
+            foreach (int lado in new[] { -1, 1 })
+                passe.AddChild(new Line2D { Points = new[] { new Vector2(-11, -9 * lado), new Vector2(11, 9 * lado) }, Width = 3f, DefaultColor = Estilo.Dano });
+            foreach (float x in new[] { -4f, 4f, -3f, 3f, 0f })
+                tween.TweenProperty(passe, "position:x", pes.X + x, 0.09);
+            tween.TweenInterval(0.6);
+        }
+        tween.TweenProperty(passe, "modulate:a", 0f, 0.4);
+        tween.TweenCallback(Callable.From(passe.QueueFree));
+    }
+
     // Arco do golpe da arma, à frente do personagem
     public static void Golpe(Node2D area, Vector2 pes, Vector2 direcao)
     {

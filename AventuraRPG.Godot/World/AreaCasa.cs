@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Motor;
 
@@ -25,13 +26,16 @@ public partial class AreaCasa : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoSala.X / 2, TamanhoSala.Y / 2);
 
-    protected override float ZoomCamera => 2f;
-
     // Interior à meia-luz, mais quente: o fogo e a vela se destacam
     protected override Color Luz => new Color(0.86f, 0.78f, 0.70f);
 
     // Paredes incluídas: topo da parede norte em y = -80 e fachada até y = 480
     protected override Rect2 LimitesCamera => new Rect2(-32, -80, 664, 560);
+
+    protected override string Superficie(Vector2 ponto) => "madeira";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["fogo"] = 0.35f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {

@@ -27,8 +27,6 @@ public partial class AreaJardim : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoArea.X / 2, TamanhoArea.Y / 2);
 
-    protected override float ZoomCamera => 2f;
-
     // Anoitecer: azulado, com a luz quente das janelas e a fria dos cogumelos
     protected override Color Luz => new Color(0.64f, 0.70f, 0.88f);
 
@@ -43,6 +41,11 @@ public partial class AreaJardim : AreaLocal
         new Vector2(620, 340),
         new Vector2(480, 340),
     };
+
+    protected override string Superficie(Vector2 ponto) => "grama";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["insetos"] = 0.4f, ["vento"] = 0.2f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {

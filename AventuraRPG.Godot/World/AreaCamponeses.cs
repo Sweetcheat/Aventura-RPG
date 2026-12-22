@@ -35,8 +35,6 @@ public partial class AreaCamponeses : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoArea.X / 2, TamanhoArea.Y / 2);
 
-    protected override float ZoomCamera => 2f;
-
     // Um pouco mais tarde que no terreiro: o sol já baixo
     protected override Color Luz => new Color(0.98f, 0.86f, 0.72f);
 
@@ -49,6 +47,11 @@ public partial class AreaCamponeses : AreaLocal
     {
         new Vector2(400, 300),
     };
+
+    protected override string Superficie(Vector2 ponto) => ponto.X > 608 && ponto.Y is > 256 and < 320 ? "terra" : "grama";
+
+    private static readonly Dictionary<string, float> Sons = new() { ["vento"] = 0.4f, ["insetos"] = 0.12f };
+    public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()
     {

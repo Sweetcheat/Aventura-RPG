@@ -40,9 +40,9 @@ public abstract partial class AreaLocal : Node2D
     // inimigo; a i-ésima posição é do i-ésimo monstro do local)
     protected virtual List<Vector2> PosicoesInimigos => new List<Vector2>();
 
-    // Zoom da câmera do jogador. Casa, Praça, Cabana e Jardim usam 2 (escala
-    // inteira, sem distorcer a pixel art, mesmo sem os packs); as demais ficam em 1
-    protected virtual float ZoomCamera => 1f;
+    // Zoom da câmera do jogador: 2 em todas as áreas (escala inteira, sem
+    // distorcer a pixel art)
+    protected const float ZoomCamera = 2f;
 
     // Cor da luz ambiente da área (CanvasModulate): branco = sem efeito
     protected virtual Color Luz => Colors.White;
@@ -50,6 +50,17 @@ public abstract partial class AreaLocal : Node2D
     // Região do mundo que a câmera pode mostrar: o cenário desenhado, sem o
     // vazio além dele (vazia = sem limites)
     protected virtual Rect2 LimitesCamera => new Rect2();
+
+    // Chão sob um ponto, para o som dos passos (Som: passo_*): grama, terra,
+    // pedra ou madeira
+    protected virtual string Superficie(Vector2 ponto) => "grama";
+
+    // Laços de som ambiente da área (Som.Lacos) e o volume de cada um (0 a 1)
+    public virtual IReadOnlyDictionary<string, float> SonsAmbiente => SemSons;
+    private static readonly Dictionary<string, float> SemSons = new();
+
+    // Força da luz que o jogador carrega (áreas escuras)
+    protected virtual float Lanterna => 0f;
 
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
@@ -66,6 +77,8 @@ public abstract partial class AreaLocal : Node2D
             Position = spawnDestino ?? PosicaoSpawn,
             ZoomCamera = ZoomCamera,
             LimitesCamera = LimitesCamera,
+            Superficie = Superficie,
+            Lanterna = Lanterna,
         };
         AddChild(Jogador);
     }
@@ -141,13 +154,32 @@ public abstract partial class AreaLocal : Node2D
         return sprite;
     }
 
-    // Animação com os quadros de uma folha (lado a lado, da largura dada)
-    protected static SpriteFrames Quadros(string textura, int largura, float fps = 5f)
+    // Objeto animado, posicionado pela base como Movel (sem colisão)
+    protected AnimatedSprite2D MovelAnimado(string textura, Vector2 baseMovel, int largura, float fps, int total = 0)
+    {
+        var quadros = Quadros(textura, largura, fps, total);
+        var animado = new AnimatedSprite2D
+        {
+            SpriteFrames = quadros,
+            Centered = false,
+            Position = baseMovel,
+            Offset = new Vector2(-largura / 2, -quadros.GetFrameTexture("default", 0).GetHeight()),
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        };
+        AddChild(animado);
+        animado.Play();
+        return animado;
+    }
+
+    // Animação com os quadros de uma folha (lado a lado, da largura dada);
+    // total: só os primeiros quadros (0 = todos)
+    protected static SpriteFrames Quadros(string textura, int largura, float fps = 5f, int total = 0)
     {
         var folha = GD.Load<Texture2D>(textura);
+        int fim = total == 0 ? folha.GetWidth() : total * largura;
         var quadros = new SpriteFrames();
         quadros.SetAnimationSpeed("default", fps);
-        for (int x = 0; x < folha.GetWidth(); x += largura)
+        for (int x = 0; x < fim; x += largura)
             quadros.AddFrame("default", new AtlasTexture { Atlas = folha, Region = new Rect2(x, 0, largura, folha.GetHeight()) });
         return quadros;
     }
