@@ -355,6 +355,20 @@ gatilho faria do ir e voltar um castigo; assim, abrir caminho vale até o jogado
 decidir parar. O descanso é ao mesmo tempo o custo e o convite ao farm. A Loba e a
 Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 
+**[E]** Fase 18-B, à espera do proprietário:
+
+- **Refúgio**: o jogador escolhe em que cama acorda se cair (Casa ou Pouso). É uma
+  escolha declarada, nunca efeito de chegar ou de dormir. A penalidade é a mesma em
+  qualquer refúgio, e os caminhos se repovoam: o ganho é só de caminhada.
+- **A queda** é contada em poucos segundos: o corpo tomba, a cena se apaga e a tela
+  diz o último golpe, o ouro perdido e onde se acorda. Sem piada nem castigo extra.
+- **Dormir bem** rende 25% a mais de experiência por inimigo derrotado, até uma
+  reserva que vale um quinto do nível. É um convite a passar na cama antes de sair, e
+  não um dever: quem ignora joga com os números de sempre. A reserva só se gasta
+  lutando, então não há pressa, relógio nem fadiga. Não há fome nem sono.
+- Salvar, descansar, dormir e definir refúgio são quatro escolhas, com o efeito de
+  cada uma escrito ao lado.
+
 ## 11. Ritmo das mecânicas
 
 **[D]** Uma ideia nova por área, sem telas de tutorial.
@@ -421,10 +435,11 @@ quando ajudam.
 
 ### Próximas fases
 
-**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Nada disto
-existe ainda; implementação e balanceamento se definem na missão de cada fase.
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. A 18-B está
+implementada e aguarda aprovação; das outras, nada existe ainda, e implementação e
+balanceamento se definem na missão de cada fase.
 
-**Fase 18-B — Descanso, sobrevivência e gerenciamento de aventuras**
+**Fase 18-B — Descanso, sobrevivência e gerenciamento de aventuras** (implementada)
 
 - Atalhos fáceis de identificar e de usar, sem contornar a barricada para achar a
   tranca.
@@ -454,7 +469,7 @@ Diretrizes dos slots:
 - Proteção contra mistura de progresso, falha de escrita e perda involuntária.
 - O gerenciamento fica preparado para a criação de personagens da Fase 19-A.
 
-Quantidade de slots, layout e detalhes de persistência se decidem na Fase 18-B.
+São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 
 **Fase 19-A — Identidade do personagem**
 

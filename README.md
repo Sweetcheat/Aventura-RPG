@@ -41,7 +41,7 @@ funcionam nos menus.
 | Tecla | Ação |
 |---|---|
 | WASD / setas | Mover |
-| E | Usar a saída / examinar / conversar / descansar / negociar |
+| E | Usar a saída / examinar / conversar / descansar / dormir / negociar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | R / F | Usar poção / trocar arma |
@@ -50,6 +50,13 @@ funcionam nos menus.
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
+
+O jogo guarda até seis aventuras, em Aventuras salvas, no menu principal. F5 e F9
+valem só para a que está em jogo. Um save de versão anterior entra sozinho num dos
+espaços na primeira abertura, e o arquivo original não é alterado.
+
+Numa cama (em casa ou no Pouso da Légua), E permite dormir, salvar e escolher onde
+acordar se cair em combate.
 
 ## Arena experimental
 

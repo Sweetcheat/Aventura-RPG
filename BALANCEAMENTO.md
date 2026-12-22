@@ -277,6 +277,22 @@ Repetir: `--medir=campanha "--filtro=Velha, capela" --sementes=4` e
 | Segunda quest mais fácil | Três Cobras, mais fortes e de alcance maior |
 | Sair e voltar cura a Aranha | Mantido de propósito: chefe se vence numa tentativa |
 
+## Bônus de descanso (Fase 18-B)
+
+Dormir enche uma reserva de um quinto da experiência que o nível pede: 10 no nível 1,
+40 no 4, 70 no 7. Cada inimigo derrotado rende 25% a mais (para cima), tirados dela.
+
+| | Nível 1, Rato (8) | Nível 5, Lobo (15) |
+|---|---|---|
+| Extra por inimigo | 2 | 4 |
+| Reserva | 10 | 50 |
+| Dura | 5 inimigos | 13 inimigos |
+
+O teto é 20% de um nível por noite, e só para quem luta o bastante para gastá-lo. Quem
+dorme sempre que pode sobe no máximo 25% mais rápido no combate; as quests não mudam. As medições acima foram feitas sem o bônus. É um
+cálculo sobre as regras, não uma medição de jogo: o proprietário deve sentir se vale o
+desvio até a cama.
+
 ## A observar
 
 - Vigor é a escolha mais segura no Prólogo e não cresce em dano: rever quando

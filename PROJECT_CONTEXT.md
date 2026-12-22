@@ -6,9 +6,9 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 Versão atual: **v0.3.0-alpha**, a evolução do combate (Fase 17) e a primeira
 expansão da campanha além do povoado (Fase 18). Anteriores: `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima: Fase 18-B (descanso,
-sobrevivência e gerenciamento de aventuras), não iniciada; ver o roadmap em
-GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em `main`, ainda sem versão:
+Fase 18-B (descanso, sobrevivência e gerenciamento de aventuras), implementada e à
+espera da aprovação do proprietário. Próxima: 19-A; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -114,8 +114,8 @@ Os dados da região estão todos em `Motor/Mundo.Estrada.cs`.
 - **Encontros** (`Local.Povoa`): grupos com nome. A área dá o centro e o raio, e o
   lugar de cada um desvia de objetos e água. Acordam juntos e desistem a 380 px.
 - **Repovoamento**: `RepovoaNoDescanso`. O que se venceu continua vencido ao sair,
-  voltar, salvar e carregar, até o descanso: no fogo do Pouso ou entrando na Casa
-  (aonde a morte também leva). No Prólogo, segue por porta.
+  voltar, salvar e carregar, até o descanso: no fogo do Pouso, numa cama, entrando
+  na Casa ou morrendo. No Prólogo, segue por porta.
 - **Armadura**: `Jogador.DanoRecebido`. Valor fixo, um terço sempre passa.
   `Monstro.IgnoraArmadura` a atravessa. Um escudo entra em `Jogo.AtingeJogador`.
 - **Terreno**: o mapa é uma máscara de baixa resolução (estrada, terra, água, outro
@@ -156,24 +156,83 @@ Lugar novo: `Local` e encontros no Motor, uma classe `AreaAberta`, uma linha em
 - **Tela**: janela ou tela cheia, tamanhos em que a arte fica uniforme (1280x720,
   1920x1080, 2560x1440, 3840x2160), tremor da câmera e clarões reduzidos.
 
-### Save/load
+### Refúgio, morte e descanso (Fase 18-B)
 
-Um slot em `user://save.json` (F5, F9, pausa ou título), sem carregamento
-automático. `SalvarJogo` e `CarregarJogo` agem; `PedeSalvar` e `PedeCarregar`
-perguntam antes, se algo se perderia: progresso não salvo (o estado serializado
-difere do último salvo) ou o save de outra aventura. `Salvamento.Examinar`
-distingue save ausente, corrompido, de versão futura e sem acesso.
+Cinco coisas separadas, cada uma com o seu método na `Partida`:
 
- Guarda IDs e números; level, dados do Mundo e tudo que é visual são
-reconstruídos. Um arquivo inválido não altera a partida. A escrita usa um
-temporário e só então substitui o save anterior.
+| Ação | Onde | O que faz |
+|---|---|---|
+| Salvar | F5, pausa, cama | Grava a aventura. Mais nada |
+| `Descansar` | Fogo do Pouso (`Local.TemDescanso`) | Cura e repovoa |
+| `Dormir` | Cama da Casa, hospedagem do Pouso (`TemCama`) | O mesmo, e enche o descanso |
+| `DefinirRefugio` | As mesmas camas (`PodeSerRefugio`) | Muda onde se acorda. Mais nada |
+| Entrar na Casa | Porta | Cura e repovoa, como sempre |
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 3). A 3 trouxe feitos, armadura, objetivos de quest
-e o encontro de cada monstro; a 2 é convertida sem perda, e o original fica em
-`save.json.v2`. Saves da v0.1.0-alpha
-(sem versão) são convertidos ao carregar: o nível nunca diminui, a vida mantém a
-proporção e os pontos dos níveis ganhos ficam livres. O primeiro F5 por cima de
-um deles guarda o original em `save.json.v1`. Versão futura é recusada. Se a
+- **Refúgio** (`Partida.Refugio`, o checkpoint): começa na Casa e só muda quando o
+  jogador pede. Ausente ou inválido no save, vale a Casa. Aparece na ficha (C), no
+  painel da cama e na tela da morte.
+- **Morte** (`Partida.MorreuNaMaoDo`): o Motor resolve tudo de uma vez (25% do ouro,
+  cura, repovoamento, chegada ao refúgio) e deixa o relato em `UltimaMorte`. O
+  `Jogo.Cai` só conta: é uma transição, com a cena parada, os painéis fechados e as
+  teclas mortas, e a área nova nasce no escuro, junto à cama. Detectar a morte pela
+  `UltimaMorte`, nunca pela troca de Local. A arena dispensa a cena
+  (`ApresentaMorte`).
+- **Descanso** (`Jogador.Descanso`): uma reserva de experiência. Cada inimigo
+  derrotado rende 25% a mais, tirados dela, até acabar. Enche ao dormir (um quinto do
+  que o nível pede), nunca soma, não passa com o tempo, não se perde ao morrer e é
+  salva. Quests e achados não a usam.
+- **Atalho** (`Passagem.Tranca`): uma passagem cujo feito é um `Achado` se destranca
+  pela própria saída, do lado onde o achado fica (`Partida.TrancaDaqui`); do outro, a
+  dica diz que está trancada. Atalho novo: a `Passagem` nos dois Locais, o `Achado`
+  de um lado e um `Ponto` na área.
+
+Lugar seguro novo: as marcas no `Local` e `CriaCama` na área.
+
+### Aventuras salvas (Fase 18-B)
+
+`Motor/Aventuras.cs`: seis espaços, um arquivo por aventura, em
+`user://aventuras/` (`%APPDATA%\Godot\app_userdata\AventuraRPG.Godot\aventuras`).
+
+| Arquivo | O que é |
+|---|---|
+| `aventuraN.json` | A aventura do espaço N |
+| `aventuraN.json.v1` a `.v3` | O original de uma versão anterior, antes do primeiro salvamento por cima |
+| `aventuraN.json.excluida` | A última aventura excluída ou substituída ali. O jogo não a lista; para recuperá-la, tirar o `.excluida` do nome com o espaço vazio |
+| `ultima.txt` | A última usada, que Continuar abre. Sem ele, vale a data do salvamento |
+| `migrada.txt` | A impressão digital do save único já trazido, e para onde |
+
+- **A partida pertence a um espaço** (`Jogo._espaco`) do começo ao fim. F5, F9,
+  salvar na pausa e na cama só mexem nele. Abrir outra cria uma `Partida` nova.
+- **Nova aventura** ocupa o primeiro espaço vazio. Sem nenhum, o jogador escolhe qual
+  substituir e confirma; a antiga só sai no primeiro salvamento da nova. Até lá, F9
+  não a carrega (`_saveDestaPartida`).
+- **Arquivo mudado por fora** (`_conteudoVisto`): outra janela do jogo ou uma cópia
+  restaurada. Salvar pergunta antes.
+- **Isolamento**: cada espaço é examinado sozinho. Corrompido, de versão futura ou
+  preso por outro programa, ele mostra o motivo e os outros abrem.
+- **Preferências** continuam globais, em `preferencias.cfg`.
+
+**Migração**: ao abrir, `Aventuras.Migrar` copia o antigo `user://save.json` para um
+espaço livre. O original nunca é alterado nem apagado, e continua servindo às versões
+antigas. A impressão digital é anotada antes de a cópia aparecer: interrompida em
+qualquer ponto, a próxima abertura termina ou recomeça, sem duplicar, e uma aventura
+migrada e excluída não volta. Se uma versão antiga salvar de novo, o save novo entra
+como outra aventura.
+
+`SalvarJogo` e `CarregarJogo` agem; `PedeSalvar` e `PedeCarregar` perguntam antes, se
+algo se perderia. `Salvamento.Examinar` distingue save ausente, corrompido, de versão
+futura e sem acesso. Não há salvamento nem carregamento automático.
+
+O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
+reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
+temporário, é forçada ao disco e só então substitui o save anterior.
+
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 4). A 4 trouxe refúgio,
+descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
+quest e o encontro de cada monstro. As duas anteriores são lidas sem perda. Saves da
+v0.1.0-alpha (sem versão) são convertidos ao carregar: o nível nunca diminui, a vida
+mantém a proporção e os pontos dos níveis ganhos ficam livres. Versão futura é
+recusada. O tempo de jogo não conta como progresso (`ParaTexto`). Se a
 distribuição de pontos ficar impossível (regra mudou), os pontos voltam para o
 jogador em vez de o save ser recusado.
 
@@ -184,8 +243,8 @@ jogador em vez de o save ser recusado.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (269 checks).
-- AutoTests: rodam sozinhos em modo headless (712 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (348 checks).
+- AutoTests: rodam sozinhos em modo headless (777 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -316,6 +375,19 @@ quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
 
 Não alterar os números aprovados sem pedido. Futuro: o que há depois da cancela.
 
+## Fase 18-B — Descanso, sobrevivência e aventuras (aguarda aprovação)
+
+Seis aventuras independentes e a migração do save único; refúgio, tela de morte,
+camas e bônus de descanso; o atalho do Pouso destrancado pela própria saída, com
+placa e luz; a cancela de Campanário sob os pés do jogador; o AutoTest da pausa
+corrigido.
+
+O AutoTest intermitente: em `TestaPausa`, o golpe do teste podia ser um crítico de 10
+de dano, que mata o Rato (20 de vida), e o resto do teste lia o nó já liberado. A
+chance era de cerca de 1,7% (crítico de 10% e 1 em 6 no dano). Provado com uma
+semente que sorteia esse golpe: a exceção se repete sempre. No teste, o Rato agora
+tem vida para o golpe não o matar, e as asserções continuam as mesmas.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -395,15 +467,7 @@ Convenções em uso:
 
 ## Pendências conhecidas
 
-- **AutoTest intermitente da pausa** (`TestaPausa`, em `Jogo.MenusTeste.cs`): falha
-  de vez em quando com `ObjectDisposedException: Inimigo2D`. Causa provável: um golpe
-  crítico mata o Rato que o teste ainda consulta. Investigar e corrigir na Fase 18-B.
-  Até lá, só esta falha é a conhecida: `verificar.ps1` mostra a contagem, e a
-  exceção só aparece na saída completa dos AutoTests.
-- **Tranca do atalho pouco intuitiva**: no Pouso, é preciso contornar a barricada
-  para achá-la (Fase 18-B).
-- Sobreposições visuais menores: a cancela caída de Campanário cobre parte do
-  jogador, e nomes e barras de inimigos juntos podem se cruzar.
+- Nomes e barras de inimigos juntos podem se cruzar.
 - Carregar um save numa área grande devolve o jogador à entrada dela.
 - Desempenho medido só num PC potente.
 - A Estrada Velha leva uns 0,16 s para abrir num PC potente, sob a cortina da troca.
@@ -420,8 +484,10 @@ Convenções em uso:
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
 - O repositório não declara licença para o código e a arte do projeto, por decisão
   pendente do proprietário.
-- Um save só: começar outra aventura e salvar substitui a anterior (com pergunta).
-  Múltiplos slots na Fase 18-B.
+- Aventuras excluídas ou substituídas só se recuperam à mão, pelo arquivo
+  `.excluida`, e só a última de cada espaço.
+- As aventuras se distinguem por número, lugar, nível, tempo e data: nome e aparência
+  vêm na Fase 19-A.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
   desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
 - Sem suporte a controle: as ações aceitam eventos de controle no `project.godot`,

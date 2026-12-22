@@ -34,7 +34,10 @@ forma de rodar o jogo: o save real do jogador não pode ser tocado.
 
 O jogo abre na tela de título, sem partida, área nem HUD: antes de jogar, o
 roteiro escolhe "Nova aventura" e espera a transição. O APPDATA isolado começa
-sem save, então "Continuar" e "Carregar" ficam desligados até o roteiro salvar.
+sem save, então "Continuar" e "Aventuras salvas" ficam desligados até o roteiro
+salvar. As aventuras ficam em `user://aventuras/aventuraN.json`; um `user://save.json`
+gravado antes de a cena carregar é migrado para um espaço livre. Morrer mostra uma
+tela de uns 5 s, em que as teclas do jogo não valem.
 
 Grave o roteiro em `<pasta temporária do sistema>\aventura-testes\`. A recusa do
 hook informa o caminho exato. Modelo:
