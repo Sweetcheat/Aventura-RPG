@@ -1,0 +1,62 @@
+# Comoda da Casa com vaso de flores: 40x44.
+k 2b1e24
+a f1e4c6
+b fff3d8
+c e79a8c
+d ecc85a
+e 4a7e3e
+f c8413a
+g 24466e
+h 7389a8
+i 3c6a9a
+j b98a52
+l 9c6c3f
+m 5a3a24
+n 7a5232
+o f0d488
+p 3a2618
+---
+.................kaaak..................
+.............kkk.kabak.kkk..............
+............kccckkaaakkdddk.............
+............kcbckkkekkkdbdk.............
+............kcccfffekcccddk.............
+.............kkkfbfkecbckk..............
+...............kfffkeccck...............
+................kggeeegk................
+...............khhiieiiik...............
+...............khhiiiiiik...............
+...............khhiiiiiik...............
+...............khhiiiiiik...............
+...............khhiiiiiik...............
+...............khhiiiiiik...............
+...............khhiiiiiik...............
+kkkkkkkkkkkkkkkkhhiiiiiikkkkkkkkkkkkkkkk
+jjjjjjjjjjjjjjjjhhiiiiiijjjjjjjjjjjjjjjj
+llllllllllllllllllllllllllllllllllllllll
+llllllllllllllllllllllllllllllllllllllll
+llllllllllllllllllllllllllllllllllllllll
+kmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmk
+kmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmk
+kmnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnmk
+kmnnmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmllllllllllllloooolllllllllllllmnnmk
+kmnnmllllllllllllloooolllllllllllllmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnmk
+kmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmk
+kmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmk
+kmnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnmk
+kmnnmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmllllllllllllloooolllllllllllllmnnmk
+kmnnmllllllllllllloooolllllllllllllmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmllllllllllllllllllllllllllllllmnnmk
+kmnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnmk
+kmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmk
+kmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmk
+.kkppppkkkkkkkkkkkkkkkkkkkkkkkkkkppppkk.
+..kppppk........................kppppk..

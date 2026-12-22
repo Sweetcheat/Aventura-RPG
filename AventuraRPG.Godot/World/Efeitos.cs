@@ -103,7 +103,7 @@ public static class Efeitos
     // Número (dano, cura) ou palavra ("errou") que sobe e some
     public static void Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
     {
-        var rotulo = Estilo.RotuloMundo(texto, cor, zoom, 26);
+        var rotulo = Estilo.RotuloMundo(texto, cor, zoom, 32);
         rotulo.Position += posicao + new Vector2(0, -50);
         rotulo.ZIndex = Camada;
         area.AddChild(rotulo);
@@ -116,13 +116,19 @@ public static class Efeitos
 
     // O que o jogador ganhou (ouro, loot): sobe devagar de onde o inimigo
     // caiu, um rótulo por linha (ordem), e fica tempo suficiente para ler
-    public static void Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem)
+    public static void Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem, int itemId = 0)
     {
-        var rotulo = Estilo.RotuloMundo(texto, Estilo.Latao, zoom, 18);
+        var rotulo = Estilo.RotuloMundo(texto, Estilo.Latao, zoom);
         rotulo.Position += posicao + new Vector2(0, -40 - 14 * ordem);
         rotulo.ZIndex = Camada;
         rotulo.Modulate = new Color(1f, 1f, 1f, 0f);
         area.AddChild(rotulo);
+        if (itemId != 0)
+        {
+            var icone = Estilo.IconeItem(itemId, 1);
+            icone.Position = new Vector2(rotulo.Size.X / 2f - rotulo.GetMinimumSize().X / 2f - 30f, -4f);
+            rotulo.AddChild(icone);
+        }
 
         var tween = rotulo.CreateTween();
         tween.TweenProperty(rotulo, "modulate:a", 1f, 0.15).SetDelay(0.25 + 0.15 * ordem);

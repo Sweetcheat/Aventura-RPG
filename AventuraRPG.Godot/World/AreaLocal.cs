@@ -59,6 +59,9 @@ public abstract partial class AreaLocal : Node2D
     public virtual IReadOnlyDictionary<string, float> SonsAmbiente => SemSons;
     private static readonly Dictionary<string, float> SemSons = new();
 
+    // Tema musical da região (Musica.Temas)
+    public virtual string Musica => "povoado";
+
     // Força da luz que o jogador carrega (áreas escuras)
     protected virtual float Lanterna => 0f;
 
@@ -240,17 +243,6 @@ public abstract partial class AreaLocal : Node2D
     protected static int Variacao(int coluna, int linha, int opcoes)
     {
         return (int)((uint)(coluna * 73856093 ^ linha * 19349663) % (uint)opcoes);
-    }
-
-    // A arte vem de packs de terceiros que não são versionados (ver
-    // ASSETS.md): quem usa um pack confere aqui se todos os arquivos existem
-    // e, se faltar algum, desenha formas simples no lugar
-    public static bool ArteDisponivel(params string[] caminhos)
-    {
-        string ausente = caminhos.FirstOrDefault(caminho => !ResourceLoader.Exists(caminho));
-        if (ausente != null)
-            GD.Print($"[Arte] usando formas simples: falta {ausente}");
-        return ausente == null;
     }
 
     // Fala de quem entrega a quest da área (decoração): o Jogo escolhe o

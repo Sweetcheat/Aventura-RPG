@@ -57,7 +57,7 @@ public partial class SaidaLocal : Area2D
 
     public override void _UnhandledInput(InputEvent evento)
     {
-        if (Input.IsActionJustPressed("interagir"))
+        if (evento.IsActionPressed("interagir"))
             Interagir();
     }
 

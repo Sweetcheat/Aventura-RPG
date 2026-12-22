@@ -29,6 +29,8 @@ public static class Som
         ["silvo"] = 0.5f,    // a Cobra
         ["chiado"] = 0.6f,   // a Aranha gigante
         ["bote"] = 0.22f,    // mordida de um inimigo
+        ["gole"] = 0.5f,     // poção bebida
+        ["nivel"] = 1.1f,    // o jogador subiu de nível
         ["negado"] = 0.35f,  // passagem recusada
         ["selo"] = 0.45f,    // Passe de Aventureiro aceito
     };
@@ -76,7 +78,7 @@ public static class Som
         {
             float t = (float)i / Taxa, u = (float)i / n;
             float branco = (float)(ruido.NextDouble() * 2 - 1);
-            float v;
+            float v, v0 = 0f;
             switch (nome)
             {
                 case "golpe": // ruído com filtro que abre e fecha
@@ -134,6 +136,18 @@ public static class Som
                 case "bote": // investida e o fechar da mordida
                     filtrado += (branco - filtrado) * 0.2f;
                     v = filtrado * u * 1.2f * (1f - u) + (t > 0.12f ? (branco * 0.5f + Mathf.Sin(Mathf.Tau * 210f * t)) * 0.6f * Mathf.Exp(-(t - 0.12f) * 45f) : 0f);
+                    break;
+                case "gole": // três goles que sobem de altura
+                    float gole = t % 0.13f;
+                    fase += Mathf.Tau * (260f + 90f * (int)(t / 0.13f) + 1500f * gole) / Taxa;
+                    v = t < 0.39f ? Mathf.Sin(fase) * 0.5f * Mathf.Sin(Mathf.Pi * gole / 0.13f) : 0f;
+                    break;
+                case "nivel": // fanfarra: três notas curtas e um acorde aberto
+                    int passo = Math.Min((int)(t / 0.11f), 3);
+                    float queda = Mathf.Exp(-(t - passo * 0.11f) * (passo == 3 ? 3f : 9f));
+                    foreach (float tom in passo < 3 ? new[] { 392f + 131f * passo } : new[] { 523f, 659f, 784f, 1047f })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) + 0.35f * Mathf.Sin(2f * Mathf.Tau * tom * t);
+                    v = v0 * queda * (passo == 3 ? 0.14f : 0.35f);
                     break;
                 case "negado": // duas batidas graves da lança no chão
                     float batida = t < 0.16f ? t : t - 0.16f;

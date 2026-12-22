@@ -2,8 +2,9 @@ using Godot;
 
 /* Identidade visual da interface: madeira escura, moldura de latão e texto
    cor de pergaminho, as mesmas cores em todos os painéis.
-   A fonte pixel (Adventurer, de Brian J Smith, CC BY 3.0) vem do pack do
-   Mixel, que não é versionado (ver ASSETS.md); sem ele, a fonte padrão. */
+   A fonte (Aventura) é original do projeto: um alfabeto pixel de 16 px
+   (ferramentas/fonte). Use 16 ou múltiplos: fora disso os traços ficam
+   irregulares. */
 public static class Estilo
 {
     public static readonly Color Madeira = new Color("2a1c15");
@@ -16,33 +17,79 @@ public static class Estilo
     public static readonly Color Dano = new Color("ff4f3a");
     public static readonly Color Cura = new Color("7fd36a");
 
-    private const string CaminhoFonte =
-        "res://assets/packs/Godot 4.2.2 Ready Top-Down RPG 32x32 by Mixel v1.7" +
-        "/Top-Down RPG 32x32 by Mixel v1.7/Font - Adventurer by Brian J Smith/Adventurer.ttf";
+    public const int Titulo = 32;
 
     private static Font _fonte;
-    private static bool _fonteCarregada;
 
-    // A fonte pixel sem suavização (nítida em qualquer zoom inteiro), ou nulo
+    // A fonte pixel, sem suavização (nítida em qualquer escala inteira)
     public static Font Fonte
     {
         get
         {
-            if (!_fonteCarregada)
+            if (_fonte == null)
             {
-                _fonteCarregada = true;
-                if (ResourceLoader.Exists(CaminhoFonte))
-                {
-                    var fonte = (FontFile)GD.Load<FontFile>(CaminhoFonte).Duplicate();
-                    fonte.Antialiasing = TextServer.FontAntialiasing.None;
-                    fonte.Hinting = TextServer.Hinting.None;
-                    fonte.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
-                    _fonte = fonte;
-                }
+                var fonte = (FontFile)GD.Load<FontFile>("res://assets/fonte/Aventura.ttf").Duplicate();
+                fonte.Antialiasing = TextServer.FontAntialiasing.None;
+                fonte.Hinting = TextServer.Hinting.None;
+                fonte.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
+                _fonte = fonte;
             }
 
             return _fonte;
         }
+    }
+
+    // Quadro de uma folha de ícones quadrados (assets/arte), ampliado em
+    // escala inteira
+    public static TextureRect Icone(string folha, int lado, int quadro, int escala)
+    {
+        return new TextureRect
+        {
+            Texture = Recorte(folha, lado, quadro),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            CustomMinimumSize = new Vector2(lado, lado) * escala,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+    }
+
+    public static AtlasTexture Recorte(string folha, int lado, int quadro) => new()
+    {
+        Atlas = GD.Load<Texture2D>($"res://assets/arte/{folha}.png"),
+        Region = new Rect2(quadro * lado, 0, lado, lado),
+    };
+
+    // Ícone de um item do Motor: a folha segue a ordem dos IDs, a partir de 1
+    public static TextureRect IconeItem(int itemId, int escala) => Icone("itens", 24, itemId - 1, escala);
+
+    public static Label Rotulo(string texto, Color cor, int tamanho = 16)
+    {
+        var rotulo = new Label { Text = texto };
+        rotulo.AddThemeFontSizeOverride("font_size", tamanho);
+        rotulo.AddThemeColorOverride("font_color", cor);
+        return rotulo;
+    }
+
+    // Texto da interface direto sobre o mundo: contorno escuro, para ler
+    // sobre qualquer fundo
+    public static Label RotuloSolto(string texto, Color cor)
+    {
+        var rotulo = Rotulo(texto, cor);
+        rotulo.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
+        rotulo.AddThemeConstantOverride("outline_size", 4);
+        return rotulo;
+    }
+
+    // Espaço de item: fundo escuro rebaixado, com a borda dada
+    public static StyleBoxFlat Espaco(Color borda)
+    {
+        var caixa = new StyleBoxFlat { BgColor = new Color("1a110d"), BorderColor = borda };
+        caixa.SetBorderWidthAll(2);
+        caixa.SetCornerRadiusAll(2);
+        caixa.SetContentMarginAll(4);
+        return caixa;
     }
 
     // Painel de madeira com moldura de latão
@@ -64,9 +111,7 @@ public static class Estilo
     // Tema da interface: aplicado ao Control raiz, vale para todos os painéis
     public static Theme CriaTema()
     {
-        var tema = new Theme { DefaultFontSize = 18 };
-        if (Fonte != null)
-            tema.DefaultFont = Fonte;
+        var tema = new Theme { DefaultFontSize = 16, DefaultFont = Fonte };
 
         tema.SetStylebox("panel", "PanelContainer", Painel());
         tema.SetColor("font_color", "Label", Pergaminho);
@@ -91,12 +136,11 @@ public static class Estilo
             Scale = Vector2.One / zoom,
             Position = new Vector2(-largura / 2f / zoom, 0f),
         };
-        if (Fonte != null)
-            rotulo.AddThemeFontOverride("font", Fonte);
+        rotulo.AddThemeFontOverride("font", Fonte);
         rotulo.AddThemeFontSizeOverride("font_size", tamanho);
         rotulo.AddThemeColorOverride("font_color", cor);
         rotulo.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
-        rotulo.AddThemeConstantOverride("outline_size", tamanho > 16 ? 6 : 2);
+        rotulo.AddThemeConstantOverride("outline_size", tamanho > 16 ? 6 : 4);
         return rotulo;
     }
 }

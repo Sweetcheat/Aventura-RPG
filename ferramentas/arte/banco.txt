@@ -1,0 +1,30 @@
+# Banco da Praca: 54x22.
+k 2b1e24
+a b98a52
+b 9c6c3f
+c 5a3a24
+d 7a5232
+e 3a2618
+---
+kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaak
+kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk
+kbbbbbbbbbbbbbbbbbccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk
+kcccccccccccccccccccccccccccccccccccccccccccccccccccck
+.kkkccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkccckkk.
+...kccck......................................kccck...
+...kccck......................................kccck...
+...kccck......................................kccck...
+kkkkccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkccckkkk
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddcccccccdddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddddddddddddddddddddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+kkkkcccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkcccckkkk
+...kcccck....................................kcccck...
+...kcccck....................................kcccck...
+...kcccck....................................kcccck...
+...kcccck....................................kcccck...
+...kcccck....................................kcccck...
+....kkkk......................................kkkk....

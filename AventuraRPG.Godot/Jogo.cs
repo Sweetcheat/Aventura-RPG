@@ -25,11 +25,14 @@ public partial class Jogo : Node2D
     private Vector2? _spawnDestino;
 
     private Hud _hud;
+    private CintaItens _cinta;
+    private ShaderMaterial _vinheta;
     private PainelMensagens _mensagens;
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
     private DicaInteracao _dica;
     private readonly Ambiencia _ambiencia = new Ambiencia();
+    private readonly Musica _musica = new Musica();
 
     // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
     // (user:// do Godot, fora do repositório). O Jogo só decide o caminho; o
@@ -38,8 +41,10 @@ public partial class Jogo : Node2D
 
     public override void _Ready()
     {
+        GetWindow().Title = "Aventura RPG";
         CriaInterface();
         AddChild(_ambiencia);
+        AddChild(_musica);
 
         // Inicialização da sessão: cria a Partida e faz o primeiro
         // MoverPara para a Casa
@@ -67,20 +72,22 @@ public partial class Jogo : Node2D
     }
 
     // Interface sobre o mundo 2D (Estilo): cartão de status no canto
-    // superior esquerdo, registro de mensagens no inferior esquerdo, atalhos
-    // no inferior direito e a dica de interação acima do personagem; o
+    // superior esquerdo, registro de mensagens no inferior esquerdo, a cinta
+    // (arma e poções) e os atalhos no inferior direito e a dica de interação acima do personagem; o
     // centro da tela fica livre para o mundo
     private void CriaInterface()
     {
         // Vinheta: escurece de leve as bordas da tela e concentra o olhar no
-        // personagem (entre o mundo e a interface)
+        // personagem (entre o mundo e a interface); com a vida baixa, pulsa
+        // em vermelho
+        _vinheta = new ShaderMaterial { Shader = new Shader { Code = ShaderVinheta } };
         var vinheta = new CanvasLayer { Layer = 1 };
         vinheta.AddChild(new ColorRect
         {
             AnchorRight = 1f,
             AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            Material = new ShaderMaterial { Shader = new Shader { Code = ShaderVinheta } },
+            Material = _vinheta,
         });
         AddChild(vinheta);
 
@@ -111,10 +118,8 @@ public partial class Jogo : Node2D
         };
         raiz.AddChild(_mensagens);
 
-        var atalhos = new Label
+        var canto = new VBoxContainer
         {
-            Text = "Espaço atacar   E interagir   R poção   F arma\nI inventário   Q diário   F5 salvar   F9 carregar",
-            HorizontalAlignment = HorizontalAlignment.Right,
             AnchorLeft = 1f,
             AnchorRight = 1f,
             AnchorTop = 1f,
@@ -125,11 +130,14 @@ public partial class Jogo : Node2D
             OffsetBottom = -12f,
             GrowHorizontal = Control.GrowDirection.Begin,
             GrowVertical = Control.GrowDirection.Begin,
-            Modulate = new Color(1f, 1f, 1f, 0.75f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        atalhos.AddThemeFontSizeOverride("font_size", 14);
-        atalhos.AddThemeColorOverride("font_color", Estilo.TextoSuave);
-        raiz.AddChild(atalhos);
+        raiz.AddChild(canto);
+        _cinta = new CintaItens();
+        canto.AddChild(_cinta);
+        var atalhos = Estilo.RotuloSolto("Espaço atacar   I inventário   Q diário   F5 salvar   F9 carregar   M música", Estilo.TextoSuave);
+        atalhos.HorizontalAlignment = HorizontalAlignment.Right;
+        canto.AddChild(atalhos);
 
         _dica = new DicaInteracao();
         raiz.AddChild(_dica);
@@ -144,17 +152,22 @@ public partial class Jogo : Node2D
 
     private const string ShaderVinheta = @"
 shader_type canvas_item;
+uniform float perigo = 0.0;
 void fragment() {
     vec2 d = (UV - 0.5) * vec2(1.0, 0.72);
-    COLOR = vec4(0.07, 0.04, 0.03, smoothstep(0.30, 0.75, length(d)) * 0.55);
+    float pulso = perigo * (0.75 + 0.25 * sin(TIME * 5.0));
+    COLOR = vec4(mix(vec3(0.07, 0.04, 0.03), vec3(0.5, 0.05, 0.03), pulso), smoothstep(0.30, 0.75, length(d)) * (0.55 + 0.25 * pulso));
 }";
 
-    // O som ambiente da área e a dica "E  Ir para ...", que acompanha o personagem enquanto há uma saída
+    // O som ambiente e a música da área, e a dica "E  Ir para ...", que acompanha o personagem enquanto há uma saída
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
     public override void _Process(double delta)
     {
         if (_areaAtiva != null)
+        {
             _ambiencia.Atualiza(_areaAtiva.SonsAmbiente, delta);
+            _musica.Atualiza(_areaAtiva.Musica, delta);
+        }
 
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
         if (saida == null)
@@ -259,26 +272,31 @@ void fragment() {
     }
 
     // Painéis e ações por tecla, via Input Map (project.godot:
-    // abrir_inventario = I, abrir_quests = Q, usar_pocao = R, trocar_arma = F;
+    // abrir_inventario = I, abrir_quests = Q, usar_pocao = R, trocar_arma = F,
+    // alternar_musica = M;
     // ESC é a ação embutida ui_cancel). As teclas podem ser remapeadas no
     // editor sem tocar no código.
+    // Vale o próprio evento (e não Input.IsActionJustPressed, que continua
+    // verdadeiro para os outros eventos do mesmo quadro, como o do mouse)
     public override void _UnhandledInput(InputEvent evento)
     {
-        if (Input.IsActionJustPressed("abrir_inventario"))
+        if (evento.IsActionPressed("abrir_inventario"))
             AlternaPainel(true);
-        else if (Input.IsActionJustPressed("abrir_quests"))
+        else if (evento.IsActionPressed("abrir_quests"))
             AlternaPainel(false);
-        else if (Input.IsActionJustPressed("ui_cancel"))
+        else if (evento.IsActionPressed("ui_cancel"))
             FechaPainelAberto();
-        else if (Input.IsActionJustPressed("atacar"))
+        else if (evento.IsActionPressed("atacar"))
             AtacarInimigo();
-        else if (Input.IsActionJustPressed("usar_pocao"))
+        else if (evento.IsActionPressed("usar_pocao"))
             UsarPocao();
-        else if (Input.IsActionJustPressed("trocar_arma"))
+        else if (evento.IsActionPressed("trocar_arma"))
             TrocarArma();
-        else if (Input.IsActionJustPressed("salvar_jogo"))
+        else if (evento.IsActionPressed("alternar_musica"))
+            _musica.Ligada = !_musica.Ligada;
+        else if (evento.IsActionPressed("salvar_jogo"))
             SalvarJogo();
-        else if (Input.IsActionJustPressed("carregar_jogo"))
+        else if (evento.IsActionPressed("carregar_jogo"))
             CarregarJogo();
     }
 
@@ -296,11 +314,11 @@ void fragment() {
         else
         {
             fechar.Visible = false;
+            abrir.Visible = true;
             if (inventario)
-                _painelInventario.Atualizar(_partida.Jogador);
+                _painelInventario.Atualizar(_partida);
             else
                 _painelQuests.Atualizar(_partida.Jogador);
-            abrir.Visible = true;
         }
 
         AtualizaBloqueioMovimento();
@@ -344,6 +362,7 @@ void fragment() {
 
         var origem = _partida.Jogador.LocalAtual;
         int concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
+        int levelAntes = _partida.Jogador.Level;
         foreach (var mensagem in _partida.MoverPara(destino))
             _mensagens.AdicionaMensagem(mensagem);
         if (_partida.Jogador.Quests.Count(q => q.Completado) > concluidasAntes)
@@ -351,6 +370,20 @@ void fragment() {
 
         AtualizaInterface();
         ApresentaPasse(origem, destino);
+        ApresentaNivel(levelAntes);
+    }
+
+    // O jogador subiu de nível (decisão do Motor): fanfarra e aviso sobre ele
+    private void ApresentaNivel(int levelAntes)
+    {
+        if (_partida.Jogador.Level <= levelAntes)
+            return;
+
+        var jogador2d = _areaAtiva.Jogador;
+        Som.Toca(this, "nivel", -6f);
+        Efeitos.Ganho(_areaAtiva, jogador2d.Position, $"Nível {_partida.Jogador.Level}!", jogador2d.ZoomCamera, 3); // acima do loot
+        Ambiente.Brilho(jogador2d, new Vector2(0, -12), 46f, new Color(1f, 0.85f, 0.4f, 0f), false)
+            .CreateTween().TweenProperty(jogador2d.GetChild(-1), "modulate:a", 0f, 1.4).From(0.7f);
     }
 
     // Chegando do povoado a um Local que exige um item (o Posto e o Passe de
@@ -374,7 +407,7 @@ void fragment() {
     // dentro do alcance); todas as regras (dano, crítico, morte, XP, ouro,
     // loot) são do Motor (Partida.AtaqueDoJogador), que recebe a arma
     // selecionada (Partida.ArmaSelecionada) e o Monstro do alvo.
-    // IsActionJustPressed já limita a um golpe por pressionada — sem cooldown
+    // _UnhandledInput já limita a um golpe por pressionada — sem cooldown
     // extra.
     private void AtacarInimigo()
     {
@@ -409,6 +442,7 @@ void fragment() {
 
         int vidaAntes = alvo.Monstro.VidaAtual;
         int ouroAntes = _partida.Jogador.Ouro;
+        int levelAntes = _partida.Jogador.Level;
         var itensAntes = _partida.Jogador.Inventario.GroupBy(ii => ii.Detalhes.ID).ToDictionary(g => g.Key, g => g.Sum(ii => ii.Quantidade));
         foreach (var mensagem in _partida.AtaqueDoJogador(arma, alvo.Monstro))
             _mensagens.AdicionaMensagem(mensagem);
@@ -440,13 +474,14 @@ void fragment() {
             {
                 int ganho = item.Quantidade - itensAntes.GetValueOrDefault(item.Detalhes.ID);
                 if (ganho > 0)
-                    Efeitos.Ganho(_areaAtiva, alvo.Position, $"+{ganho} {item.Detalhes.Nome}", zoom, ordem++);
+                    Efeitos.Ganho(_areaAtiva, alvo.Position, $"+{ganho} {item.Detalhes.Nome}", zoom, ordem++, item.Detalhes.ID);
             }
             if (ordem > 0)
                 Som.Toca(this, "moeda", -10f);
         }
 
         AtualizaInterface();
+        ApresentaNivel(levelAntes);
     }
 
     // Usa uma poção de cura: as regras (cura, teto na vida máxima, consumo,
@@ -458,8 +493,17 @@ void fragment() {
         if (pocao == null)
             return;
 
+        int vidaAntes = _partida.Jogador.VidaAtual;
         foreach (var mensagem in _partida.UsarPocao(pocao))
             _mensagens.AdicionaMensagem(mensagem);
+
+        int cura = _partida.Jogador.VidaAtual - vidaAntes;
+        if (cura > 0 && _areaAtiva != null)
+        {
+            var jogador2d = _areaAtiva.Jogador;
+            Som.Toca(this, "gole", -8f);
+            Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
+        }
 
         AtualizaInterface();
     }
@@ -521,6 +565,8 @@ void fragment() {
     {
         var jogador = _partida.Jogador;
         _hud.Atualizar(_partida);
+        _cinta.Atualizar(_partida);
+        _vinheta.SetShaderParameter("perigo", Hud.VidaBaixa(jogador) ? 1f : 0f);
         AtualizaBloqueioMovimento();
         TrocaArea();
 
@@ -557,7 +603,7 @@ void fragment() {
 
         // Mantém os painéis abertos sincronizados com o estado real do Motor
         if (_painelInventario.Visible)
-            _painelInventario.Atualizar(jogador);
+            _painelInventario.Atualizar(_partida);
         if (_painelQuests.Visible)
             _painelQuests.Atualizar(jogador);
     }
@@ -660,6 +706,8 @@ void fragment() {
         Verificar(jogador.LocalAtual.ID == Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS, "Casa -> Praça -> Cabana dos Alquimistas");
         Verificar(_mensagens.Texto.Contains("quest"), "mensagem da quest dos Alquimistas vem do Motor");
 
+        Verificar(Hud.VidaBaixa(new Jogador(5, 15, 0, 0)) && !Hud.VidaBaixa(new Jogador(6, 15, 0, 0)), "F15-F: aviso de vida baixa a partir de um terço");
+
         // Input Map: ações e teclas configuradas (project.godot)
         Verificar(InputMap.HasAction("abrir_inventario") && InputMap.HasAction("abrir_quests")
                 && InputMap.HasAction("interagir")
@@ -673,6 +721,7 @@ void fragment() {
         Verificar(ConteemTecla("interagir", Key.E), "tecla E mapeada para interagir");
         Verificar(ConteemTecla("atacar", Key.Space), "tecla Espaço mapeada para atacar");
         Verificar(ConteemTecla("usar_pocao", Key.R), "tecla R mapeada para usar_pocao");
+        Verificar(ConteemTecla("alternar_musica", Key.M), "tecla M mapeada para alternar_musica");
         Verificar(ConteemTecla("trocar_arma", Key.F), "tecla F mapeada para trocar_arma");
         Verificar(ConteemTecla("mover_cima", Key.W) && ConteemTecla("mover_cima", Key.Up), "mover_cima mapeia W + seta cima");
         Verificar(ConteemTecla("mover_baixo", Key.S) && ConteemTecla("mover_baixo", Key.Down), "mover_baixo mapeia S + seta baixo");
@@ -699,6 +748,14 @@ void fragment() {
         AlternaPainel(true);
         FechaPainelAberto();
         Verificar(!_painelInventario.Visible && !_painelQuests.Visible, "ESC fecha o painel aberto");
+
+        // Uma tecla e o mouse no mesmo quadro: a ação vale uma vez só
+        Input.ActionPress("abrir_inventario");
+        _UnhandledInput(new InputEventAction { Action = "abrir_inventario", Pressed = true });
+        _UnhandledInput(new InputEventMouseMotion());
+        Input.ActionRelease("abrir_inventario");
+        Verificar(_painelInventario.Visible, "F15-F: mover o mouse junto com a tecla não fecha o inventário");
+        FechaPainelAberto();
 
         // ---- Mundo 2D: movimento, colisão e a transição Casa <-> Praça ----
         // O jogador (estado do Motor) está na Cabana por causa dos checks de
@@ -1225,7 +1282,7 @@ void fragment() {
             ciclosDano++;
         }
         Verificar(_partida.Jogador.VidaAtual < hpAntesF11, "F11: Rato causa dano no jogador (Motor aplica)");
-        Verificar(_hud.TextoVida.Contains($"HP: {_partida.Jogador.VidaAtual}/"), "F11: HUD reflete o HP após o dano");
+        Verificar(_hud.TextoVida.Contains($"{_partida.Jogador.VidaAtual}/"), "F11: HUD reflete o HP após o dano");
         Verificar(_mensagens.Texto.Contains("causou a você") || _mensagens.Texto.Contains("errou o ataque"),
             "F11: mensagem do ataque do Rato vem do Motor");
 
@@ -1267,7 +1324,7 @@ void fragment() {
         Verificar(_areaAtiva is AreaCasa, "F11: representação visual volta para a Casa");
         Verificar(_areaAtiva.Jogador != null && _areaAtiva.Jogador.Position.IsFinite(), "F11: jogador aparece no spawn da Casa");
         Verificar(_hud.TextoLocal.Contains("Casa"), "F11: HUD reflete a Casa após a morte");
-        Verificar(_hud.TextoVida.Contains($"HP: {_partida.Jogador.VidaMaximaEfetiva}/"), "F11: HUD mostra HP cheio após o respawn");
+        Verificar(_hud.TextoVida.Contains($"{_partida.Jogador.VidaMaximaEfetiva}/"), "F11: HUD mostra HP cheio após o respawn");
         Verificar(_mensagens.Texto.Contains("matou você"), "F11: mensagem de morte vem do Motor");
         Verificar(_mensagens.Texto.Contains("perdeu 25 de ouro"), "F11: mensagem da perda de ouro vem do Motor");
 
@@ -1299,8 +1356,8 @@ void fragment() {
         Verificar(_partida.ArmaSelecionada != null
                 && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA,
             "F12: arma inicial selecionada = Espada Enferrujada (estado da Partida)");
-        Verificar(_hud.TextoArma.Contains("Espada Enferrujada"), "F12: HUD mostra a arma selecionada");
-        Verificar(_hud.TextoPocoes.Contains("Poções: 1"), "F12: HUD mostra a quantidade de poções (1 da quest)");
+        Verificar(_cinta.TextoArma.Contains("Espada Enferrujada"), "F12: HUD mostra a arma selecionada");
+        Verificar(_cinta.TextoPocoes == "1", "F12: HUD mostra a quantidade de poções (1 da quest)");
 
         // Arma fora do inventário não pode ser selecionada (regra do Motor)
         var porrete = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE);
@@ -1316,7 +1373,7 @@ void fragment() {
         TrocarArma();
         Verificar(_partida.ArmaSelecionada != null && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_PORRETE,
             "F12: trocar_arma seleciona o Porrete (Motor)");
-        Verificar(_hud.TextoArma.Contains("Porrete"), "F12: HUD reflete a nova arma selecionada");
+        Verificar(_cinta.TextoArma.Contains("Porrete"), "F12: HUD reflete a nova arma selecionada");
         Verificar(jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PORRETE && ii.Quantidade == 1)
                 && jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA && ii.Quantidade == 1),
             "F12: seleção não altera o inventário (sem duplicar armas)");
@@ -1356,7 +1413,7 @@ void fragment() {
         Verificar((jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0) == pocoesAntesF12 - 1,
             "F12: poção consumida pelo Motor");
         Verificar(_partida.MonstrosAtuais.Count > 0, "F12: usar a poção não encerra o combate (sem perda de turno)");
-        Verificar(_hud.TextoVida.Contains($"HP: 10/"), "F12: HUD reflete a cura");
+        Verificar(_hud.TextoVida.Contains($"10/"), "F12: HUD reflete a cura");
 
         // Derrota de um inimigo específico com a arma selecionada: o ataque
         // derrota o monstro certo (XP, ouro e loot dele); os demais continuam
@@ -1402,8 +1459,8 @@ void fragment() {
         UsarPocao();
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: cura não excede a vida máxima (12 + 5 => 15)");
-        Verificar(_hud.TextoPocoes.Contains("Poções: 0"), "F12: HUD mostra 0 poções ao final");
-        Verificar(_hud.TextoArma.Contains("Porrete"), "F12: HUD continua mostrando a arma selecionada (Porrete)");
+        Verificar(_cinta.TextoPocoes == "0", "F12: HUD mostra 0 poções ao final");
+        Verificar(_cinta.TextoArma.Contains("Porrete"), "F12: HUD continua mostrando a arma selecionada (Porrete)");
 
         // ---- Fase 13: múltiplos inimigos por área (regras do Motor) ----
         // O Jardim tem 3 Ratos: spawn, identidade independente, dano no alvo
@@ -1546,9 +1603,9 @@ void fragment() {
         Verificar(_partida.Jogador.QuestEstaCompletada(Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS)),
             "F14: quest concluída restaurada");
         Verificar(_hud.TextoLocal.Contains("Jardim"), "F14: HUD reflete o Local restaurado");
-        Verificar(_hud.TextoVida.Contains($"HP: 9/{_partida.Jogador.VidaMaximaEfetiva}"), "F14: HUD reflete o HP restaurado");
-        Verificar(_hud.TextoArma.Contains("Porrete"), "F14: HUD reflete a arma restaurada");
-        Verificar(_hud.TextoPocoes.Contains("Poções: 2"), "F14: HUD reflete as poções restauradas");
+        Verificar(_hud.TextoVida.Contains($"9/{_partida.Jogador.VidaMaximaEfetiva}"), "F14: HUD reflete o HP restaurado");
+        Verificar(_cinta.TextoArma.Contains("Porrete"), "F14: HUD reflete a arma restaurada");
+        Verificar(_cinta.TextoPocoes == "2", "F14: HUD reflete as poções restauradas");
         AlternaPainel(true);
         Verificar(_painelInventario.TextoConteudo.Contains("Pocao de cura"), "F14: inventário reflete o estado restaurado");
         AlternaPainel(false);
@@ -1594,6 +1651,25 @@ void fragment() {
         foreach (var nome in Som.Duracoes.Keys.Concat(Som.Lacos.Keys))
             Verificar(Pico(Som.Obtem(nome)) is > 0.05f and < 0.915f, $"F15-D: som '{nome}' audível e sem estourar ({Pico(Som.Obtem(nome)):0.00})");
         Verificar(Som.Lacos.Keys.All(n => Som.Obtem(n).LoopMode == AudioStreamWav.LoopModeEnum.Forward), "F15-E: os sons de ambiente se repetem");
+
+        // ---- Fase 15-F: música, fonte e independência dos packs ----
+        foreach (var tema in Musica.Nomes)
+        {
+            byte[] dados = Musica.Sintetiza(tema);
+            int pico = Enumerable.Range(0, dados.Length / 2).Max(i => Math.Abs((int)BitConverter.ToInt16(dados, i * 2)));
+            Verificar(pico is > 8000 and < 28000 && dados.Length > 4 * 22050 * 20, $"F15-F: tema '{tema}' audível, sem estourar e com mais de 20 s ({dados.Length / 88200} s)");
+        }
+        foreach (var local in Mundo.Locais)
+        {
+            var area = CriaArea(local);
+            Verificar(Musica.Nomes.Contains(area.Musica), $"F15-F: '{local.Nome}' tem música ({area.Musica})");
+            area.Free();
+        }
+        Verificar(GD.Load<Texture2D>("res://assets/arte/itens.png").GetWidth() / 24 == Mundo.Itens.Max(i => i.ID), "F15-F: há um ícone para cada item do Motor");
+        const string caracteres = "ABCÇDEFGHIJKLMNOPQRSTUVWXYZabcçdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚáàâãéêíóôõú0123456789.,;:!?()+-/'\"";
+        Verificar(caracteres.All(c => Estilo.Fonte.HasChar(c)), "F15-F: a fonte original tem todos os caracteres do português");
+        Verificar(Mundo.Itens.SelectMany(i => i.Nome).Concat(Mundo.Quests.SelectMany(q => q.Nome + q.Descricao)).Concat(Mundo.Locais.SelectMany(l => l.Nome))
+            .All(c => Estilo.Fonte.HasChar(c)), "F15-F: a fonte cobre os textos do Motor");
 
         var questLavoura = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES);
         Verificar(_partida.Jogador.TemEstaQuest(questLavoura) && !_partida.Jogador.QuestEstaCompletada(questLavoura),
@@ -1788,6 +1864,21 @@ void fragment() {
         Verificar(!PasseNaTela(), "F15-E: voltando da Ponte, o passe não é pedido de novo");
         await Usa(Mundo.LOCAL_ID_PRACA);
         Verificar(_areaAtiva is AreaPraca, "F15-E: de volta à Praça");
+
+        // Fase 15-F: a música da área toca, cala com a tecla M e cruza na troca;
+        // o nível novo (decisão do Motor) é anunciado
+        async Task<bool> Espera(Func<bool> condicao)
+        {
+            for (int i = 0; i < 900 && !condicao(); i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            return condicao();
+        }
+        Verificar(await Espera(() => _musica.Volume("povoado") > 0.5f && _musica.Volume("vigia") == 0f), "F15-F: na Praça toca o tema do povoado, e o do Posto se cala");
+        _UnhandledInput(new InputEventAction { Action = "alternar_musica", Pressed = true });
+        Verificar(await Espera(() => _musica.Volume("povoado") == 0f), "F15-F: M cala a música");
+        _UnhandledInput(new InputEventAction { Action = "alternar_musica", Pressed = true });
+        ApresentaNivel(_partida.Jogador.Level - 1);
+        Verificar(_areaAtiva.GetChildren().OfType<Label>().Any(l => l.Text == $"Nível {_partida.Jogador.Level}!"), "F15-F: o nível novo é anunciado sobre o jogador");
 
         // Pendências da Fase 15-D: save/load na Fazenda e orientação da Cobra
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));

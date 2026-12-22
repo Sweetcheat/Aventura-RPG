@@ -36,6 +36,7 @@ public partial class AreaCabana : AreaLocal
     protected override string Superficie(Vector2 ponto) => "madeira";
 
     private static readonly Dictionary<string, float> Sons = new() { ["fogo"] = 0.25f, ["agua"] = 0.05f };
+    public override string Musica => "alquimia";
     public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()

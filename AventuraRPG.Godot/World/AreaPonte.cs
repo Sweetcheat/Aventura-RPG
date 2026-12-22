@@ -41,6 +41,7 @@ public partial class AreaPonte : AreaLocal
 
     protected override string Superficie(Vector2 ponto) => ponto.X < MargemOeste ? "terra" : ponto.X < MargemLeste ? "pedra" : "grama";
 
+    public override string Musica => "vigia";
     public override IReadOnlyDictionary<string, float> SonsAmbiente => _sons;
 
     // Quanto da travessia já foi feito: 0 no lado do povoado, 1 na Floresta

@@ -1,0 +1,71 @@
+# Porta em arco da Casa: 40x58.
+k 2b1e24
+a 5c5764
+b 7d7884
+c 7a5232
+d 9c6c3f
+e 3a2618
+f a09aa4
+g 55555f
+h 34343c
+i f1e4c6
+j c9a14e
+---
+...............kkkkkkkkkk...............
+............kkkaaaaaaaaaakkk............
+..........kkaaaaaaaaaaaaaaaakk..........
+.........kaaaaaaaaabbbbaaaaaaak.........
+.......kkaaabbbbaaabbbbaaabbbbakk.......
+......kaaaaabbbbaaabbbbaaabbbbaaak......
+.....kaaaaaabbbbaaabbbbaaabbbbaaaak.....
+....kbaaaaaabbbccccccdcccabbbbaaaabk....
+...kbbeaaaaaaedcccccedccccceaaaaaabbk...
+...kbbebbbaccedcccccedcccccedaaabbbbk...
+..kaaaebbbcccedcccccedcccccedcaabbbbak..
+.kffffebbccccedcccccedcccccedccabbbbffk.
+.kbbbbebbccccedcccccedcccccedccabbbbbbk.
+.kbbbbeacccccedcccccedcccccedcccaabbbbk.
+kbbbbbedcccccedcccccedcccccedccccabbbbbk
+kbbbbbedcccccedcccccedcccccedccccabbbbbk
+kbbbbbedcccccedcccccedcccccedccccabbbbbk
+kaabbbedcccccedcccccedcccccedcccccabbbbk
+kffbbbedcccccedcccccedcccccedcccccfbbbbk
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbggggggggggggggggggggggggccccbbbbba
+abbbbbhhhhhhhhhhhhhhhhhhhhhhhhccccbbbbba
+aaaaaahhhhhhhhhhhhhhhhhhhhhhhhccccaaaaaa
+afffffedcccccedcccccedcccccedcccccfffffa
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+aaaaaaedcccccedcccccedcccccedcccccaaaaaa
+afffffedcccccedcccccedcccccedcccccfffffa
+abbbbbedcccccedcccccedcccccijjccccbbbbba
+abbbbbedcccccedcccccedcccccjjjccccbbbbba
+abbbbbedcccccedcccccedcccccjjjccccbbbbba
+abbbbbedcccccedcccccedcccccjjjccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+aaaaaaedcccccedcccccedcccccedcccccaaaaaa
+afffffedcccccedcccccedcccccedcccccfffffa
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+aaaaaaedcccccedcccccedcccccedcccccaaaaaa
+afffffggggggggggggggggggggggggccccfffffa
+abbbbbhhhhhhhhhhhhhhhhhhhhhhhhccccbbbbba
+abbbbbhhhhhhhhhhhhhhhhhhhhhhhhccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+aaaaaaedcccccedcccccedcccccedcccccaaaaaa
+afffffedcccccedcccccedcccccedcccccfffffa
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbedcccccedcccccedcccccedcccccbbbbba
+abbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbba
+abbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbbba

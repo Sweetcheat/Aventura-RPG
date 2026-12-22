@@ -6,105 +6,105 @@ using Motor;
    saídas para a Casa (LocalParaSul), a Cabana dos Alquimistas
    (LocalParaNorte), o Posto de Guarda (LocalParaLeste) e a Casa de Fazenda
    (LocalParaOeste) do grafo do Motor.
-   Visual (pack Summer Village v1.0, câmera vista do sul): largo de pedra com
-   fonte de mármore, casas na borda norte, feira, árvores e cerca ao sul; os
-   caminhos de pedra levam às saídas. Uma sentinela (arte original) guarda a
-   estrada do Posto e pede o Passe de Aventureiro. Sem o pack (não versionado, ver
-   ASSETS.md), formas simples; colisões, spawn e saídas são os mesmos. */
+   Visual (arte original em assets/arte, câmera vista do sul): largo de pedra
+   com a fonte, casas e a estalagem na borda norte, feira, carvalhos, lampiões
+   e cerca ao sul; os caminhos de pedra levam às saídas, cada um com a sua
+   placa. Uma sentinela guarda a estrada do Posto e pede o Passe de Aventureiro. */
 public partial class AreaPraca : AreaLocal
 {
     private static readonly Vector2 TamanhoArea = new Vector2(800, 800);
 
-    private const string Tiles = "res://assets/packs/summer_village_v1.0/tiles/";
-    private const string Objetos = "res://assets/packs/summer_village_v1.0/assets/";
-    private const string TexturaGrama = Tiles + "tiles-grass-32x32.png";
-    private const string TexturaPedra = Tiles + "cobblestone_tiles_grey.png";
-    private const string TexturaAgua = Tiles + "tiles-water-32x32.png";
-    private const string TexturaMarmore = Tiles + "marble_fence.png";
-    private const string TexturaCerca = Tiles + "wooden_fence.png";
-    private const string TexturaCasas = Objetos + "houses.png";
-    private const string TexturaNatureza = Objetos + "nature_assets.png";
-    private const string TexturaFeira = Objetos + "market_assets.png";
+    private const string Arte = "res://assets/arte/";
 
-    // Fonte: o corpo cobre a bacia de mármore (x 320..480, y 304..432)
-    private static readonly Rect2 ColisaoFonte = new Rect2(328, 318, 144, 110);
+    // Fonte: o corpo cobre a bacia de pedra (x 320..480, y 320..432)
+    private static readonly Rect2 ColisaoFonte = new Rect2(328, 340, 144, 88);
 
-    // Recortes das folhas de objetos
-    private static readonly Rect2 CasaVerde = new Rect2(27, 10, 138, 248);
-    private static readonly Rect2 CasaAzul = new Rect2(589, 108, 166, 150);
-    private static readonly Rect2 CasaMarrom = new Rect2(795, 10, 138, 248);
-    private static readonly Rect2 CasaGrandeAzul = new Rect2(411, 282, 232, 248);
-    private static readonly Rect2 Arvore = new Rect2(4, 1, 97, 140);
-    private static readonly Rect2 ArvoreMedia = new Rect2(109, 17, 85, 113);
-    private static readonly Rect2 ArvoreJovem = new Rect2(198, 9, 48, 68);
-    private static readonly Rect2 Arbusto = new Rect2(257, 19, 37, 34);
-    private static readonly Rect2 Banco = new Rect2(117, 164, 53, 19);
-    private static readonly Rect2 Placa = new Rect2(472, 123, 32, 43);
-    private static readonly Rect2 BancaVerde = new Rect2(100, 11, 77, 91);
-    private static readonly Rect2 BancaVermelha = new Rect2(188, 11, 77, 91);
-    private static readonly Rect2 Barris = new Rect2(33, 193, 47, 44);
-    private static readonly Rect2 Sacos = new Rect2(86, 202, 27, 30);
-
-    // Objetos com volume: o ponto (base) fica embaixo, no centro, e ordena o
-    // desenho com o jogador; a colisão (largura x altura) fica sobre a base.
-    // Casas e árvores fora dos limites da área não precisam de colisão
-    private static readonly (string Textura, Rect2 Regiao, Vector2 Base, Vector2 Colisao)[] Cenario =
+    // Objetos com volume: folha, largura do quadro (0 = folha inteira), quadro,
+    // base (centro do pé, que ordena o desenho com o jogador) e colisão
+    // (largura x altura) sobre a base. Casas e árvores fora dos limites da
+    // área não precisam de colisão
+    private static readonly (string Folha, int Largura, int Quadro, Vector2 Base, Vector2 Colisao)[] Cenario =
     {
-        // Casas na borda norte; entre a marrom e a azul, a rua para a Cabana
-        (TexturaCasas, CasaVerde, new Vector2(40, 0), Vector2.Zero),
-        (TexturaCasas, CasaAzul, new Vector2(200, 0), Vector2.Zero),
-        (TexturaCasas, CasaMarrom, new Vector2(370, 0), Vector2.Zero),
-        (TexturaCasas, CasaGrandeAzul, new Vector2(740, 0), Vector2.Zero),
-        (TexturaNatureza, ArvoreJovem, new Vector2(470, -2), Vector2.Zero),
+        // Árvores atrás das casas e casas na borda norte; entre a de tabuinha
+        // e a estalagem, a rua para a Cabana
+        ("arvore_praca", 104, 0, new Vector2(-110, -40), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(118, -46), Vector2.Zero),
+        ("arvore_praca", 104, 1, new Vector2(276, -40), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(486, -52), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(646, -44), Vector2.Zero),
+        ("arvore_praca", 104, 1, new Vector2(850, -36), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(930, -20), Vector2.Zero),
+        ("casa_tabuinha", 0, 0, new Vector2(44, 0), Vector2.Zero),
+        ("casa_ardosia", 0, 0, new Vector2(204, 0), Vector2.Zero),
+        ("casa_tabuinha", 0, 0, new Vector2(368, 0), Vector2.Zero),
+        ("casa_estalagem", 0, 0, new Vector2(728, 0), Vector2.Zero),
+        ("arbusto", 40, 1, new Vector2(124, 2), Vector2.Zero),
+        ("arbusto", 40, 1, new Vector2(286, 2), Vector2.Zero),
+        ("arbusto", 40, 0, new Vector2(454, 2), Vector2.Zero),
+        ("barril", 0, 0, new Vector2(812, 6), Vector2.Zero),
+        ("barril", 0, 0, new Vector2(836, 2), Vector2.Zero),
+        ("arbusto", 40, 0, new Vector2(624, 4), Vector2.Zero),
 
         // Árvores e arbustos além das bordas oeste, leste e sul
-        (TexturaNatureza, Arvore, new Vector2(-50, 150), Vector2.Zero),
-        (TexturaNatureza, Arbusto, new Vector2(-24, 300), Vector2.Zero),
-        (TexturaNatureza, ArvoreMedia, new Vector2(-46, 590), Vector2.Zero),
-        (TexturaNatureza, Arvore, new Vector2(-40, 790), Vector2.Zero),
-        (TexturaNatureza, ArvoreMedia, new Vector2(850, 170), Vector2.Zero),
-        (TexturaNatureza, Arbusto, new Vector2(826, 320), Vector2.Zero),
-        (TexturaNatureza, Arvore, new Vector2(850, 620), Vector2.Zero),
-        (TexturaNatureza, Arbusto, new Vector2(210, 868), Vector2.Zero),
-        (TexturaNatureza, ArvoreMedia, new Vector2(120, 930), Vector2.Zero),
-        (TexturaNatureza, Arbusto, new Vector2(590, 862), Vector2.Zero),
-        (TexturaNatureza, Arvore, new Vector2(700, 950), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(-56, 160), Vector2.Zero),
+        ("arbusto", 40, 1, new Vector2(-26, 300), Vector2.Zero),
+        ("arvore", 0, 0, new Vector2(-60, 330), Vector2.Zero),
+        ("arvore", 0, 0, new Vector2(-46, 590), Vector2.Zero),
+        ("arvore_praca", 104, 1, new Vector2(-70, 770), Vector2.Zero),
+        ("arvore", 0, 0, new Vector2(852, 170), Vector2.Zero),
+        ("arbusto", 40, 0, new Vector2(832, 320), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(856, 620), Vector2.Zero),
+        ("arbusto", 40, 1, new Vector2(836, 740), Vector2.Zero),
+        ("arbusto", 40, 1, new Vector2(210, 868), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(90, 940), Vector2.Zero),
+        ("arbusto", 40, 0, new Vector2(590, 862), Vector2.Zero),
+        ("arvore_praca", 104, 0, new Vector2(700, 950), Vector2.Zero),
+        ("arvore", 0, 0, new Vector2(290, 950), Vector2.Zero),
 
         // Feira na borda norte do largo
-        (TexturaFeira, Barris, new Vector2(210, 230), new Vector2(44, 14)),
-        (TexturaFeira, BancaVerde, new Vector2(270, 238), new Vector2(72, 18)),
-        (TexturaFeira, BancaVermelha, new Vector2(352, 238), new Vector2(72, 18)),
-        (TexturaFeira, Sacos, new Vector2(404, 232), new Vector2(22, 10)),
+        ("barril", 0, 0, new Vector2(196, 236), new Vector2(18, 8)),
+        ("barril", 0, 0, new Vector2(218, 242), new Vector2(18, 8)),
+        ("banca", 84, 0, new Vector2(274, 244), new Vector2(76, 18)),
+        ("banca", 84, 1, new Vector2(366, 244), new Vector2(76, 18)),
+        ("sacos", 0, 0, new Vector2(422, 242), new Vector2(20, 8)),
+        ("caixote", 0, 0, new Vector2(446, 238), new Vector2(18, 8)),
 
         // Bancos voltados para a fonte
-        (TexturaNatureza, Banco, new Vector2(466, 232), new Vector2(50, 8)),
-        (TexturaNatureza, Banco, new Vector2(664, 240), new Vector2(50, 8)),
+        ("banco", 0, 0, new Vector2(488, 262), new Vector2(50, 8)),
+        ("banco", 0, 0, new Vector2(256, 520), new Vector2(50, 8)),
 
         // Árvores e arbustos nos gramados, longe dos caminhos
-        (TexturaNatureza, Arvore, new Vector2(735, 206), new Vector2(18, 10)),
-        (TexturaNatureza, ArvoreMedia, new Vector2(96, 214), new Vector2(18, 10)),
-        (TexturaNatureza, Arbusto, new Vector2(150, 604), new Vector2(26, 10)),
-        (TexturaNatureza, Arbusto, new Vector2(652, 604), new Vector2(26, 10)),
-        (TexturaNatureza, ArvoreMedia, new Vector2(78, 716), new Vector2(18, 10)),
+        ("arvore_praca", 104, 1, new Vector2(700, 236), new Vector2(18, 10)),
+        ("arvore_praca", 104, 0, new Vector2(90, 246), new Vector2(18, 10)),
+        ("arbusto", 40, 1, new Vector2(150, 604), new Vector2(30, 10)),
+        ("arbusto", 40, 1, new Vector2(652, 604), new Vector2(30, 10)),
+        ("arbusto", 40, 0, new Vector2(684, 612), new Vector2(30, 10)),
+        ("arvore", 0, 0, new Vector2(78, 716), new Vector2(18, 10)),
+        ("arvore_praca", 104, 0, new Vector2(560, 716), new Vector2(18, 10)),
+        ("arbusto", 40, 0, new Vector2(250, 700), new Vector2(30, 10)),
 
         // Placas junto às saídas
-        (TexturaNatureza, Placa, new Vector2(470, 790), new Vector2(10, 6)),
-        (TexturaNatureza, Placa, new Vector2(40, 484), new Vector2(10, 6)),
-        (TexturaNatureza, Placa, new Vector2(760, 484), new Vector2(10, 6)),
+        ("placa_praca", 34, 0, new Vector2(470, 790), new Vector2(10, 6)),
+        ("placa_praca", 34, 1, new Vector2(630, 100), new Vector2(10, 6)),
+        ("placa_praca", 34, 2, new Vector2(40, 484), new Vector2(10, 6)),
+        ("placa_praca", 34, 3, new Vector2(752, 484), new Vector2(10, 6)),
     };
 
-    // Flores e tufos de grama (sem volume): canto superior esquerdo e o
-    // quadro na grade de 14 px da folha de natureza (coluna, linha)
-    private static readonly (Vector2 Posicao, Vector2I Quadro)[] Flores =
+    // Lampiões acesos nos cantos do largo e na rua para a Cabana
+    private static readonly Vector2[] Lampioes =
     {
-        (new Vector2(110, 300), new Vector2I(0, 1)), (new Vector2(124, 312), new Vector2I(2, 2)),
-        (new Vector2(60, 470), new Vector2I(5, 1)), (new Vector2(100, 520), new Vector2I(1, 0)),
-        (new Vector2(180, 650), new Vector2I(3, 1)), (new Vector2(196, 662), new Vector2I(1, 3)),
-        (new Vector2(290, 740), new Vector2I(4, 1)), (new Vector2(520, 690), new Vector2I(2, 0)),
-        (new Vector2(610, 740), new Vector2I(0, 2)), (new Vector2(700, 640), new Vector2I(2, 1)),
-        (new Vector2(716, 652), new Vector2I(5, 3)), (new Vector2(700, 470), new Vector2I(1, 1)),
-        (new Vector2(690, 290), new Vector2I(3, 2)), (new Vector2(30, 120), new Vector2I(4, 1)),
-        (new Vector2(470, 120), new Vector2I(0, 1)), (new Vector2(640, 110), new Vector2I(5, 2)),
+        new Vector2(190, 346), new Vector2(610, 346), new Vector2(190, 548), new Vector2(610, 548), new Vector2(500, 96),
+    };
+
+    // Tufos de flores (sem volume), pela base, e o quadro da folha
+    private static readonly (Vector2 Base, int Quadro)[] Flores =
+    {
+        (new Vector2(110, 316), 0), (new Vector2(128, 324), 2), (new Vector2(60, 340), 5), (new Vector2(100, 532), 4),
+        (new Vector2(180, 664), 3), (new Vector2(198, 672), 0), (new Vector2(290, 752), 6), (new Vector2(500, 640), 7),
+        (new Vector2(620, 752), 1), (new Vector2(700, 660), 2), (new Vector2(718, 666), 5), (new Vector2(700, 500), 6),
+        (new Vector2(690, 320), 3), (new Vector2(30, 130), 1), (new Vector2(470, 150), 4), (new Vector2(660, 120), 0),
+        (new Vector2(170, 90), 2), (new Vector2(300, 110), 7), (new Vector2(330, 118), 3), (new Vector2(740, 90), 5),
+        (new Vector2(140, 480), 1), (new Vector2(330, 620), 5), (new Vector2(480, 600), 0), (new Vector2(40, 600), 3),
     };
 
     public AreaPraca(Local local)
@@ -114,11 +114,11 @@ public partial class AreaPraca : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoArea.X / 2, 300f);
 
-    // Luz de fim de tarde, levemente dourada
-    protected override Color Luz => new Color(1f, 0.96f, 0.9f);
+    // Luz de fim de tarde, dourada: a da Fazenda, um pouco mais cedo
+    protected override Color Luz => new Color(1f, 0.93f, 0.84f);
 
     // Inclui os telhados ao norte e as árvores além da cerca ao sul
-    protected override Rect2 LimitesCamera => new Rect2(-160, -260, 1120, 1230);
+    protected override Rect2 LimitesCamera => new Rect2(-160, -210, 1120, 1170);
 
     // O Rato da Praça fica ao lado da fonte, ao alcance do jogador
     protected override List<Vector2> PosicoesInimigos => new List<Vector2>
@@ -126,9 +126,9 @@ public partial class AreaPraca : AreaLocal
         new Vector2(550, 450),
     };
 
-    // Pedra no largo e nos quatro caminhos (ver CriaPedra); grama no resto
+    // Pedra no largo e nos quatro caminhos (ver CriaChao); grama no resto
     protected override string Superficie(Vector2 ponto) =>
-        (ponto.X is > 176 and < 624 && ponto.Y is > 208 and < 560)
+        (ponto.X is > 164 and < 636 && ponto.Y is > 196 and < 572)
         || ponto.Y is > 352 and < 448
         || (ponto.X is > 512 and < 608 && ponto.Y < 208)
         || (ponto.X is > 352 and < 448 && ponto.Y > 560) ? "pedra" : "grama";
@@ -138,11 +138,12 @@ public partial class AreaPraca : AreaLocal
 
     protected override void CriaCenario()
     {
-        if (ArteDisponivel(TexturaGrama, TexturaPedra, TexturaAgua, TexturaMarmore, TexturaCerca,
-                TexturaCasas, TexturaNatureza, TexturaFeira))
-            CriaVisual();
-        else
-            CriaVisualSimples();
+        // O jogador e os inimigos são desenhados na ordem da posição Y junto
+        // com casas, árvores e bancas (passam por trás ou pela frente); o
+        // chão fica abaixo de tudo pelo ZIndex
+        YSortEnabled = true;
+        CriaChao();
+        CriaLargo();
 
         // Paredes (limites da área)
         AdicionaParede(new Vector2(TamanhoArea.X / 2, -20), new Vector2(TamanhoArea.X + 40, 40));               // topo
@@ -150,18 +151,12 @@ public partial class AreaPraca : AreaLocal
         AdicionaParede(new Vector2(-20, TamanhoArea.Y / 2), new Vector2(40, TamanhoArea.Y + 40));               // esquerda
         AdicionaParede(new Vector2(TamanhoArea.X + 20, TamanhoArea.Y / 2), new Vector2(40, TamanhoArea.Y + 40)); // direita
 
-        // Fonte e objetos do largo
         AdicionaParede(ColisaoFonte.GetCenter(), ColisaoFonte.Size);
-        foreach (var objeto in Cenario)
-        {
-            if (objeto.Colisao != Vector2.Zero)
-                AdicionaParede(objeto.Base - new Vector2(0, objeto.Colisao.Y / 2), objeto.Colisao);
-        }
 
         // A sentinela na estrada do Posto (quem decide a passagem é o Motor;
         // a fala vem do Jogo)
         var sentinela = new Vector2(772, 356);
-        MovelAnimado("res://assets/arte/sentinela.png", sentinela, 34, 1.1f).FlipH = true;
+        MovelAnimado(Arte + "sentinela.png", sentinela, 34, 1.1f).FlipH = true;
         AdicionaParede(sentinela - new Vector2(0, 4), new Vector2(16, 8));
         CriaFala(sentinela, 76);
 
@@ -185,93 +180,17 @@ public partial class AreaPraca : AreaLocal
         saidaOeste.PosicaoEntradaDestino = new Vector2(500, 200);
     }
 
-    // Sem o pack de arte: chão, fonte, objetos e portas em cores lisas
-    private void CriaVisualSimples()
+    // Grama em toda a vista (inclusive além dos limites da área) e, sobre
+    // ela, o largo e os caminhos de pedra, com a beira de grama irregular
+    private void CriaChao()
     {
-        var chao = new Polygon2D
-        {
-            Color = new Color(0.28f, 0.26f, 0.23f),
-            Polygon = new[]
-            {
-                Vector2.Zero,
-                new Vector2(TamanhoArea.X, 0f),
-                TamanhoArea,
-                new Vector2(0f, TamanhoArea.Y),
-            },
-        };
-        AddChild(chao);
-
-        AddChild(new ColorRect { Position = ColisaoFonte.Position, Size = ColisaoFonte.Size, Color = new Color(0.40f, 0.55f, 0.65f) });
-        foreach (var objeto in Cenario)
-        {
-            if (objeto.Colisao != Vector2.Zero)
-                AddChild(new ColorRect
-                {
-                    Position = objeto.Base - new Vector2(objeto.Colisao.X / 2, objeto.Colisao.Y),
-                    Size = objeto.Colisao,
-                    Color = new Color(0.40f, 0.32f, 0.22f),
-                });
-        }
-
-        var corPorta = new Color(0.45f, 0.30f, 0.18f);
-        AddChild(new ColorRect { Position = new Vector2(370, TamanhoArea.Y - 8), Size = new Vector2(60, 16), Color = corPorta }); // Casa
-        AddChild(new ColorRect { Position = new Vector2(520, -8), Size = new Vector2(60, 16), Color = corPorta });               // Cabana
-        AddChild(new ColorRect { Position = new Vector2(TamanhoArea.X - 8, 370), Size = new Vector2(16, 60), Color = corPorta }); // Posto
-        AddChild(new ColorRect { Position = new Vector2(-8, 370), Size = new Vector2(16, 60), Color = corPorta });               // Fazenda
-    }
-
-    private void CriaVisual()
-    {
-        // O jogador e os inimigos são desenhados na ordem da posição Y junto
-        // com casas, árvores e bancas (passam por trás ou pela frente); o
-        // chão fica abaixo de tudo pelo ZIndex
-        YSortEnabled = true;
-
-        // Grama em toda a vista (inclusive além dos limites da área)
-        var centro = new Vector2I(1, 1);
-        var grama = CriaCamada("Grama", TexturaGrama, centro);
+        var variacoes = new[] { new Vector2I(0, 0), new Vector2I(1, 0), new Vector2I(2, 0), new Vector2I(3, 0) };
+        var grama = CriaCamada("Grama", Arte + "grama_praca.png", variacoes);
         grama.ZIndex = -3;
-        for (int coluna = -14; coluna < 39; coluna++)
-            for (int linha = -14; linha < 41; linha++)
-                grama.SetCell(new Vector2I(coluna, linha), 0, centro);
+        for (int coluna = -6; coluna < 31; coluna++)
+            for (int linha = -9; linha < 31; linha++)
+                grama.SetCell(new Vector2I(coluna, linha), 0, variacoes[Variacao(coluna, linha, 7) == 0 ? 3 : Variacao(linha, coluna, 3)]);
 
-        CriaPedra();
-        CriaFonte();
-
-        // Cerca de corda na borda sul, aberta no caminho da Casa
-        var cerca = CriaCamada("Cerca", TexturaCerca, new Vector2I(0, 3), new Vector2I(1, 3), new Vector2I(2, 3));
-        cerca.ZIndex = -2;
-        void Cerca(int de, int ate)
-        {
-            for (int coluna = de; coluna <= ate; coluna++)
-                cerca.SetCell(new Vector2I(coluna, 25), 0, new Vector2I(coluna == de ? 0 : coluna == ate ? 2 : 1, 3));
-        }
-        Cerca(-14, 10);
-        Cerca(14, 38);
-
-        foreach (var (posicao, quadro) in Flores)
-        {
-            var regiao = new Rect2(424 + 14 * quadro.X, new[] { 8, 20, 32, 46 }[quadro.Y], 14, 12);
-            CriaSprite(TexturaNatureza, regiao, posicao).ZIndex = -2;
-        }
-
-        // Pólen no ar e brilho na água da fonte
-        Ambiente.Particulas(this, new Rect2(-200, -100, 1200, 1000), new Color(1f, 0.97f, 0.75f, 0.75f), 60, new Vector2(6, 3));
-        Ambiente.Cintilar(this, new Rect2(344, 330, 112, 56), 5);
-
-        // Objetos com volume, posicionados pela base (pixels inteiros)
-        foreach (var objeto in Cenario)
-        {
-            var sprite = CriaSprite(objeto.Textura, objeto.Regiao, objeto.Base);
-            sprite.Offset = new Vector2(-Mathf.Floor(objeto.Regiao.Size.X / 2), -objeto.Regiao.Size.Y);
-        }
-    }
-
-    // Largo e caminhos de pedra. Cada célula escolhe o tile da moldura 3x3
-    // da folha pelos vizinhos: nas bordas as pedras ocupam só a metade
-    // interna do tile, o que dá um contorno irregular sobre a grama
-    private void CriaPedra()
-    {
         var celulas = new HashSet<Vector2I>();
         void Retangulo(int coluna0, int linha0, int coluna1, int linha1)
         {
@@ -279,80 +198,96 @@ public partial class AreaPraca : AreaLocal
                 for (int linha = linha0; linha <= linha1; linha++)
                     celulas.Add(new Vector2I(coluna, linha));
         }
-        Retangulo(5, 6, 19, 17);     // largo: x 176..624, y 208..560
-        Retangulo(16, -14, 18, 5);   // rua para a Cabana (norte), centrada em x 560
-        Retangulo(11, 18, 13, 40);   // caminho da Casa (sul), centrado em x 400
-        Retangulo(-14, 11, 4, 13);   // caminho da Fazenda (oeste), centrado em y 400
-        Retangulo(20, 11, 38, 13);   // caminho do Posto (leste)
+        Retangulo(5, 6, 19, 17);     // largo: x 160..640, y 192..576
+        Retangulo(16, -9, 18, 5);    // rua para a Cabana (norte), centrada em x 560
+        Retangulo(11, 18, 13, 31);   // caminho da Casa (sul), centrado em x 400
+        Retangulo(-7, 11, 4, 13);    // caminho da Fazenda (oeste), centrado em y 400
+        Retangulo(20, 11, 31, 13);   // caminho do Posto (leste)
 
-        // Moldura 3x3 (cantos, bordas e centro) e os cantos internos, onde
-        // um caminho encontra o largo (falta só a célula na diagonal)
-        var tiles = new List<Vector2I>();
-        for (int x = 0; x < 3; x++)
-            for (int y = 0; y < 3; y++)
-                tiles.Add(new Vector2I(x, y));
-        var cantosInternos = new Dictionary<Vector2I, Vector2I>
-        {
-            [new Vector2I(1, 1)] = new Vector2I(3, 0),   // falta a de baixo à direita
-            [new Vector2I(-1, 1)] = new Vector2I(5, 0),  // de baixo à esquerda
-            [new Vector2I(1, -1)] = new Vector2I(3, 2),  // de cima à direita
-            [new Vector2I(-1, -1)] = new Vector2I(5, 2), // de cima à esquerda
-        };
-        tiles.AddRange(cantosInternos.Values);
-
-        var pedra = CriaCamada("Pedra", TexturaPedra, tiles.ToArray());
+        // A folha é um desenho contínuo de 64x64: o tile vem da paridade da célula
+        var pedra = CriaCamada("Pedra", Arte + "pedra_praca.png", variacoes);
         pedra.ZIndex = -3;
+        var beiras = new Vector2I[20];
+        for (int i = 0; i < beiras.Length; i++)
+            beiras[i] = new Vector2I(i, 0);
+        var beira = CriaCamada("Beira", Arte + "beira_praca.png", beiras);
+        beira.ZIndex = -2;
         foreach (var celula in celulas)
         {
-            int x = !celulas.Contains(celula + Vector2I.Left) ? 0 : !celulas.Contains(celula + Vector2I.Right) ? 2 : 1;
-            int y = !celulas.Contains(celula + Vector2I.Up) ? 0 : !celulas.Contains(celula + Vector2I.Down) ? 2 : 1;
-            var tile = new Vector2I(x, y);
-            if (tile == Vector2I.One)
-            {
-                foreach (var (diagonal, canto) in cantosInternos)
-                {
-                    if (!celulas.Contains(celula + diagonal))
-                        tile = canto;
-                }
-            }
-            pedra.SetCell(celula, 0, tile);
+            pedra.SetCell(celula, 0, new Vector2I((celula.X & 1) + 2 * (celula.Y & 1), 0));
+
+            // Quadro da beira: soma dos lados com grama; sem nenhum, o canto
+            // interno em que falta só a célula da diagonal
+            bool Grama(int x, int y) => !celulas.Contains(celula + new Vector2I(x, y));
+            int quadro = (Grama(0, -1) ? 1 : 0) + (Grama(1, 0) ? 2 : 0) + (Grama(0, 1) ? 4 : 0) + (Grama(-1, 0) ? 8 : 0);
+            if (quadro == 0)
+                quadro = Grama(-1, -1) ? 16 : Grama(1, -1) ? 17 : Grama(1, 1) ? 18 : Grama(-1, 1) ? 19 : 0;
+            if (quadro > 0)
+                beira.SetCell(celula, 0, beiras[quadro]);
         }
+
+        // Cerca na borda sul (a mesma da Fazenda), aberta no caminho da Casa
+        var trave = new Vector2I(0, 0);
+        var cerca = CriaCamada("Cerca", Arte + "cerca.png", trave);
+        cerca.ZIndex = -1;
+        for (int coluna = -5; coluna < 30; coluna++)
+            if (coluna is < 11 or > 13)
+                cerca.SetCell(new Vector2I(coluna, 25), 0, trave);
     }
 
-    // Fonte: água sob uma balaustrada de mármore de 5x4 tiles (x 320..480,
-    // y 304..432), com duas vitórias-régias
-    private void CriaFonte()
+    private void CriaLargo()
     {
-        var aguaTile = new Vector2I(0, 3);
-        var agua = CriaCamada("Agua", TexturaAgua, aguaTile);
-        agua.ZIndex = -3;
-        agua.Position = new Vector2(16, 0); // x 336..464, y 320..416 (as bordas ficam sob o mármore)
-        for (int coluna = 10; coluna < 14; coluna++)
-            for (int linha = 10; linha < 13; linha++)
-                agua.SetCell(new Vector2I(coluna, linha), 0, aguaTile);
+        foreach (var (folha, largura, quadro, pe, colisao) in Cenario)
+            Movel(Arte + folha + ".png", pe, colisao, largura, quadro);
+        foreach (var (pe, quadro) in Flores)
+            Movel(Arte + "flores_praca.png", pe, Vector2.Zero, 18, quadro).ZIndex = -1;
 
-        CriaSprite(TexturaNatureza, new Rect2(304, 133, 22, 14), new Vector2(362, 350)).ZIndex = -3;
-        CriaSprite(TexturaNatureza, new Rect2(334, 133, 22, 13), new Vector2(414, 374)).ZIndex = -3;
+        // A fonte: água correndo da taça para a bacia
+        MovelAnimado(Arte + "fonte_praca.png", new Vector2(400, 432), 160, 7f);
 
-        var moldura = new List<Vector2I>();
-        for (int x = 0; x < 3; x++)
-            for (int y = 0; y < 3; y++)
-                if (x != 1 || y != 1)
-                    moldura.Add(new Vector2I(x, y));
-
-        var marmore = CriaCamada("Fonte", TexturaMarmore, moldura.ToArray());
-        marmore.ZIndex = -2;
-        marmore.Position = new Vector2(0, 16);
-        for (int coluna = 10; coluna <= 14; coluna++)
+        // Lampiões já acesos ao cair da tarde
+        foreach (var pe in Lampioes)
         {
-            for (int linha = 9; linha <= 12; linha++)
-            {
-                int x = coluna == 10 ? 0 : coluna == 14 ? 2 : 1;
-                int y = linha == 9 ? 0 : linha == 12 ? 2 : 1;
-                if (x != 1 || y != 1)
-                    marmore.SetCell(new Vector2I(coluna, linha), 0, new Vector2I(x, y));
-            }
+            MovelAnimado(Arte + "lampiao.png", pe, 24, 4f, 2);
+            AdicionaParede(pe - new Vector2(0, 3), new Vector2(10, 6));
+            Ambiente.Brilho(this, pe - new Vector2(0, 50), 46f, new Color(1f, 0.72f, 0.32f, 0.38f), true);
         }
+
+        // Vida no largo: feirantes atrás das bancas, o gato no banco e pombos
+        MovelAnimado(Arte + "feirante.png", new Vector2(320, 226), 22, 1.2f);
+        MovelAnimado(Arte + "gato.png", new Vector2(490, 263), 20, 0.8f).Offset += new Vector2(0, -14);
+        foreach (var (pe, espelho) in new[] { (new Vector2(300, 470), false), (new Vector2(322, 484), true), (new Vector2(284, 490), false), (new Vector2(530, 330), true) })
+            Pombo(pe, espelho);
+
+        // Fumaça das chaminés, folhas no ar e brilho na água da fonte
+        foreach (var x in new[] { 77f, 237f, 401f, 779f })
+            Ambiente.Particulas(this, new Rect2(x - 4, x > 700 ? -168 : -138, 8, 4), new Color(0.88f, 0.85f, 0.82f, 0.5f), 9, new Vector2(5, -12));
+        Ambiente.Particulas(this, new Rect2(-160, -100, 1120, 1000), new Color(1f, 0.85f, 0.45f, 0.7f), 60, new Vector2(8, 4));
+        Ambiente.Cintilar(this, new Rect2(344, 372, 112, 40), 5);
+    }
+
+    // Um pombo que cisca no largo e levanta voo quando o jogador chega perto
+    private void Pombo(Vector2 pe, bool espelho)
+    {
+        var pombo = MovelAnimado(Arte + "pombo.png", pe, 14, 1.3f + pe.X % 3 * 0.3f, 2);
+        pombo.FlipH = espelho;
+        var perto = new Area2D { Position = pe };
+        perto.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 34f } });
+        AddChild(perto);
+        perto.BodyEntered += corpo =>
+        {
+            if (corpo != Jogador || !pombo.IsPlaying())
+                return;
+            pombo.Stop(); // já voou: não ouve mais ninguém
+            pombo.SpriteFrames = Quadros(Arte + "pombo.png", 14);
+            pombo.Frame = 2;
+            pombo.ZIndex = 5;
+            float lado = pe.X < Jogador.Position.X ? -1f : 1f;
+            pombo.FlipH = lado > 0f;
+            var voo = pombo.CreateTween();
+            voo.TweenProperty(pombo, "position", pe + new Vector2(lado * 190f, -210f), 1.6).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Sine);
+            voo.Parallel().TweenProperty(pombo, "modulate:a", 0f, 0.4).SetDelay(1.2);
+        };
     }
 
     private void AdicionaParede(Vector2 posicao, Vector2 tamanho)

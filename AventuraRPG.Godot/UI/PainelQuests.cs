@@ -1,14 +1,15 @@
+using System.Linq;
 using System.Text;
 using Godot;
 using Motor;
 
 /* Diário de quests: overlay que apresenta o estado real do jogador
    (Partida -> Jogador -> Quests, tudo do Motor). O Motor decide quais
-   quests foram recebidas e completadas; o Godot apenas apresenta
-   (✓ concluída / – em andamento + objetivo).
+   quests foram recebidas e completadas; o Godot apenas apresenta o objetivo,
+   os itens já reunidos e a recompensa.
    Aberto/fechado com a tecla Q (ação abrir_quests do Input Map,
    configurada no project.godot). */
-public partial class PainelQuests : Control
+public partial class PainelQuests : PainelJanela
 {
     private VBoxContainer _lista;
 
@@ -17,117 +18,82 @@ public partial class PainelQuests : Control
     {
         get
         {
-            if (_lista == null)
-                return "";
-
             var texto = new StringBuilder();
-            foreach (var filho in _lista.GetChildren())
+            void Junta(Node no)
             {
-                if (filho is Label label)
-                    texto.Append(label.Text).Append('\n');
+                if (no is Label rotulo)
+                    texto.Append(rotulo.Text).Append('\n');
+                foreach (var filho in no.GetChildren())
+                    Junta(filho);
             }
-
+            if (_lista != null)
+                Junta(_lista);
             return texto.ToString();
         }
     }
 
     public override void _Ready()
     {
-        AnchorTop = 0f;
-        AnchorLeft = 0f;
-        AnchorRight = 1f;
-        AnchorBottom = 1f;
-
-        var escurece = new ColorRect
-        {
-            AnchorTop = 0f,
-            AnchorLeft = 0f,
-            AnchorRight = 1f,
-            AnchorBottom = 1f,
-            Color = new Color(0f, 0f, 0f, 0.6f),
-        };
-        AddChild(escurece);
-
-        var centro = new CenterContainer
-        {
-            AnchorTop = 0f,
-            AnchorLeft = 0f,
-            AnchorRight = 1f,
-            AnchorBottom = 1f,
-        };
-        AddChild(centro);
-
-        var caixa = new PanelContainer { CustomMinimumSize = new Vector2(560, 0) };
-        caixa.AddThemeStyleboxOverride("panel", Estilo.Painel(0.97f, 16));
-        centro.AddChild(caixa);
-
-        var coluna = new VBoxContainer();
-        coluna.AddThemeConstantOverride("separation", 10);
-        caixa.AddChild(coluna);
-
-        var titulo = new Label
-        {
-            Text = "DIÁRIO DE QUESTS",
-            HorizontalAlignment = HorizontalAlignment.Center,
-        };
-        titulo.AddThemeFontSizeOverride("font_size", 24);
-        titulo.AddThemeColorOverride("font_color", Estilo.Latao);
-        coluna.AddChild(titulo);
-
-        var rolagem = new ScrollContainer
-        {
-            CustomMinimumSize = new Vector2(0, 260),
-            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-        };
-        coluna.AddChild(rolagem);
-
-        _lista = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        rolagem.AddChild(_lista);
-
-        var rodape = new Label
-        {
-            Text = "Pressione Q para fechar",
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Modulate = new Color(1f, 1f, 1f, 0.6f),
-        };
-        coluna.AddChild(rodape);
+        _lista = CriaJanela("Diário de quests", "Q fechar", 640);
     }
 
     // Relê o estado real do Motor (nenhuma cópia das quests fica aqui)
     public void Atualizar(Jogador jogador)
     {
-        foreach (var filho in _lista.GetChildren())
-        {
-            _lista.RemoveChild(filho);
-            filho.Free();
-        }
-
+        Esvazia(_lista);
         if (jogador.Quests.Count == 0)
         {
-            _lista.AddChild(new Label { Text = "Você ainda não tem quests." });
+            _lista.AddChild(Estilo.Rotulo("Você ainda não tem quests.\nVisite a Cabana dos Alquimistas e a Casa de Fazenda.", Estilo.TextoSuave));
             return;
         }
 
         foreach (var quest in jogador.Quests)
+            _lista.AddChild(CriaFicha(jogador, quest));
+    }
+
+    private static PanelContainer CriaFicha(Jogador jogador, JogadorQuest quest)
+    {
+        var ficha = new PanelContainer();
+        var estilo = Estilo.Espaco(quest.Completado ? Estilo.LataoEscuro : Estilo.Latao);
+        estilo.SetContentMarginAll(12);
+        ficha.AddThemeStyleboxOverride("panel", estilo);
+        var coluna = new VBoxContainer();
+        coluna.AddThemeConstantOverride("separation", 6);
+        ficha.AddChild(coluna);
+
+        HBoxContainer Linha()
         {
-            var titulo = new Label { Text = (quest.Completado ? "✓ " : "– ") + quest.Detalhes.Nome };
-            titulo.AddThemeFontSizeOverride("font_size", 18);
-            _lista.AddChild(titulo);
-
-            var objetivo = new Label
-            {
-                Text = "Objetivo: " + quest.Detalhes.Descricao,
-                AutowrapMode = TextServer.AutowrapMode.Word,
-                Modulate = new Color(1f, 1f, 1f, 0.8f),
-            };
-            _lista.AddChild(objetivo);
-
-            var status = new Label
-            {
-                Text = quest.Completado ? "    Recompensa recebida" : "    Em andamento",
-                Modulate = new Color(1f, 1f, 1f, 0.6f),
-            };
-            _lista.AddChild(status);
+            var linha = new HBoxContainer();
+            linha.AddThemeConstantOverride("separation", 8);
+            coluna.AddChild(linha);
+            return linha;
         }
+
+        var cabeca = Linha();
+        cabeca.AddChild(Estilo.Icone("icones_hud", 14, quest.Completado ? 4 : 3, 1));
+        cabeca.AddChild(Estilo.Rotulo(quest.Detalhes.Nome, Estilo.Latao));
+
+        if (quest.Completado)
+        {
+            coluna.AddChild(Estilo.Rotulo("Recompensa recebida", Estilo.TextoSuave));
+            return ficha;
+        }
+
+        var objetivo = Estilo.Rotulo("Objetivo: " + quest.Detalhes.Descricao, Estilo.Pergaminho);
+        objetivo.AutowrapMode = TextServer.AutowrapMode.Word;
+        coluna.AddChild(objetivo);
+
+        // Itens pedidos: quantos o jogador já tem
+        foreach (var pedido in quest.Detalhes.QuestCompletadaItem)
+        {
+            int tem = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == pedido.Detalhes.ID)?.Quantidade ?? 0;
+            bool completo = tem >= pedido.Quantidade;
+            var linha = Linha();
+            linha.AddChild(Estilo.IconeItem(pedido.Detalhes.ID, 1));
+            linha.AddChild(Estilo.Rotulo($"{pedido.Detalhes.Nome}  {tem}/{pedido.Quantidade}", completo ? Estilo.Cura : Estilo.Pergaminho));
+            if (completo)
+                linha.AddChild(Estilo.Rotulo("Volte para entregar!", Estilo.Cura));
+        }
+        return ficha;
     }
 }

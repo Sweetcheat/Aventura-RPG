@@ -45,6 +45,7 @@ public partial class AreaJardim : AreaLocal
     protected override string Superficie(Vector2 ponto) => "grama";
 
     private static readonly Dictionary<string, float> Sons = new() { ["insetos"] = 0.4f, ["vento"] = 0.2f };
+    public override string Musica => "alquimia";
     public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()

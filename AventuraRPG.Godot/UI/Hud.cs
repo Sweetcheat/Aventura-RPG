@@ -4,104 +4,111 @@ using Motor;
 
 /* HUD: mostra o estado real do jogador (vem da Partida/Jogador do Motor);
    o Godot não guarda cópia independente de estado.
-   Cartão compacto no canto superior esquerdo (Estilo): Local, barra de
-   vida, nível e XP, ouro e poções, arma. */
+   Cartão compacto no canto superior esquerdo (Estilo): retrato (muda com a
+   vida baixa), Local, vida, nível e experiência até o próximo, e ouro. A arma e
+   as poções ficam na CintaItens, com as teclas que as usam. */
 public partial class Hud : PanelContainer
 {
+	private TextureRect _retrato;
 	private Label _labelLocal;
 	private ProgressBar _barraVida;
 	private Label _labelVida;
+	private ProgressBar _barraExperiencia;
 	private Label _labelExperiencia;
 	private Label _labelLevel;
 	private Label _labelOuro;
-	private Label _labelArma;
-	private Label _labelPocoes;
+
+	// Vida baixa: até um terço da máxima
+	public static bool VidaBaixa(Jogador jogador) => jogador.VidaAtual * 3 <= jogador.VidaMaximaEfetiva;
 
 	public override void _Ready()
 	{
-		CustomMinimumSize = new Vector2(270, 0);
-		AddThemeStyleboxOverride("panel", Estilo.Painel(0.86f, 10));
+		AddThemeStyleboxOverride("panel", Estilo.Painel(0.86f, 8));
 
-		var coluna = new VBoxContainer();
-		coluna.AddThemeConstantOverride("separation", 4);
-		AddChild(coluna);
-
-		_labelLocal = CriaRotulo(coluna, 20, Estilo.Latao);
-
-		var linhaVida = CriaLinha(coluna);
-		_barraVida = new ProgressBar
-		{
-			ShowPercentage = false,
-			CustomMinimumSize = new Vector2(130, 12),
-			SizeFlagsVertical = SizeFlags.ShrinkCenter,
-		};
-		_barraVida.AddThemeStyleboxOverride("background", Barra(Estilo.VidaFundo));
-		_barraVida.AddThemeStyleboxOverride("fill", Barra(Estilo.Vida));
-		linhaVida.AddChild(_barraVida);
-		_labelVida = CriaRotulo(linhaVida, 16, Estilo.Pergaminho);
-
-		var linhaNivel = CriaLinha(coluna);
-		_labelLevel = CriaRotulo(linhaNivel, 16, Estilo.Pergaminho);
-		_labelExperiencia = CriaRotulo(linhaNivel, 16, Estilo.TextoSuave);
-
-		var linhaBolsa = CriaLinha(coluna);
-		_labelOuro = CriaRotulo(linhaBolsa, 16, Estilo.Latao);
-		_labelPocoes = CriaRotulo(linhaBolsa, 16, Estilo.Cura);
-
-		_labelArma = CriaRotulo(coluna, 16, Estilo.TextoSuave);
-	}
-
-	private static HBoxContainer CriaLinha(VBoxContainer coluna)
-	{
 		var linha = new HBoxContainer();
-		linha.AddThemeConstantOverride("separation", 14);
-		coluna.AddChild(linha);
-		return linha;
+		linha.AddThemeConstantOverride("separation", 10);
+		AddChild(linha);
+
+		var moldura = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+		var estilo = Estilo.Espaco(Estilo.LataoEscuro);
+		estilo.SetContentMarginAll(2);
+		moldura.AddThemeStyleboxOverride("panel", estilo);
+		linha.AddChild(moldura);
+		_retrato = Estilo.Icone("retrato", 48, 0, 2);
+		moldura.AddChild(_retrato);
+
+		var coluna = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+		coluna.AddThemeConstantOverride("separation", 3);
+		linha.AddChild(coluna);
+
+		_labelLocal = CriaRotulo(coluna, Estilo.Latao);
+
+		_barraVida = CriaBarra(coluna, 0, 18, Estilo.VidaFundo, Estilo.Vida);
+		_labelVida = CriaRotulo(_barraVida, Estilo.Pergaminho);
+		_labelVida.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_labelVida.HorizontalAlignment = HorizontalAlignment.Center;
+		_labelVida.VerticalAlignment = VerticalAlignment.Center;
+
+		_barraExperiencia = CriaBarra(coluna, 1, 8, new Color("3a2c14"), Estilo.Latao);
+
+		var rodape = new HBoxContainer();
+		rodape.AddThemeConstantOverride("separation", 6);
+		coluna.AddChild(rodape);
+		_labelLevel = CriaRotulo(rodape, Estilo.Pergaminho);
+		_labelExperiencia = CriaRotulo(rodape, Estilo.TextoSuave);
+		_labelExperiencia.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		rodape.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
+		_labelOuro = CriaRotulo(rodape, Estilo.Latao);
 	}
 
-	private static Label CriaRotulo(Container pai, int tamanho, Color cor)
+	private static Label CriaRotulo(Control pai, Color cor)
 	{
-		var rotulo = new Label { Text = " " };
-		rotulo.AddThemeFontSizeOverride("font_size", tamanho);
-		rotulo.AddThemeColorOverride("font_color", cor);
+		var rotulo = Estilo.Rotulo(" ", cor);
 		pai.AddChild(rotulo);
 		return rotulo;
 	}
 
-	private static StyleBoxFlat Barra(Color cor)
+	// Ícone e barra lado a lado
+	private static ProgressBar CriaBarra(VBoxContainer coluna, int icone, int altura, Color fundo, Color cor)
 	{
-		var caixa = new StyleBoxFlat { BgColor = cor, BorderColor = Estilo.LataoEscuro };
-		caixa.SetBorderWidthAll(1);
-		return caixa;
+		var linha = new HBoxContainer();
+		linha.AddThemeConstantOverride("separation", 6);
+		coluna.AddChild(linha);
+		linha.AddChild(Estilo.Icone("icones_hud", 14, icone, 1));
+
+		var barra = new ProgressBar
+		{
+			ShowPercentage = false,
+			CustomMinimumSize = new Vector2(168, altura),
+			SizeFlagsVertical = SizeFlags.ShrinkCenter,
+		};
+		foreach (var (parte, preenche) in new[] { ("background", fundo), ("fill", cor) })
+		{
+			var caixa = new StyleBoxFlat { BgColor = preenche, BorderColor = Estilo.LataoEscuro };
+			caixa.SetBorderWidthAll(1);
+			barra.AddThemeStyleboxOverride(parte, caixa);
+		}
+		linha.AddChild(barra);
+		return barra;
 	}
 
-	// Texto do rótulo de Local (usado apenas pela validação automática em modo headless)
+	// Textos na tela (usados apenas pela validação automática em modo headless)
 	public string TextoLocal => _labelLocal != null ? _labelLocal.Text : "";
-
-	// Texto do rótulo de vida (usado apenas pela validação automática em modo headless)
 	public string TextoVida => _labelVida != null ? _labelVida.Text : "";
-
-	// Texto do rótulo de arma selecionada (usado apenas pela validação automática em modo headless)
-	public string TextoArma => _labelArma != null ? _labelArma.Text : "";
-
-	// Texto do rótulo de poções (usado apenas pela validação automática em modo headless)
-	public string TextoPocoes => _labelPocoes != null ? _labelPocoes.Text : "";
 
 	public void Atualizar(Partida partida)
 	{
 		var jogador = partida.Jogador;
 
-		_labelLocal.Text       = jogador.LocalAtual.Nome;
-		_barraVida.MaxValue    = jogador.VidaMaximaEfetiva;
-		_barraVida.Value       = jogador.VidaAtual;
-		_labelVida.Text        = $"HP: {jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}";
-		_labelLevel.Text       = $"Nível {jogador.Level}";
-		_labelExperiencia.Text = $"XP {jogador.PontosExperiencia}";
-		_labelOuro.Text        = $"Ouro: {jogador.Ouro}";
-		_labelArma.Text        = $"Arma: {partida.ArmaSelecionada?.Nome ?? "-"}";
-
-		// Quantidade real de poções no inventário do Motor (0 quando não tem)
-		var itemPocao = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA);
-		_labelPocoes.Text = $"Poções: {itemPocao?.Quantidade ?? 0}";
+		_retrato.Texture = Estilo.Recorte("retrato", 48, VidaBaixa(jogador) ? 1 : 0);
+		_labelLocal.Text = jogador.LocalAtual.Nome;
+		_barraVida.MaxValue = jogador.VidaMaximaEfetiva;
+		_barraVida.Value = jogador.VidaAtual;
+		_labelVida.Text = $"{jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}";
+		// No Motor, cada nível leva 100 pontos (Jogador.Level)
+		_barraExperiencia.Value = jogador.PontosExperiencia % 100;
+		_labelExperiencia.Text = $"{jogador.PontosExperiencia % 100}/100";
+		_labelLevel.Text = $"Nível {jogador.Level}";
+		_labelOuro.Text = $"{jogador.Ouro}";
 	}
 }

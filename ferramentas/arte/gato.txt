@@ -1,0 +1,28 @@
+# Gato ruivo dormindo: 20x10, 2 quadros (respira).
+k 2b1e24
+a c9743a
+b e8985a
+c fff3d8
+d 8f4a26
+---
+....................
+...k.k..............
+..kakak...kkkkk.....
+..kaaakkkkaaabakk...
+.kakakaaabbaabaabk..
+.kacccaaabaabaaaabk.
+..kccakaaaaaaaaaaak.
+...kkkkddaaaaadddkk.
+....kccckkkkkkccckk.
+.....kkk......kkkk..
+---
+....................
+...k.k..............
+..kakak...kkkkkk....
+..kaaakkkkaaabaakk..
+.kakakaaabbaabaabk..
+.kacccaaabaabaaaabk.
+..kccakaaaaaaaaaaak.
+...kkkkddaaaaadddkk.
+....kccckkkkkkccckk.
+.....kkk......kkkk..

@@ -4,6 +4,8 @@ using Godot;
    Não gera, altera ou reescreve nenhum texto de gameplay. */
 public partial class PainelMensagens : PanelContainer
 {
+    private const int AlturaLinha = 16;
+
     private RichTextLabel _texto;
     private Tween _esmaecer;
 
@@ -35,10 +37,7 @@ public partial class PainelMensagens : PanelContainer
         {
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            // Sem altura mínima o layout do Jogo reduzia o painel a uma faixa
-            // vazia (o RichTextLabel não pede espaço para o próprio
-            // texto); 96 px = 4 linhas com a fonte do tema
-            CustomMinimumSize = new Vector2(0, 96),
+            CustomMinimumSize = new Vector2(0, AlturaLinha),
             ScrollFollowing = true, // sempre mostra a mensagem mais recente
         };
         margem.AddChild(_texto);
@@ -46,17 +45,23 @@ public partial class PainelMensagens : PanelContainer
 
     public void AdicionaMensagem(string mensagem)
     {
+        if (string.IsNullOrWhiteSpace(mensagem))
+            return; // linha em branco do Motor: aqui só ocuparia espaço
+
         _texto.AppendText(mensagem);
         Visible = true;
+        // O RichTextLabel não pede espaço para o próprio texto: o painel
+        // cresce com as mensagens, até 5 linhas
+        _texto.CustomMinimumSize = new Vector2(0, AlturaLinha * Mathf.Min(5, _texto.GetParagraphCount() - 1));
 
-        // Em destaque ao chegar; sem novidades por alguns segundos, esmaece
-        // para não disputar a atenção com o mundo (continua legível)
+        // Em destaque ao chegar; sem novidades por alguns segundos, some e
+        // devolve o espaço ao mundo (volta, com o histórico, na próxima)
         _esmaecer?.Kill();
         Modulate = Colors.White;
         if (IsInsideTree())
         {
             _esmaecer = CreateTween();
-            _esmaecer.TweenProperty(this, "modulate:a", 0.45f, 1.0).SetDelay(6.0);
+            _esmaecer.TweenProperty(this, "modulate:a", 0f, 1.0).SetDelay(8.0);
         }
     }
 }

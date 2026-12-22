@@ -1,0 +1,57 @@
+# Assentos da Casa: 20x24. Quadros: cadeira, banqueta.
+k 2b1e24
+a b98a52
+b 9c6c3f
+c 5a3a24
+d 7a5232
+e 3a2618
+---
+..kaaaaaaaaaaaaaak..
+..kbbbbbbbbbbbbbbk..
+..kbbbbbbbbbbbbbbk..
+..kcckkkddddkkkcck..
+..kcck.kddddk.kcck..
+..kcck.kddddk.kcck..
+..kcck.kddddk.kcck..
+..kcck.kddddk.kcck..
+..kcck.kddddk.kcck..
+..kcck.kddddk.kcck..
+..kcckkkddddkkkcck..
+.kaaaaaaaaaaaaaaaak.
+.kbbbbbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbbbbbk.
+.kcccccccccccccccck.
+..kccckkkkkkkkccck..
+..kccck......kccck..
+..kccck......kccck..
+..kccck......kccck..
+..kccck......kccck..
+..kccck......kccck..
+..kccck......kccck..
+...kkk........kkk...
+---
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+.....kkkkkkkkkk.....
+...kkaaaaaaaaaakk...
+..kaaaaaaaaaaaaaak..
+.kbaaaaaaaaaaaaaabk.
+.kbaaaaaaaaaaaaaabk.
+.kbbbaaaaaaaaaabbbk.
+..kcccbbbbbbbbccck..
+..kcccbbeeebbbccck..
+..kccckkeeekkkccck..
+..kccckkeeek.kccck..
+..kccckkeeek.kccck..
+..kccckkeeek.kccck..
+..kccckkeeek.kccck..
+..kccckkeeek.kccck..
+...kkk..kkk...kkk...

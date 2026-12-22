@@ -1,0 +1,87 @@
+# Icones da interface: 14x14. Quadros: vida, experiencia, ouro, alvo vazio do Diario, concluido.
+k 2b1e24
+a c8413a
+b f7a08a
+c 7e2426
+d ffe48a
+e d8922e
+f e0b040
+g fff8e4
+h 8a6a2a
+i 3a2618
+j 7fd36a
+---
+..............
+....k....k....
+..kkakkkkakk..
+.kaaaaaaaaaak.
+.kabbaaaaaaak.
+kaabbaaaaaaaak
+kaaaaaaaaaaack
+.kaaaaaaaaack.
+..kaaaaaaack..
+...kaaaaack...
+....kaaack....
+.....kack.....
+......kk......
+..............
+---
+......k.......
+.....kdk......
+.....kdek.....
+....kddek.....
+.kkkkddeekkk..
+kddddddeeeeek.
+.kdddddeeeek..
+..kddddeeek...
+..kddddeeek...
+.kdddkkkeeek..
+.kdkk...kkek..
+..k.......k...
+..............
+..............
+---
+..............
+.....kkkk.....
+...kkddddkk...
+..kdddddfffk..
+..kddghhfffk..
+.kddddhhffffk.
+.kdddfhhfffhk.
+.kddffhhffhhk.
+.kdfffhhfhhhk.
+..kfffhhhhhk..
+..kffffhhhhk..
+...kkfhhhkk...
+.....kkkk.....
+..............
+---
+..............
+..kkkkkkkkkk..
+.khhhhhhhhhhk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khiiiiiiiihk.
+.khhhhhhhhhhk.
+..kkkkkkkkkk..
+..............
+---
+..............
+..kkkkkkkkkk..
+.khhhhhhhhhhk.
+.khiiiiiiijhk.
+.khiiiiiijjhk.
+.khiiiiijjihk.
+.khijiiijiihk.
+.khijjijjiihk.
+.khiijjjiiihk.
+.khiiijiiiihk.
+.khiiiiiiiihk.
+.khhhhhhhhhhk.
+..kkkkkkkkkk..
+..............

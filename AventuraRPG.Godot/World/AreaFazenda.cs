@@ -37,6 +37,7 @@ public partial class AreaFazenda : AreaLocal
     protected override string Superficie(Vector2 ponto) => ponto.Y is > 160 and < 224 ? "terra" : "grama";
 
     private static readonly Dictionary<string, float> Sons = new() { ["passaros"] = 0.4f, ["vento"] = 0.25f };
+    public override string Musica => "campo";
     public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     protected override void CriaCenario()

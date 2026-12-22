@@ -36,6 +36,7 @@ public partial class AreaFloresta : AreaLocal
     protected override string Superficie(Vector2 ponto) => ponto.X < 330 && Mathf.Abs(ponto.Y - 300) < 32 ? "terra" : "grama";
 
     private static readonly Dictionary<string, float> Sons = new() { ["mata"] = 0.8f, ["vento"] = 0.4f, ["agua"] = 0.05f };
+    public override string Musica => "mata";
     public override IReadOnlyDictionary<string, float> SonsAmbiente => Sons;
 
     // A Aranha gigante (MonstrosVivosAqui do Motor) fica no meio da mata, longe da porta
