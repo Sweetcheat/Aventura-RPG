@@ -200,7 +200,7 @@ ataques foram muito úteis: preservar, e dar um a todo ataque novo.
 
 ### Os encontros da Estrada (Fase 18)
 
-**[E]** Cada bicho novo faz uma pergunta diferente, e toda pergunta tem uma resposta
+**[D]** O proprietário jogou e aprovou em 22/12/2026. Cada bicho novo faz uma pergunta diferente, e toda pergunta tem uma resposta
 com os pés:
 
 | Inimigo | O que pergunta | A abertura |
@@ -308,7 +308,7 @@ parecidas.
 **[E]** Itens de quest caem sempre: a sorte decide o extra, não o avanço.
 Lembranças de caça têm preço, então nenhum saque é lixo.
 
-**[E]** Armadura (Fase 18): tira um valor fixo de cada golpe físico, e um terço
+**[D]** Armadura (Fase 18, aprovada): tira um valor fixo de cada golpe físico, e um terço
 sempre passa. Protege muito de ratos e pouco de um Oco; não apara o Sapo nem o Eco. Cada uma é
 uma escolha: o Gibão não cobra nada, a Cota protege mais e atrasa os golpes, o Manto
 da Loba dá crítico. A Lança alcança mais longe e o Martelo acerta quatro, devagar.
@@ -349,7 +349,7 @@ acontecer, limitar quantas se carrega antes de encarecer.
 **[E]** Sair da Floresta restaura a vida da Aranha: um chefe se vence numa
 tentativa só.
 
-**[E]** Além da Floresta, os caminhos só se repovoam no **descanso** junto ao fogo do
+**[D]** Aprovado na Fase 18. Além da Floresta, os caminhos só se repovoam no **descanso** junto ao fogo do
 Pouso, que também cura de graça, ou na Casa, aonde a morte leva. Numa área grande, a porta como
 gatilho faria do ir e voltar um castigo; assim, abrir caminho vale até o jogador
 decidir parar. O descanso é ao mesmo tempo o custo e o convite ao farm. A Loba e a
@@ -416,15 +416,76 @@ quando ajudam.
 |---|---|---|
 | **Fase 16** (aprovada) | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
 | **16-B — Menus** (aprovada, v0.2.0-alpha) | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
-| **17 — Combate de grupo** (aprovada) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
-| **18 — A Estrada** (implementada; aguarda aprovação) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
-| **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |
-| **20 — Fim do Ato I** | Inimigo especial, chefe com fases, vista da Cidade | O Ato I vai do início ao fim |
-| **Depois** | Distrito inicial da Cidade | O Ato I foi jogado e aprovado |
+| **17 — Combate de grupo** (aprovada, v0.3.0-alpha) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
+| **18 — A Estrada** (aprovada, v0.3.0-alpha) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
+
+### Próximas fases
+
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Nada disto
+existe ainda; implementação e balanceamento se definem na missão de cada fase.
+
+**Fase 18-B — Descanso, sobrevivência e gerenciamento de aventuras**
+
+- Atalhos fáceis de identificar e de usar, sem contornar a barricada para achar a
+  tranca.
+- Morte com apresentação visual e consequências comunicadas.
+- Checkpoints de renascimento configuráveis pelo jogador.
+- Salvar, descansar, dormir e definir checkpoint como conceitos separados.
+- Descanso em camas autorizadas.
+- Primeiro bônus de descanso, temporário.
+- Múltiplos slots de salvamento independentes (abaixo).
+- Investigar e corrigir o AutoTest intermitente da pausa.
+
+Diretrizes dos slots:
+
+- Cada slot é uma aventura independente. Narrativa, personagem, inventário,
+  equipamentos, atributos, checkpoints, bônus de descanso e demais estados da
+  partida pertencem só a ele.
+- Áudio, vídeo, acessibilidade e controles são globais, fora dos slots.
+- O menu principal seleciona aventuras existentes e começa novas sem destruir as
+  anteriores. Continuar carrega a aventura válida usada mais recentemente.
+- F5 e F9 agem só sobre o slot ativo.
+- Cada aventura se reconhece por nível, localização e data do salvamento e,
+  futuramente, por nome e aparência do personagem.
+- Excluir ou substituir um slot é seguro e pede confirmação explícita.
+- O save único atual migra com segurança, com uma cópia do original preservada.
+  Saves de versões anteriores continuam compatíveis.
+- Um slot corrompido ou com falha não impede o acesso aos demais.
+- Proteção contra mistura de progresso, falha de escrita e perda involuntária.
+- O gerenciamento fica preparado para a criação de personagens da Fase 19-A.
+
+Quantidade de slots, layout e detalhes de persistência se decidem na Fase 18-B.
+
+**Fase 19-A — Identidade do personagem**
+
+- Criação de personagem ao iniciar uma nova aventura, integrada aos slots.
+- Protagonista masculino ou feminino, com igualdade mecânica.
+- Personalização básica, incluindo o nome.
+- Sistema visual modular, compatível com os personagens existentes.
+
+**Fase 19-B — Inventário e equipamentos**
+
+- Inventário reformulado, com slots de equipamento e comparação de itens.
+- Dois conjuntos de armas corpo a corpo, preparação para um à distância e troca
+  rápida entre eles.
+- Aparência do personagem conforme o equipamento.
+- Preparação para escudos, arcos e cajados.
+
+**Fase 19-C — Habilidades e especialização**
+
+- Primeiras habilidades ativas.
+- Sinergias entre armas, atributos e habilidades; estilos de combate diferentes.
+- Novas possibilidades ofensivas e defensivas, introduzidas aos poucos.
+
+**Fase 20 — Conclusão do Ato I**
+
+- A campanha continua além de Campanário, com novas regiões e desafios.
+- Descida ao vale e primeira visão da Cidade.
+
+**Depois**: distrito inicial da Cidade, quando o Ato I tiver sido jogado e aprovado.
 
 ## Decisões que cabem ao proprietário
 
 - Qual hipótese para o povoado poupado (recomendo A).
 - "O Silêncio" como nome e natureza da devastação.
-- O protagonista tem nome e aparência fixos, ou escolhidos pelo jogador?
 - Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?

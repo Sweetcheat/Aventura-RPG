@@ -3,11 +3,12 @@
 Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.2.0-alpha**, as fundações do ARPG (Fase 16) e a experiência
-completa de menus e configurações (Fase 16-B). Anterior: `v0.1.0-alpha`, o port.
-As versões são tags anotadas do Git; não há executável publicado. Depois da tag: a
-Fase 17 (combate em grupo), aprovada, e a Fase 18 (A Estrada), à espera da aprovação
-do proprietário.
+Versão atual: **v0.3.0-alpha**, a evolução do combate (Fase 17) e a primeira
+expansão da campanha além do povoado (Fase 18). Anteriores: `v0.2.0-alpha`, as
+fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
+são tags anotadas do Git; não há executável publicado. Próxima: Fase 18-B (descanso,
+sobrevivência e gerenciamento de aventuras), não iniciada; ver o roadmap em
+GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -286,7 +287,8 @@ carregamento e tela cheia. A tag `v0.2.0-alpha` marca as Fases 16 e 16-B.
 
 O proprietário cumpriu todo o roteiro de validação e aprovou em 22/12/2026: a esquiva
 ativa, o comportamento e a coordenação dos inimigos, os avisos direcionais (muito
-úteis: preservar) e o desafio dos grupos maiores da arena.
+úteis: preservar) e o desafio dos grupos maiores da arena. A tag `v0.3.0-alpha` marca
+as Fases 17 e 18.
 
 Esquiva ativa, grupos coordenados, Sapo cuspidor, projéteis e arena experimental.
 O Prólogo, seus números e a defesa por movimento não mudaram, a não ser por: a
@@ -294,7 +296,13 @@ esquiva; o empurrão nos golpes; Ratos e Cobras que não barram mais o jogador; 
 Espaço, que passou de atacar para esquivar (atacar é o botão esquerdo ou J; quem
 tinha personalizado o ataque mantém a tecla).
 
-## Fase 18 — A Estrada (implementada, aguarda aprovação)
+## Fase 18 — A Estrada (concluída e aprovada, com ressalvas de usabilidade)
+
+O proprietário cumpriu todo o roteiro de validação e aprovou em 22/12/2026: áreas e
+conexões, inimigos e chefes, quests, exploração e narrativa, armaduras e armas,
+respawn mediante descanso, salvamento e carregamento, e o funcionamento geral. As
+ressalvas de usabilidade (ver Pendências conhecidas) ficam para a Fase 18-B e
+seguintes.
 
 Quatro áreas além da Floresta, cinco inimigos novos (e o Sapo, enfim, em casa), duas
 quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
@@ -306,10 +314,7 @@ quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
 | Brejo do Vau | Água, passarelas e sapos. Nilo no barco |
 | Campanário | A vila sem som. Festa posta, torre e a Sineira; a cancela dá para a Cidade |
 
-Consolidado (o resto do jogo já depende): feitos, save 3, busca de caminho, áreas
-grandes. Experimental (precisa ser jogado): números dos inimigos e das armaduras,
-repovoar no descanso, a cura de graça, o abafamento do som. Futuro: o que há depois
-da cancela.
+Não alterar os números aprovados sem pedido. Futuro: o que há depois da cancela.
 
 ## Direção de arte
 
@@ -390,6 +395,17 @@ Convenções em uso:
 
 ## Pendências conhecidas
 
+- **AutoTest intermitente da pausa** (`TestaPausa`, em `Jogo.MenusTeste.cs`): falha
+  de vez em quando com `ObjectDisposedException: Inimigo2D`. Causa provável: um golpe
+  crítico mata o Rato que o teste ainda consulta. Investigar e corrigir na Fase 18-B.
+  Até lá, só esta falha é a conhecida: `verificar.ps1` mostra a contagem, e a
+  exceção só aparece na saída completa dos AutoTests.
+- **Tranca do atalho pouco intuitiva**: no Pouso, é preciso contornar a barricada
+  para achá-la (Fase 18-B).
+- Sobreposições visuais menores: a cancela caída de Campanário cobre parte do
+  jogador, e nomes e barras de inimigos juntos podem se cruzar.
+- Carregar um save numa área grande devolve o jogador à entrada dela.
+- Desempenho medido só num PC potente.
 - A Estrada Velha leva uns 0,16 s para abrir num PC potente, sob a cortina da troca.
 - Inimigo sem encontro (Prólogo e arena) esquece o jogador a 150 px, mesmo a meio de
   um contorno.
@@ -405,6 +421,7 @@ Convenções em uso:
 - O repositório não declara licença para o código e a arte do projeto, por decisão
   pendente do proprietário.
 - Um save só: começar outra aventura e salvar substitui a anterior (com pergunta).
+  Múltiplos slots na Fase 18-B.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
   desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
 - Sem suporte a controle: as ações aceitam eventos de controle no `project.godot`,

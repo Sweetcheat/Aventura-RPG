@@ -4,11 +4,11 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.2.0-alpha**. Traz as fundações do ARPG (atributos, níveis,
-ritmo de combate, comércio) e a experiência completa de menus e configurações.
-Em desenvolvimento, ainda sem versão: a Fase 17 (esquiva ativa e luta em grupo) e a
-Fase 18, com a primeira região além da Floresta: a Estrada Velha, o Pouso da Légua, o
-Brejo do Vau e Campanário.
+Versão atual: **v0.3.0-alpha**. Traz a evolução do combate (esquiva ativa, avisos
+direcionais, inimigos que lutam em grupo e à distância) e a primeira expansão da
+campanha além do povoado: a Estrada Velha, o Pouso da Légua, o Brejo do Vau e
+Campanário, com novos inimigos, quests, armas e armaduras. É uma versão alfa, sem
+executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Estrutura
 

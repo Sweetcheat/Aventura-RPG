@@ -197,7 +197,7 @@ Repetir:
 
 ## A Estrada (Fase 18)
 
-Nada do Prólogo mudou. **[E]** Tudo aqui é primeira versão.
+Nada do Prólogo mudou. O proprietário jogou e aprovou estes números em 22/12/2026.
 
 | Inimigo | Vida | Dano | Intervalo | XP | Ouro |
 |---|---|---|---|---|---|
