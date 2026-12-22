@@ -66,6 +66,8 @@ namespace Motor
         public List<JogadorQuest> Quests { get; set; }
         // Marca se a recompensa do Porrete (concluir a primeira quest) já foi entregue
         public bool RecebeuRecompensaPorrete { get; set; }
+        // O feito fica, mesmo que o saque dela seja vendido
+        public bool DerrotouAranha { get; set; }
 
         public Jogador(int vidaAtual, int vidaMaxima, int ouro, int pontosExperiencia)
             : base(vidaAtual, vidaMaxima)

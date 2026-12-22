@@ -119,6 +119,7 @@ namespace Motor
             if (mudouDeLocal)
             {
                 MonstrosAtuais.Clear();
+                _disparos.Clear();
 
                 foreach (var monstroNormal in novoLocal.MonstrosVivosAqui)
                 {
@@ -211,6 +212,8 @@ namespace Motor
                 // não ressuscita no local nem o jogador ganha cura gratuita.
                 // Só volta se o jogador sair e voltar a este local.
                 MonstrosAtuais.Remove(alvo);
+                if (alvo.ID == Mundo.MONSTRO_ID_ARANHA_GIGANTE)
+                    Jogador.DerrotouAranha = true;
 
                 mensagens.Add(Environment.NewLine);
             }
@@ -241,21 +244,48 @@ namespace Motor
         public List<string> AtaqueDoMonstro(Monstro monstro)
         {
             var mensagens = new List<string>();
+            if (monstro != null && MonstrosAtuais.Contains(monstro))
+                FereJogador(monstro, mensagens);
+            return mensagens;
+        }
 
+        // ---- Projéteis dos monstros ----
+
+        private readonly List<Disparo> _disparos = new List<Disparo>();
+
+        /*  Um monstro em combate lança um projétil (nulo: não está em combate). */
+        public Disparo Disparar(Monstro monstro)
+        {
             if (monstro == null || !MonstrosAtuais.Contains(monstro))
-                return mensagens;
+                return null;
+            var disparo = new Disparo(monstro);
+            _disparos.Add(disparo);
+            return disparo;
+        }
 
+        /*  O projétil atingiu o jogador: o dano do autor, uma vez só. Um disparo
+            de uma luta que já acabou não faz nada. */
+        public List<string> AcertoDoDisparo(Disparo disparo)
+        {
+            var mensagens = new List<string>();
+            if (_disparos.Remove(disparo))
+                FereJogador(disparo.Autor, mensagens);
+            return mensagens;
+        }
+
+        /*  O projétil se perdeu (parede, alcance) sem ferir ninguém. */
+        public void DisparoPerdido(Disparo disparo) => _disparos.Remove(disparo);
+
+        // Todo dano ao jogador passa por aqui
+        private void FereJogador(Monstro monstro, List<string> mensagens)
+        {
             int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
             mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
 
             if (Jogador.VidaAtual <= 0)
-            {
                 MorreuNaMaoDo(monstro, mensagens);
-            }
-
-            return mensagens;
         }
 
         /*  Seleciona a arma em uso pelo jogador. A arma precisa estar no
@@ -474,6 +504,7 @@ namespace Motor
             Jogador.Ouro = estado.Ouro;
             Jogador.PontosExperiencia = estado.PontosExperiencia;
             Jogador.RecebeuRecompensaPorrete = estado.RecebeuRecompensaPorrete;
+            Jogador.DerrotouAranha = estado.DerrotouAranha;
             Jogador.Forca = estado.Forca;
             Jogador.Agilidade = estado.Agilidade;
             Jogador.Vigor = estado.Vigor;
@@ -497,6 +528,7 @@ namespace Motor
 
             ArmaSelecionada = (Arma)Mundo.ItemPorID(estado.ArmaId);
 
+            _disparos.Clear();
             MonstrosAtuais = new List<Monstro>();
             foreach (var monstroSalvo in estado.Monstros)
             {

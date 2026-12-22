@@ -33,6 +33,7 @@ namespace Motor
         public const int MONSTRO_ID_RATO              = 1;
         public const int MONSTRO_ID_COBRA             = 2;
         public const int MONSTRO_ID_ARANHA_GIGANTE    = 3;
+        public const int MONSTRO_ID_SAPO_CUSPIDOR     = 4;
 
         // Quests
         public const int QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS = 1;
@@ -95,6 +96,10 @@ namespace Motor
             Monstros.Add(rato);
             Monstros.Add(cobra);
             Monstros.Add(aranhaGigante);
+
+            // Protótipo da Estrada (Fase 17): ainda sem lugar na campanha nem
+            // saque. Ataca de longe, com um projétil
+            Monstros.Add(new Monstro(MONSTRO_ID_SAPO_CUSPIDOR, "Sapo cuspidor", 6, 9, 2.6, 16, 7, 26, 26));
         }
 
         private static void ColoqueQuests()

@@ -53,6 +53,7 @@ namespace Motor
             public int PontosExperiencia { get; set; }
             public int ArmaId { get; set; }
             public bool RecebeuRecompensaPorrete { get; set; }
+            public bool DerrotouAranha { get; set; } // ausente nos saves até a v0.2.0-alpha
             public int Forca { get; set; } = Jogador.AtributoInicial;
             public int Agilidade { get; set; } = Jogador.AtributoInicial;
             public int Vigor { get; set; } = Jogador.AtributoInicial;
@@ -80,6 +81,7 @@ namespace Motor
                 PontosExperiencia = partida.Jogador.PontosExperiencia,
                 ArmaId = partida.ArmaSelecionada?.ID ?? 0,
                 RecebeuRecompensaPorrete = partida.Jogador.RecebeuRecompensaPorrete,
+                DerrotouAranha = partida.Jogador.DerrotouAranha,
                 Forca = partida.Jogador.Forca,
                 Agilidade = partida.Jogador.Agilidade,
                 Vigor = partida.Jogador.Vigor,
@@ -201,6 +203,9 @@ namespace Motor
 
             if (lido.Versao < VersaoAtual)
                 MigraDaAlpha(lido);
+            // Saves sem o registro do feito: o saque guardado o comprova
+            lido.DerrotouAranha |= lido.Inventario.Exists(item => item.Quantidade > 0
+                && item.ItemId is Mundo.ITEM_ID_PRESA_DE_ARANHA or Mundo.ITEM_ID_SEDA_DE_ARANHA);
 
             estado = lido;
             return Situacao.Valido;

@@ -884,6 +884,94 @@ static class Program
         }
     }
 
+    static void RegrasDosProjeteis()
+    {
+        Cabecalho("Projéteis dos monstros");
+        var p = NovaPartida();
+        IrParaJardim(p);
+        var rato = p.MonstrosAtuais[0];
+        var outro = p.MonstrosAtuais[1];
+        int vida = p.Jogador.VidaAtual;
+
+        var disparo = p.Disparar(rato);
+        Verificar(disparo != null && disparo.Autor == rato && p.Jogador.VidaAtual == vida, "disparar não causa dano por si");
+        var msgs = p.AcertoDoDisparo(disparo);
+        Verificar(vida - p.Jogador.VidaAtual is >= 4 and <= 6 && msgs.Count == 1 && msgs[0].Contains("Rato"), "o acerto causa o dano do autor");
+        vida = p.Jogador.VidaAtual;
+        Verificar(p.AcertoDoDisparo(disparo).Count == 0 && p.Jogador.VidaAtual == vida, "um disparo só acerta uma vez");
+
+        disparo = p.Disparar(rato);
+        p.DisparoPerdido(disparo);
+        Verificar(p.AcertoDoDisparo(disparo).Count == 0 && p.Jogador.VidaAtual == vida, "disparo perdido não causa dano");
+
+        disparo = p.Disparar(rato);
+        rato.VidaAtual = 1;
+        p.AtaqueDoJogador(p.ArmaSelecionada, rato);
+        Verificar(!p.MonstrosAtuais.Contains(rato) && p.AcertoDoDisparo(disparo).Count == 1 && p.Jogador.VidaAtual < vida, "o que já foi lançado ainda fere depois que o autor morre");
+        Verificar(p.Disparar(rato) == null && p.Disparar(null) == null, "quem está fora da luta não dispara");
+
+        vida = p.Jogador.VidaAtual;
+        disparo = p.Disparar(outro);
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS));
+        Verificar(p.AcertoDoDisparo(disparo).Count == 0 && p.Jogador.VidaAtual == vida, "trocar de local encerra os disparos");
+
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS));
+        string caminho = Path.GetTempFileName();
+        p.Salvar(caminho);
+        disparo = p.Disparar(p.MonstrosAtuais[0]);
+        Verificar(p.Carregar(caminho) && p.AcertoDoDisparo(disparo).Count == 0 && p.Jogador.VidaAtual == vida, "carregar encerra os disparos");
+        File.Delete(caminho);
+
+        disparo = p.Disparar(p.MonstrosAtuais[0]);
+        var tardio = p.Disparar(p.MonstrosAtuais[1]);
+        p.Jogador.VidaAtual = 1;
+        p.Jogador.Ouro = 100;
+        p.AcertoDoDisparo(disparo);
+        Verificar(p.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_CASA && p.Jogador.Ouro == 75 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "um disparo mata pela mesma regra de morte");
+        Verificar(p.AcertoDoDisparo(tardio).Count == 0 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "depois da morte, o disparo que sobrou não faz nada");
+    }
+
+    static void FeitoDaAranha()
+    {
+        Cabecalho("A vitória sobre a Aranha é do jogador, e não do saque");
+        string caminho = Path.GetTempFileName();
+        var p = NovaPartida();
+        p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
+        foreach (int id in new[] { Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS })
+            p.MoverPara(Mundo.LocalPorID(id));
+        Verificar(!p.Jogador.DerrotouAranha, "antes da luta, nenhum feito");
+        p.MonstrosAtuais[0].VidaAtual = 1;
+        p.AtaqueDoJogador(p.ArmaSelecionada, p.MonstrosAtuais[0]);
+        Verificar(p.Jogador.DerrotouAranha, "derrotar a Aranha fica registrado");
+        p.Salvar(caminho);
+        string comSaque = File.ReadAllText(caminho);
+
+        foreach (int id in new[] { Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PRACA })
+            p.MoverPara(Mundo.LocalPorID(id));
+        p.VenderLembrancas();
+        Verificar(TemItem(p, Mundo.ITEM_ID_PRESA_DE_ARANHA, 0) && p.Jogador.DerrotouAranha, "vender a presa não apaga o feito");
+        p.Salvar(caminho);
+        var q = NovaPartida();
+        Verificar(q.Carregar(caminho) && q.Jogador.DerrotouAranha, "o feito volta com o save, sem o saque");
+
+        string semCampo = comSaque.Replace("  \"DerrotouAranha\": true,", "");
+        File.WriteAllText(caminho, semCampo);
+        q = NovaPartida();
+        Verificar(semCampo != comSaque && q.Carregar(caminho) && q.Jogador.DerrotouAranha, "save da v0.2.0-alpha com o saque: o feito é reconhecido");
+        NovaPartida().Salvar(caminho);
+        File.WriteAllText(caminho, File.ReadAllText(caminho).Replace("  \"DerrotouAranha\": false,", ""));
+        Verificar(q.Carregar(caminho) && !q.Jogador.DerrotouAranha, "save da v0.2.0-alpha sem o saque: nenhum feito");
+        File.Delete(caminho);
+    }
+
+    static void SorteioSemeado()
+    {
+        Cabecalho("Sorteio com semente");
+        List<int> Sorteia() { GeradorNumeroAleatorio.Semear(7); return Enumerable.Range(0, 20).Select(_ => GeradorNumeroAleatorio.NumeroEntre(1, 1000)).ToList(); }
+        Verificar(Sorteia().SequenceEqual(Sorteia()), "a mesma semente repete a sequência");
+        GeradorNumeroAleatorio.Semear(null);
+    }
+
     static int Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -907,6 +995,9 @@ static class Program
         RegrasDoComercio();
         MigracaoDoSaveAlpha();
         SituacaoDoSave();
+        RegrasDosProjeteis();
+        FeitoDaAranha();
+        SorteioSemeado();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");
