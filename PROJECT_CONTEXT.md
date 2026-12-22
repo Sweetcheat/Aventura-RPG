@@ -3,12 +3,12 @@
 Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.3.0-alpha**, a evolução do combate (Fase 17) e a primeira
-expansão da campanha além do povoado (Fase 18). Anteriores: `v0.2.0-alpha`, as
+Versão atual: **v0.4.0-alpha**, o gerenciamento de aventuras, o descanso, os refúgios
+e a sobrevivência (Fase 18-B). Anteriores: `v0.3.0-alpha`, a evolução do combate e a
+primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em `main`, ainda sem versão:
-Fase 18-B (descanso, sobrevivência e gerenciamento de aventuras), implementada e à
-espera da aprovação do proprietário. Próxima: 19-A; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima: Fase 19-A (identidade
+do personagem), não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -360,8 +360,7 @@ tinha personalizado o ataque mantém a tecla).
 O proprietário cumpriu todo o roteiro de validação e aprovou em 22/12/2026: áreas e
 conexões, inimigos e chefes, quests, exploração e narrativa, armaduras e armas,
 respawn mediante descanso, salvamento e carregamento, e o funcionamento geral. As
-ressalvas de usabilidade (ver Pendências conhecidas) ficam para a Fase 18-B e
-seguintes.
+ressalvas de usabilidade do atalho e da cancela foram resolvidas na Fase 18-B.
 
 Quatro áreas além da Floresta, cinco inimigos novos (e o Sapo, enfim, em casa), duas
 quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
@@ -375,7 +374,14 @@ quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
 
 Não alterar os números aprovados sem pedido. Futuro: o que há depois da cancela.
 
-## Fase 18-B — Descanso, sobrevivência e aventuras (aguarda aprovação)
+## Fase 18-B — Descanso, sobrevivência e aventuras (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação manual e aprovou em 22/12/2026: os
+seis espaços independentes, a migração do save existente, criar, alternar e excluir
+aventuras, o isolamento de cada personagem, salvar e carregar, os refúgios, a
+apresentação visual e sonora da morte, o renascimento no refúgio escolhido, as camas,
+o bônus de experiência, o atalho do Pouso e a persistência entre sessões. A tag
+`v0.4.0-alpha` marca esta fase.
 
 Seis aventuras independentes e a migração do save único; refúgio, tela de morte,
 camas e bônus de descanso; o atalho do Pouso destrancado pela própria saída, com
@@ -488,6 +494,8 @@ Convenções em uso:
   `.excluida`, e só a última de cada espaço.
 - As aventuras se distinguem por número, lugar, nível, tempo e data: nome e aparência
   vêm na Fase 19-A.
+- Em 2560x1080 (ultrawide), há uma tira de parede solta à direita, na Casa. Não se
+  sabe desde quando.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
   desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
 - Sem suporte a controle: as ações aceitam eventos de controle no `project.godot`,

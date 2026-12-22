@@ -355,7 +355,7 @@ gatilho faria do ir e voltar um castigo; assim, abrir caminho vale até o jogado
 decidir parar. O descanso é ao mesmo tempo o custo e o convite ao farm. A Loba e a
 Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 
-**[E]** Fase 18-B, à espera do proprietário:
+**[D]** Aprovado na Fase 18-B:
 
 - **Refúgio**: o jogador escolhe em que cama acorda se cair (Casa ou Pouso). É uma
   escolha declarada, nunca efeito de chegar ou de dormir. A penalidade é a mesma em
@@ -432,14 +432,9 @@ quando ajudam.
 | **16-B — Menus** (aprovada, v0.2.0-alpha) | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
 | **17 — Combate de grupo** (aprovada, v0.3.0-alpha) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** (aprovada, v0.3.0-alpha) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
+| **18-B — Descanso, sobrevivência e aventuras** (aprovada, v0.4.0-alpha) | Seis aventuras independentes, refúgios, morte apresentada, camas e bônus de descanso, atalho à vista | Cada aventura está segura, e cair ou descansar tem sentido claro |
 
-### Próximas fases
-
-**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. A 18-B está
-implementada e aguarda aprovação; das outras, nada existe ainda, e implementação e
-balanceamento se definem na missão de cada fase.
-
-**Fase 18-B — Descanso, sobrevivência e gerenciamento de aventuras** (implementada)
+### Fase 18-B: o que foi pedido e entregue
 
 - Atalhos fáceis de identificar e de usar, sem contornar a barricada para achar a
   tranca.
@@ -471,25 +466,34 @@ Diretrizes dos slots:
 
 São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 
+### Próximas fases
+
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Nada disto
+existe ainda; implementação e balanceamento se definem na missão de cada fase.
+
 **Fase 19-A — Identidade do personagem**
 
-- Criação de personagem ao iniciar uma nova aventura, integrada aos slots.
+- Criação de personagem integrada ao menu de nova aventura e aos slots.
 - Protagonista masculino ou feminino, com igualdade mecânica.
-- Personalização básica, incluindo o nome.
-- Sistema visual modular, compatível com os personagens existentes.
+- Nome personalizável.
+- Sprites, retratos e animações originais.
+- Migração segura das aventuras existentes.
+- Arquitetura visual modular, preparada para equipamentos, armas e armaduras.
+- Compatível com o combate, a esquiva, a morte e os efeitos que já existem.
 
 **Fase 19-B — Inventário e equipamentos**
 
 - Inventário reformulado, com slots de equipamento e comparação de itens.
 - Dois conjuntos de armas corpo a corpo, preparação para um à distância e troca
   rápida entre eles.
-- Aparência do personagem conforme o equipamento.
+- Armas e armaduras visíveis no personagem.
 - Preparação para escudos, arcos e cajados.
 
 **Fase 19-C — Habilidades e especialização**
 
 - Primeiras habilidades ativas.
-- Sinergias entre armas, atributos e habilidades; estilos de combate diferentes.
+- Sinergias entre atributos, equipamentos e habilidades; estilos de combate
+  diferentes.
 - Novas possibilidades ofensivas e defensivas, introduzidas aos poucos.
 
 **Fase 20 — Conclusão do Ato I**

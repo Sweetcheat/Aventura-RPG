@@ -289,9 +289,10 @@ Dormir enche uma reserva de um quinto da experiência que o nível pede: 10 no n
 | Dura | 5 inimigos | 13 inimigos |
 
 O teto é 20% de um nível por noite, e só para quem luta o bastante para gastá-lo. Quem
-dorme sempre que pode sobe no máximo 25% mais rápido no combate; as quests não mudam. As medições acima foram feitas sem o bônus. É um
-cálculo sobre as regras, não uma medição de jogo: o proprietário deve sentir se vale o
-desvio até a cama.
+dorme sempre que pode sobe no máximo 25% mais rápido no combate; as quests não mudam.
+As medições acima foram feitas sem o bônus. É um cálculo sobre as regras, não uma
+medição de jogo. O proprietário jogou e aprovou o
+bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase permanente.
 
 ## A observar
 
