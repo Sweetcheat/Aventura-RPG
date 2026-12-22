@@ -243,7 +243,7 @@ public partial class Jogo
 
         await Vai(Mundo.LOCAL_ID_POUSO_DA_LEGUA);
         _partida.Jogador.VidaAtual = 3;
-        _areaAtiva.Pontos.Single(p => p.Achado == null).Gesto();
+        _areaAtiva.Pontos.Single(p => p.Dica.Contains("fogo")).Gesto();
         await Quadros(2);
         Confere(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva, "junto ao fogo, a vida volta");
         await Vai(Mundo.LOCAL_ID_ESTRADA_VELHA);
@@ -253,14 +253,45 @@ public partial class Jogo
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_POUSO_DA_LEGUA));
         await Quadros(2);
         Confere(_areaAtiva is AreaPosto, "a portinhola do Posto não abre pelo lado de cá");
+        _areaAtiva.Jogador.Position = _areaAtiva.Saidas.Single(s => s.Destino.ID == Mundo.LOCAL_ID_POUSO_DA_LEGUA).Position;
+        await Quadros(4);
+        Confere(_dica.Texto.Contains("Atalho trancado do outro lado: Pouso da Légua"), "e a dica conta por quê");
+        Tecla(Key.E);
+        await Quadros(2);
+        Confere(_areaAtiva is AreaPosto && !_partida.Jogador.Fez(Mundo.ACHADO_ID_TRANCA), "insistir não a abre");
         await Vai(Mundo.LOCAL_ID_POUSO_DA_LEGUA);
-        Examina(_areaAtiva.Pontos.Single(p => p.Achado?.ID == Mundo.ACHADO_ID_TRANCA));
-        FechaPainelAberto();
+        await TestaTranca();
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_POSTO_DE_GUARDA));
         await Quadros(3);
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_POUSO_DA_LEGUA));
         await Quadros(3);
         Confere(_areaAtiva is AreaPouso, "destrancada, liga o Pouso ao Posto nos dois sentidos");
+        SalvarJogo();
+        CarregarJogo();
+        await Quadros(3);
+        Confere(_partida.Bloqueio(Mundo.LocalPorID(Mundo.LOCAL_ID_POSTO_DE_GUARDA)) == null, "e continua aberta depois do save");
+    }
+
+    // Como quem não sabe da tranca: sobe a trilha e aperta a tecla da dica
+    private async Task TestaTranca()
+    {
+        _areaAtiva.Jogador.Position = new Vector2(630, 210);
+        Input.ActionPress("mover_cima");
+        bool viu = await Ate(() => _dica.Visible && _dica.Texto.Contains("Destrancar o atalho: Posto de Guarda"), 60);
+        Input.ActionRelease("mover_cima");
+        Confere(viu && _areaAtiva.Jogador.Position.Y > 130, "subindo a trilha, a dica diz que é um atalho e para onde, sem contornar nada");
+        Controles.Define("interagir", 0, new Controles.Entrada(false, (long)Key.G));
+        await Quadros(2);
+        Confere(_dica.Texto.StartsWith("G "), "com a tecla que o jogador escolheu");
+        Tecla(Key.G);
+        Controles.RestauraPadrao();
+        await Quadros(2);
+        Confere(_partida.Jogador.Fez(Mundo.ACHADO_ID_TRANCA) && _painelAberto == null && !EmPausa && _aviso.Texto.Contains("Atalho aberto"), "a passagem se abre à vista, com aviso");
+        Tecla(Key.E);
+        await Quadros(80);
+        Confere(_areaAtiva is AreaPouso && _painelAberto == _painelLeitura, "e o texto vem depois, mesmo com a tecla repetida");
+        await Vai(Mundo.LOCAL_ID_POUSO_DA_LEGUA, new Vector2(646, 140));
+        Confere(_dica.Texto.EndsWith("Ir para Posto de Guarda"), "aberta, é uma saída como as outras");
     }
 
     private async Task TestaArmaduraNaTela()

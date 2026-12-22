@@ -422,6 +422,7 @@ public partial class Jogo
         Contra(40);
         Contra(70);
         bool emCasa = await Ate(() => _partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_CASA, 90);
+        await EsperaTransicao();
         await Quadros(60);
         Confere(emCasa && _areaAtiva is AreaCasa && _partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva && !_areaAtiva.Projeteis.Any(), "morrer por um projétil leva para Casa, sem nada no ar");
         Confere(!_areaAtiva.Jogador.Esquivando && _areaAtiva.Jogador.FracaoDaEspera == 0f, "e a esquiva recomeça pronta");
@@ -438,6 +439,7 @@ public partial class Jogo
         }
         AtingeJogador(Vector2.Zero, Mata);
         Confere(!AtingeJogador(Vector2.Zero, Mata) && golpes == 1, "depois do golpe mortal, os outros do mesmo quadro não contam");
+        await EsperaTransicao();
         await Quadros(3);
         Confere(_areaAtiva is AreaCasa && _partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva, "e o jogador acorda inteiro em Casa");
 

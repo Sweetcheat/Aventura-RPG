@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Godot;
 using Motor;
@@ -19,6 +18,7 @@ public partial class Jogo
     private PainelPausa _pausa;
     private PainelOpcoes _opcoes;
     private PainelConfirma _confirma;
+    private PainelAventuras _salvas;
     private Aviso _aviso;
     private ColorRect _cortina;
     private bool _emTransicao;
@@ -28,8 +28,18 @@ public partial class Jogo
     // O estado no último salvamento (ou no início): diferente do atual, há
     // progresso não salvo
     private string _textoSalvo;
-    // O arquivo de save é desta aventura? Se não, salvar pede confirmação
+    // As aventuras salvas (Motor). A partida pertence a um espaço do começo ao fim:
+    // salvar, carregar, F5 e F9 só mexem nele. Os AutoTests e a arena trocam a pasta
+    protected Aventuras _aventuras = new(ProjectSettings.GlobalizePath("user://aventuras"));
+    // O save único de antes da Fase 18-B, trazido uma vez para um espaço (nulo = não procurar)
+    protected string _saveAntigo = ProjectSettings.GlobalizePath("user://save.json");
+    private int _espaco = 1;
+    private string _caminhoSave => _aventuras.Caminho(_espaco);
+    // O arquivo do espaço é desta partida? Uma aventura nova só o ocupa ao salvar
     private bool _saveDestaPartida;
+    // O que o arquivo tinha quando esta partida o viu: diferente, outro o mudou
+    private string _conteudoVisto;
+    private bool _pediuParaSair; // fecharam a janela no meio de uma transição
 
     private bool EmPausa => _partida == null || _painelAberto != null || _menus.Count > 0 || _emTransicao;
     private bool NaoSalvo => _partida != null && Salvamento.ParaTexto(_partida) != _textoSalvo;
@@ -42,9 +52,9 @@ public partial class Jogo
         AddChild(fundo);
         _titulo = new TelaTitulo { Theme = Estilo.CriaTema(), Visible = false };
         fundo.AddChild(_titulo);
-        _titulo.Continuar += () => CarregaDoTitulo();
+        _titulo.Continuar += ContinuaDoTitulo;
         _titulo.Nova += PedeNovaAventura;
-        _titulo.Carregar += PedeCarregar;
+        _titulo.Carregar += () => AbreSalvas(PainelAventuras.Uso.Abrir);
         _titulo.Opcoes += AbreOpcoes;
         _titulo.Sair += PedeSair;
 
@@ -52,16 +62,20 @@ public partial class Jogo
         AddChild(camada);
         var raiz = new Control { AnchorRight = 1f, AnchorBottom = 1f, MouseFilter = Control.MouseFilterEnum.Ignore, Theme = _titulo.Theme };
         camada.AddChild(raiz);
-        _pausa = new PainelPausa { Visible = false, Situacao = () => (Salvamento.Examinar(_caminhoSave, out _) != Salvamento.Situacao.Ausente, NaoSalvo) };
+        _pausa = new PainelPausa { Visible = false, Situacao = () => (_espaco, _aventuras.Todas().Any(e => !e.Vazio), NaoSalvo) };
         _pausa.Continuar += FechaMenu;
         _pausa.Salvar += () => PedeSalvar();
-        _pausa.Carregar += PedeCarregar;
+        _pausa.Carregar += () => AbreSalvas(PainelAventuras.Uso.Trocar);
         _pausa.Opcoes += AbreOpcoes;
         _pausa.Titulo += PedeTitulo;
         _pausa.Sair += PedeSair;
         raiz.AddChild(_pausa);
         _opcoes = new PainelOpcoes { Visible = false };
         raiz.AddChild(_opcoes);
+        _salvas = new PainelAventuras { Visible = false, Le = () => _aventuras.Todas(), EmJogo = () => _partida != null && _saveDestaPartida ? _espaco : 0 };
+        _salvas.Escolhido += EscolheEspaco;
+        _salvas.Excluido += PedeExcluir;
+        raiz.AddChild(_salvas);
         _confirma = new PainelConfirma { Visible = false };
         _confirma.Escolhido += acao =>
         {
@@ -72,6 +86,8 @@ public partial class Jogo
 
         _cortina = new ColorRect { Color = new Color("0b0709"), AnchorRight = 1f, AnchorBottom = 1f, Modulate = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
         raiz.AddChild(_cortina);
+        _telaMorte = new TelaMorte();
+        raiz.AddChild(_telaMorte);
         _aviso = new Aviso();
         raiz.AddChild(_aviso);
     }
@@ -186,14 +202,21 @@ public partial class Jogo
         tween.TweenCallback(Callable.From(acao));
         tween.TweenInterval(0.1);
         tween.TweenProperty(_cortina, "modulate:a", 0f, 0.45);
-        tween.TweenCallback(Callable.From(() =>
+        tween.TweenCallback(Callable.From(FimDaTransicao));
+    }
+
+    private void FimDaTransicao()
+    {
+        _emTransicao = false;
+        _cortina.MouseFilter = Control.MouseFilterEnum.Ignore;
+        AtualizaPausa();
+        if (_partida == null && _menus.Count == 0)
+            _titulo.MostraMenu(true);
+        if (_pediuParaSair)
         {
-            _emTransicao = false;
-            _cortina.MouseFilter = Control.MouseFilterEnum.Ignore;
-            AtualizaPausa();
-            if (_partida == null && _menus.Count == 0)
-                _titulo.MostraMenu(true);
-        }));
+            _pediuParaSair = false;
+            PedeSair();
+        }
     }
 
     // ---- Título e partida ----
@@ -213,9 +236,28 @@ public partial class Jogo
 
     private void ReleSaveNoTitulo()
     {
-        var situacao = Salvamento.Examinar(_caminhoSave, out var estado);
-        bool existe = situacao != Salvamento.Situacao.Ausente;
-        _titulo.DefineSave(existe, estado != null, existe ? estado != null ? Descreve(estado) : Motivo(situacao) : "");
+        var todas = _aventuras.Todas();
+        int? ultima = _aventuras.Ultima;
+        var recente = Aventuras.MaisRecente(todas, ultima);
+        var problema = todas.FirstOrDefault(e => e.Numero == ultima && !e.Vazio && !e.Abre) ?? (recente == null ? todas.FirstOrDefault(e => !e.Vazio) : null);
+        _titulo.DefineSave(todas.Any(e => !e.Vazio), recente != null,
+            string.Join("\n", new[] { problema, recente }.Where(e => e != null).Select(PainelAventuras.Descreve)), problema != null);
+    }
+
+    private void TrazSaveAntigo()
+    {
+        switch (_aventuras.Migrar(_saveAntigo, out int numero))
+        {
+            case Aventuras.Migracao.Feita:
+                Avisa($"Seu save anterior agora é a aventura {numero}.");
+                break;
+            case Aventuras.Migracao.SemEspaco:
+                Avisa("Há um save anterior para trazer. Libere um espaço em Aventuras salvas.", true);
+                break;
+            case Aventuras.Migracao.Falhou:
+                Avisa("Seu save anterior não pôde ser trazido. Ele continua intacto.", true);
+                break;
+        }
     }
 
     private void FechaTudo()
@@ -230,7 +272,7 @@ public partial class Jogo
 
     // Uma partida pronta (nova ou carregada) toma o lugar do que houver, sem
     // nada da anterior: área, golpe pendente, mensagens, janelas
-    protected void ComecaPartida(Partida partida, bool salva)
+    protected void ComecaPartida(Partida partida, int espaco, bool salva)
     {
         FechaTudo();
         RetiraArea();
@@ -240,44 +282,99 @@ public partial class Jogo
         _titulo.Visible = false;
         _camadaInterface.Visible = _camadaVinheta.Visible = true;
         _partida = partida;
+        _espaco = espaco;
         _saveDestaPartida = salva;
+        _conteudoVisto = _aventuras.Conteudo(espaco);
         _textoSalvo = Salvamento.ParaTexto(partida);
+        if (salva)
+            _aventuras.MarcaUso(espaco);
         AtualizaInterface();
         AtualizaPausa();
     }
 
-    protected void NovaAventura()
+    // Nada é gravado até o jogador salvar
+    protected void NovaAventura(int espaco = 1)
     {
         var partida = new Partida();
         var mensagens = partida.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA));
-        ComecaPartida(partida, false);
+        ComecaPartida(partida, espaco, false);
         foreach (var mensagem in mensagens)
             _mensagens.AdicionaMensagem(mensagem);
     }
 
+    // No primeiro espaço vazio; sem nenhum, o jogador escolhe qual substituir
     private void PedeNovaAventura()
     {
-        var situacao = Salvamento.Examinar(_caminhoSave, out var estado);
-        if (situacao == Salvamento.Situacao.Ausente)
-            Transicao(NovaAventura);
+        if (_aventuras.Todas().FirstOrDefault(e => e.Vazio) is { } vazio)
+            Transicao(() => NovaAventura(vazio.Numero));
         else
-            Confirma("Nova aventura", $"Já existe uma aventura salva:\n{(estado != null ? Descreve(estado) : Motivo(situacao))}\n\nEla continua guardada até você salvar a nova.",
-                ("Começar outra", () => Transicao(NovaAventura)), ("Voltar", null));
+            AbreSalvas(PainelAventuras.Uso.Substituir);
     }
 
-    private void CarregaDoTitulo()
+    private void ContinuaDoTitulo()
+    {
+        if (Aventuras.MaisRecente(_aventuras.Todas(), _aventuras.Ultima) is { } recente)
+            Abre(recente);
+        else
+            ReleSaveNoTitulo();
+    }
+
+    // Outra aventura toma o lugar do que houver, numa partida nova: nada se mistura
+    private void Abre(Aventuras.Espaco espaco)
     {
         Transicao(() =>
         {
             var partida = new Partida();
-            if (partida.Carregar(_caminhoSave))
-                ComecaPartida(partida, true);
+            if (partida.Carregar(_aventuras.Caminho(espaco.Numero)))
+                ComecaPartida(partida, espaco.Numero, true);
             else
             {
-                Avisa(Motivo(Salvamento.Examinar(_caminhoSave, out _)), true);
-                ReleSaveNoTitulo();
+                Avisa(PainelAventuras.Descreve(_aventuras.Examinar(espaco.Numero)), true);
+                if (_partida == null)
+                    ReleSaveNoTitulo();
             }
         });
+    }
+
+    // ---- As aventuras salvas ----
+
+    private void AbreSalvas(PainelAventuras.Uso uso)
+    {
+        if (_saveAntigo != null && uso == PainelAventuras.Uso.Abrir)
+            TrazSaveAntigo(); // pode ter surgido um espaço para ele
+        _salvas.Prepara(uso, _partida != null ? _espaco : _aventuras.Ultima ?? 1);
+        AbreMenu(_salvas);
+    }
+
+    private void EscolheEspaco(Aventuras.Espaco espaco)
+    {
+        if (_partida == null && _salvas.UsoAtual == PainelAventuras.Uso.Substituir)
+            Confirma($"Substituir a aventura {espaco.Numero}?", $"{PainelAventuras.Descreve(espaco)}\n\nEla dará lugar à nova na primeira vez que você salvar. Até lá, continua guardada.",
+                ("Começar e substituir", () => Transicao(() => NovaAventura(espaco.Numero))), ("Cancelar", null));
+        else if (espaco.Vazio)
+            Transicao(() => NovaAventura(espaco.Numero));
+        else if (!espaco.Abre)
+            Confirma($"Aventura {espaco.Numero}", $"Não é possível abrir: {PainelAventuras.Problema(espaco.Situacao)}\n\nO arquivo não foi alterado, e as outras aventuras não são afetadas.", ("Voltar", null));
+        else if (_partida != null && _saveDestaPartida && espaco.Numero == _espaco)
+            PedeCarregar();
+        else if (NaoSalvo)
+            Confirma($"Abrir a aventura {espaco.Numero}?", $"{PainelAventuras.Descreve(espaco)}\n\nO que você fez na aventura atual desde o último salvamento será perdido.",
+                ("Abrir", () => Abre(espaco)), ("Cancelar", null));
+        else
+            Abre(espaco);
+    }
+
+    private void PedeExcluir(Aventuras.Espaco espaco)
+    {
+        Confirma($"Excluir a aventura {espaco.Numero}?", $"{PainelAventuras.Descreve(espaco)}\n\nNão será mais possível continuá-la. As outras não são afetadas.",
+            ("Excluir", () =>
+            {
+                bool excluiu = _aventuras.Excluir(espaco.Numero);
+                Avisa(excluiu ? $"Aventura {espaco.Numero} excluída." : "A aventura não pôde ser excluída: o arquivo está em uso.", !excluiu);
+                if (excluiu && _saveAntigo != null)
+                    TrazSaveAntigo(); // se esperava por um espaço
+                _salvas.Atualizar(_partida);
+            }), ("Cancelar", null));
     }
 
     // ---- Salvar, carregar e sair, com as perguntas necessárias ----
@@ -290,35 +387,35 @@ public partial class Jogo
             if (SalvarJogo())
                 depois?.Invoke();
         }
-        var situacao = Salvamento.Examinar(_caminhoSave, out var estado);
-        if (_saveDestaPartida || situacao == Salvamento.Situacao.Ausente)
+        // Substituir uma aventura já foi confirmado ao começar esta. Aqui, só se
+        // o arquivo mudou por fora: outra janela do jogo, uma cópia restaurada
+        string agora = _aventuras.Conteudo(_espaco);
+        if (agora == null || agora == _conteudoVisto)
             Salva();
         else
-            Confirma("Substituir a aventura salva?", $"{(estado != null ? Descreve(estado) : Motivo(situacao))}\n\nSalvar agora apaga essa aventura e guarda a atual no lugar.",
+            Confirma("Substituir a aventura salva?", $"{PainelAventuras.Descreve(_aventuras.Examinar(_espaco))}\n\nEste espaço mudou fora desta partida. Salvar agora substitui o que está nele.",
                 ("Substituir", Salva), ("Cancelar", null));
     }
 
+    // Volta ao último salvamento desta aventura (F9)
     private void PedeCarregar()
     {
-        var situacao = Salvamento.Examinar(_caminhoSave, out var estado);
-        if (estado == null)
+        var espaco = _aventuras.Examinar(_espaco);
+        if (!_saveDestaPartida || !espaco.Abre)
         {
-            if (_partida == null)
-                Confirma("Carregar jogo", Motivo(situacao) + "\n\nO arquivo não foi alterado.", ("Voltar", null));
-            else
-            {
-                _mensagens.AdicionaMensagem(Motivo(situacao) + "\n");
-                Avisa(Motivo(situacao), true);
-            }
+            string motivo = MotivoDeNaoCarregar();
+            _mensagens.AdicionaMensagem(motivo + "\n");
+            Avisa(motivo, true);
         }
-        else if (_partida == null)
-            Confirma("Carregar jogo", Descreve(estado), ("Carregar", CarregaDoTitulo), ("Voltar", null));
         else if (NaoSalvo)
-            Confirma("Carregar jogo", $"{Descreve(estado)}\n\nO que você fez desde o último salvamento será perdido.",
-                ("Carregar", () => Transicao(() => CarregarJogo())), ("Cancelar", null));
+            Confirma("Carregar jogo", $"{PainelAventuras.Descreve(espaco)}\n\nO que você fez desde o último salvamento será perdido.",
+                ("Carregar", () => Transicao(CarregarJogo)), ("Cancelar", null));
         else
-            Transicao(() => CarregarJogo());
+            Transicao(CarregarJogo);
     }
+
+    // Uma aventura nova nunca carrega a que ainda ocupa o seu espaço
+    private string MotivoDeNaoCarregar() => _saveDestaPartida ? PainelAventuras.Descreve(_aventuras.Examinar(_espaco)) : "Esta aventura ainda não foi salva.";
 
     private void PedeTitulo() => PedeDeixar("Voltar ao menu principal", "Salvar e voltar", "Voltar sem salvar", () => Transicao(MostraTitulo));
 
@@ -349,7 +446,13 @@ public partial class Jogo
     {
         if (aviso != NotificationWMCloseRequest)
             return;
-        if (!_confirmandoSaida)
+        if (_emTransicao)
+        {
+            // A cortina cobriria a pergunta: ela espera a tela voltar
+            _pediuParaSair = true;
+            _telaMorte.Apressa();
+        }
+        else if (!_confirmandoSaida)
             PedeSair();
         else if (Time.GetTicksMsec() > _perguntouEm + 1500)
             SaiDoJogo();
@@ -365,20 +468,4 @@ public partial class Jogo
         else
             Preferencias.Salva();
     }
-
-    // ---- Textos sobre o save ----
-
-    private string Descreve(Salvamento.EstadoJogo estado)
-    {
-        int nivel = new Jogador(0, estado.VidaMaxima, 0, estado.PontosExperiencia).Level;
-        return $"{Mundo.LocalPorID(estado.LocalId).Nome}, nível {nivel}, {estado.Ouro} de ouro\nSalvo em {File.GetLastWriteTime(_caminhoSave):dd/MM/yyyy HH:mm}";
-    }
-
-    private static string Motivo(Salvamento.Situacao situacao) => situacao switch
-    {
-        Salvamento.Situacao.Ausente => "Nenhum save encontrado.",
-        Salvamento.Situacao.SemAcesso => "O save existe, mas o sistema não deixa abri-lo.",
-        Salvamento.Situacao.VersaoFutura => "O save é de uma versão mais nova do jogo.",
-        _ => "O save está corrompido e não pode ser aberto.",
-    };
 }

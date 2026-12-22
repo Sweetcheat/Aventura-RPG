@@ -86,18 +86,19 @@ public partial class TelaTitulo : Control
         // De quem é a aventura salva, ou por que ela não abre
         _resumo = Letreiro("", Estilo.TextoSuave, 16, 4);
         _nova = Item("Nova aventura", () => Nova?.Invoke());
-        _carregar = Item("Carregar jogo", () => Carregar?.Invoke());
+        _carregar = Item("Aventuras salvas", () => Carregar?.Invoke());
         Item("Opções", () => Opcoes?.Invoke());
         Item("Sair", () => Sair?.Invoke());
     }
 
-    // O save como o Jogo o encontrou: há arquivo? abre? e o que dizer dele
-    public void DefineSave(bool existe, bool abre, string resumo)
+    // Os saves como o Jogo os encontrou: há algum? há o que continuar? e o que
+    // dizer; problema: o texto fala de uma aventura que não abre
+    public void DefineSave(bool existe, bool abre, string resumo, bool problema)
     {
         Estilo.Habilita(_continuar, abre);
         Estilo.Habilita(_carregar, existe);
         _resumo.Text = resumo;
-        _resumo.AddThemeColorOverride("font_color", existe && !abre ? Estilo.Dano : Estilo.TextoSuave);
+        _resumo.AddThemeColorOverride("font_color", problema ? Estilo.Dano : Estilo.TextoSuave);
         if (_emFoco == null || _emFoco.Disabled)
             _emFoco = abre ? _continuar : _nova;
     }

@@ -73,9 +73,9 @@ public partial class AreaPouso : AreaAberta
         Poe("tenda", 560, 520, 60, 12);
         Poe("sacos", 398, 520, 22, 8);
         Poe("varal", 700, 480, 80, 6);
-        var fogo = new PontoInteresse { Position = Fogo + new Vector2(0, 18), Dica = "Descansar junto ao fogo", Gesto = () => Descanso?.Invoke() };
-        AddChild(fogo);
-        Pontos.Add(fogo);
+        CriaGesto(Fogo + new Vector2(0, 18), "Descansar junto ao fogo", () => Descanso?.Invoke());
+        // Dalva aluga camas a quem passa; a quem chega a pé pela Estrada, não cobra
+        CriaCama(new Vector2(440, 242), "Hospedar-se");
 
         // Quem ficou
         Gente("dalva", Dalva);
@@ -94,6 +94,10 @@ public partial class AreaPouso : AreaAberta
             Poe("barricada", x, 84, 70, 10, 0, 0);
         Ponto(Mundo.ACHADO_ID_TRANCA, 646, 96, "Erguer a tranca", aoRefletir: aberta => _portinhola.RegionRect = new Rect2(aberta ? 76 : 0, 0, 76, 70));
 
+        // Por aqui se volta para casa: a placa e uma luz chamam para o portão
+        Poe("placa_estrada", 722, 128, 8, 6, 38, 3);
+        Ambiente.Brilho(this, new Vector2(646, 60), 44f, new Color(1f, 0.7f, 0.35f, 0.3f), true);
+        Ambiente.Luz(this, new Vector2(646, 96), 110f, new Color(1f, 0.78f, 0.5f), 0.55f);
         Poe("placa_estrada", 760, 290, 8, 6, 38, 1);
         Poe("placa_estrada", 150, 384, 8, 6, 38, 3);
 

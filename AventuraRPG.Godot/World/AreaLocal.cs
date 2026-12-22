@@ -70,6 +70,25 @@ public abstract partial class AreaLocal : Node2D
         return ponto;
     }
 
+    // Algo que se usa e não é um achado (o fogo, a cama)
+    protected PontoInteresse CriaGesto(Vector2 posicao, string dica, Action gesto)
+    {
+        var ponto = new PontoInteresse { Position = posicao, Dica = dica, Gesto = gesto };
+        AddChild(ponto);
+        Pontos.Add(ponto);
+        return ponto;
+    }
+
+    // Onde se dorme (Local.TemCama) e, sendo o refúgio, onde se acorda
+    private Vector2? _cama;
+    public event Action UsouCama;
+
+    protected void CriaCama(Vector2 posicao, string dica)
+    {
+        _cama = posicao;
+        CriaGesto(posicao, dica, () => UsouCama?.Invoke());
+    }
+
     // A área reflete o que o Motor sabe (chamado a cada mudança): baús abertos,
     // passagens, quem voltou
     public virtual void Reflete(Partida partida)
@@ -116,8 +135,8 @@ public abstract partial class AreaLocal : Node2D
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
     // informado (entrada contextual vinda de uma saída), o jogador aparece
-    // lá; senão, no ponto padrão da área.
-    public void Cria(Vector2? spawnDestino = null)
+    // lá; senão, no ponto padrão da área ou, acordando, junto à cama.
+    public void Cria(Vector2? spawnDestino = null, bool acordando = false)
     {
         CriaCenario();
         if (Luz != Colors.White)
@@ -125,7 +144,7 @@ public abstract partial class AreaLocal : Node2D
 
         Jogador = new Jogador2D
         {
-            Position = spawnDestino ?? PosicaoSpawn,
+            Position = (acordando ? _cama : null) ?? spawnDestino ?? PosicaoSpawn,
             ZoomCamera = ZoomCamera,
             LimitesCamera = LimitesCamera,
             Superficie = Superficie,
@@ -302,6 +321,8 @@ public abstract partial class AreaLocal : Node2D
 
     public string Fala => _falas.Count > 0 ? _falas[0].Rotulo.Text : "";
     public bool FalaVisivel => _falas.Any(f => f.Rotulo.Visible);
+    // Há um balão no espaço acima do jogador (quem fala pode estar ao sul dele)
+    public bool FalaAcima => _falas.Any(f => f.Rotulo.Visible && f.Rotulo.Position.Y < Jogador.Position.Y);
 
     // quem: a ordem em que a área criou as falas
     public void DefineFala(string fala, int quem = 0)

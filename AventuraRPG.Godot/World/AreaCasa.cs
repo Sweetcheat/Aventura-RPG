@@ -144,6 +144,7 @@ public partial class AreaCasa : AreaLocal
 
         // Canto de dormir: cama, baú e a cômoda com flores
         Movel(Arte + "cama.png", new Vector2(20, 50), new Vector2(28, 40));
+        CriaCama(new Vector2(50, 40), "Usar a cama");
         Movel(Arte + "bau.png", new Vector2(20, 72), new Vector2(22, 10));
         Movel(Arte + "comoda.png", new Vector2(66, 10), new Vector2(40, 12));
 

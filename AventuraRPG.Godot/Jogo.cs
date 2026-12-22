@@ -48,11 +48,6 @@ public partial class Jogo : Node2D
     private readonly Ambiencia _ambiencia = new Ambiencia();
     private readonly Musica _musica = new Musica();
 
-    // Save/Load (Fase 14): o arquivo vive no diretório de dados do usuário
-    // (user:// do Godot, fora do repositório). O Jogo só decide o caminho; o
-    // AutoTeste o troca por um arquivo temporário para nunca tocar no save real
-    protected string _caminhoSave = ProjectSettings.GlobalizePath("user://save.json");
-
     public override void _Ready()
     {
         GetWindow().Title = "Aventura RPG";
@@ -66,7 +61,8 @@ public partial class Jogo : Node2D
         if (testa)
         {
             string temporario = Path.Combine(Path.GetTempPath(), $"aventura_autoteste_{Guid.NewGuid():N}");
-            _caminhoSave = temporario + ".json";
+            _aventuras = new Aventuras(_pastaDeTeste = temporario);
+            _saveAntigo = null;
             Preferencias.Caminho = temporario + ".cfg";
         }
 
@@ -75,6 +71,7 @@ public partial class Jogo : Node2D
         CriaMenus();
         AddChild(_ambiencia);
         AddChild(_musica);
+        TrazSaveAntigo();
         MostraTitulo();
         GetTree().AutoAcceptQuit = false; // fechar a janela passa por _Notification
 
@@ -193,6 +190,7 @@ public partial class Jogo : Node2D
         raiz.AddChild(_painelLoja);
         _painelLeitura = new PainelLeitura { Visible = false };
         raiz.AddChild(_painelLeitura);
+        CriaAbrigo(raiz);
     }
 
     // Um pedido ao Motor feito num painel: registra as mensagens e reexibe
@@ -242,18 +240,20 @@ void fragment() {
     {
         _ambiencia.Atualiza(_areaAtiva?.SonsAmbiente ?? TelaTitulo.Sons, delta);
         _musica.Atualiza(_areaAtiva?.Musica ?? TelaTitulo.Musica, delta);
-        Som.Abafa(_areaAtiva is { Abafada: true });
+        Som.Abafa(_areaAtiva is { Abafada: true } || _telaMorte.Visible);
+        if (!EmPausa)
+            _partida.TempoDeJogo += delta;
 
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
         string dica = EmPausa ? null
-            : saida != null ? "Ir para " + saida.Destino.Nome
+            : saida != null ? DicaDaSaida(saida)
             : _areaAtiva.PontoPerto is { } ponto ? ponto.Dica
             : PodeNegociar ? "Negociar: " + _partida.Jogador.LocalAtual.Loja.Mercador
             : null;
         if (dica == null)
             _dica.Esconde();
         else
-            _dica.Mostra(dica, _areaAtiva.Jogador.GetGlobalTransformWithCanvas().Origin, _areaAtiva.FalaVisivel || _areaAtiva.PontoPerto != null);
+            _dica.Mostra(dica, _areaAtiva.Jogador.GetGlobalTransformWithCanvas().Origin, _areaAtiva.FalaAcima || _areaAtiva.PontoPerto != null);
     }
 
     // Golpes no ritmo do Motor: segurar a tecla repete; apertar mais rápido
@@ -321,7 +321,7 @@ void fragment() {
 
         RetiraArea();
         nova.ProcessMode = ProcessModeEnum.Pausable;
-        nova.Cria(_spawnDestino);
+        nova.Cria(_spawnDestino, _acordaNaCama);
         _spawnDestino = null;
         _areaAtiva = nova;
         AddChild(nova);
@@ -333,6 +333,7 @@ void fragment() {
         // as regras (dano, morte, respawn) são todas do Motor
         nova.InimigoAtacou += AoInimigoAtacou;
         nova.InimigoDisparou += AoInimigoDisparou;
+        nova.UsouCama += AbreAbrigo;
         if (nova is AreaPouso pouso)
             pouso.Descanso += Descansa;
     }
@@ -356,9 +357,7 @@ void fragment() {
     // O inimigo (apresentação) sinalizou que está em posição de atacar.
     // O Godot não aplica dano: o Motor (Partida.AtaqueDoMonstro com o Monstro
     // desse inimigo) decide dano, morte, ouro e respawn, e a interface
-    // apresenta o resultado. Se a morte trocou o Local, a atualização é
-    // adiada: o sinal sai do _PhysicsProcess do inimigo, e liberar a área no
-    // meio do próprio callback dele seria inseguro.
+    // apresenta o resultado (a morte: ver Jogo.Refugio).
     private void AoInimigoAtacou(Inimigo2D inimigo)
     {
         if (AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro)) && inimigo.Morde)
@@ -386,7 +385,7 @@ void fragment() {
     private bool AtingeJogador(Vector2 origem, Func<List<string>> ataque)
     {
         // Outro golpe deste mesmo quadro já o derrubou: a área está de saída
-        if (_areaAtiva.Local.ID != _partida.Jogador.LocalAtual.ID)
+        if (_emTransicao || _areaAtiva.Local.ID != _partida.Jogador.LocalAtual.ID)
             return false;
         if (_areaAtiva.Jogador.Intocavel)
         {
@@ -394,29 +393,28 @@ void fragment() {
             return false;
         }
 
-        int localAntes = _partida.Jogador.LocalAtual.ID;
+        var morteAntes = _partida.UltimaMorte;
+        int levelAntes = _partida.Jogador.Level, concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         int vidaAntes = _partida.Jogador.VidaAtual;
 
         foreach (var mensagem in ataque())
             _mensagens.AdicionaMensagem(mensagem);
 
-        // Apresentação do resultado (só se o jogador continua na área)
-        if (_partida.Jogador.LocalAtual.ID == localAntes)
+        if (!ReferenceEquals(_partida.UltimaMorte, morteAntes))
         {
-            var jogador2d = _areaAtiva.Jogador;
-            int dano = vidaAntes - _partida.Jogador.VidaAtual;
-            if (dano > 0)
-            {
-                Som.Toca(this, "dano", -6f, 0.08f);
-                jogador2d.MostraDano();
-                Efeitos.DanoSofrido(_areaAtiva, jogador2d.Position, origem, dano, jogador2d.ZoomCamera);
-            }
+            Cai(_partida.UltimaMorte, levelAntes, concluidasAntes);
+            return true;
         }
 
-        if (_partida.Jogador.LocalAtual.ID != localAntes)
-            CallDeferred(nameof(AtualizaInterface));
-        else
-            AtualizaInterface();
+        var jogador2d = _areaAtiva.Jogador;
+        int dano = vidaAntes - _partida.Jogador.VidaAtual;
+        if (dano > 0)
+        {
+            Som.Toca(this, "dano", -6f, 0.08f);
+            jogador2d.MostraDano();
+            Efeitos.DanoSofrido(_areaAtiva, jogador2d.Position, origem, dano, jogador2d.ZoomCamera);
+        }
+        AtualizaInterface();
         return true;
     }
 
@@ -428,7 +426,11 @@ void fragment() {
     public override void _UnhandledInput(InputEvent evento)
     {
         if (_emTransicao)
+        {
+            if (_telaMorte.Visible && (evento.IsActionPressed("interagir") || evento.IsActionPressed("ui_accept") || evento.IsActionPressed("ui_cancel")))
+                _telaMorte.Apressa();
             return;
+        }
         if (evento.IsActionPressed("alternar_musica"))
             AlternaMusica();
         else if (evento.IsActionPressed("ui_cancel"))
@@ -496,11 +498,11 @@ void fragment() {
     }
 
     // O que está ali, o que impede e o que entrega, tudo é do Motor
-    private bool _sinoSoando; // as palavras do sino ainda não apareceram
+    private bool _vendoAntes; // algo acontece no mundo, e as palavras vêm depois
 
     private void Examina(PontoInteresse ponto)
     {
-        if (_sinoSoando)
+        if (_vendoAntes)
             return;
         if (ponto.Achado is not { } achado)
         {
@@ -524,17 +526,32 @@ void fragment() {
             Som.Toca(this, "quest", -4f);
         ApresentaNivel(levelAntes);
 
+        void LeDepois(double espera)
+        {
+            var area = _areaAtiva;
+            _vendoAntes = true;
+            GetTree().CreateTimer(espera, false).Timeout += () =>
+            {
+                _vendoAntes = false;
+                if (_areaAtiva == area && !EmPausa)
+                    AlternaPainel(_painelLeitura);
+            };
+        }
+        if (novo && _areaAtiva.Local.Passagens.FirstOrDefault(p => p.Tranca == achado) is { } atalho)
+        {
+            // Vê-se a passagem se abrir antes de ler o que ela é
+            Som.Toca(this, "tranca", -5f);
+            foreach (int lado in new[] { -1, 1 })
+                Efeitos.PoeiraDoChao(_areaAtiva, ponto.Position + new Vector2(lado * 22, -6), new Vector2(lado, 0));
+            Avisa($"Atalho aberto: {_areaAtiva.Local.Nome} e {atalho.Destino.Nome}");
+            LeDepois(1.1);
+            return;
+        }
         if (novo && _areaAtiva is AreaCampanario vila && achado.ID == Mundo.ACHADO_ID_SINO)
         {
             // Primeiro o som; as palavras vêm quando ele assenta, e a resposta, depois delas
             vila.Soa();
-            _sinoSoando = true;
-            GetTree().CreateTimer(3.2, false).Timeout += () =>
-            {
-                _sinoSoando = false;
-                if (_areaAtiva == vila && !EmPausa)
-                    AlternaPainel(_painelLeitura);
-            };
+            LeDepois(3.2);
             GetTree().CreateTimer(7.5).Timeout += () =>
             {
                 if (_areaAtiva == vila)
@@ -542,7 +559,7 @@ void fragment() {
             };
             return;
         }
-        Som.Toca(this, !novo ? "papel" : achado.ID == Mundo.ACHADO_ID_TRANCA ? "tranca" : achado.Ouro > 0 ? "bau" : "papel", -8f);
+        Som.Toca(this, novo && achado.Ouro > 0 ? "bau" : "papel", -8f);
         AlternaPainel(_painelLeitura);
     }
 
@@ -574,6 +591,14 @@ void fragment() {
     // entrada (spawn contextual) e segue o fluxo normal.
     private void MoverPara(SaidaLocal saida)
     {
+        if (_vendoAntes)
+            return; // o texto do que acaba de se abrir ainda vem
+        // Um atalho fechado deste lado se abre dali mesmo
+        if (_partida.TrancaDaqui(saida.Destino) is { } tranca)
+        {
+            Examina(_areaAtiva.Pontos.First(p => p.Achado == tranca));
+            return;
+        }
         _spawnDestino = saida.PosicaoEntradaDestino;
         MoverPara(saida.Destino);
     }
@@ -768,13 +793,16 @@ void fragment() {
     // Motor (Salvamento). Aqui não se pergunta nada: ver PedeSalvar e PedeCarregar
     private bool SalvarJogo()
     {
-        bool salvou = _partida.Salvar(_caminhoSave);
+        // O que está no arquivo não é desta partida: fica guardado antes de sair
+        bool substitui = !_saveDestaPartida || _aventuras.Conteudo(_espaco) != _conteudoVisto;
+        bool salvou = _aventuras.Salvar(_partida, _espaco, substitui);
         if (salvou)
         {
             _textoSalvo = Salvamento.ParaTexto(_partida);
+            _conteudoVisto = _aventuras.Conteudo(_espaco);
             _saveDestaPartida = true;
         }
-        string resultado = salvou ? "Jogo salvo." : "Falha ao salvar: o arquivo não pôde ser gravado.";
+        string resultado = salvou ? $"Jogo salvo na aventura {_espaco}." : "Falha ao salvar: o arquivo não pôde ser gravado.";
         _mensagens.AdicionaMensagem(resultado + "\n");
         Avisa(resultado, !salvou);
         if (_menus.Count > 0)
@@ -784,10 +812,11 @@ void fragment() {
 
     private void CarregarJogo()
     {
-        if (_partida.Carregar(_caminhoSave))
+        if (_saveDestaPartida && _partida.Carregar(_caminhoSave))
         {
             _textoSalvo = Salvamento.ParaTexto(_partida);
-            _saveDestaPartida = true;
+            _conteudoVisto = _aventuras.Conteudo(_espaco);
+            _aventuras.MarcaUso(_espaco);
             _recargaGolpe = _golpePedido = 0;
             _mensagens.AdicionaMensagem("Jogo carregado.\n");
             Avisa("Jogo carregado.");
@@ -804,7 +833,7 @@ void fragment() {
         }
         else
         {
-            string motivo = Motivo(Salvamento.Examinar(_caminhoSave, out _));
+            string motivo = MotivoDeNaoCarregar();
             _mensagens.AdicionaMensagem(motivo + "\n");
             Avisa(motivo, true);
         }
@@ -876,19 +905,35 @@ void fragment() {
     // Roda o AutoTeste isolado do save real do jogador e encerra o processo com
     // o código dos checks (uma exceção conta como falha: sem isto o processo
     // headless ficaria aberto para sempre)
+    private string _pastaDeTeste;
+
     private async Task ExecutaAutoTeste()
     {
-        static byte[] Le(string arquivo) => File.Exists(arquivo) ? File.ReadAllBytes(arquivo) : Array.Empty<byte>();
-        var reais = new[] { "user://save.json", "user://save.json.v1", "user://save.json.v2", "user://preferencias.cfg" }
-            .Select(ProjectSettings.GlobalizePath).Select(caminho => (Caminho: caminho, Conteudo: Le(caminho))).ToList();
+        // Tudo o que é do jogador: preferências, o save antigo e as aventuras
+        static List<(string Caminho, string Conteudo)> Reais()
+        {
+            string raiz = ProjectSettings.GlobalizePath("user://"), pasta = Path.Combine(raiz, "aventuras");
+            if (!Directory.Exists(raiz))
+                return new();
+            return Directory.GetFiles(raiz, "save.json*").Concat(Directory.GetFiles(raiz, "preferencias.cfg"))
+                .Concat(Directory.Exists(pasta) ? Directory.GetFiles(pasta) : Array.Empty<string>())
+                .OrderBy(c => c).Select(c => (c, Convert.ToHexString(File.ReadAllBytes(c)))).ToList();
+        }
+        var reais = Reais();
 
         int falhas;
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
+            if (so != null && so != "--so=0")
+            {
+                // As outras partes contam com a partida que o título deixa pronta
+                Directory.CreateDirectory(_pastaDeTeste);
+                NovaAventura();
+            }
             foreach (var parte in so == null ? partes : new[] { partes[int.Parse(so[5..])] })
                 falhas += await parte();
         }
@@ -899,11 +944,12 @@ void fragment() {
         }
         finally
         {
-            File.Delete(_caminhoSave);
+            if (Directory.Exists(_pastaDeTeste))
+                Directory.Delete(_pastaDeTeste, true);
             File.Delete(Preferencias.Caminho);
         }
 
-        bool saveIntacto = reais.All(r => Le(r.Caminho).SequenceEqual(r.Conteudo));
+        bool saveIntacto = Reais().SequenceEqual(reais);
         GD.Print($"[AutoTeste] {(saveIntacto ? "OK   " : "FALHA")} save e preferências reais do jogador intocados pelos testes");
         if (!saveIntacto)
             falhas++;
@@ -1584,6 +1630,7 @@ void fragment() {
             await Frames(60);
             ciclosMorte++;
         }
+        await EsperaTransicao();
         await Frames(3);
         Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_CASA, "F11: morte => o Motor teletransporta para a Casa");
         Verificar(_partida.MonstrosAtuais.Count == 0, "F11: monstro limpo após a morte");
@@ -1800,6 +1847,7 @@ void fragment() {
             await Frames(60);
             ciclosMorteF13++;
         }
+        await EsperaTransicao();
         await Frames(3);
         Verificar(jogador.LocalAtual.ID == Mundo.LOCAL_ID_CASA, "F13: morte => o Motor teletransporta para a Casa");
         Verificar(_partida.MonstrosAtuais.Count == 0, "F13: monstros limpos após a morte do jogador");
@@ -1897,7 +1945,7 @@ void fragment() {
         Verificar(_partida.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS
                 && _partida.MonstrosAtuais.Count == 2,
             "F14: sem arquivo o estado não muda");
-        Verificar(_mensagens.Texto.Contains("Nenhum save"), "F14: mensagem de ausência de save");
+        Verificar(_mensagens.Texto.Contains("nenhum save"), "F14: mensagem de ausência de save");
 
         // Arquivo corrompido: o estado não muda
         File.WriteAllText(caminhoSave, "isto não é um save válido {");

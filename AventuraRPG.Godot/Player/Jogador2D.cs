@@ -202,6 +202,24 @@ public partial class Jogador2D : CharacterBody2D
 			tremor.TweenProperty(_camera, "offset", deslocamento * Preferencias.Tremor, 0.04);
 	}
 
+	// A derrota (só apresentação): o corpo tomba e a cor o deixa. A área já está
+	// parada: quem anima é o Jogo
+	public void Cai(Node animador)
+	{
+		_tremor?.Kill();
+		_camera.Offset = Vector2.Zero;
+		_arma.Visible = _rolando.Visible = false;
+		_sprite.Visible = true;
+		Mostra("ferido_" + Lado);
+		// Gira em torno dos pés, para trás
+		_sprite.Position = Vector2.Zero;
+		_sprite.Offset = Repouso;
+		float lado = Animacao.EndsWith("left") ? 1f : -1f;
+		var tween = animador.CreateTween().SetParallel();
+		tween.TweenProperty(_sprite, "rotation", lado * Mathf.Pi / 2f, 0.45).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+		tween.TweenProperty(_sprite, "modulate", new Color(0.55f, 0.5f, 0.6f), 0.7).From(new Color(1f, 0.35f, 0.35f));
+	}
+
 	// O golpe (só apresentação): o personagem se vira para o alvo, a arma em
 	// uso descreve o arco e o corpo avança um pouco
 	public void MostraAtaque(Vector2 direcao, int armaId)

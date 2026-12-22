@@ -109,5 +109,7 @@ public partial class PainelPersonagem : PainelJanela
         Estatistica("Ouro", $"{jogador.Ouro}");
         Estatistica("Armadura", jogador.Armadura?.Nome ?? "nenhuma");
         Estatistica("Proteção", $"-{jogador.Armadura?.Protecao ?? 0} por golpe");
+        Estatistica("Refúgio", partida.Refugio.Nome);
+        Estatistica("Descanso", jogador.Descanso > 0 ? $"+{Jogador.BonusDoDescanso}% de exp., rende mais {jogador.Descanso}" : "nenhum");
     }
 }

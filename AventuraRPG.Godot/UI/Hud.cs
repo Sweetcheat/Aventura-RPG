@@ -97,6 +97,7 @@ public partial class Hud : PanelContainer
 	// Textos na tela (usados apenas pela validação automática em modo headless)
 	public string TextoLocal => _labelLocal != null ? _labelLocal.Text : "";
 	public string TextoPontos => _labelPontos is { Visible: true } ? _labelPontos.Text : "";
+	public string TextoExperiencia => _labelExperiencia != null ? _labelExperiencia.Text : "";
 	public string TextoVida => _labelVida != null ? _labelVida.Text : "";
 
 	public void Atualizar(Partida partida)
@@ -112,7 +113,9 @@ public partial class Hud : PanelContainer
 		int inicio = Jogador.ExperienciaParaLevel(jogador.Level);
 		_barraExperiencia.MaxValue = Jogador.ExperienciaParaLevel(jogador.Level + 1) - inicio;
 		_barraExperiencia.Value = jogador.PontosExperiencia - inicio;
-		_labelExperiencia.Text = $"{_barraExperiencia.Value}/{_barraExperiencia.MaxValue}";
+		// Descansado, o combate rende mais (Motor)
+		_labelExperiencia.Text = $"{_barraExperiencia.Value}/{_barraExperiencia.MaxValue}{(jogador.Descanso > 0 ? $" +{Jogador.BonusDoDescanso}%" : "")}";
+		_labelExperiencia.AddThemeColorOverride("font_color", jogador.Descanso > 0 ? Estilo.Cura : Estilo.TextoSuave);
 		// Lembra dos pontos enquanto houver algum
 		_labelPontos.Visible = jogador.PontosDisponiveis > 0;
 		_labelPontos.Text = $"{Controles.Texto("abrir_personagem")}  Distribuir pontos: {jogador.PontosDisponiveis}";

@@ -8,7 +8,7 @@ public partial class PainelPausa : PainelJanela
     public event Action Continuar, Salvar, Carregar, Opcoes, Titulo, Sair;
 
     // O que o Jogo sabe e o Motor não: há save para carregar? há o que salvar?
-    public Func<(bool TemSave, bool NaoSalvo)> Situacao { get; set; }
+    public Func<(int Espaco, bool TemSave, bool NaoSalvo)> Situacao { get; set; }
 
     private Label _onde;
     private Label _progresso;
@@ -50,9 +50,9 @@ public partial class PainelPausa : PainelJanela
 
     public override void Atualizar(Partida partida)
     {
-        var (temSave, naoSalvo) = Situacao();
+        var (espaco, temSave, naoSalvo) = Situacao();
         _onde.Text = $"{partida.Jogador.LocalAtual.Nome}     Nível {partida.Jogador.Level}";
-        _progresso.Text = naoSalvo ? "Há progresso não salvo" : "Tudo salvo";
+        _progresso.Text = $"Aventura {espaco}: {(naoSalvo ? "há progresso não salvo" : "tudo salvo")}";
         _progresso.AddThemeColorOverride("font_color", naoSalvo ? Estilo.Latao : Estilo.TextoSuave);
         Estilo.Habilita(_carregar, temSave);
         (_emFoco.Disabled ? _continuar : _emFoco).GrabFocus();

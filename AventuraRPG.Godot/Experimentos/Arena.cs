@@ -21,6 +21,7 @@ using Motor;
 public partial class Arena : Jogo
 {
     protected override bool AutoTesta => false;
+    protected override bool ApresentaMorte => false;
 
     // ---- O que se pode montar ----
 
@@ -60,7 +61,8 @@ public partial class Arena : Jogo
 
     public override void _Ready()
     {
-        _caminhoSave = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "aventura_arena.json");
+        _aventuras = new Aventuras(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "aventura_arena"));
+        _saveAntigo = null;
         base._Ready();
         string Opcao(string nome) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(nome + "="))?.Substring(nome.Length + 1);
         if (OS.GetCmdlineUserArgs().Contains("--sem-grupo"))

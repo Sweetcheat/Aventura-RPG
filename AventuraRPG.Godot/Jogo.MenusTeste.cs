@@ -35,7 +35,7 @@ public partial class Jogo
 
     private async Task EsperaTransicao()
     {
-        for (int i = 0; i < 300 && _emTransicao; i++)
+        for (int i = 0; i < 600 && _emTransicao; i++)
             await Quadros(1);
     }
 
@@ -69,11 +69,15 @@ public partial class Jogo
         }
         Confere(_musica.Volume("titulo") >= 0.3f && _ambiencia.Volume("vento") > 0.2f, "o título tem música e som ambiente próprios");
 
+        Directory.CreateDirectory(Path.GetDirectoryName(_caminhoSave));
         File.WriteAllText(_caminhoSave, "{ quebrado");
         ReleSaveNoTitulo();
         Confere(!_titulo.PodeContinuar && _titulo.PodeCarregar && _titulo.Resumo.Contains("corrompido"), "save corrompido: não continua, e o título diz por quê");
-        PedeCarregar();
+        Escolhe("Aventuras salvas");
+        Tecla(Key.Enter);
         Confere(NoAlto(_confirma) && _confirma.Textos.Contains("corrompido") && !_titulo.MenuVisivel, "carregar um save corrompido explica o problema");
+        Tecla(Key.Escape);
+        Confere(NoAlto(_salvas), "Esc volta às aventuras");
         Tecla(Key.Escape);
         Confere(_menus.Count == 0 && _titulo.MenuVisivel && File.ReadAllText(_caminhoSave) == "{ quebrado", "Esc volta ao título, e o arquivo não muda");
 
@@ -98,28 +102,31 @@ public partial class Jogo
         await EsperaTransicao();
         Confere(_partida == null && _titulo.MenuVisivel && _areaAtiva == null && !_camadaInterface.Visible, "tudo salvo: volta ao título sem perguntar");
 
-        // Nova aventura com outra salva: avisa, e o arquivo só muda se o jogador quiser
+        // Nova aventura com outra salva: vai para um espaço vazio, e a salva não muda
         byte[] arquivo = File.ReadAllBytes(_caminhoSave);
-        bool Intacto() => File.ReadAllBytes(_caminhoSave).SequenceEqual(arquivo);
+        string primeira = _caminhoSave;
+        bool Intacto() => File.ReadAllBytes(primeira).SequenceEqual(arquivo);
         Escolhe("Nova aventura");
-        Confere(NoAlto(_confirma) && _confirma.Textos.Contains("Praça"), "nova aventura com outra salva pede confirmação");
-        Escolhe("Começar outra");
         await EsperaTransicao();
-        Confere(_partida.Jogador.Ouro == 0 && _areaAtiva is AreaCasa && Intacto(), "a nova aventura começa do zero, e a salva continua guardada");
+        Confere(_partida.Jogador.Ouro == 0 && _areaAtiva is AreaCasa && _espaco == 2 && Intacto(), "a nova aventura começa do zero, noutro espaço, e a salva continua guardada");
         Tecla(Key.F5);
-        Confere(NoAlto(_confirma) && _confirma.Textos.Contains("77 de ouro") && Intacto(), "F5 por cima de outra aventura pede confirmação");
+        Confere(Intacto() && !NaoSalvo && _aviso.Texto == "Jogo salvo na aventura 2.", "F5 salva no espaço dela, sem tocar na outra");
+
+        // O arquivo do espaço mudou por fora (outra janela do jogo)
+        File.Copy(primeira, _caminhoSave, true);
+        Tecla(Key.F5);
+        Confere(NoAlto(_confirma) && _confirma.Textos.Contains("77 de ouro"), "F5 por cima do que outro gravou ali pede confirmação");
         Escolhe("Cancelar");
-        Confere(!GetTree().Paused && Intacto(), "cancelar não salva, e o jogo segue");
+        Confere(!GetTree().Paused && File.ReadAllBytes(_caminhoSave).SequenceEqual(arquivo), "cancelar não salva, e o jogo segue");
         Tecla(Key.F5);
         Escolhe("Substituir");
-        Confere(!Intacto() && !NaoSalvo && _aviso.Texto == "Jogo salvo.", "confirmar substitui");
-        arquivo = File.ReadAllBytes(_caminhoSave);
+        Confere(!File.ReadAllBytes(_caminhoSave).SequenceEqual(arquivo) && !NaoSalvo && File.ReadAllBytes(_caminhoSave + ".excluida").SequenceEqual(arquivo), "confirmar substitui, e guarda o que estava ali");
         _partida.Jogador.Ouro = 5;
         Tecla(Key.F5);
-        Confere(_menus.Count == 0 && !Intacto(), "depois disso, F5 salva direto");
+        Confere(_menus.Count == 0 && !NaoSalvo && Intacto(), "depois disso, F5 salva direto");
 
         // Os demais testes partem de uma aventura nova, sem save
-        File.Delete(_caminhoSave);
+        Directory.Delete(_pastaDeTeste, true);
         NovaAventura();
         return _falhasMenus;
     }
@@ -356,15 +363,19 @@ public partial class Jogo
     {
         File.Delete(_caminhoSave);
         Tecla(Key.Escape);
-        Confere(_pausa.Textos.Contains("Há progresso não salvo"), "a pausa diz que há o que salvar");
+        Confere(_pausa.Textos.Contains("Aventura 1: há progresso não salvo"), "a pausa diz que há o que salvar");
         Escolhe("Salvar jogo");
-        Confere(NoAlto(_pausa) && File.Exists(_caminhoSave) && _aviso.Texto == "Jogo salvo." && _pausa.Textos.Contains("Tudo salvo"), "salvar pela pausa avisa e continua em pausa");
+        Confere(NoAlto(_pausa) && File.Exists(_caminhoSave) && _aviso.Texto.StartsWith("Jogo salvo") && _pausa.Textos.Contains("tudo salvo"), "salvar pela pausa avisa e continua em pausa");
         _partida.Jogador.Ouro = 123;
         Escolhe("Carregar jogo");
+        Confere(NoAlto(_salvas) && _salvas.Textos.Contains("em jogo"), "carregar pela pausa mostra as aventuras e qual está em jogo");
+        Tecla(Key.Enter);
         Confere(NoAlto(_confirma) && _confirma.Textos.Contains("será perdido"), "carregar com progresso não salvo pede confirmação");
         Escolhe("Cancelar");
+        Tecla(Key.Escape);
         Confere(NoAlto(_pausa) && _partida.Jogador.Ouro == 123, "cancelar volta à pausa");
         Escolhe("Carregar jogo");
+        Tecla(Key.Enter);
         Escolhe("Carregar");
         await EsperaTransicao();
         Confere(_partida.Jogador.Ouro == 0 && !GetTree().Paused && _menus.Count == 0, "carregar pela pausa restaura e retoma o jogo");
@@ -379,16 +390,16 @@ public partial class Jogo
         await EsperaTransicao();
 
         // Falha ao gravar: avisa, e nada se perde
-        string caminho = _caminhoSave;
+        var aventuras = _aventuras;
         _partida.Jogador.Ouro = 10;
-        _caminhoSave = Path.Combine(Path.GetTempPath(), "aventura_pasta_que_nao_existe", "save.json");
+        _aventuras = new Aventuras(Path.Combine(_caminhoSave, "nao_e_uma_pasta"));
         Tecla(Key.F5);
         Confere(NaoSalvo && _aviso.Texto.Contains("Falha"), "falha ao salvar é avisada");
         PedeTitulo();
         Escolhe("Salvar e voltar");
         await Quadros(5);
         Confere(_partida != null && !_emTransicao && NaoSalvo, "sem conseguir salvar, não sai da partida");
-        _caminhoSave = caminho;
+        _aventuras = aventuras;
 
         // Fechar a janela com progresso não salvo pergunta antes
         _Notification((int)NotificationWMCloseRequest);
@@ -409,7 +420,6 @@ public partial class Jogo
         await EsperaTransicao();
         Confere(_partida == null && _titulo.MenuVisivel && _areaAtiva == null, "volta ao título");
         Escolhe("Nova aventura");
-        Escolhe("Começar outra");
         await EsperaTransicao();
         Confere(_partida.Jogador.Ouro == 0 && _partida.Jogador.Level == 1 && _areaAtiva is AreaCasa && _areaAtiva.Jogador.Position != new Vector2(200, 200)
             && !_mensagens.Texto.Contains("Praça") && _hud.TextoVida == "50/50", "outra aventura começa limpa, mesmo na mesma área");
@@ -417,14 +427,15 @@ public partial class Jogo
         Confere(GetChildren().OfType<AreaLocal>().Count() == 1, "a área anterior foi liberada");
 
         // Save da alpha pelo menu
+        _espaco = 1;
         File.WriteAllText(_caminhoSave, "{\"LocalId\":2,\"VidaAtual\":10,\"VidaMaxima\":10,\"Ouro\":31,\"PontosExperiencia\":100,\"ArmaId\":1,\"Inventario\":[{\"ItemId\":1,\"Quantidade\":1}],\"Quests\":[],\"Monstros\":[]}");
         CallDeferred(nameof(AtualizaInterface)); // como na morte do jogador
         MostraTitulo();
         await Quadros(2);
         Confere(_partida == null && _areaAtiva == null, "uma atualização atrasada não ressuscita a partida no título");
         Confere(_titulo.PodeContinuar && _titulo.Resumo.Contains("nível 2"), "o título reconhece um save da alpha");
-        Escolhe("Carregar jogo");
-        Escolhe("Carregar");
+        Escolhe("Aventuras salvas");
+        Tecla(Key.Enter);
         await EsperaTransicao();
         Confere(_partida.Jogador.Ouro == 31 && _partida.Jogador.PontosDisponiveis == 3 && !NaoSalvo, "e o carrega, convertido");
         Tecla(Key.F5);

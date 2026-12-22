@@ -51,6 +51,7 @@ public static class Som
         ["tranca"] = 0.6f,   // a barra de madeira
         ["vestir"] = 0.35f,  // couro e fivela
         ["descanso"] = 1.6f, // o fogo e um acorde calmo
+        ["queda"] = 1.5f,    // o jogador cai: um baque e duas notas que se apagam
         ["sino"] = 6f,       // o sino de Campanário
         ["sino_longe"] = 5f, // e a resposta
     };
@@ -271,6 +272,14 @@ public static class Som
                 case "vestir": // couro e o clique da fivela
                     filtrado += (branco - filtrado) * 0.2f;
                     v = filtrado * 0.8f * Mathf.Sin(Mathf.Pi * u) + (t > 0.24f ? Mathf.Sin(Mathf.Tau * 2100f * t) * 0.25f * Mathf.Exp(-(t - 0.24f) * 60f) : 0f);
+                    break;
+                case "queda": // o corpo no chão; depois, uma terça menor que desce
+                    fase += Mathf.Tau * Mathf.Lerp(110f, 45f, Mathf.Min(1f, t * 5f)) / Taxa;
+                    v = Mathf.Sin(fase) * Mathf.Exp(-t * 9f) * 0.8f;
+                    foreach (var (comeco, tom) in new[] { (0.18f, 261.6f), (0.55f, 220f) })
+                        if (t > comeco)
+                            v += (Mathf.Sin(Mathf.Tau * tom * t) + 0.4f * Mathf.Sin(Mathf.Tau * tom * 0.5f * t)) * 0.24f
+                                * Mathf.Min(1f, (t - comeco) * 25f) * Mathf.Exp(-(t - comeco) * 3f) * (1f - u);
                     break;
                 case "descanso": // acorde que se abre devagar
                     foreach (float tom in new[] { 196f, 294f, 392f, 494f })
