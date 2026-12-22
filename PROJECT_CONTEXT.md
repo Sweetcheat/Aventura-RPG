@@ -1,6 +1,6 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 21/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
@@ -51,7 +51,7 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (280 checks) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (330 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
@@ -82,12 +82,12 @@ Desativar: `claude mcp remove godot -s local`.
 
 ## Fase 15 — Visual (em andamento)
 
-Só apresentação: nenhuma mudança de gameplay. Ordem: Casa → Praça → Cabana e
-Jardim (15-C); validar o estilo com o proprietário antes de expandir.
+Só apresentação: nenhuma mudança de gameplay. As 9 áreas têm arte (15-A a
+15-E); falta a consolidação final e a aprovação do proprietário.
 
 | Item | Estado |
 |---|---|
-| Jogador | Pronto: idle e walk em 4 direções |
+| Jogador | Pixel art original (15-E): parado, andando, golpe com a arma em uso e ferido, em 4 direções; não depende mais do pack do Mixel |
 | Casa | Pronta, com mobília original, fogo e luz; aguarda aprovação |
 | Praça | Pronta, com pólen e água cintilando; aguarda aprovação |
 | Rato | Pixel art original (andar em 2 quadros) |
@@ -97,9 +97,12 @@ Jardim (15-C); validar o estilo com o proprietário antes de expandir.
 | Casa de Fazenda | Pronta (15-D), toda em arte original: terreiro dourado, casa de palha com janelas acesas e fumaça, fazendeiro com fala conforme a quest, feno, carroça, horta, galinhas e trigal |
 | Area dos Camponeses | Pronta (15-D), toda em arte original: lavoura cercada com a toca e os rastros da Cobra, plantas roídas e murchas; ferramentas largadas antes da quest e camponesas de volta depois |
 | Cobra | Pixel art original (rastejar em 4 quadros) |
-| Sons | Sintetizados por código (`World/Som.cs`): passos, golpe, acerto, dano, derrota, ganho e quest concluída |
-| Demais locais | Formas simples |
-| Outros inimigos, itens | Sem arte (inimigos sem arte usam o quadrado) |
+| Posto de Guarda | Pronto (15-E), todo em arte original: pátio ao pôr do sol, muralha, portão entre torres, braseiros, o capitão e o Passe apresentado na entrada; na Praça, uma sentinela guarda a estrada |
+| Ponte | Pronta (15-E), toda em arte original: rio em shader, arcos, lampiões que se apagam; luz, lanterna e sons mudam com a travessia |
+| Floresta | Pronta (15-E), toda em arte original: noite, lanterna, acampamento abandonado e o covil (teias, casulos, ovos) |
+| Aranha gigante | Pixel art original: andar, aviso (ergue-se), bote e corpo caído; olhos que brilham no escuro |
+| Sons | Sintetizados por código: efeitos e passos por superfície (`World/Som.cs`), vozes dos inimigos e som ambiente contínuo em todas as áreas (`World/Ambiencia.cs`) |
+| Itens | Sem ícones (só o Passe tem arte) |
 
 ## Direção de arte
 
@@ -126,8 +129,20 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   da quest aparece no cenário: rastros e toca da Cobra, plantas estragadas perto
   dela e a lavoura abandonada; concluída a quest (estado do Motor, informado
   pelo Jogo em `AreaCamponeses.DefineLavouraLivre`), as camponesas voltam.
+- Além dos portões (Posto, Ponte, Floresta): a luz conta a viagem, do ouro ao
+  azul. O Posto é o último lugar quente (pedra e fogo, azul e latão da
+  guarda); a Ponte escurece conforme o jogador avança (`AreaPonte.Travessia`);
+  a Floresta é noite, e o jogador só vê bem o que a própria lanterna alcança
+  (`AreaLocal.Lanterna`). Teias, ossos e a placa avisam do perigo antes dele.
+- O que precisa brilhar no escuro (olhos) usa material `Unshaded`: ignora a luz
+  ambiente. Luz que ilumina o cenário é `Ambiente.Luz`; `Brilho` só soma cor.
+- Som ambiente: a área declara os laços e volumes (`AreaLocal.SonsAmbiente`) e
+  o chão sob os pés (`AreaLocal.Superficie`); o Jogo cruza os volumes na troca.
+- O protagonista: cabelo castanho, lenço vermelho e colete verde. O vermelho
+  do lenço o destaca em todos os cenários, inclusive à noite.
 - Quem entrega uma quest fala num balão (`AreaLocal.CriaFala`); o texto vem de
-  `Jogo.FalasQuest` conforme o estado da quest no Motor.
+  `Jogo.FalasQuest` conforme o estado da quest no Motor. A guarda (Praça e
+  Posto) usa o mesmo balão e comenta o inventário (passe, loot da Aranha).
 - Texto no mundo usa `Estilo.RotuloMundo` (fonte de 16 px com escala 1/zoom:
   nítido). Dicas e HUD ficam na interface, em pixels da tela.
 - Efeitos de combate (`World/Efeitos.cs`) só mostram a diferença de HP que o
@@ -136,10 +151,9 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 Convenções em uso:
 
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
-- Câmera com zoom 2 na Casa, Praça, Cabana, Jardim, Fazenda e Camponeses (`AreaLocal.ZoomCamera`):
-  escala inteira, personagem de 64 px na tela (também sem os packs). As demais
-  seguem em 1.
-- Limites da câmera nessas seis áreas (`AreaLocal.LimitesCamera`): a vista
+- Câmera com zoom 2 em todas as áreas (`AreaLocal.ZoomCamera`): escala inteira,
+  personagem de 64 px na tela (também sem os packs).
+- Limites da câmera em todas as áreas (`AreaLocal.LimitesCamera`): a vista
   não passa do cenário desenhado; se o cenário é menor que a vista, fica
   centralizado.
 - Nas áreas com arte, objetos com volume (casas, árvores, bancas) são posicionados pela
@@ -150,6 +164,8 @@ Convenções em uso:
 - `AreaLocal.CriaCamada`, `CriaSprite`, `Movel` (objeto pela base, com colisão
   no pé e quadro da folha), `Quadros` e `Variacao` (variação estável de tile)
   são compartilhados pelas áreas com arte.
+- Com `YSortEnabled`, camadas de tiles no mesmo ZIndex também são ordenadas por
+  Y: camada deslocada para cima precisa de um ZIndex maior que a de baixo.
 - No Jardim o meio fica sem colisões: é onde os Ratos perseguem o jogador.
 - Ao derrotar um inimigo, o ouro e o loot que o Motor creditou sobem do ponto
   onde ele caiu (`Efeitos.Ganho`, pela diferença no estado do jogador).
@@ -162,13 +178,13 @@ Convenções em uso:
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Só o Rato e a Cobra têm arte: a Aranha ainda usa o quadrado.
-- O protagonista depende do pack do Mixel; sem ele é um círculo.
-- Nas áreas ainda sem arte, o entorno é o cinza padrão do Godot.
+- A Aranha causa de 0 a 20 de dano e o jogador tem 15 de vida no nível 1: um
+  único bote pode matar. É regra do Motor, mantida; rever no balanceamento.
+- Casa e Praça ainda dependem do Summer Village (sem ele, formas simples).
 - As portas das casas da Praça são só decoração.
 - Sem o pack do Mixel, a interface usa a fonte padrão (menos personalidade).
 - Não há preset de exportação.
-- Sem música nem som ambiente (só efeitos curtos).
+- Sem música.
 
 ## Princípios
 
