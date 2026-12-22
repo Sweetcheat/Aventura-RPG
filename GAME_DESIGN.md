@@ -396,6 +396,10 @@ latão, som e música sintetizados. Detalhes em PROJECT_CONTEXT.md.
 
 **[E]** A cor conta a distância de casa: ouro no povoado, azul na mata, e cores
 que *faltam* no Silêncio. O lenço vermelho do herói é o ponto quente que resta.
+
+**[E]** São dois protagonistas do mesmo povoado, e a escolha é só de aparência: nenhuma
+regra, fala ou recompensa depende dela. O lenço, o colete e as botas são os mesmos, e
+corpo e gestos também, para um golpe se ler igual nos dois.
 Em grupos, a leitura vem primeiro: avisos de ataque acima de enfeites, nomes só
 quando ajudam.
 
@@ -433,6 +437,7 @@ quando ajudam.
 | **17 — Combate de grupo** (aprovada, v0.3.0-alpha) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** (aprovada, v0.3.0-alpha) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
 | **18-B — Descanso, sobrevivência e aventuras** (aprovada, v0.4.0-alpha) | Seis aventuras independentes, refúgios, morte apresentada, camas e bônus de descanso, atalho à vista | Cada aventura está segura, e cair ou descansar tem sentido claro |
+| **19-A — Identidade do personagem** (implementada, à espera de validação) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -468,8 +473,8 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 
 ### Próximas fases
 
-**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Nada disto
-existe ainda; implementação e balanceamento se definem na missão de cada fase.
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Só a
+19-A existe; implementação e balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
 

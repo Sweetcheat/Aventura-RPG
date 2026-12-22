@@ -6,7 +6,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
 Versão atual: **v0.4.0-alpha**. Traz seis aventuras salvas e independentes, refúgios
 (onde se acorda ao cair em combate), camas com bônus de descanso e uma apresentação
-para a morte. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
+para a morte. Em desenvolvimento, depois dela: a criação do personagem, com dois
+protagonistas e nome à escolha. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
 do Vau e a Campanário, com combate em grupo e esquiva ativa. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
@@ -45,11 +46,14 @@ funcionam nos menus.
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | R / F | Usar poção / trocar arma |
-| C | Personagem: distribuir pontos de atributo |
+| C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
+
+Nova aventura começa pela criação do personagem: o protagonista (só a aparência muda) e
+o nome. Nada é gravado até o primeiro salvamento.
 
 O jogo guarda até seis aventuras, em Aventuras salvas, no menu principal. F5 e F9
 valem só para a que está em jogo. Um save de versão anterior entra sozinho num dos
@@ -69,7 +73,7 @@ ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário):
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
 
-A
+Com `--ela` a mais no fim, é a protagonista. A
 arena não toca no save e não vai na exportação.
 
 ## Verificação

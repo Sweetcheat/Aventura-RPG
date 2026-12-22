@@ -7,8 +7,9 @@ Versão atual: **v0.4.0-alpha**, o gerenciamento de aventuras, o descanso, os re
 e a sobrevivência (Fase 18-B). Anteriores: `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima: Fase 19-A (identidade
-do personagem), não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. A Fase 19-A (identidade do
+personagem) está implementada, à espera da validação do proprietário, e ainda não tem
+versão. Próxima: Fase 19-B, não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -30,7 +31,8 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `Jogo.cs`: raiz. Dona da Partida, troca de área, trata input e contém o AutoTeste.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
-  Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18.
+  Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A.
+- `Player/Figurino.cs`: monta a aparência do protagonista, em camadas.
 - `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
@@ -196,7 +198,7 @@ Lugar seguro novo: as marcas no `Local` e `CriaCama` na área.
 | Arquivo | O que é |
 |---|---|
 | `aventuraN.json` | A aventura do espaço N |
-| `aventuraN.json.v1` a `.v3` | O original de uma versão anterior, antes do primeiro salvamento por cima |
+| `aventuraN.json.v1` a `.v4` | O original de uma versão anterior, antes do primeiro salvamento por cima |
 | `aventuraN.json.excluida` | A última aventura excluída ou substituída ali. O jogo não a lista; para recuperá-la, tirar o `.excluida` do nome com o espaço vazio |
 | `ultima.txt` | A última usada, que Continuar abre. Sem ele, vale a data do salvamento |
 | `migrada.txt` | A impressão digital do save único já trazido, e para onde |
@@ -204,7 +206,7 @@ Lugar seguro novo: as marcas no `Local` e `CriaCama` na área.
 - **A partida pertence a um espaço** (`Jogo._espaco`) do começo ao fim. F5, F9,
   salvar na pausa e na cama só mexem nele. Abrir outra cria uma `Partida` nova.
 - **Nova aventura** ocupa o primeiro espaço vazio. Sem nenhum, o jogador escolhe qual
-  substituir e confirma; a antiga só sai no primeiro salvamento da nova. Até lá, F9
+  substituir e confirma. Depois vem a criação do personagem; a antiga só sai no primeiro salvamento da nova. Até lá, F9
   não a carrega (`_saveDestaPartida`).
 - **Arquivo mudado por fora** (`_conteudoVisto`): outra janela do jogo ou uma cópia
   restaurada. Salvar pergunta antes.
@@ -227,14 +229,46 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 4). A 4 trouxe refúgio,
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 5). A 5 trouxe nome e
+aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
-quest e o encontro de cada monstro. As duas anteriores são lidas sem perda. Saves da
+quest e o encontro de cada monstro. As três anteriores são lidas sem perda. Saves da
 v0.1.0-alpha (sem versão) são convertidos ao carregar: o nível nunca diminui, a vida
 mantém a proporção e os pontos dos níveis ganhos ficam livres. Versão futura é
 recusada. O tempo de jogo não conta como progresso (`ParaTexto`). Se a
 distribuição de pontos ficar impossível (regra mudou), os pontos voltam para o
 jogador em vez de o save ser recusado.
+
+### Criação e identidade do personagem (Fase 19-A)
+
+- **Criação** (`UI/PainelCriacao.cs`): Nova aventura abre a escolha do protagonista e
+  do nome. A `Partida` só nasce ao confirmar, e o arquivo, só ao salvar: desistir (Esc
+  ou Voltar), em qualquer ponto, não muda nada.
+- **Nome** (`Motor/Identidade.cs`): até 16 caracteres, começando por letra; letras
+  latinas com acento, números, espaço, hífen e apóstrofo, que é o que a fonte Aventura
+  desenha. `UI/CampoNome.cs` é o campo, na criação e em Mudar o nome (na ficha, C),
+  que serve também às aventuras antigas. O nome novo vai ao arquivo no próximo
+  salvamento.
+- **Aparência** (`Jogador.Aparencia`): só aparência. Nenhuma regra a consulta; testes
+  conferem luta, passos, esquiva, colisão e armas iguais nos dois.
+- **Onde aparece**: cartões das aventuras, título (quem olha a cidade é quem Continuar
+  traz), HUD, ficha, pausa, tela da morte e ícone da esquiva.
+- **Saves antigos**: viram "Aventureiro", com a aparência de sempre. Nome ou aparência
+  inválidos num arquivo valem o padrão, sem recusar a aventura.
+- **Textos**: evitar concordância com o gênero do protagonista ("pelo descanso", e não
+  "descansado"). "Passe de Aventureiro" é o nome de um item.
+
+**Camadas** (`Player/Figurino.cs`, comentado no topo): um corpo sem cabeça para todos
+(14 quadros em 3 vistas; a esquerda é a direita espelhada), uma cabeça por aparência e
+peças desenhadas uma vez por vista, na pose de repouso, e levadas a cada quadro por uma
+âncora. A cor do pixel do corpo diz o material, e por isso a peça passa sozinha por
+baixo dos braços e do lenço. O resultado é uma folha comum, montada uma vez por
+combinação: espelho, dano, queda, vulto da esquiva e luz não sabem de camadas. A arma
+continua um sprite à parte, que gira com a mão. O protagonista de sempre, montado assim,
+é idêntico ao anterior pixel por pixel, e um AutoTest confere.
+
+A Cota Remendada é a única armadura com peça: demonstra a técnica. As outras ainda não
+aparecem no corpo. Como desenhar uma peça: [ASSETS.md](ASSETS.md).
 
 ## Build e testes
 
@@ -243,15 +277,15 @@ jogador em vez de o save ser recusado.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (348 checks).
-- AutoTests: rodam sozinhos em modo headless (777 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (392 checks).
+- AutoTests: rodam sozinhos em modo headless (849 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
   mudaram. Em modo headless o jogo os roda sozinho, passando pela tela de título.
 - Roteiros com janela (`.claude/scripts/testar.ps1 -Cenario`) começam no título:
-  `process_mode = PROCESS_MODE_ALWAYS`, esperar 90 quadros, Enter (Nova aventura) e
-  mais 90 da transição. O modelo está em `rpg-tester.md`.
+  `process_mode = PROCESS_MODE_ALWAYS`, esperar 90 quadros, Enter (Nova aventura),
+  escrever um nome, Enter e mais 90 da transição. O modelo está em `rpg-tester.md`.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
 
 O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
@@ -394,6 +428,13 @@ chance era de cerca de 1,7% (crítico de 10% e 1 em 6 no dano). Provado com uma
 semente que sorteia esse golpe: a exceção se repete sempre. No teste, o Rato agora
 tem vida para o golpe não o matar, e as asserções continuam as mesmas.
 
+## Fase 19-A — Identidade e criação do personagem (implementada, à espera de validação)
+
+Protagonista masculino ou feminino, com nome, criado em Nova aventura; save 5; aparência
+em camadas, pronta para os equipamentos da 19-B; a protagonista, original, com retrato
+bem e ferido. A tira de parede solta da Casa em ultrawide foi corrigida: a fachada tinha
+21 ladrilhos inteiros, 8 px além da sala.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -434,6 +475,8 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   o chão sob os pés (`AreaLocal.Superficie`); o Jogo cruza os volumes na troca.
 - O protagonista: cabelo castanho, lenço vermelho e colete verde. O vermelho
   do lenço o destaca em todos os cenários, inclusive à noite.
+- A protagonista: do mesmo povoado, com o mesmo lenço, colete e botas. Distinguem-na o
+  cabelo ruivo-escuro preso de lado, que voa ao correr, a fita verde e o saiote.
 - Quem entrega uma quest fala num balão (`AreaLocal.CriaFala`); o texto vem de
   `Jogo.FalasQuest` conforme o estado da quest no Motor. A guarda (Praça e
   Posto) usa o mesmo balão e comenta o passe e a vitória sobre a Aranha.
@@ -492,10 +535,8 @@ Convenções em uso:
   pendente do proprietário.
 - Aventuras excluídas ou substituídas só se recuperam à mão, pelo arquivo
   `.excluida`, e só a última de cada espaço.
-- As aventuras se distinguem por número, lugar, nível, tempo e data: nome e aparência
-  vêm na Fase 19-A.
-- Em 2560x1080 (ultrawide), há uma tira de parede solta à direita, na Casa. Não se
-  sabe desde quando.
+- Só a Cota Remendada aparece no corpo; o retrato não muda com a armadura.
+- A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
   desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
 - Sem suporte a controle: as ações aceitam eventos de controle no `project.godot`,

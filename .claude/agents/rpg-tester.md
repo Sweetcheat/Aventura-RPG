@@ -33,7 +33,8 @@ forma de rodar o jogo: o save real do jogador não pode ser tocado.
 ## Cenários
 
 O jogo abre na tela de título, sem partida, área nem HUD: antes de jogar, o
-roteiro escolhe "Nova aventura" e espera a transição. O APPDATA isolado começa
+roteiro escolhe "Nova aventura", cria o personagem (setas escolhem o protagonista;
+sem nome, Enter é recusado) e espera a transição. O APPDATA isolado começa
 sem save, então "Continuar" e "Aventuras salvas" ficam desligados até o roteiro
 salvar. As aventuras ficam em `user://aventuras/aventuraN.json`; um `user://save.json`
 gravado antes de a cena carregar é migrado para um espaço livre. Morrer mostra uma
@@ -48,11 +49,12 @@ hook informa o caminho exato. Modelo:
     func foto(nome):
         await RenderingServer.frame_post_draw
         get_viewport().get_texture().get_image().save_png(OS.get_environment("AVENTURA_SAIDA") + "/" + nome + ".png")
-    func tecla(k):
+    func tecla(k, letra = 0):
         for p in [true, false]:
             var e = InputEventKey.new()
             e.keycode = k
             e.physical_keycode = k
+            e.unicode = letra
             e.pressed = p
             Input.parse_input_event(e)
             await fisica(2)
@@ -61,6 +63,9 @@ hook informa o caminho exato. Modelo:
         await fisica(90)
         await foto("titulo")
         await tecla(KEY_ENTER) # "Nova aventura": sem save, é onde o foco começa
+        await fisica(5)
+        for c in "Ana": await tecla(KEY_NONE, c.unicode_at(0))
+        await tecla(KEY_ENTER)
         await fisica(90)       # a transição até a Casa
         Input.action_press("mover_direita")
         await fisica(60)
