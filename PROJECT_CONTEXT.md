@@ -98,10 +98,13 @@ Desativar: `claude mcp remove godot -s local`.
 - `GODOT_MCP_ALLOWED_DIRS` só restringe `run_project`. As outras ferramentas
   aceitam qualquer caminho: mantenha a aprovação manual do Claude Code.
 
-## Fase 15 — Visual e som (concluída na 15-F)
+## Fase 15 — Visual e som (concluída e aprovada)
+
+O proprietário validou o jogo manualmente e aprovou a fase em 22/12/2026. A tag
+`v0.1.0-alpha` marca o port completo do Aventura RPG original para o Godot.
 
 Só apresentação: nenhuma mudança de gameplay. As 9 áreas, a interface, a fonte,
-os sons e a música são originais; falta a aprovação do proprietário.
+os sons e a música são originais.
 
 | Item | Estado |
 |---|---|
@@ -210,9 +213,10 @@ Convenções em uso:
 - Os monstros continuam atacando com o inventário ou o diário aberto.
 - Na Cabana, a dica da saída norte cobre parte do balão da alquimista.
 - As portas das casas da Praça são só decoração.
-- O executável ainda não foi gerado: faltam os templates de exportação na
+- O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
-- O repositório não declara licença para o código e a arte do projeto.
+- O repositório não declara licença para o código e a arte do projeto, por decisão
+  pendente do proprietário.
 - "Pocao de cura" e "Area dos Camponeses" estão sem acento nos dados do Motor.
 - A escolha de música ligada ou desligada não é guardada entre sessões.
 
