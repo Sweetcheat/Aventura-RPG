@@ -314,6 +314,29 @@ uma escolha: o Gibão não cobra nada, a Cota protege mais e atrasa os golpes, o
 da Loba dá crítico. A Lança alcança mais longe e o Martelo acerta quatro, devagar.
 Nenhuma peça é exigida: o Ato I até aqui se vence sem armadura.
 
+**[D]** Todo equipamento visualmente representável deve possuir integração com a
+aparência do personagem como parte de sua implementação. Vale para o corpo no mundo, em
+todos os gestos e nos dois protagonistas, e para o retrato, se aparece nele. Uma peça que
+não se vê (um anel, um amuleto sob a roupa) é uma exceção, e fica declarada aqui e no
+AutoTest que confere a regra. **Exceções hoje: nenhuma.**
+
+**[E]** Lugares e conjuntos (Fase 19-B):
+
+- Uma peça ocupa um lugar do corpo e está em um só lugar. Vestir outra devolve a primeira
+  à mochila; nada se perde nem vale duas vezes.
+- Lugares previstos: cabeça, corpo, mãos, pés, costas, amuleto, anel, arma e outra mão. Na
+  tela só existem os que alguma peça do jogo ocupa; hoje, corpo e arma.
+- Dois conjuntos de armas corpo a corpo, um em uso de cada vez, e um terceiro, à distância,
+  que passa a existir com o primeiro arco ou cajado. O que está num conjunto parado não vale nada.
+- Uma tecla (F) troca de conjunto, na hora e a qualquer momento, até no meio da luta. Trocar
+  não encurta a recarga do golpe já dado: a arma pesada cobra o seu preço mesmo guardada.
+- A tecla nunca leva a um conjunto vazio. Quem guarda a própria arma luta de mãos vazias:
+  pior que qualquer arma, mas nunca sem resposta.
+- Uma arma nova ocupa um conjunto vazio, sem mudar a que está na mão.
+- A comparação mostra o que muda no personagem, número a número, e não diz qual é melhor:
+  o Martelo perde da Faca em ritmo e ganha em grupo, e quem decide é o jogador.
+- Sem peso, tamanho nem limite de mochila.
+
 **[F]** Propriedades aleatórias em
 faixas curtas (Ato II), itens únicos com regra própria. Limite deliberado: sem
 chuva de itens. O jogador lê o que caiu.
@@ -437,7 +460,8 @@ quando ajudam.
 | **17 — Combate de grupo** (aprovada, v0.3.0-alpha) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** (aprovada, v0.3.0-alpha) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
 | **18-B — Descanso, sobrevivência e aventuras** (aprovada, v0.4.0-alpha) | Seis aventuras independentes, refúgios, morte apresentada, camas e bônus de descanso, atalho à vista | Cada aventura está segura, e cair ou descansar tem sentido claro |
-| **19-A — Identidade do personagem** (implementada, à espera de validação) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
+| **19-A — Identidade do personagem** (aprovada) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
+| **19-B — Inventário e equipamentos** (implementada, à espera de validação) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -473,8 +497,8 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 
 ### Próximas fases
 
-**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. Só a
-19-A existe; implementação e balanceamento se definem na missão de cada fase.
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. A
+19-A foi aprovada e a 19-B espera validação; implementação e balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
 
@@ -493,6 +517,17 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
   rápida entre eles.
 - Armas e armaduras visíveis no personagem.
 - Preparação para escudos, arcos e cajados.
+
+Entregue assim, e o que ainda falta para cada um:
+
+| Futuro | Já pronto | Falta |
+|---|---|---|
+| Elmo, luvas, botas, capa, anel, amuleto | Lugar, soma de proteção, ritmo e crítico, save, tela, comparação | O item, o ícone e o desenho no corpo |
+| Escudo | Lugar da outra mão em cada conjunto, proteção só no conjunto em uso | O bloqueio direcional (seção 6) e o escudo na mão, no desenho |
+| Arma de duas mãos | `DuasMaos`: guarda o que estava na outra mão | Decidir quais são |
+| Arco, cajado | O terceiro conjunto, a troca e o save | O ataque à distância, a mira e a munição ou custo |
+| Habilidades | O conjunto em uso diz com o que se luta | Tudo: recurso, teclas, efeitos |
+| Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
 **Fase 19-C — Habilidades e especialização**
 

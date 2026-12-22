@@ -25,6 +25,9 @@ do Git (commit `41cdf67`).
 | Espada Enferrujada | 4–8 | 0,60 s | 2 | inicial |
 | Porrete | 9–13 | 1,10 s | 3 | primeira quest concluída |
 | Faca de Caça | 4–6, crítico +10% | 0,42 s | 1 | feirante, 80 de ouro |
+| Mãos vazias | 1–3, Força +3%, Agilidade +2%, alcance 0,8 | 0,60 s | 1 | sem arma no conjunto em uso |
+
+Trocar de conjunto (Fase 19-B) não custa tempo nem encurta a recarga do golpe já dado.
 
 | Monstro | Vida | Dano | Intervalo | Aviso | XP | Ouro |
 |---|---|---|---|---|---|---|

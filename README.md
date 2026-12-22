@@ -7,7 +7,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 Versão atual: **v0.4.0-alpha**. Traz seis aventuras salvas e independentes, refúgios
 (onde se acorda ao cair em combate), camas com bônus de descanso e uma apresentação
 para a morte. Em desenvolvimento, depois dela: a criação do personagem, com dois
-protagonistas e nome à escolha. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
+protagonistas e nome à escolha, e o inventário novo, com conjuntos de armas, comparação
+e armaduras que aparecem no corpo e no retrato. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
 do Vau e a Campanário, com combate em grupo e esquiva ativa. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
@@ -45,12 +46,17 @@ funcionam nos menus.
 | E | Usar a saída / examinar / conversar / descansar / dormir / negociar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
-| R / F | Usar poção / trocar arma |
+| R / F | Usar poção / trocar de conjunto de armas |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
+
+No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda em você; um
+clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
+também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2. Opções > Tela tem o
+retrato clássico, que não muda com a armadura.
 
 Nova aventura começa pela criação do personagem: o protagonista (só a aparência muda) e
 o nome. Nada é gravado até o primeiro salvamento.

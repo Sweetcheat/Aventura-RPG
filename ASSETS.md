@@ -26,23 +26,46 @@ quadros de 32x36:
 |---|---|
 | `corpo_frente`, `corpo_costas`, `corpo_lado` | 14 cada, sem cabeça: 4 parado, 6 andando, 3 golpe, 1 ferido. Um só para todos |
 | `cabeca_ele`, `cabeca_ela` | 7: frente, piscando, ferido; costas; lado, piscando, ferido. A dela tem mais 6: o cabelo por cima do corpo, parado e voando, em cada vista |
-| `peca_*` | 3 (frente, costas, lado) ou 6 (e o que fica por cima de tudo, como ombreiras) |
+| `peca_*` | Trios de frente, costas e lado, nesta ordem; só o primeiro é obrigatório: 1. por baixo dos braços e do lenço; 2. por cima de tudo (ombreiras); 3. por trás do corpo (a queda de uma capa); 4. por trás, em movimento; 5. o primeiro trio em movimento |
 | `heroi_rolando` | A esquiva: as cores mudam com o personagem e a roupa |
 | `retrato` (48x48) | 4: ele bem e ferido, ela bem e ferida |
+| `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto |
+| `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
 
-Uma peça nova de armadura, para os dois protagonistas e todos os gestos:
+### Um equipamento novo, do começo ao fim
+
+1. **O item**: um ID e uma linha em `Mundo` (`Arma` ou `Armadura`). Fora do comum: `Slot` (elmo,
+   escudo, anel são `Armadura`), `DuasMaos`, `ADistancia`, `Alcance`. E de onde ele vem: loja, saque,
+   quest ou achado. O lugar na tela, a comparação e o save já o aceitam.
+2. **O ícone**: um quadro 24x24 em `itens.txt`, na ordem dos IDs.
+3. **No corpo**: armadura, uma peça (abaixo); arma, 8 quadros em `armas.txt` e uma linha em
+   `Boneco.Folhas`.
+4. **No retrato**: um quadro em `retrato_trajes.txt`, e o número dele em `Figurino.Pecas`. Desenhe por
+   cima do tronco: o jogo guarda o rosto e o lenço (nada acima da linha 33 aparece). O que não
+   chega ao retrato usa -1.
+5. **No inventário**: nada a fazer; o modelo é o mesmo do mundo.
+6. **Testes**: os AutoTests já conferem sozinhos o ícone, a folha da arma, a peça nos 42 quadros dos
+   dois protagonistas, a mão que golpeia livre e o retrato. Uma peça que não se vê entra em
+   `invisiveis` (`Jogo.EquipamentoTeste.cs`) e na lista de exceções do GAME_DESIGN.md. Números novos
+   passam pelo simulador.
+
+### A peça de armadura, para os dois protagonistas e todos os gestos
 
 1. Copie `ferramentas/arte/peca_cota.txt` e desenhe as 3 vistas sobre a pose de repouso
    (o primeiro quadro de cada corpo). Não recorte os braços nem o lenço: o jogo os deixa
-   à frente. Use os quadros 4 a 6 só para o que cobre os braços.
+   à frente. Os outros trios só se a peça precisar; `peca_manto.txt` usa quase todos.
 2. Gere (`gerar-arte.ps1 peca_*`) e importe.
-3. Acrescente uma linha em `Figurino.Pecas`: o ID do item, a folha e as cores do corpo
-   que ela troca (mangas e colete, por exemplo; também tingem a esquiva).
+3. Acrescente uma linha em `Figurino.Pecas`: o ID do item, a folha, o quadro do
+   retrato e as cores do corpo que ela troca (mangas e colete, por exemplo; também tingem a
+   esquiva). `SobreOsBracos` para o que desce sobre eles, como uma capa. A ordem das linhas é a
+   das camadas, de baixo para cima.
 4. Veja as 4 direções, o golpe e a esquiva com os dois na arena (`--ela`).
 
 As cores do corpo são o que diz o material de cada pixel (pele, camisa, colete, lenço):
-ao editar um corpo, use só as da paleta dele. Uma peça que mude a silhueta de um gesto
-(uma capa comprida, por exemplo) pede quadros próprios, que a técnica ainda não tem.
+ao editar um corpo, use só as da paleta dele. Uma peça muda a silhueta com
+os trios de trás e de movimento, como o Manto; quadros próprios para cada gesto a técnica não
+tem. A esquiva só muda de cor: a das `Tintas` ou,
+se a peça não tinge o corpo, a de `Rolando`.
 
 ## Componentes de terceiros no jogo distribuído
 

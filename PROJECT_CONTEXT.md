@@ -8,8 +8,9 @@ e a sobrevivência (Fase 18-B). Anteriores: `v0.3.0-alpha`, a evolução do comb
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. A Fase 19-A (identidade do
-personagem) está implementada, à espera da validação do proprietário, e ainda não tem
-versão. Próxima: Fase 19-B, não iniciada; ver o roadmap em GAME_DESIGN.md.
+personagem) está aprovada, e a 19-B (inventário e equipamentos) está implementada, à
+espera da validação do proprietário; nenhuma das duas tem versão. Próxima: Fase 19-C,
+não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -31,8 +32,10 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `Jogo.cs`: raiz. Dona da Partida, troca de área, trata input e contém o AutoTeste.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
-  Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A.
-- `Player/Figurino.cs`: monta a aparência do protagonista, em camadas.
+  Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
+  `Jogo.EquipamentoTeste.cs`: os da 19-B.
+- `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
+- `Player/Boneco.cs`: o corpo com a arma na mão, no mundo e no inventário.
 - `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
@@ -156,7 +159,8 @@ Lugar novo: `Local` e encontros no Motor, uma classe `AreaAberta`, uma linha em
   jogador já deu a outra, começa vazia ("-") até ele escolher; só a esquiva procura
   outra tecla livre (Shift). Eventos de controle no `project.godot` são preservados.
 - **Tela**: janela ou tela cheia, tamanhos em que a arte fica uniforme (1280x720,
-  1920x1080, 2560x1440, 3840x2160), tremor da câmera e clarões reduzidos.
+  1920x1080, 2560x1440, 3840x2160), tremor da câmera, clarões reduzidos e retrato
+  dinâmico ou clássico.
 
 ### Refúgio, morte e descanso (Fase 18-B)
 
@@ -198,7 +202,7 @@ Lugar seguro novo: as marcas no `Local` e `CriaCama` na área.
 | Arquivo | O que é |
 |---|---|
 | `aventuraN.json` | A aventura do espaço N |
-| `aventuraN.json.v1` a `.v4` | O original de uma versão anterior, antes do primeiro salvamento por cima |
+| `aventuraN.json.v1` a `.v5` | O original de uma versão anterior, antes do primeiro salvamento por cima |
 | `aventuraN.json.excluida` | A última aventura excluída ou substituída ali. O jogo não a lista; para recuperá-la, tirar o `.excluida` do nome com o espaço vazio |
 | `ultima.txt` | A última usada, que Continuar abre. Sem ele, vale a data do salvamento |
 | `migrada.txt` | A impressão digital do save único já trazido, e para onde |
@@ -229,10 +233,10 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 5). A 5 trouxe nome e
-aparência; a 4, refúgio,
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 6). A 6 trouxe o
+lugar de cada peça e o conjunto em uso; a 5, nome e aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
-quest e o encontro de cada monstro. As três anteriores são lidas sem perda. Saves da
+quest e o encontro de cada monstro. Todas as anteriores são lidas sem perda. Saves da
 v0.1.0-alpha (sem versão) são convertidos ao carregar: o nível nunca diminui, a vida
 mantém a proporção e os pontos dos níveis ganhos ficam livres. Versão futura é
 recusada. O tempo de jogo não conta como progresso (`ParaTexto`). Se a
@@ -267,8 +271,50 @@ combinação: espelho, dano, queda, vulto da esquiva e luz não sabem de camadas
 continua um sprite à parte, que gira com a mão. O protagonista de sempre, montado assim,
 é idêntico ao anterior pixel por pixel, e um AutoTest confere.
 
-A Cota Remendada é a única armadura com peça: demonstra a técnica. As outras ainda não
-aparecem no corpo. Como desenhar uma peça: [ASSETS.md](ASSETS.md).
+Todas as armaduras têm peça desde a 19-B. Como desenhar uma: [ASSETS.md](ASSETS.md).
+
+### Equipamentos e conjuntos de armas (Fase 19-B)
+
+- **Definição e peça**: `Equipamento` (`Arma`, `Armadura`) é a definição, no `Mundo`, igual
+  para todos. `InventarioItem` é a peça que o jogador possui, e só ela sabe onde está
+  (`Lugar`; nulo = mochila). Não há outra lista do que está equipado, e por isso uma peça não
+  tem como estar em dois lugares nem equipada sem ser do jogador. Equipamento não se empilha.
+- **Lugares** (`Slot`, `Lugar`): os números dos slots vão para o save; nunca reaproveitar um. O
+  que vai nas mãos pertence a um conjunto (1 a 3). `Equipamento.Cabe` é a única regra de
+  compatibilidade. `Mundo.Lugares` lista os que alguma peça ocupa, e a tela segue a lista.
+- **Elmo, escudo, anel**: uma `Armadura` com outro `Slot`. Tudo o que está em uso se soma
+  (`Jogador.EmUso`: o corpo e o conjunto ativo; o conjunto parado não conta).
+- **Ações** (`Partida`): `Equipar`, `Guardar`, `AtivarConjunto`, `TrocarConjunto`;
+  `SelecionarArma` e `Vestir` são atalhos por definição. Quem sai do lugar vai para onde a outra
+  estava, se servir, ou para a mochila. Duas mãos e outra mão se excluem.
+- **Sem arma**: `Mundo.MaosVazias` (ID 0, fora de `Mundo.Itens`): `ArmaSelecionada` nunca é nula.
+- **Tudo que entra** passa por `Partida.Recebe`: uma arma nova ocupa um conjunto vazio que não
+  seja o ativo.
+- **Troca no Godot** (`Jogo.Equipa`): não toca em `_recargaGolpe`. A arma nova aparece na mão por
+  0,45 s, com som, sem interromper golpe nem esquiva. A ação continua se chamando
+  `trocar_arma`, para não perder a tecla que o jogador escolheu.
+- **Comparação**: `Jogador.Compara` faz as contas do combate num jogador de mentira com as peças
+  de antes e de depois; um teste confere que a promessa é igual ao resultado de equipar.
+  `UI/Comparacao.cs` a mostra: propriedade nova é uma linha em `Linhas`.
+
+**Inventário** (`UI/PainelInventario.cs`, `UI/EspacoItem.cs`): o personagem (`Boneco`, 7x) com os
+lugares e os conjuntos; a mochila, sempre em ordem (armas, armaduras, poções, itens de quest,
+lembranças) e com rolagem; e a ficha, com o que a peça é, o que muda no personagem e os botões.
+O mouse mostra, um clique fixa, o clique duplo e o botão direito usam, e as peças se
+arrastam. No teclado, setas, Enter, e 1 ou 2 para pôr a arma num conjunto. Não há filtros:
+com 21 itens no jogo, a ordem basta.
+
+**Retrato**: `Figurino.Retrato` põe o traje da armadura (`retrato_trajes`) sobre o rosto certo, por
+baixo do lenço. HUD, ficha e cartões das aventuras usam o mesmo. A opção Retrato (Opções > Tela)
+é global, em `preferencias.cfg` (`RetratoClassico`), e não muda o corpo.
+
+**Migração do save 5**: a arma em uso vai para o conjunto 1, a armadura para o corpo, e a próxima
+arma na ordem antiga da tecla F para o conjunto 2, para a tecla continuar servindo. Peças
+repetidas viram entradas separadas. `ArmaId` e `ArmaduraId` só são lidos. Num arquivo editado, um
+lugar impossível ou repetido manda a peça para a mochila, sem recusar a aventura
+(`Salvamento.ArrumaEquipamento`).
+
+**Equipamento novo**, do começo ao fim: [ASSETS.md](ASSETS.md).
 
 ## Build e testes
 
@@ -277,8 +323,8 @@ aparecem no corpo. Como desenhar uma peça: [ASSETS.md](ASSETS.md).
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (392 checks).
-- AutoTests: rodam sozinhos em modo headless (849 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (455 checks).
+- AutoTests: rodam sozinhos em modo headless (923 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -428,12 +474,23 @@ chance era de cerca de 1,7% (crítico de 10% e 1 em 6 no dano). Provado com uma
 semente que sorteia esse golpe: a exceção se repete sempre. No teste, o Rato agora
 tem vida para o golpe não o matar, e as asserções continuam as mesmas.
 
-## Fase 19-A — Identidade e criação do personagem (implementada, à espera de validação)
+## Fase 19-A — Identidade e criação do personagem (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação manual, fez testes além dele e
+aprovou em 22/12/2026, inclusive a identidade artística dos dois protagonistas.
 
 Protagonista masculino ou feminino, com nome, criado em Nova aventura; save 5; aparência
 em camadas, pronta para os equipamentos da 19-B; a protagonista, original, com retrato
 bem e ferido. A tira de parede solta da Casa em ultrawide foi corrigida: a fachada tinha
 21 ladrilhos inteiros, 8 px além da sala.
+
+## Fase 19-B — Inventário e equipamentos (implementada, à espera de validação)
+
+Lugares do corpo e conjuntos de armas no Motor; troca rápida; inventário refeito, com o
+personagem, a comparação e o arrastar; Gibão, Cota e Manto visíveis nos dois protagonistas;
+retrato dinâmico, com o clássico como opção; save 6. Nenhum equipamento novo e nenhum número
+de combate mudou: dano, ritmo, crítico, dano sofrido e golpes semeados são idênticos aos da 19-A nas
+180 combinações de arma, armadura e atributos comparadas.
 
 ## Direção de arte
 
@@ -535,7 +592,11 @@ Convenções em uso:
   pendente do proprietário.
 - Aventuras excluídas ou substituídas só se recuperam à mão, pelo arquivo
   `.excluida`, e só a última de cada espaço.
-- Só a Cota Remendada aparece no corpo; o retrato não muda com a armadura.
+- Armadura e armas se trocam também com o jogo pausado, no inventário, mesmo em combate.
+- A arma só aparece na mão ao golpear e ao trocar; no inventário, sempre.
+- Um escudo ou um elmo já funcionariam, mas o desenho deles no corpo está por testar: a mão que
+  segura um escudo ainda não tem âncora no `Boneco`.
+- Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.
 - A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
   desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
