@@ -149,6 +149,8 @@ namespace Motor
             var pouso = new Local(LOCAL_ID_POUSO_DA_LEGUA, "Pouso da Légua", "Um telhado, um fogo e duas pessoas.", null, QuestPorID(QUEST_ID_QUEM_FICOU_NO_BREJO), null)
             {
                 TemDescanso = true,
+                TemCama = true,
+                PodeSerRefugio = true,
                 FeitoDaChegada = FEITO_ID_CHEGOU_AO_POUSO,
                 Loja = new Loja("Tomé, ferreiro", new List<Item> { ItemPorID(ITEM_ID_GIBAO_DE_COURO), ItemPorID(ITEM_ID_COTA_REMENDADA), ItemPorID(ITEM_ID_POCAO_DE_CURA) }, true, false),
             };

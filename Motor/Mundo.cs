@@ -141,6 +141,8 @@ namespace Motor
             var ponte             = new Local(LOCAL_ID_PONTE,                  "Ponte",                 "Uma ponte de pedra que cruza um rio grande.",                         null,                              null,                                         null);
             var campoAranha       = new Local(LOCAL_ID_CAMPO_DAS_ARANHAS,      "Floresta",              "Você vê teias de aranha cobrindo as árvores.",                        null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_ARANHA_GIGANTE) });
 
+            casa.TemCama = casa.PodeSerRefugio = true;
+
             // Comércio: a alquimista cuida do corpo; o feirante negocia coisas
             cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA) }, false, true);
             praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA) }, true, false);

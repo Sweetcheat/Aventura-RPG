@@ -7,7 +7,7 @@ using Motor;
 
 // Testes da Motor (net8.0): rodam as regras da Partida diretamente, sem WinForms.
 // Substitui o harness antigo (.NET 3.5), que não consome o Motor net8.0.
-static class Program
+static partial class Program
 {
     static int _falhas = 0;
 
@@ -827,7 +827,7 @@ static class Program
             Verificar(p.Carregar(caminho) && j.VidaAtual == vida && j.Vigor == 6 && j.PontosExperiencia == 150, "o save novo não é migrado de novo");
 
             string atual = File.ReadAllText(caminho);
-            File.WriteAllText(caminho, atual.Replace("\"Versao\": 3", "\"Versao\": 4"));
+            File.WriteAllText(caminho, atual.Replace("\"Versao\": 4", "\"Versao\": 5"));
             Verificar(!p.Carregar(caminho), "save de uma versão futura é recusado");
             File.WriteAllText(caminho, atual.Replace("\"PontosExperiencia\": 150", "\"PontosExperiencia\": -5"));
             Verificar(!p.Carregar(caminho) && j.Vigor == 6, "experiência negativa é recusada, sem alterar a partida");
@@ -865,7 +865,7 @@ static class Program
             string valido = File.ReadAllText(caminho);
             using (new FileStream(caminho, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 Verificar(Examina() == Salvamento.Situacao.SemAcesso, "arquivo preso por outro programa => sem acesso");
-            File.WriteAllText(caminho, valido.Replace("\"Versao\": 3", "\"Versao\": 99"));
+            File.WriteAllText(caminho, valido.Replace("\"Versao\": 4", "\"Versao\": 99"));
             Verificar(Examina() == Salvamento.Situacao.VersaoFutura, "versão futura => reconhecida");
             foreach (string ruim in new[] { "", "null", "{", "[]", valido.Replace("\"Quests\": []", "\"Quests\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": null") })
             {
@@ -937,7 +937,7 @@ static class Program
     {
         var json = System.Text.Json.Nodes.JsonNode.Parse(save).AsObject();
         json["Versao"] = 2;
-        foreach (string campo in new[] { "Feitos", "ArmaduraId", "Regioes" })
+        foreach (string campo in new[] { "Feitos", "ArmaduraId", "Regioes" }.Concat(DaVersao4))
             json.Remove(campo);
         foreach (var monstro in json["Monstros"].AsArray())
             monstro.AsObject().Remove("Vaga");
@@ -945,6 +945,9 @@ static class Program
             json["DerrotouAranha"] = feito;
         return json.ToJsonString();
     }
+
+    // O que só a versão 4 tem
+    static readonly string[] DaVersao4 = { "SalvoEm", "TempoDeJogo", "RefugioId", "Descanso" };
 
     static void FeitoDaAranha()
     {
@@ -1306,6 +1309,12 @@ static class Program
         RegrasDaArmadura();
         QuestsDaEstrada();
         SaveDaVersao2();
+        EspacosDeAventura();
+        MigracaoDoSaveUnico();
+        MigracaoInterrompida();
+        RefugioEMorte();
+        CamaEDescanso();
+        TrancaDoAtalho();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

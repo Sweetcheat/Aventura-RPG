@@ -61,6 +61,15 @@ namespace Motor
             return (minimo + maximo) / 2.0 * (1 + CriticoCom(arma) / 100.0) / IntervaloCom(arma);
         }
 
+        // ---- Descansado: o que uma noite de sono ainda rende ----
+
+        // Cada inimigo derrotado dá este tanto a mais de experiência, até a reserva
+        // acabar. Ela só se gasta lutando: andar, ler e esperar não custam nada
+        public const int BonusDoDescanso = 25; // %
+        public int Descanso { get; set; }
+        // A reserva cheia: um quinto do que o nível atual pede
+        public int DescansoCheio => (ExperienciaParaLevel(Level + 1) - ExperienciaParaLevel(Level)) / 5;
+
         // A armadura vestida (nula = nenhuma)
         public Armadura Armadura { get; set; }
 

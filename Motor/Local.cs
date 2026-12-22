@@ -19,8 +19,11 @@ namespace Motor
         // Quem foi derrotado aqui só volta depois que o jogador descansa (e não
         // a cada entrada, como no povoado)
         public bool RepovoaNoDescanso { get; set; }
-        // Há onde descansar: ver Partida.Descansar
+        // Lugar seguro. Cada coisa por si: um fogo (Partida.Descansar), uma cama
+        // (Partida.Dormir) e poder ser o refúgio do jogador (Partida.DefinirRefugio)
         public bool TemDescanso { get; set; }
+        public bool TemCama { get; set; }
+        public bool PodeSerRefugio { get; set; }
         // Registrado na primeira vez que se chega (0 = nenhum)
         public int FeitoDaChegada { get; set; }
         // As saídas que dependem de um feito

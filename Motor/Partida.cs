@@ -28,7 +28,11 @@ namespace Motor
             Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA), 1));
             ArmaSelecionada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
             MonstrosAtuais = new List<Monstro>();
+            Refugio = Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
         }
+
+        // Segundos de jogo, somados pela apresentação (o relógio é dela)
+        public double TempoDeJogo { get; set; }
 
         /*  Move o jogador para um novo local: gate de entrada, cura na Casa, quests,
             recompensa especial e respawn de monstro.
@@ -52,6 +56,13 @@ namespace Motor
                 return mensagens;
             }
 
+            Entra(novoLocal, mensagens);
+            return mensagens;
+        }
+
+        // A chegada, sem perguntar se podia: quem anda passa antes por MoverPara
+        private void Entra(Local novoLocal, List<string> mensagens)
+        {
             // A cura e o respawn de monstro só ocorrem em mudanças reais de local.
             // Ao encerrar um combate, a apresentação não reentra em MoverPara (ver Atacar),
             // então o monstro derrotado só volta quando o jogador sair e voltar a este local.
@@ -63,7 +74,11 @@ namespace Motor
             // Apenas a Casa cura a vida (total): nos demais locais o jogador
             // mantém a vida que tinha (cura em campo só com poção)
             if (mudouDeLocal && novoLocal.ID == Mundo.LOCAL_ID_CASA)
+            {
+                if (Voltariam)
+                    mensagens.Add($"Em casa, você se recupera. Além da mata, os caminhos voltam a ter passos.{Environment.NewLine}");
                 Descansa();
+            }
 
             RegistraFeito(novoLocal.FeitoDaChegada, mensagens);
 
@@ -106,8 +121,6 @@ namespace Motor
                     foreach (var monstro in MonstrosAtuais)
                         mensagens.Add($"Você vê um(a) {monstro.Nome}{Environment.NewLine}");
             }
-
-            return mensagens;
         }
 
         // ---- Quests ----
@@ -164,6 +177,10 @@ namespace Motor
                 ConcluiQuest(quest.Detalhes, mensagens);
         }
 
+        // A tranca que fecha o atalho para o destino, se ela fica deste lado (nulo =
+        // não há o que abrir daqui)
+        public Achado TrancaDaqui(Local destino) => Bloqueio(destino)?.Tranca is { } tranca && Existe(tranca) ? tranca : null;
+
         // Existe para este jogador, no Local em que ele está
         public bool Existe(Achado achado) =>
             Jogador.LocalAtual?.ID == achado.LocalID && (achado.FeitoExigido == 0 || Jogador.Fez(achado.FeitoExigido));
@@ -216,7 +233,7 @@ namespace Motor
             return mensagens;
         }
 
-        // ---- Monstros do Local e descanso ----
+        // ---- Monstros do Local, descanso e refúgio ----
 
         // Onde RepovoaNoDescanso: as vagas de quem ainda vive em cada Local já
         // visitado desde o último descanso
@@ -236,6 +253,10 @@ namespace Motor
             }
         }
 
+        // Há quem voltaria aos mapas grandes com um descanso
+        public bool Voltariam => _sobreviventes.Any(r => Mundo.LocalPorID(r.Key).MonstrosVivosAqui
+            .Where((m, vaga) => !r.Value.Contains(vaga) && !(m.Unico && Jogador.Fez(m.FeitoDaDerrota))).Any());
+
         // Cura e devolve os monstros aos mapas grandes
         private void Descansa()
         {
@@ -252,6 +273,33 @@ namespace Motor
                 return mensagens;
             Descansa();
             mensagens.Add($"Você descansa junto ao fogo. Lá fora, a estrada volta a ter passos.{Environment.NewLine}");
+            return mensagens;
+        }
+
+        /*  Dorme numa cama (Local.TemCama): um descanso completo e, ao acordar, a
+            reserva de Jogador.Descanso cheia. Dormir de novo a enche outra vez; nunca
+            soma. Não muda o refúgio nem salva. */
+        public List<string> Dormir()
+        {
+            var mensagens = new List<string>();
+            if (Jogador.LocalAtual?.TemCama != true)
+                return mensagens;
+            Descansa();
+            Jogador.Descanso = Jogador.DescansoCheio;
+            mensagens.Add($"Você dormiu bem: +{Jogador.BonusDoDescanso}% de experiência por inimigo derrotado, até render mais {Jogador.Descanso}.{Environment.NewLine}");
+            return mensagens;
+        }
+
+        // Onde o jogador acorda se cair. Só muda quando ele pede
+        public Local Refugio { get; private set; }
+
+        public List<string> DefinirRefugio()
+        {
+            var mensagens = new List<string>();
+            if (Jogador.LocalAtual?.PodeSerRefugio != true || ReferenceEquals(Refugio, Jogador.LocalAtual))
+                return mensagens;
+            Refugio = Jogador.LocalAtual;
+            mensagens.Add($"Seu refúgio agora é: {Refugio.Nome}. Se cair em combate, é aqui que você acorda.{Environment.NewLine}");
             return mensagens;
         }
 
@@ -310,8 +358,13 @@ namespace Motor
                 mensagens.Add(Environment.NewLine);
                 mensagens.Add($"Você derrotou o(a) {alvo.Nome}{Environment.NewLine}");
 
-                GanhaExperiencia(alvo.PontosExperienciaRecompensa, mensagens);
-                mensagens.Add($"Você recebe {alvo.PontosExperienciaRecompensa} pontos de experiência.{Environment.NewLine}");
+                // Descansado, o combate rende um pouco mais (arredondado para cima)
+                int extra = Math.Min(Jogador.Descanso, (alvo.PontosExperienciaRecompensa * Jogador.BonusDoDescanso + 99) / 100);
+                Jogador.Descanso -= extra;
+                GanhaExperiencia(alvo.PontosExperienciaRecompensa + extra, mensagens);
+                mensagens.Add($"Você recebe {alvo.PontosExperienciaRecompensa} pontos de experiência{(extra > 0 ? $", e mais {extra} por estar descansado" : "")}.{Environment.NewLine}");
+                if (extra > 0 && Jogador.Descanso == 0)
+                    mensagens.Add($"O efeito do descanso passou.{Environment.NewLine}");
 
                 Jogador.Ouro             += alvo.OuroRecompensa;
                 mensagens.Add($"Você recebe {alvo.OuroRecompensa} de ouro.{Environment.NewLine}");
@@ -352,7 +405,7 @@ namespace Motor
 
         /*  Turno completo de combate por turnos: ataque do jogador ao primeiro
             monstro vivo do local seguido, se ele sobreviver, do contra-ataque.
-            Se o jogador morre, é teletransportado para a Casa. */
+            Se o jogador morre, acorda no refúgio. */
         public List<string> Atacar(Arma armaAtual)
         {
             var mensagens = AtaqueDoJogador(armaAtual, MonstrosAtuais.Count > 0 ? MonstrosAtuais[0] : null);
@@ -370,7 +423,7 @@ namespace Motor
             contra-ataque do combate por turnos
             (Atacar) e pelo combate espacial (quando a apresentação avisa que o
             inimigo está em posição de atacar). Se o jogador morre, a regra de
-            morte é aplicada (Casa, ouro, respawn). Sem monstro em combate,
+            morte é aplicada (refúgio, ouro, respawn). Sem monstro em combate,
             não faz nada. */
         public List<string> AtaqueDoMonstro(Monstro monstro)
         {
@@ -499,8 +552,13 @@ namespace Motor
             return mensagens;
         }
 
-        // Única rotina de morte: teletransporta o jogador para a casa e cobra a
-        // penalidade de ouro (perde 25% do ouro, arredondado para baixo)
+        // A última morte, para a apresentação contar o que houve (não é salva)
+        public Morte UltimaMorte { get; private set; }
+
+        /*  Única rotina de morte: cobra a penalidade de ouro (25%, arredondado para
+            baixo) e o jogador acorda no refúgio, inteiro, com os caminhos repovoados,
+            seja qual for o refúgio. O descanso que ainda houver não se perde.
+            Tudo acontece aqui, de uma vez: a apresentação só mostra depois. */
         private void MorreuNaMaoDo(Monstro monstro, List<string> mensagens)
         {
             int ouroPerdido = Jogador.Ouro / 4;
@@ -510,9 +568,17 @@ namespace Motor
                 mensagens.Add($"Você perdeu {ouroPerdido} de ouro por conta da derrota.{Environment.NewLine}");
 
             Jogador.Ouro -= ouroPerdido;
+            if (Jogador.LocalAtual?.RepovoaNoDescanso == true)
+                _sobreviventes[Jogador.LocalAtual.ID] = MonstrosAtuais.Select(m => m.Vaga).ToList();
             MonstrosAtuais.Clear();
+            UltimaMorte = new Morte(monstro.Nome, ouroPerdido, Refugio, Voltariam);
 
-            mensagens.AddRange(MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA)));
+            // Não é uma viagem: nenhuma passagem ou porta o detém
+            _sobreviventes.Clear();
+            Jogador.LocalAtual = null;
+            mensagens.Add($"Você acorda em: {Refugio.Nome}.{Environment.NewLine}");
+            Entra(Refugio, mensagens);
+            Descansa();
         }
 
         // Concentra o ganho de XP. Subir de level enche a vida e dá pontos de atributo
@@ -629,7 +695,9 @@ namespace Motor
             ver Salvamento. Retorna false se a escrita no disco falhar. */
         public bool Salvar(string caminho)
         {
-            return Salvamento.EscreverArquivo(caminho, Salvamento.ParaEstado(this));
+            var estado = Salvamento.ParaEstado(this);
+            estado.SalvoEm = DateTime.UtcNow;
+            return Salvamento.EscreverArquivo(caminho, estado);
         }
 
         /*  Load (Fase 14): restaura o estado do jogo a partir do arquivo.
@@ -654,10 +722,14 @@ namespace Motor
         private void AplicarEstado(Salvamento.EstadoJogo estado)
         {
             Jogador.LocalAtual = Mundo.LocalPorID(estado.LocalId);
+            UltimaMorte = null;
+            TempoDeJogo = Math.Max(0, estado.TempoDeJogo);
+            Refugio = Mundo.LocalPorID(estado.RefugioId) is { PodeSerRefugio: true } refugio ? refugio : Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
             Jogador.VidaAtual = estado.VidaAtual;
             Jogador.VidaMaxima = estado.VidaMaxima;
             Jogador.Ouro = estado.Ouro;
             Jogador.PontosExperiencia = estado.PontosExperiencia;
+            Jogador.Descanso = Math.Clamp(estado.Descanso, 0, Jogador.DescansoCheio);
             Jogador.RecebeuRecompensaPorrete = estado.RecebeuRecompensaPorrete;
             Jogador.Feitos.Clear();
             Jogador.Feitos.UnionWith(estado.Feitos);

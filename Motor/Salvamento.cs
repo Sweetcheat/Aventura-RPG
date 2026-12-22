@@ -51,12 +51,17 @@ namespace Motor
         }
 
         // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha.
-        // 2: v0.2.0-alpha. 3: Fase 18 (feitos, armadura, locais além da Floresta)
-        public const int VersaoAtual = 3;
+        // 2: v0.2.0-alpha. 3: v0.3.0-alpha (feitos, armadura, locais além da
+        // Floresta). 4: Fase 18-B (refúgio, descanso, tempo de jogo, data)
+        public const int VersaoAtual = 4;
 
         public class EstadoJogo
         {
             public int Versao { get; set; }
+            // Quando foi salvo (UTC) e quanto se jogou, em segundos: dizem respeito ao
+            // arquivo, e não ao progresso (ver ParaTexto)
+            public DateTime? SalvoEm { get; set; }
+            public double TempoDeJogo { get; set; }
             public int LocalId { get; set; }
             public int VidaAtual { get; set; }
             public int VidaMaxima { get; set; }
@@ -69,6 +74,8 @@ namespace Motor
             public bool? DerrotouAranha { get; set; }
             public List<int> Feitos { get; set; } = new List<int>();
             public int ArmaduraId { get; set; } // 0 = nenhuma
+            public int RefugioId { get; set; }  // 0, ou um que não serve mais: a Casa
+            public int Descanso { get; set; }
             public int Forca { get; set; } = Jogador.AtributoInicial;
             public int Agilidade { get; set; } = Jogador.AtributoInicial;
             public int Vigor { get; set; } = Jogador.AtributoInicial;
@@ -90,6 +97,9 @@ namespace Motor
             var estado = new EstadoJogo
             {
                 Versao = VersaoAtual,
+                TempoDeJogo = Math.Round(partida.TempoDeJogo),
+                RefugioId = partida.Refugio.ID,
+                Descanso = partida.Jogador.Descanso,
                 LocalId = partida.Jogador.LocalAtual?.ID ?? 0,
                 VidaAtual = partida.Jogador.VidaAtual,
                 VidaMaxima = partida.Jogador.VidaMaxima,
@@ -121,20 +131,32 @@ namespace Motor
             return estado;
         }
 
-        // O estado como texto: dois textos iguais = nada mudou entre eles
-        public static string ParaTexto(Partida partida) => JsonSerializer.Serialize(ParaEstado(partida), Opcoes);
+        // O progresso como texto: dois textos iguais = nada mudou entre eles. O tempo
+        // passar não é progresso
+        public static string ParaTexto(Partida partida)
+        {
+            var estado = ParaEstado(partida);
+            estado.TempoDeJogo = 0;
+            return JsonSerializer.Serialize(estado, Opcoes);
+        }
 
         // Grava o estado em JSON no caminho informado. false = falha de escrita
         // (disco, permissão, diretório inexistente). Escreve em um temporário e
         // só então substitui o arquivo: uma falha no meio da escrita não destrói
         // o save anterior. Um save de uma versão anterior ganha uma cópia (.v1,
-        // .v2) antes de ser substituído, para ainda abrir nela.
+        // .v2, .v3) antes de ser substituído, para ainda abrir nela.
         public static bool EscreverArquivo(string caminho, EstadoJogo estado)
         {
             try
             {
                 string temporario = caminho + ".tmp";
-                File.WriteAllText(temporario, JsonSerializer.Serialize(estado, Opcoes));
+                // No disco de fato antes da troca: uma queda de energia não deixa um
+                // arquivo vazio no lugar do bom
+                using (var arquivo = File.Create(temporario))
+                {
+                    JsonSerializer.Serialize(arquivo, estado, Opcoes);
+                    arquivo.Flush(true);
+                }
                 string copia = CopiaDaVersaoAnterior(caminho);
                 if (copia != null && !File.Exists(copia))
                     File.Copy(caminho, copia);
