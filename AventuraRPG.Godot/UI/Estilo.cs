@@ -158,6 +158,18 @@ public static class Estilo
         tema.SetConstant("outline_size", "ItemMenu", 6);
         tema.SetColor("font_focus_color", "ItemMenu", new Color("ffd98a"));
 
+        // Campo de texto: como um espaço de item, claro enquanto se escreve
+        foreach (var (estado, borda) in new[] { ("normal", LataoEscuro), ("focus", Pergaminho), ("read_only", LataoEscuro) })
+        {
+            var caixa = Espaco(borda);
+            caixa.ContentMarginLeft = caixa.ContentMarginRight = 10;
+            tema.SetStylebox(estado, "LineEdit", caixa);
+        }
+        tema.SetColor("font_color", "LineEdit", Pergaminho);
+        tema.SetColor("caret_color", "LineEdit", Latao);
+        tema.SetColor("selection_color", "LineEdit", LataoEscuro);
+        tema.SetConstant("caret_width", "LineEdit", 2);
+
         // Controle deslizante: trilho rebaixado, parte cheia e puxador de latão
         var trilho = Espaco(LataoEscuro);
         trilho.SetContentMarginAll(5);
@@ -183,12 +195,13 @@ public static class Estilo
     }
 
     // O controle ganha o foco quando o mouse passa por ele. Só com o mouse em
-    // movimento: parado, ele não rouba o foco do teclado
+    // movimento: parado, ele não rouba o foco do teclado; nem de quem está escrevendo
     public static T FocoComMouse<T>(T controle) where T : Control
     {
         controle.GuiInput += evento =>
         {
-            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero && controle.FocusMode != Control.FocusModeEnum.None && !controle.HasFocus())
+            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero && controle.FocusMode != Control.FocusModeEnum.None && !controle.HasFocus()
+                && controle.GetViewport().GuiGetFocusOwner() is not LineEdit)
                 controle.GrabFocus();
         };
         return controle;

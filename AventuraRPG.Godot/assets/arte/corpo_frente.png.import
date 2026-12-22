@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7eoow1aoks1x"
-path="res://.godot/imported/heroi_costas.png-14cb04356ba7dc75d4821e3c371ee150.ctex"
+uid="uid://b6v73iofm5m8r"
+path="res://.godot/imported/corpo_frente.png-6cc063ebcccdbbfa238870cb0ec20b1c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/arte/heroi_costas.png"
-dest_files=["res://.godot/imported/heroi_costas.png-14cb04356ba7dc75d4821e3c371ee150.ctex"]
+source_file="res://assets/arte/corpo_frente.png"
+dest_files=["res://.godot/imported/corpo_frente.png-6cc063ebcccdbbfa238870cb0ec20b1c.ctex"]
 
 [params]
 

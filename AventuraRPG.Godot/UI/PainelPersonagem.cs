@@ -10,7 +10,10 @@ using Motor;
 public partial class PainelPersonagem : PainelJanela
 {
     public event Action<Atributo> PontoGasto;
+    public event Action NomePedido;
 
+    private TextureRect _retrato;
+    private Label _nome;
     private Label _nivel;
     private Label _pontos;
     private GridContainer _estatisticas;
@@ -20,8 +23,19 @@ public partial class PainelPersonagem : PainelJanela
     {
         var conteudo = CriaJanela("Personagem", () => $"Setas e Enter, ou mouse: gastar ponto     {Controles.Texto("abrir_personagem")} fechar", 680);
 
+        var quem = new HBoxContainer();
+        quem.AddThemeConstantOverride("separation", 14);
+        conteudo.AddChild(quem);
+        quem.AddChild(_retrato = Estilo.Icone("retrato", 48, 0, 2));
+        var identidade = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        quem.AddChild(identidade);
+        var linhaDoNome = new HBoxContainer();
+        identidade.AddChild(linhaDoNome);
+        _nome = Estilo.Rotulo("", Estilo.Latao, Estilo.Titulo);
+        _nome.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        linhaDoNome.AddChild(_nome);
         var topo = new HBoxContainer();
-        conteudo.AddChild(topo);
+        identidade.AddChild(topo);
         _nivel = Estilo.Rotulo("", Estilo.Pergaminho);
         _nivel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         topo.AddChild(_nivel);
@@ -61,6 +75,17 @@ public partial class PainelPersonagem : PainelJanela
         _estatisticas.AddThemeConstantOverride("h_separation", 16);
         _estatisticas.AddThemeConstantOverride("v_separation", 6);
         conteudo.AddChild(_estatisticas);
+
+        var mudar = Estilo.FocoComMouse(new Button { Text = "Mudar o nome", SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        mudar.Pressed += () => NomePedido?.Invoke();
+        linhaDoNome.AddChild(mudar);
+        // Sem pontos a gastar, é o que resta ao teclado. Só ao abrir: gasto o último
+        // ponto, mais um Enter não deve mudar o nome
+        VisibilityChanged += () => Callable.From(() =>
+        {
+            if (IsVisibleInTree() && GetViewport().GuiGetFocusOwner() is not Button)
+                mudar.GrabFocus();
+        }).CallDeferred();
     }
 
     public override void Atualizar(Partida partida)
@@ -69,6 +94,8 @@ public partial class PainelPersonagem : PainelJanela
         var arma = partida.ArmaSelecionada;
         int inicio = Jogador.ExperienciaParaLevel(jogador.Level);
         int proximo = Jogador.ExperienciaParaLevel(jogador.Level + 1);
+        _nome.Text = jogador.Nome;
+        _retrato.Texture = Estilo.Recorte("retrato", 48, Figurino.Retrato(jogador.Aparencia, Hud.VidaBaixa(jogador)));
         _nivel.Text = $"Nível {jogador.Level}     Experiência {jogador.PontosExperiencia - inicio}/{proximo - inicio}";
         _pontos.Text = jogador.PontosDisponiveis > 0 ? $"Pontos para distribuir: {jogador.PontosDisponiveis}" : "";
 

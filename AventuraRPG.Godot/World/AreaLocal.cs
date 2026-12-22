@@ -244,7 +244,7 @@ public abstract partial class AreaLocal : Node2D
 
     // Animação com os quadros de uma folha (lado a lado, da largura dada);
     // total: só os primeiros quadros (0 = todos)
-    protected static SpriteFrames Quadros(string textura, int largura, float fps = 5f, int total = 0)
+    public static SpriteFrames Quadros(string textura, int largura, float fps = 5f, int total = 0)
     {
         var folha = GD.Load<Texture2D>(textura);
         int fim = total == 0 ? folha.GetWidth() : total * largura;

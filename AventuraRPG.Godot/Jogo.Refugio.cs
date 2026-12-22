@@ -34,7 +34,7 @@ public partial class Jogo
         foreach (var inimigo in _areaAtiva.Inimigos)
             CreateTween().TweenProperty(inimigo, "modulate:a", 0.2f, 0.4);
         Som.Toca(this, "queda", -5f);
-        _telaMorte.Conta(morte, Acorda, () =>
+        _telaMorte.Conta(_partida.Jogador.Nome, morte, Acorda, () =>
         {
             FimDaTransicao();
             // Acordar também é chegar: uma quest pode se concluir ali

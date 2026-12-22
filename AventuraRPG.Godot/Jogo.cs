@@ -88,6 +88,7 @@ public partial class Jogo : Node2D
     public override void _ExitTree()
     {
         Preferencias.Salva();
+        Figurino.Esquece();
         GC.Collect();
         GC.WaitForPendingFinalizers();
     }
@@ -322,6 +323,7 @@ void fragment() {
         RetiraArea();
         nova.ProcessMode = ProcessModeEnum.Pausable;
         nova.Cria(_spawnDestino, _acordaNaCama);
+        nova.Jogador.Veste(_partida.Jogador);
         _spawnDestino = null;
         _areaAtiva = nova;
         AddChild(nova);
@@ -868,6 +870,7 @@ void fragment() {
         // perdem HP ou desaparecem conforme o estado real)
         _areaAtiva?.AtualizaInimigos(_partida.MonstrosAtuais);
 
+        _areaAtiva?.Jogador.Veste(jogador);
         _areaAtiva?.Reflete(_partida);
 
         // Quem entrega a quest do Local (a alquimista, o fazendeiro) comenta
@@ -925,7 +928,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -2294,7 +2297,7 @@ void fragment() {
         Verificar(_hud.TextoPontos.Contains("9"), "F16: o HUD avisa que há pontos para distribuir (9)");
         AlternaPainel(_painelPersonagem);
         List<Button> Botoes(Node no) => no.GetChildren().SelectMany(Botoes).Concat(no is Button b ? new[] { b } : Array.Empty<Button>()).ToList();
-        var mais = Botoes(_painelPersonagem);
+        var mais = Botoes(_painelPersonagem).Where(b => b.Text == "+").ToList();
         Verificar(mais.Count == 3 && mais.All(b => !b.Disabled) && mais[0].HasFocus(), "F16: três atributos, com o foco no primeiro");
         for (int i = 0; i < 12; i++)
             mais[i % 3].EmitSignal(BaseButton.SignalName.Pressed);

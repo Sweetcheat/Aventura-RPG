@@ -104,7 +104,7 @@ public partial class Hud : PanelContainer
 	{
 		var jogador = partida.Jogador;
 
-		_retrato.Texture = Estilo.Recorte("retrato", 48, VidaBaixa(jogador) ? 1 : 0);
+		_retrato.Texture = Estilo.Recorte("retrato", 48, Figurino.Retrato(jogador.Aparencia, VidaBaixa(jogador)));
 		_labelLocal.Text = jogador.LocalAtual.Nome;
 		_barraVida.MaxValue = jogador.VidaMaximaEfetiva;
 		_barraVida.Value = jogador.VidaAtual;

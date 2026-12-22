@@ -107,6 +107,7 @@ public partial class Jogo
         string primeira = _caminhoSave;
         bool Intacto() => File.ReadAllBytes(primeira).SequenceEqual(arquivo);
         Escolhe("Nova aventura");
+        CriaPersonagem("Teste");
         await EsperaTransicao();
         Confere(_partida.Jogador.Ouro == 0 && _areaAtiva is AreaCasa && _espaco == 2 && Intacto(), "a nova aventura começa do zero, noutro espaço, e a salva continua guardada");
         Tecla(Key.F5);
@@ -420,6 +421,7 @@ public partial class Jogo
         await EsperaTransicao();
         Confere(_partida == null && _titulo.MenuVisivel && _areaAtiva == null, "volta ao título");
         Escolhe("Nova aventura");
+        CriaPersonagem("Teste");
         await EsperaTransicao();
         Confere(_partida.Jogador.Ouro == 0 && _partida.Jogador.Level == 1 && _areaAtiva is AreaCasa && _areaAtiva.Jogador.Position != new Vector2(200, 200)
             && !_mensagens.Texto.Contains("Praça") && _hud.TextoVida == "50/50", "outra aventura começa limpa, mesmo na mesma área");

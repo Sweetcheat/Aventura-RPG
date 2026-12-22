@@ -38,7 +38,6 @@ public partial class TelaMorte : Control
             return rotulo;
         }
         _titulo = Linha(Estilo.Vida, 64);
-        _titulo.Text = "Você caiu";
         _textos.AddChild(new ColorRect { Color = Estilo.LataoEscuro, CustomMinimumSize = new Vector2(420, 2), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         _perdas = Linha(Estilo.TextoSuave);
         _onde = Linha(Estilo.Latao, 32);
@@ -46,8 +45,9 @@ public partial class TelaMorte : Control
     }
 
     // noEscuro: com a tela toda coberta, para trocar o mundo. fim: já aberta
-    public void Conta(Morte morte, Action noEscuro, Action fim)
+    public void Conta(string nome, Morte morte, Action noEscuro, Action fim)
     {
+        _titulo.Text = $"{nome} caiu";
         _perdas.Text = $"Último golpe: {morte.Algoz}\n"
             + (morte.OuroPerdido > 0 ? $"Você perdeu {morte.OuroPerdido} de ouro. O resto continua com você." : "Você não perdeu nada.")
             + (morte.Repovoou ? "\nOs inimigos derrotados além da mata voltaram." : "");

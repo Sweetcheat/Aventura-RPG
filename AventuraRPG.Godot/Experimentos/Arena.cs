@@ -10,6 +10,7 @@ using Motor;
      Jogar:  <godot> --path AventuraRPG.Godot res://Experimentos/Arena.tscn
              Tab abre o painel; F1 repete o encontro.
              --ir=<ID do Local>,<personagem> começa num lugar de verdade (ex.: --ir=13,9).
+             --ela: com a protagonista.
      Medir:  <godot> --headless --fixed-fps 60 --path AventuraRPG.Godot
                res://Experimentos/Arena.tscn -- --medir=combate   (ou campanha: os
              encontros dos Locais; ou desempenho)
@@ -51,6 +52,7 @@ public partial class Arena : Jogo
     };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
+    private Aparencia _aparencia;
     private bool _imortal, _coordena = true;
     private double _ritmo = 1;
     private string _fotos;
@@ -68,6 +70,7 @@ public partial class Arena : Jogo
         if (OS.GetCmdlineUserArgs().Contains("--sem-grupo"))
             _coordena = false;
         CriaPainel();
+        Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
         Monta(_encontro, _mapa, _personagem, _semente);
         _fotos = Opcao("--fotos");
         string medir = Opcao("--medir");
@@ -80,6 +83,9 @@ public partial class Arena : Jogo
         else if (medir != null)
             _ = Mede(medir, Opcao("--filtro") ?? "", int.Parse(Opcao("--sementes") ?? "6"));
     }
+
+    // Quem aparece dali em diante (o número de Motor.Aparencia). Também para roteiros
+    public void Protagonista(int aparencia) => _aparencia = (Aparencia)aparencia;
 
     // Um Local de verdade, com o personagem dado, já passada a Aranha. Também para
     // roteiros de teste (call("Visita", local, posição, personagem))
@@ -163,7 +169,7 @@ public partial class Arena : Jogo
 
     private Jogador CriaPersonagem(int personagem)
     {
-        NovaAventura(); // sem passar pela tela de título
+        NovaAventura(1, null, _aparencia); // sem passar pela tela de título
         var (_, nivel, arma, forca, agilidade, vigor, armadura) = Personagens[personagem];
         var jogador = _partida.Jogador;
         jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(nivel);
@@ -247,6 +253,7 @@ public partial class Arena : Jogo
         Ajuste(() => "Encontro: " + Encontros[_encontro].Nome, () => _encontro = (_encontro + 1) % Encontros.Length);
         Ajuste(() => "Mapa: " + Mapas[_mapa], () => _mapa = (_mapa + 1) % Mapas.Length);
         Ajuste(() => "Personagem: " + Personagens[_personagem].Nome, () => _personagem = (_personagem + 1) % Personagens.Length);
+        Ajuste(() => "Aparência: " + Identidade.NomePadrao(_aparencia), () => _aparencia = _aparencia == Aparencia.Masculina ? Aparencia.Feminina : Aparencia.Masculina);
         Ajuste(() => "Semente: " + _semente, () => _semente = _semente % 9 + 1);
         Ajuste(() => "Coordenação do grupo: " + (_coordena ? "ligada" : "desligada"), () => _coordena = !_coordena);
         Ajuste(() => "Imortal: " + (_imortal ? "sim" : "não"), () => _imortal = !_imortal);

@@ -6,10 +6,10 @@ using Motor;
    Input Map), colisão com o cenário (paredes/limites) e a câmera que o
    acompanha. Toda a movimentação é apresentação (Godot); o estado do jogo
    (Local, HP, XP...) é do Motor.
-   Visual: pixel art original (ferramentas/arte/heroi_*.txt e armas.txt):
-   parado, andando, atacando com a arma em uso e ferido, em 4 direções (a
-   esquerda é o espelho da direita). A origem do CharacterBody2D fica nos pés
-   e o sprite é deslocado para casar com ela. */
+   Visual: o Figurino monta quem ele é e o que veste numa folha só: parado,
+   andando, atacando e ferido, em 4 direções (a esquerda é o espelho da direita).
+   A arma em uso é outro sprite, que acompanha a mão. A origem do CharacterBody2D
+   fica nos pés e o sprite é deslocado para casar com ela. */
 public partial class Jogador2D : CharacterBody2D
 {
 	private const float Velocidade = 150f;
@@ -64,8 +64,6 @@ public partial class Jogador2D : CharacterBody2D
 	public float Lanterna { get; set; }
 
 	private const string Arte = "res://assets/arte/";
-	private const int Largura = 32;
-	private const int Altura = 36;
 	private const int LadoArma = 36;
 	private static readonly Vector2 Repouso = new Vector2(-16, -32);
 
@@ -78,6 +76,7 @@ public partial class Jogador2D : CharacterBody2D
 	private static readonly (Vector2 Mao, int Orientacao)[] GolpeLado =
 		{ (new Vector2(8, 12), 5), (new Vector2(26, 19), 0), (new Vector2(24, 26), 1) };
 
+	private Figurino.Roupa _roupa = Figurino.De(Aparencia.Masculina, 0);
 	private AnimatedSprite2D _sprite;
 	private Sprite2D _arma;            // só aparece durante o golpe
 	private int _folhaArma;            // primeiro quadro da arma em uso
@@ -150,7 +149,7 @@ public partial class Jogador2D : CharacterBody2D
 
 		_sprite = new AnimatedSprite2D
 		{
-			SpriteFrames = CriaSpriteFrames(),
+			SpriteFrames = _roupa.Corpo,
 			Centered = false,
 			Position = Repouso,
 			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
@@ -168,7 +167,7 @@ public partial class Jogador2D : CharacterBody2D
 		_sprite.AddChild(_arma);
 		_rolando = new Sprite2D
 		{
-			Texture = GD.Load<Texture2D>(Arte + "heroi_rolando.png"),
+			Texture = _roupa.Rolando,
 			Hframes = 4,
 			Position = new Vector2(0, -11),
 			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
@@ -179,6 +178,22 @@ public partial class Jogador2D : CharacterBody2D
 		_sprite.Play(Animacao);
 
 		_luz = Ambiente.Luz(this, new Vector2(0, -12), 150f, new Color(1f, 0.78f, 0.5f), Lanterna);
+	}
+
+	// Quem ele é e o que tem no corpo, conforme o Motor. O gesto em curso continua
+	public void Veste(Jogador jogador)
+	{
+		var roupa = Figurino.De(jogador);
+		if (roupa == _roupa)
+			return;
+		_roupa = roupa;
+		if (_sprite == null)
+			return; // ainda fora da cena: _Ready a usa
+		var (animacao, quadro, andamento) = (_sprite.Animation, _sprite.Frame, _sprite.FrameProgress);
+		_sprite.SpriteFrames = roupa.Corpo;
+		_sprite.Play(animacao);
+		_sprite.SetFrameAndProgress(quadro, andamento);
+		_rolando.Texture = roupa.Rolando;
 	}
 
 	// Para onde o personagem está virado (pela animação em uso)
@@ -265,37 +280,11 @@ public partial class Jogador2D : CharacterBody2D
 		var (mao, orientacao) = golpe[Math.Min(_sprite.Frame, golpe.Length - 1)];
 		bool espelho = lado == "left";
 		if (espelho)
-			mao.X = Largura - 1 - mao.X;
+			mao.X = Figurino.Largura - 1 - mao.X;
 		_arma.FlipH = espelho;
 		_arma.Position = mao - new Vector2(LadoArma, LadoArma) / 2f;
 		_arma.RegionRect = new Rect2((_folhaArma + orientacao) * LadoArma, 0, LadoArma, LadoArma);
 		_arma.ShowBehindParent = lado == "up"; // de costas, o corpo cobre a arma
-	}
-
-	// Os 14 quadros de cada folha: 4 parado, 6 andando, 3 golpe, 1 ferido
-	private static SpriteFrames CriaSpriteFrames()
-	{
-		var frames = new SpriteFrames();
-		foreach (var (lado, folha) in new[] { ("down", "heroi_frente"), ("up", "heroi_costas"), ("right", "heroi_lado") })
-		{
-			var textura = GD.Load<Texture2D>(Arte + folha + ".png");
-			int quadro = 0;
-			foreach (var (gesto, quadros, fps) in new[] { ("idle", 4, 3f), ("run", 6, 11f), ("ataque", 3, 14f), ("ferido", 1, 1f) })
-			{
-				string animacao = gesto + "_" + lado;
-				frames.AddAnimation(animacao);
-				frames.SetAnimationSpeed(animacao, fps);
-				frames.SetAnimationLoopMode(animacao, gesto is "idle" or "run" ? SpriteFrames.LoopMode.Linear : SpriteFrames.LoopMode.None);
-				for (int i = 0; i < quadros; i++, quadro++)
-				{
-					// Parado, respira devagar e pisca rápido (o último quadro)
-					float duracao = gesto != "idle" ? 1f : i == quadros - 1 ? 0.4f : i % 2 == 0 ? 2.5f : 1f;
-					frames.AddFrame(animacao, new AtlasTexture { Atlas = textura, Region = new Rect2(quadro * Largura, 0, Largura, Altura) }, duracao);
-				}
-			}
-		}
-
-		return frames;
 	}
 
 	public override void _PhysicsProcess(double delta)

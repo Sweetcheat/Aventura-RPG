@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Motor;
 
 /* Tela de título: o povoado aceso de um lado, a mata escura do outro e, entre
    os dois, o herói de costas, olhando para uma cidade em ruínas sob a lua que
@@ -27,6 +28,7 @@ public partial class TelaTitulo : Control
     private VBoxContainer _menu;
     private Button _continuar, _nova, _carregar, _emFoco;
     private Label _resumo;
+    private AnimatedSprite2D _heroi;
     private double _tempo;
 
     // Textos na tela (usados apenas pela validação automática em modo headless)
@@ -101,6 +103,13 @@ public partial class TelaTitulo : Control
         _resumo.AddThemeColorOverride("font_color", problema ? Estilo.Dano : Estilo.TextoSuave);
         if (_emFoco == null || _emFoco.Disabled)
             _emFoco = abre ? _continuar : _nova;
+    }
+
+    // Quem olha a cidade é quem Continuar traz de volta
+    public void MostraProtagonista(Aparencia aparencia, int armaduraId)
+    {
+        _heroi.SpriteFrames = Figurino.De(aparencia, armaduraId).Corpo;
+        _heroi.Play("idle_up"); // como no jogo: respira devagar
     }
 
     // Chegando à tela, a escolha começa do alto
@@ -255,19 +264,15 @@ public partial class TelaTitulo : Control
     }
 
     // De costas, no fim do caminho: meio corpo na luz de casa
-    private static void CriaHeroi(Node2D plano)
+    private void CriaHeroi(Node2D plano)
     {
         const int x = 22;
         var sombra = Efeitos.Sombra(9f, 3f, 0f);
         sombra.Position = new Vector2(x, Chao + 24);
         plano.AddChild(sombra);
-        var quadros = new SpriteFrames();
-        quadros.SetAnimationSpeed("default", 3f);
-        for (int i = 0; i < 4; i++) // como no jogo: respira devagar
-            quadros.AddFrame("default", new AtlasTexture { Atlas = GD.Load<Texture2D>(Arte + "heroi_costas.png"), Region = new Rect2(i * 32, 0, 32, 36) }, i == 3 ? 0.4f : i % 2 == 0 ? 2.5f : 1f);
-        var heroi = new AnimatedSprite2D { SpriteFrames = quadros, Centered = false, Position = new Vector2(x - 16, Chao + 24 - 34), Modulate = new Color(0.95f, 0.88f, 0.86f) };
-        plano.AddChild(heroi);
-        heroi.Play();
+        _heroi = new AnimatedSprite2D { Centered = false, Position = new Vector2(x - 16, Chao + 24 - 34), Modulate = new Color(0.95f, 0.88f, 0.86f) };
+        plano.AddChild(_heroi);
+        MostraProtagonista(Aparencia.Masculina, 0);
         Ambiente.Brilho(plano, new Vector2(x - 6, Chao + 8), 30f, new Color(1f, 0.6f, 0.3f, 0.2f), true);
     }
 

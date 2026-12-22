@@ -69,6 +69,7 @@ public partial class Jogo
         LimpaAventuras();
         // Duas aventuras começadas e salvas pelos menus
         Escolhe("Nova aventura");
+        CriaPersonagem("Teste");
         await EsperaTransicao();
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
         _partida.Jogador.Ouro = 11;
@@ -79,6 +80,7 @@ public partial class Jogo
         PedeTitulo();
         await EsperaTransicao();
         Escolhe("Nova aventura");
+        CriaPersonagem("Teste");
         await EsperaTransicao();
         _partida.Jogador.Ouro = 22;
         Tecla(Key.F5);
@@ -143,7 +145,8 @@ public partial class Jogo
         Confere(NoAlto(_salvas) && _salvas.UsoAtual == PainelAventuras.Uso.Substituir, "sem espaço vazio, pergunta qual substituir");
         Tecla(Key.Enter);
         Confere(NoAlto(_confirma) && _confirma.Textos.Contains("103 de ouro"), "e confirma antes");
-        Escolhe("Começar e substituir");
+        Escolhe("Substituir");
+        CriaPersonagem("Outra");
         await EsperaTransicao();
         Confere(_espaco == 3 && _partida.Jogador.Ouro == 0 && _aventuras.Examinar(3).Estado.Ouro == 103, "a antiga fica até a nova ser salva");
         Tecla(Key.F9);

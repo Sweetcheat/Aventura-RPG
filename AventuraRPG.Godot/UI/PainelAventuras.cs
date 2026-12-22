@@ -6,8 +6,7 @@ using Motor;
 
 /* As aventuras salvas, um cartão por espaço. Só mostra e pede: quem lê os
    arquivos, pergunta, abre e exclui é o Jogo.
-   O retrato e o título "Aventura N" são o lugar da aparência e do nome do
-   personagem, quando existirem. */
+   O retrato e o nome dizem de quem é cada uma. */
 public partial class PainelAventuras : PainelJanela
 {
     public enum Uso { Abrir, Trocar, Substituir }
@@ -79,7 +78,7 @@ public partial class PainelAventuras : PainelJanela
         dentro.AddThemeConstantOverride("separation", 14);
         dentro.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 10);
         botao.AddChild(dentro);
-        var retrato = Estilo.Icone("retrato", 48, 0, 2);
+        var retrato = Estilo.Icone("retrato", 48, Figurino.Retrato(espaco.Estado?.Aparencia ?? Aparencia.Masculina), 2);
         retrato.Modulate = espaco.Abre ? Colors.White : new Color(1f, 1f, 1f, 0.1f); // o lugar de alguém
         dentro.AddChild(retrato);
 
@@ -87,12 +86,12 @@ public partial class PainelAventuras : PainelJanela
         textos.AddThemeConstantOverride("separation", 3);
         dentro.AddChild(textos);
         void Texto(string texto, Color cor) => textos.AddChild(Estilo.Rotulo(texto, cor));
-        Texto($"Aventura {espaco.Numero}" + (emJogo ? "   em jogo" : ""), emJogo ? Estilo.Cura : Estilo.Latao);
+        Texto((espaco.Abre ? espaco.Estado.Nome : $"Aventura {espaco.Numero}") + (emJogo ? "   em jogo" : ""), emJogo ? Estilo.Cura : Estilo.Latao);
         if (espaco.Abre)
         {
             Texto(Mundo.LocalPorID(espaco.Estado.LocalId).Nome, Estilo.Pergaminho);
             Texto($"Nível {Nivel(espaco.Estado)}     {espaco.Estado.Ouro} de ouro     {Tempo(espaco.Estado.TempoDeJogo)}", Estilo.Pergaminho);
-            Texto($"Salva em {espaco.SalvoEm:dd/MM/yyyy HH:mm}", Estilo.TextoSuave);
+            Texto($"Aventura {espaco.Numero}, salva em {espaco.SalvoEm:dd/MM/yyyy HH:mm}", Estilo.TextoSuave);
         }
         else if (espaco.Vazio)
             Texto(_uso == Uso.Abrir ? "Vazio: começar uma aventura" : "Vazio", Estilo.TextoSuave);
@@ -132,7 +131,7 @@ public partial class PainelAventuras : PainelJanela
     }
 
     public static string Descreve(Aventuras.Espaco espaco) => $"Aventura {espaco.Numero}: " + (espaco.Abre
-        ? $"{Mundo.LocalPorID(espaco.Estado.LocalId).Nome}, nível {Nivel(espaco.Estado)}, {espaco.Estado.Ouro} de ouro\nSalva em {espaco.SalvoEm:dd/MM/yyyy HH:mm}"
+        ? $"{espaco.Estado.Nome}, nível {Nivel(espaco.Estado)}\n{Mundo.LocalPorID(espaco.Estado.LocalId).Nome}, {espaco.Estado.Ouro} de ouro\nSalva em {espaco.SalvoEm:dd/MM/yyyy HH:mm}"
         : Problema(espaco.Situacao));
 
     public static string Problema(Salvamento.Situacao situacao) => situacao switch

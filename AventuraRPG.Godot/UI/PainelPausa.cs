@@ -51,7 +51,7 @@ public partial class PainelPausa : PainelJanela
     public override void Atualizar(Partida partida)
     {
         var (espaco, temSave, naoSalvo) = Situacao();
-        _onde.Text = $"{partida.Jogador.LocalAtual.Nome}     Nível {partida.Jogador.Level}";
+        _onde.Text = $"{partida.Jogador.Nome}, nível {partida.Jogador.Level}\n{partida.Jogador.LocalAtual.Nome}";
         _progresso.Text = $"Aventura {espaco}: {(naoSalvo ? "há progresso não salvo" : "tudo salvo")}";
         _progresso.AddThemeColorOverride("font_color", naoSalvo ? Estilo.Latao : Estilo.TextoSuave);
         Estilo.Habilita(_carregar, temSave);

@@ -7,6 +7,7 @@ using Motor;
 public partial class CintaItens : HBoxContainer
 {
     private Control _iconeArma;
+    private TextureRect _iconeEsquiva;
     private PanelContainer _espacoArma;
     private ColorRect _recarga;
     private ColorRect _recargaEsquiva;
@@ -36,7 +37,7 @@ public partial class CintaItens : HBoxContainer
         _recarga = CriaRecarga(_espacoArma);
         var espacoEsquiva = CriaEspaco(out _teclaEsquiva);
         _recargaEsquiva = CriaRecarga(espacoEsquiva);
-        espacoEsquiva.AddChild(Estilo.Icone("heroi_rolando", 24, 0, 2));
+        espacoEsquiva.AddChild(_iconeEsquiva = Estilo.Icone("heroi_rolando", 24, 0, 2));
         _espacoPocao = CriaEspaco(out _teclaPocao);
         _espacoPocao.AddChild(Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
@@ -81,6 +82,7 @@ public partial class CintaItens : HBoxContainer
         _teclaEsquiva.Text = Controles.Texto("esquivar");
         _teclaArma.Text = Controles.Texto("trocar_arma");
         _teclaPocao.Text = Controles.Texto("usar_pocao");
+        ((AtlasTexture)_iconeEsquiva.Texture).Atlas = Figurino.De(partida.Jogador).Rolando;
         var arma = partida.ArmaSelecionada;
         if (_nomeArma.Text != (arma?.Nome ?? "-"))
         {

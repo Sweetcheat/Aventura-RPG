@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ugm5qswte1iv"
-path="res://.godot/imported/heroi_lado.png-d50d94e83e1527d77d7887e6d2ebd696.ctex"
+uid="uid://choa83ygjueuc"
+path="res://.godot/imported/peca_cota.png-db6877550e11d2e67c378a70a0fc87ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/arte/heroi_lado.png"
-dest_files=["res://.godot/imported/heroi_lado.png-d50d94e83e1527d77d7887e6d2ebd696.ctex"]
+source_file="res://assets/arte/peca_cota.png"
+dest_files=["res://.godot/imported/peca_cota.png-db6877550e11d2e67c378a70a0fc87ed.ctex"]
 
 [params]
 

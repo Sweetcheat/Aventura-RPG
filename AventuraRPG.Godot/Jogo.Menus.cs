@@ -19,6 +19,10 @@ public partial class Jogo
     private PainelOpcoes _opcoes;
     private PainelConfirma _confirma;
     private PainelAventuras _salvas;
+    private PainelCriacao _criacao;
+    private PainelNome _nome;
+    private int _espacoDaCriacao;
+    private string _conteudoNaCriacao; // o que havia no espaço quando a criação abriu
     private Aviso _aviso;
     private ColorRect _cortina;
     private bool _emTransicao;
@@ -76,6 +80,24 @@ public partial class Jogo
         _salvas.Escolhido += EscolheEspaco;
         _salvas.Excluido += PedeExcluir;
         raiz.AddChild(_salvas);
+        _criacao = new PainelCriacao { Visible = false };
+        _criacao.Criado += (nome, aparencia) => Transicao(() =>
+        {
+            NovaAventura(_espacoDaCriacao, nome, aparencia);
+            _conteudoVisto = _conteudoNaCriacao; // outra janela pode ter salvado ali enquanto isso
+        });
+        _criacao.Cancelado += FechaMenu;
+        raiz.AddChild(_criacao);
+        _nome = new PainelNome { Visible = false };
+        _nome.Cancelado += FechaMenu;
+        _nome.Escolhido += nome =>
+        {
+            _partida.Renomear(nome);
+            FechaMenu();
+            Avisa($"Agora você se chama {_partida.Jogador.Nome}. Vale no próximo salvamento.");
+        };
+        raiz.AddChild(_nome);
+        _painelPersonagem.NomePedido += () => AbreMenu(_nome);
         _confirma = new PainelConfirma { Visible = false };
         _confirma.Escolhido += acao =>
         {
@@ -242,6 +264,7 @@ public partial class Jogo
         var problema = todas.FirstOrDefault(e => e.Numero == ultima && !e.Vazio && !e.Abre) ?? (recente == null ? todas.FirstOrDefault(e => !e.Vazio) : null);
         _titulo.DefineSave(todas.Any(e => !e.Vazio), recente != null,
             string.Join("\n", new[] { problema, recente }.Where(e => e != null).Select(PainelAventuras.Descreve)), problema != null);
+        _titulo.MostraProtagonista(recente?.Estado.Aparencia ?? Aparencia.Masculina, recente?.Estado.ArmaduraId ?? 0);
     }
 
     private void TrazSaveAntigo()
@@ -293,9 +316,9 @@ public partial class Jogo
     }
 
     // Nada é gravado até o jogador salvar
-    protected void NovaAventura(int espaco = 1)
+    protected void NovaAventura(int espaco = 1, string nome = null, Aparencia aparencia = Aparencia.Masculina)
     {
-        var partida = new Partida();
+        var partida = new Partida(nome, aparencia);
         var mensagens = partida.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA));
         ComecaPartida(partida, espaco, false);
         foreach (var mensagem in mensagens)
@@ -306,9 +329,19 @@ public partial class Jogo
     private void PedeNovaAventura()
     {
         if (_aventuras.Todas().FirstOrDefault(e => e.Vazio) is { } vazio)
-            Transicao(() => NovaAventura(vazio.Numero));
+            AbreCriacao(vazio.Numero);
         else
             AbreSalvas(PainelAventuras.Uso.Substituir);
+    }
+
+    // Quem vai viver a aventura. Desistir volta para onde se estava: até confirmar,
+    // não há partida nem espaço tomado
+    private void AbreCriacao(int espaco)
+    {
+        _espacoDaCriacao = espaco;
+        _conteudoNaCriacao = _aventuras.Conteudo(espaco);
+        _criacao.Prepara();
+        AbreMenu(_criacao);
     }
 
     private void ContinuaDoTitulo()
@@ -350,9 +383,9 @@ public partial class Jogo
     {
         if (_partida == null && _salvas.UsoAtual == PainelAventuras.Uso.Substituir)
             Confirma($"Substituir a aventura {espaco.Numero}?", $"{PainelAventuras.Descreve(espaco)}\n\nEla dará lugar à nova na primeira vez que você salvar. Até lá, continua guardada.",
-                ("Começar e substituir", () => Transicao(() => NovaAventura(espaco.Numero))), ("Cancelar", null));
+                ("Substituir", () => AbreCriacao(espaco.Numero)), ("Cancelar", null));
         else if (espaco.Vazio)
-            Transicao(() => NovaAventura(espaco.Numero));
+            AbreCriacao(espaco.Numero);
         else if (!espaco.Abre)
             Confirma($"Aventura {espaco.Numero}", $"Não é possível abrir: {PainelAventuras.Problema(espaco.Situacao)}\n\nO arquivo não foi alterado, e as outras aventuras não são afetadas.", ("Voltar", null));
         else if (_partida != null && _saveDestaPartida && espaco.Numero == _espaco)
