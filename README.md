@@ -6,6 +6,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
 Versão atual: **v0.2.0-alpha**. Traz as fundações do ARPG (atributos, níveis,
 ritmo de combate, comércio) e a experiência completa de menus e configurações.
+Em desenvolvimento, ainda sem versão: a Fase 17, com esquiva ativa, luta em grupo
+e o primeiro inimigo à distância.
 
 ## Estrutura
 
@@ -39,13 +41,23 @@ funcionam nos menus.
 |---|---|
 | WASD / setas | Mover |
 | E | Usar a saída / negociar |
-| Espaço | Atacar (segure para manter o ritmo) |
+| Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
+| Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | R / F | Usar poção / trocar arma |
 | C | Personagem: distribuir pontos de atributo |
 | I / Q | Inventário / diário de quests |
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
+
+## Arena experimental
+
+Grupos e o Sapo cuspidor ainda não aparecem na aventura. Para jogá-los:
+
+    & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn
+
+Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete. A
+arena não toca no save e não vai na exportação.
 
 ## Verificação
 

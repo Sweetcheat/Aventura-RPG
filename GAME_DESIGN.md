@@ -149,10 +149,30 @@ Estrutura provisória **[E]**; o Prólogo existe.
   contra grupos.
 - Dificuldade de grupo vem de composição e terreno, não de quantidade pura. O
   experimento da Fase 16 confirmou: a máquina aguenta 100 inimigos, mas acima de
-  uns 8 o jogador fica cercado sem saída e os rótulos se cobrem.
+  uns 8 o jogador ficava cercado sem saída e os rótulos se cobriam.
 
-**[F]** Esquiva ativa, escudos, habilidades, projéteis, efeitos de estado, inimigos
-especiais, chefes com fases.
+**[F]** Escudos, habilidades, efeitos de estado, inimigos especiais, chefes com
+fases.
+
+### Combate em grupo (Fase 17)
+
+**[E]** Implementado e medido; a aprovação de como se joga é do proprietário.
+
+- **Ondas.** Os golpes de um grupo vêm juntos, até três por vez, com um respiro
+  entre as ondas. Sair a tempo escapa da onda inteira, e o respiro é a hora de
+  bater. Até três inimigos não há coordenação: o Prólogo continua como aprovado.
+- **Frente e espera.** Cinco lutam de perto; os outros rondam em volta, ameaçam
+  entrar e trocam de lugar com quem golpeou. Quem espera há mais tempo tem a vez.
+- **Cercado não é preso.** Inimigos comuns atrasam o passo, mas não são parede.
+  Só os grandes, como a Aranha, barram o caminho.
+- **Não há número máximo de inimigos.** O encontro decide; o ritmo dos ataques é
+  que se mantém legível.
+- **À distância, só com linha de tiro**, só na tela, um tiro de cada vez e com a
+  mira parada no fim do aviso. O Sapo cuspidor mantém distância e muda de ângulo;
+  chegar perto e acertá-lo durante o aviso cancela o tiro.
+- **Ler antes de contar.** Em grupo, nome só do alvo e dos especiais, barra só de
+  quem está ferido. Vermelho é o que ameaça ou fere o jogador; pergaminho, o que
+  ele causa; magenta, projétil.
 
 ### Três modos de se defender
 
@@ -161,8 +181,13 @@ especiais, chefes com fases.
 | Modo | Situação |
 |---|---|
 | Movimento e posição | Existe e está aprovado |
-| Esquiva ativa | **[F]** |
+| Esquiva ativa | **[E]** Implementada (Fase 17); falta aprovar |
 | Bloqueio com escudo | **[F]** |
+
+A esquiva cobre 88 px em 0,26 s, na direção do movimento (parado, para trás).
+Atravessa inimigos e projéteis, nunca o cenário. Não deixa golpear e pede 1,4 s
+entre uma e outra: é a resposta ao golpe que não dá para evitar andando, e não um
+jeito melhor de andar.
 
 ### Escudos e bloqueio direcional
 
@@ -175,7 +200,9 @@ especiais, chefes com fases.
 - Escudos diferentes podem variar em ângulo, resistências, mobilidade e
   especialização.
 
-**[E]** A matemática, os custos e as penalidades: nada decidido.
+**[E]** A matemática, os custos e as penalidades: nada decidido. Todo ataque já
+chega ao jogador por um ponto único, com a posição de onde veio
+(`Jogo.AtingeJogador`): é onde o bloqueio entra.
 
 ### Preparação para o que vem
 
@@ -319,7 +346,7 @@ quando ajudam.
 | Mistério × jogador que esquece a história | Pistas no cenário, revistas no Diário **[F]** |
 | Builds livres × iniciante perdido | Três atributos, efeito escrito, redistribuição barata |
 | Povoado acolhedor × dark fantasy | O contraste é o tom: escurecer com a distância, não o povoado |
-| Hordas × controle atual (um golpe, sem esquiva ativa) | Grupos grandes só depois de esquiva ou habilidade de área |
+| Hordas × controle atual (um golpe) | Com esquiva e ondas, até uns 25 se lê e se joga na arena; acima disso, esperar uma habilidade de área |
 | Ambição × um desenvolvedor | Uma região jogável por vez |
 | Áreas montadas em C# × mundo grande | Serve ao Ato I; reavaliar antes da Cidade |
 
@@ -329,7 +356,7 @@ quando ajudam.
 |---|---|---|
 | **Fase 16** (aprovada) | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
 | **16-B — Menus** (aprovada, v0.2.0-alpha) | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
-| **17 — Combate de grupo** | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
+| **17 — Combate de grupo** (implementada; aguarda aprovação) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** | Primeiras 2 ou 3 áreas do Ato I, primeiro lugar em Silêncio, armadura | Sair do povoado muda o tom e a build |
 | **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |
 | **20 — Fim do Ato I** | Inimigo especial, chefe com fases, vista da Cidade | O Ato I vai do início ao fim |

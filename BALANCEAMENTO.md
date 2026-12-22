@@ -89,10 +89,10 @@ O roteiro reage sempre, e uma pessoa não: espere algo entre a primeira linha e 
 outras. Os avisos eram mais curtos; com 0,35 s de reação não dava para escapar do
 Rato nem da Cobra, e foram aumentados.
 
-## Grupos grandes
+## Grupos grandes, antes da Fase 17
 
-Cena experimental `AventuraRPG.Godot/Experimentos/Horda.tscn`: nível 12, Porrete,
-três Ratos para cada Cobra.
+Cena experimental da Fase 16 (hoje, a Arena): nível 12, Porrete, três Ratos para
+cada Cobra.
 
 | Inimigos | Custo por quadro | Ao alcance (máx.) | Golpes sofridos por segundo |
 |---|---|---|---|
@@ -108,8 +108,92 @@ três Ratos para cada Cobra.
   de uns 8, esquivar deixa de existir.
 - **A leitura também**: nomes, barras, números e avisos se cobrem.
 
-Antes de usar grupos com mais de 8: limitar quantos avisam ao mesmo tempo, dar ao
-jogador uma saída (esquiva ativa ou empurrão) e esconder nomes em grupo.
+Foi o que a Fase 17 resolveu: ondas de ataque, esquiva, corpos que não travam o
+jogador e nomes só de quem importa.
+
+## Combate em grupo (Fase 17)
+
+### Parâmetros
+
+| O quê | Valor | Onde |
+|---|---|---|
+| Esquiva | 88 px em 0,26 s, intocável por 0,22 s; 0,14 s de recuperação a 40% do passo; 1,4 s entre esquivas | `Jogador2D` |
+| Contato com inimigo comum | anda a 50% contra ele | `Jogador2D` |
+| Coordenação | a partir de 4 inimigos atentos | `Grupo` |
+| Frente / onda / respiro | 5 inimigos / 3 golpes / 0,4 s | `Grupo` |
+| Entre dois tiros do grupo | 0,6 s | `Grupo` |
+| Projétil | 165 px/s, alcance de 330 px | `Projetil2D` |
+| Empurrão de um golpe | proporcional ao intervalo da arma | `Jogo` |
+
+Sapo cuspidor: vida 26, dano 6 a 9, um tiro a cada 2,6 s com aviso de 0,8 s, 16 de
+XP e 7 de ouro. Só existe na arena. Rato, Cobra, Aranha, armas, poções e economia
+não mudaram.
+
+### Medições
+
+Um piloto automático joga na Arena: reage 0,25 s depois de cada aviso, sem planejar
+nem se cansar. Serve para comparar versões, não para prever uma pessoa. Seis
+sementes por linha, nível 4 (Misto 8) e nível 12 (Misto 25), Esmagador com Porrete,
+campo aberto. "Misto 8" são 4 Ratos, 2 Cobras e 2 Sapos.
+
+Dano sofrido por segundo:
+
+| Encontro | Tática | Cada um por si | Coordenados |
+|---|---|---|---|
+| Misto 8 | parado | 8,3 | 7,8 |
+| Misto 8 | só anda | 1,4 | 2,4 |
+| Misto 8 | só esquiva | 0,5 | 0,7 |
+| Misto 25 | parado | 57,7 | 26,0 |
+| Misto 25 | só anda | 2,3 | 4,5 |
+| Misto 25 | só esquiva | 1,8 | 1,7 |
+
+- A coordenação corta pela metade a surra de quem fica no meio de 25 e reduz os
+  avisos de uns 4,2 para 2,7 por segundo: é o que os torna legíveis. Para o piloto
+  que só anda, a onda é mais perigosa que ataques soltos, porque vem de vários
+  lados.
+- Parado, o Esmagador perde todas as lutas mistas; mexendo-se, vence todas até 25.
+- A esquiva reduz o dano, mas a luta costuma demorar mais (18,8 s contra 14,4 s no
+  Misto 8): não substitui andar.
+- Três Ratos com o personagem inicial e três Cobras no nível 4: quem reage segue
+  sem sofrer dano, como na Fase 16.
+- Com 50 inimigos, um personagem de nível 4 perde sempre, de qualquer jeito.
+
+### Alternativas
+
+Oito sementes por variação, Misto 8 e Misto 14 (medidas antes dos últimos ajustes da
+vez de atacar e da percepção do Sapo):
+
+| Ideia | Resultado |
+|---|---|
+| Esquiva a cada 0,9 s | Descartada: quase nada acerta quem só esquiva, e as lutas ficam bem mais longas |
+| Esquiva a cada 2,0 s | Sem ganho claro; 1,4 s responde melhor |
+| Esquiva sem intocabilidade | O piloto quase não nota: o que salva é sair do lugar. Mantida, para atravessar um cerco ou um projétil sem injustiça |
+| Tiro que antecipa o movimento | Descartada: fere mais quem anda no Misto 8 e deixa de ser óbvio para onde sair |
+| Onda de 2 ou 5, frente de 3 ou 8, respiro de 0,2 ou 0,7 s | Diferenças dentro da variação entre sementes; ficaram os valores do meio |
+| Onda preenchida por ordem de chegada | Descartada: em 12 s, um dos oito nunca atacava. Agora entra quem está pronto há mais tempo |
+| Intocável por um tempo depois de apanhar | Não testada: ficar parado no meio do grupo passaria a valer a pena |
+
+### Desempenho
+
+Ryzen 7 5800X3D, RTX 4090, 32 GB, Windows 11, Godot 4.7.2. Só a simulação (sem
+janela, um passo de física por quadro), com o jogador golpeando:
+
+| Inimigos | Fase 16 | Fase 17 | Pior quadro |
+|---|---|---|---|
+| 25 | 0,9 ms | 0,7 ms | 3,3 ms |
+| 50 | 1,7 ms | 1,2 ms | 6,5 ms |
+| 100 | 2,8 ms | 2,3 ms | 6,5 ms |
+
+Com janela, o desenho de 100 inimigos não passou de 0,9 ms por quadro. É um PC
+potente: repetir numa máquina modesta. Capacidade não é qualidade: com 100, o anel de
+espera vira uma multidão, e só a frente se lê bem.
+
+Repetir:
+
+    <godot> --headless --fixed-fps 60 --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --medir=desempenho
+    <godot> --headless --fixed-fps 60 --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --medir=combate "--filtro=Misto 8+Campo+Esmagador, Porrete (4)"
+
+`--sem-grupo` desliga a coordenação. As opções estão no topo de `Arena.cs`.
 
 ## O que mudou em relação aos achados da 15-F
 

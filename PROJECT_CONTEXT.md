@@ -5,7 +5,8 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 Versão atual: **v0.2.0-alpha**, as fundações do ARPG (Fase 16) e a experiência
 completa de menus e configurações (Fase 16-B). Anterior: `v0.1.0-alpha`, o port.
-As versões são tags anotadas do Git; não há executável publicado.
+As versões são tags anotadas do Git; não há executável publicado. Depois da tag: a
+Fase 17 (combate em grupo), implementada e à espera da aprovação do proprietário.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -26,12 +27,16 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 
 - `Jogo.cs`: raiz. Dona da Partida, troca de área, trata input e contém o AutoTeste.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
-  partida. `Jogo.MenusTeste.cs`: os AutoTests disso.
+  partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
+  Fase 17.
 - `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
 - `World/Inimigo2D.cs`: corpo de um `Monstro` específico. Persegue e sinaliza o
   ataque (aviso, golpe, recuperação); o dano é do Motor.
+- `World/Grupo.cs`: a luta em grupo de uma área (espaço, papéis, ondas, rótulos).
+- `World/Projetil2D.cs`: um `Disparo` do Motor em voo.
+- `World/Camadas.cs`: as camadas de colisão.
 - `World/SaidaLocal.cs`: saída de área (tecla E).
 
 Mapa:
@@ -68,6 +73,29 @@ poções e save/load.
   `EmPausa`; o que viver na área para sozinho. Projéteis: criar na área.
 - Painel novo: herda de `PainelJanela` e abre por `Jogo.AlternaPainel`.
 
+### Combate em grupo (Fase 17)
+
+- **Defesa**: todo ataque ao jogador passa por `Jogo.AtingeJogador(origem, ataque)`,
+  que pergunta se ele está intocável antes de chamar o Motor. Um bloqueio entra ali.
+- **Esquiva** (`Jogador2D`): só espaço e tempo, sem regra no Motor. Um pedido feito
+  até 0,15 s antes da hora é lembrado. Durante ela não se golpeia.
+- **Grupo**: atualizado pela área antes dos inimigos. Com até 3 atentos, cada um age
+  sozinho. Inimigo novo: uma linha em `Inimigo2D.Folhas`, com peso e raio.
+- **Colisão**: inimigos comuns não bloqueiam ninguém (o `Grupo` os separa e o
+  jogador anda mais devagar contra eles); os grandes, sim. Cenário novo fica na
+  camada 1, a padrão, e detém também os projéteis.
+- **Projétil**: `Partida.Disparar` registra, `AcertoDoDisparo` fere uma vez, mesmo
+  morto quem disparou, e `DisparoPerdido` encerra. Vive na área: para na pausa e
+  some na troca de área, na morte e ao carregar. Não é salvo.
+- **Mensagens**: em grupo, o painel mostra 2 linhas em vez de 5, para não cobrir
+  avisos.
+- **Obstáculos**: os inimigos contornam pela borda. Não é busca de caminho: um
+  beco em U os prende.
+- **`Jogador.DerrotouAranha`**: feito narrativo, salvo. Saves anteriores o deduzem
+  da presa ou da seda no inventário; quem já vendeu as duas precisa vencê-la outra vez.
+- **Sorteios**: `GeradorNumeroAleatorio.Semear` os torna repetíveis (só em testes e
+  na arena).
+
 ### Menus, preferências e teclas (Fase 16-B)
 
 - **Título**: `_partida` nula = tela de título (`UI/TelaTitulo.cs`). `ComecaPartida`
@@ -86,7 +114,8 @@ poções e save/load.
   letra. As ações `ui_*` (setas, Enter, Esc) não são configuráveis, para os menus
   nunca ficarem inacessíveis. Uma tecla serve a uma ação só, e o menu não deixa
   uma ação perder a última. Exceção: uma ação criada depois, cuja tecla padrão o
-  jogador já deu a outra, começa vazia ("-") até ele escolher. Eventos de controle no `project.godot` são preservados.
+  jogador já deu a outra, começa vazia ("-") até ele escolher; só a esquiva procura
+  outra tecla livre (Shift). Eventos de controle no `project.godot` são preservados.
 - **Tela**: janela ou tela cheia, tamanhos em que a arte fica uniforme (1280x720,
   1920x1080, 2560x1440, 3840x2160), tremor da câmera e clarões reduzidos.
 
@@ -116,21 +145,22 @@ jogador em vez de o save ser recusado.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (188 checks).
-- AutoTests: rodam sozinhos em modo headless (497 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (205 checks).
+- AutoTests: rodam sozinhos em modo headless (564 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
   mudaram. Em modo headless o jogo os roda sozinho, passando pela tela de título.
 - Roteiros com janela (`.claude/scripts/testar.ps1 -Cenario`) começam no título:
   `process_mode = PROCESS_MODE_ALWAYS`, esperar 90 quadros, Enter (Nova aventura) e
-  mais 90 da transição. O modelo em `rpg-tester.md` é anterior a isso.
+  mais 90 da transição. O modelo está em `rpg-tester.md`.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
 
 O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
 abertos. `[editor_overrides]` no `project.godot` impede isso: não remover.
 
 Ferramentas de medição: `ferramentas/balanceamento` (simulador, no Motor) e
-`Experimentos/Horda.tscn` (grupos grandes, no Godot; fora da exportação).
+`Experimentos/Arena.tscn` (encontros montados na hora, para jogar ou medir; fora da
+exportação e do menu do jogo). Instruções no topo de `Arena.cs`.
 
 ## Exportação (Windows)
 
@@ -213,6 +243,18 @@ proprietário testou à mão e aprovou em 22/12/2026: jogabilidade, balanceament
 menu principal, pausa, áudio, teclas, persistência das preferências, salvamento,
 carregamento e tela cheia. A tag `v0.2.0-alpha` marca as Fases 16 e 16-B.
 
+## Fase 17 — Combate em grupo (implementada, aguarda aprovação)
+
+Esquiva ativa, grupos coordenados, Sapo cuspidor, projéteis e arena experimental.
+O Prólogo, seus números e a defesa por movimento não mudaram, a não ser por: a
+esquiva; o empurrão nos golpes; Ratos e Cobras que não barram mais o jogador; e
+Espaço, que passou de atacar para esquivar (atacar é o botão esquerdo ou J; quem
+tinha personalizado o ataque mantém a tecla).
+
+Para as próximas fases: o Sapo ainda não está em nenhuma área. Nos encontros da
+Estrada, começar com 4 a 8 inimigos e no máximo 2 Sapos, com algum obstáculo para se
+abrigar, e testar antes na arena.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -255,7 +297,7 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   do lenço o destaca em todos os cenários, inclusive à noite.
 - Quem entrega uma quest fala num balão (`AreaLocal.CriaFala`); o texto vem de
   `Jogo.FalasQuest` conforme o estado da quest no Motor. A guarda (Praça e
-  Posto) usa o mesmo balão e comenta o inventário (passe, loot da Aranha).
+  Posto) usa o mesmo balão e comenta o passe e a vitória sobre a Aranha.
 - Texto no mundo usa `Estilo.RotuloMundo` (fonte de 16 px com escala 1/zoom:
   nítido). Dicas e HUD ficam na interface, em pixels da tela.
 - Efeitos de combate (`World/Efeitos.cs`) só mostram a diferença de HP que o
@@ -294,10 +336,10 @@ Convenções em uso:
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Grupos com mais de uns 8 inimigos: cerco sem saída e rótulos ilegíveis (ver
-  BALANCEAMENTO.md). As áreas atuais têm no máximo 3.
-- Depois de vender a presa e a seda da Aranha, o capitão do Posto esquece o
-  feito: a fala dele olha o inventário.
+- Com 50 inimigos ou mais, só a frente se lê bem (ver BALANCEAMENTO.md). As áreas
+  atuais têm no máximo 3.
+- Números de dano podem se cobrir quando um golpe acerta três alvos juntos, e a
+  interface ainda pode encobrir um inimigo na borda da tela.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.

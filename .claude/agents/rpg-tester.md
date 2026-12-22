@@ -32,6 +32,10 @@ forma de rodar o jogo: o save real do jogador não pode ser tocado.
 
 ## Cenários
 
+O jogo abre na tela de título, sem partida, área nem HUD: antes de jogar, o
+roteiro escolhe "Nova aventura" e espera a transição. O APPDATA isolado começa
+sem save, então "Continuar" e "Carregar" ficam desligados até o roteiro salvar.
+
 Grave o roteiro em `<pasta temporária do sistema>\aventura-testes\`. A recusa do
 hook informa o caminho exato. Modelo:
 
@@ -50,7 +54,11 @@ hook informa o caminho exato. Modelo:
             Input.parse_input_event(e)
             await fisica(2)
     func _ready():
-        await fisica(20)
+        process_mode = Node.PROCESS_MODE_ALWAYS # o roteiro segue com o jogo em pausa
+        await fisica(90)
+        await foto("titulo")
+        await tecla(KEY_ENTER) # "Nova aventura": sem save, é onde o foco começa
+        await fisica(90)       # a transição até a Casa
         Input.action_press("mover_direita")
         await fisica(60)
         Input.action_release("mover_direita")
@@ -59,6 +67,18 @@ hook informa o caminho exato. Modelo:
 
 O jogador é um `CharacterBody2D` dentro da área visível. Sempre termine com
 `quit()`. Abra cada imagem com Read antes de descrevê-la.
+
+Para combate em grupo e o Sapo cuspidor, que não estão na campanha, troque para a
+arena experimental e monte um encontro (índices em `Experimentos/Arena.cs`:
+encontro, mapa, personagem, semente):
+
+        get_tree().change_scene_to_file("res://Experimentos/Arena.tscn")
+        await fisica(30)
+        get_tree().current_scene.call("Monta", 6, 0, 2, 1)
+        await fisica(30)
+
+`Input.action_press("atacar")` golpeia em sequência; a esquiva é um evento:
+`tecla(KEY_SPACE)`.
 
 ## Relatório
 
