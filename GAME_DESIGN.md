@@ -1,0 +1,286 @@
+# Aventura RPG — Game Design Document
+
+Visão do jogo, para orientar as próximas sessões. Não é uma especificação: muda
+quando o jogo mostrar algo melhor. Números ficam em
+[BALANCEAMENTO.md](BALANCEAMENTO.md); arquitetura e estado do código, em
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+
+Cada item traz o seu grau de certeza:
+
+- **[D] Decidido**: vale até o proprietário mudar.
+- **[E] Experimental**: proposta ou primeira versão; precisa ser jogada.
+- **[F] Futuro**: planejado, sem código. Não construir antes da hora.
+
+## 1. Identidade
+
+**[D]** Action RPG 2D de fantasia medieval, com elementos de dark fantasy:
+exploração, combate desafiador e builds livres. Um morador de um povoado pequeno
+torna-se, aos poucos, alguém extraordinariamente poderoso, num mundo que caiu
+enquanto a casa dele continuava de pé.
+
+**[E]** Em uma frase: *você sai de casa para ajudar os vizinhos e descobre que
+o seu povoado é a última coisa que não aconteceu.*
+
+Path of Exile 2 é referência de filosofia (poder crescente, sinergias, grupos de
+inimigos, recompensas), nunca de conteúdo, nomes, sistemas ou aparência.
+
+O que nos diferencia:
+
+- **Começo humilde de verdade.** O primeiro inimigo é um rato, e ele importa.
+- **Um lar que permanece.** O povoado não é um tutorial descartável: o jogador
+  volta, o povoado muda, e o mistério central está debaixo dele.
+- **Acolhimento contra ruína.** O contraste entre a luz quente da Praça e o que
+  há além da mata é o tom do jogo.
+
+## 2. Experiência desejada
+
+| Momento | O jogador deve sentir |
+|---|---|
+| Primeiros 10 minutos | "Sou frágil, mas entendi como lutar" |
+| Fim do Prólogo | "Fiquei mais forte por escolhas minhas" |
+| Ato I | "O mundo é maior e pior do que me contaram" |
+| Ato II | "Minha build faz algo que outra não faria" |
+| Depois | "Aquilo que me matava agora cai aos montes, e há algo pior à frente" |
+
+## 3. Pilares
+
+**[D]**
+
+1. **Poder conquistado.** O personagem fica visivelmente mais forte. Inimigos
+   não escalam com o nível dele; voltar a uma área antiga e dominá-la é prêmio.
+2. **Habilidade conta.** Todo golpe inimigo é anunciado e pode ser evitado.
+   Morrer deve parecer erro ou despreparo, não sorte.
+3. **Escolhas que mudam o jogo.** Atributo ou item só entra se mudar como se
+   joga, e não apenas um número.
+4. **Mistério com paciência.** O cenário conta antes do diálogo. Cada resposta
+   abre uma pergunta.
+5. **Uma coisa nova de cada vez.** Profundidade vem com a jornada, não na
+   primeira tela.
+
+Quando dois pilares conflitarem, vale a ordem acima.
+
+## 4. Premissa narrativa
+
+**[D]** O protagonista é um morador comum. Ajuda a alquimista e os camponeses,
+ganha o Passe de Aventureiro, cruza a Ponte e enfrenta a Aranha gigante. Depois
+dela, uma estrada leva a regiões devastadas por algo que ninguém explica, e a uma
+grande cidade meio viva, meio morta. O povoado ficou quase intacto, e isso é
+estranho.
+
+### Por que o povoado foi poupado
+
+Pergunta central. Três respostas possíveis; **nenhuma está decidida**.
+
+| Hipótese [E] | Ideia | Força | Risco |
+|---|---|---|---|
+| **A. O Círculo** (recomendada) | O círculo alquímico da Cabana protege o povoado, mas não anula a devastação: ele a *desvia* para os outros | Implica gente querida e o próprio jogador; usa o que já existe no cenário; cria uma escolha moral no fim | Exige semear pistas cedo |
+| **B. O Esquecido** | A devastação segue nomes, mapas e memórias. O povoado foi apagado dos mapas de propósito | Mistério de investigação: arquivos rasgados, placas raspadas | Abstrata; difícil de mostrar em combate |
+| **C. A Semente** | O povoado é intacto porque a origem está ali, dormindo | Virada forte | Previsível no gênero; transforma o lar em vilão |
+
+Por que a A: a alquimista não seria vilã, e sim alguém que fez uma conta
+terrível e nunca contou. O jogador, que começou limpando o jardim dela, cuidava
+sem saber da manutenção do Círculo. B pode ser uma pista falsa dentro de A.
+
+### Pistas que já cabem no Prólogo
+
+**[E]** Nenhuma exige revelar a causa:
+
+- O círculo no chão da Cabana, que ela nunca explica.
+- A guarda do Posto: o Passe protege de quem entra ou impede que alguém saia e
+  conte?
+- Os bichos: ratos, cobras e a Aranha estão *chegando*. Fogem de alguma coisa.
+- O acampamento abandonado da Floresta: alguém vinha **para** o povoado.
+- Na Praça, ninguém recebe cartas há muito tempo, e todos têm uma desculpa.
+
+### A devastação
+
+**[E]** Nome popular: **o Silêncio**. Nos lugares atingidos os sinos não soam, a
+água não corre, os animais não voltam. É uma ausência, e não fogo ou praga. Isso
+nos serve: o som ambiente do jogo já é forte, e tirá-lo é barato e perturbador.
+Criaturas do Silêncio seriam o que restou *sem* algo: sem sombra, sem voz, sem
+rosto.
+
+### Regras do mistério
+
+**[D]** Não revelar a causa antes do Ato III. Personagens podem mentir, errar ou
+se calar, mas o jogo não trapaceia: o que o cenário mostra é verdade.
+
+## 5. Mundo e capítulos
+
+Estrutura provisória **[E]**; o Prólogo existe.
+
+| Capítulo | Lugar | Pergunta que abre | Mecânica que apresenta |
+|---|---|---|---|
+| **Prólogo — O Povoado** | As nove áreas atuais | O que há além da mata? | Mover, golpear, esquivar, atributos, três armas, comércio |
+| **Ato I — A Estrada Esquecida** | Estrada, aldeia vazia, posto queimado, ponte caída | Por que só nós ficamos? | Grupos, armaduras, inimigos à distância, primeira habilidade ativa |
+| **Ato II — A Cidade Partida** | Cidade em distritos: vivos, ocupados e silenciosos | Quem lucra com o Silêncio? | Facções, artesãos, itens com propriedades, especialização |
+| **Ato III — As Terras Perdidas** | Ruínas anteriores ao povoado | O que o Círculo fez? | Sinergias avançadas, inimigos especiais, chefes com fases |
+| **Depois** | Novas terras | Desfazer o Círculo? | Desafios repetíveis para builds prontas |
+
+- **Ato I** começa com o primeiro lugar sem som ambiente. Seu fim não é um
+  chefe, e sim avistar a Cidade.
+- **Cidade**: três forças em tensão. Os *Sineiros* (querem devolver o som, custe
+  o que custar), a *Partilha* (raciona e decide quem come) e os *Mudos* (dizem
+  que o Silêncio é paz). Nenhuma está certa.
+- **Dimensão realista [D]**: um ato entra em produção só quando o anterior
+  estiver jogável do início ao fim. A Cidade começa com um distrito.
+
+## 6. Combate
+
+**[D]**
+
+- Espacial e direto: alcance, posição e tempo. O Motor decide o resultado; o
+  Godot, o espaço e o relógio.
+- Todo ataque inimigo tem **aviso, golpe e recuperação**. Sair do alcance
+  durante o aviso evita o dano; não há mais erro sorteado.
+- O golpe do jogador tem **intervalo**, dado pela arma e pela Agilidade.
+  Segurar a tecla ataca no ritmo; apertar rápido não dá vantagem.
+- Com um painel aberto o jogo pausa: decidir a build não deve custar vida.
+
+**[E]**
+
+- Cada inimigo tem um papel, e não só outros números: o Rato cerca, a Cobra
+  alcança de longe, a Aranha castiga quem não sai da frente.
+- Armas pesadas acertam vários alvos; armas leves, um só. É a base do combate
+  contra grupos.
+- Dificuldade de grupo vem de composição e terreno, não de quantidade pura. O
+  experimento da Fase 16 confirmou: a máquina aguenta 100 inimigos, mas acima de
+  uns 8 o jogador fica cercado sem saída e os rótulos se cobrem.
+
+**[F]** Esquiva ativa, habilidades, projéteis, efeitos de estado, inimigos
+especiais, chefes com fases.
+
+## 7. Atributos e builds
+
+**[D]** Três pontos por nível, distribuídos livremente. Poucos atributos, todos
+úteis já no Prólogo. Um atributo novo só entra junto com a mecânica que o usa.
+
+| Atributo | O que faz hoje |
+|---|---|
+| **Força** | Dano, sobretudo com armas pesadas |
+| **Agilidade** | Ritmo do golpe, chance de crítico e dano com armas leves |
+| **Vigor** | Vida máxima e, por consequência, quanto cada poção cura |
+
+**[E]**
+
+- Cada arma declara o quanto aproveita Força e Agilidade. A sinergia nasce da
+  arma, sem lista de classes.
+- Redistribuir os pontos é possível, pagando à alquimista. Experimentar deve ser
+  barato no começo e uma decisão depois.
+- Builds do Prólogo: **Esmagador** (Força e Porrete), **Lâmina veloz**
+  (Agilidade e Faca de Caça), **Resistente** (Vigor e poções), e misturas.
+
+**[F]** Especializações, habilidades, Mente ou Vontade (quando houver magia).
+Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
+somam sozinhos, não.
+
+## 8. Equipamentos e loot
+
+**[D]** Um item bom muda uma decisão. Preferimos poucas armas distintas a muitas
+parecidas.
+
+**[E]** Itens de quest caem sempre: a sorte decide o extra, não o avanço.
+Lembranças de caça têm preço, então nenhum saque é lixo.
+
+**[F]** Armadura (Ato I, junto de um ferreiro), propriedades aleatórias em
+faixas curtas (Ato II), itens únicos com regra própria. Limite deliberado: sem
+chuva de itens. O jogador lê o que caiu.
+
+## 9. Economia
+
+**[D]** O ouro precisa sempre ter um próximo uso visível.
+
+| Entra | Sai |
+|---|---|
+| Caça, venda de lembranças, quests | Poções, Faca de Caça, redistribuir pontos, 25% ao morrer |
+
+**[E]** Dois comerciantes com papéis diferentes: a alquimista cuida do corpo
+(poções e pontos), o feirante negocia coisas. **[F]** Ferreiro, melhoria de
+armas, preços por facção.
+
+Risco: poções compráveis sem limite podem comprar a vitória. Observar; se
+acontecer, limitar quantas se carrega antes de encarecer.
+
+## 10. Dificuldade, morte, respawn e farm
+
+**[D]**
+
+- Inimigos têm nível fixo por região. Nada escala com o jogador.
+- Morrer devolve à Casa e custa 25% do ouro. Não se perde experiência, item nem
+  ponto.
+- Monstros voltam quando se sai e volta à área. Farmar é livre.
+- Farm é opção: quem faz as quests e luta bem chega ao fim do Prólogo sem
+  repetir área por obrigação. A experiência por nível cresce, então área antiga
+  rende cada vez menos sem que ninguém proíba nada.
+
+**[E]** Sair da Floresta restaura a vida da Aranha: um chefe se vence numa
+tentativa só. **[F]** Regiões grandes devem repovoar por tempo ou descanso, e
+não por porta.
+
+## 11. Ritmo das mecânicas
+
+**[D]** Uma ideia nova por área, sem telas de tutorial.
+
+| Onde | O que se aprende |
+|---|---|
+| Casa | Mover, sair, curar-se |
+| Praça | Um rato sozinho: golpe e aviso. O feirante mostra a Faca: primeiro objetivo de ouro |
+| Cabana | Quest, comércio, círculo |
+| Jardim | Três ratos: posição importa |
+| Primeiro nível | Pontos (o HUD avisa enquanto houver algum) |
+| Primeira quest entregue | Porrete: a primeira troca real de estilo |
+| Lavoura | Cobras alcançam mais longe: recuar no tempo certo |
+| Posto e Ponte | Calma. O mundo escurece |
+| Floresta | A Aranha: tudo junto, com preparo |
+
+## 12. Identidade visual e sonora
+
+**[D]** Pixel art original de 32 px, contornos arroxeados, interface de madeira e
+latão, som e música sintetizados. Detalhes em PROJECT_CONTEXT.md.
+
+**[E]** A cor conta a distância de casa: ouro no povoado, azul na mata, e cores
+que *faltam* no Silêncio. O lenço vermelho do herói é o ponto quente que resta.
+Em grupos, a leitura vem primeiro: avisos de ataque acima de enfeites, nomes só
+quando ajudam.
+
+## 13. Princípios de expansão
+
+**[D]**
+
+1. Mecânica antes de região: nenhuma área nova existe só para ter mapa.
+2. Dado antes de código: monstro, item e loja novos devem ser linhas no `Mundo`.
+3. `Godot → Partida → Motor`: regra no Motor, espaço e tempo no Godot.
+4. YAGNI: nada de sistema genérico à espera de conteúdo.
+5. Toda mudança de número passa pelo simulador; toda mudança de sensação, pelo
+   jogo aberto.
+6. Save antigo continua abrindo.
+
+## 14. Contradições e riscos
+
+| Tensão | Posição atual |
+|---|---|
+| Poder enorme × desafio | Regiões fixas: o desafio está à frente, não atrás |
+| Mistério × jogador que esquece a história | Pistas no cenário, revistas no Diário **[F]** |
+| Builds livres × iniciante perdido | Três atributos, efeito escrito, redistribuição barata |
+| Povoado acolhedor × dark fantasy | O contraste é o tom: escurecer com a distância, não o povoado |
+| Hordas × controle atual (um golpe, sem esquiva ativa) | Grupos grandes só depois de esquiva ou habilidade de área |
+| Ambição × um desenvolvedor | Uma região jogável por vez |
+| Áreas montadas em C# × mundo grande | Serve ao Ato I; reavaliar antes da Cidade |
+
+## 15. Roadmap
+
+| Etapa | Entrega | Pronta quando |
+|---|---|---|
+| **Fase 16** | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
+| **17 — Combate de grupo** | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
+| **18 — A Estrada** | Primeiras 2 ou 3 áreas do Ato I, primeiro lugar em Silêncio, armadura | Sair do povoado muda o tom e a build |
+| **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |
+| **20 — Fim do Ato I** | Inimigo especial, chefe com fases, vista da Cidade | O Ato I vai do início ao fim |
+| **Depois** | Distrito inicial da Cidade | O Ato I foi jogado e aprovado |
+
+## Decisões que cabem ao proprietário
+
+- Qual hipótese para o povoado poupado (recomendo A).
+- "O Silêncio" como nome e natureza da devastação.
+- O protagonista tem nome e aparência fixos, ou escolhidos pelo jogador?
+- Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?
