@@ -33,6 +33,7 @@ public static class Som
         ["nivel"] = 1.1f,    // o jogador subiu de nível
         ["negado"] = 0.35f,  // passagem recusada
         ["selo"] = 0.45f,    // Passe de Aventureiro aceito
+        ["toque"] = 0.06f,   // escolha num menu
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -52,6 +53,7 @@ public static class Som
         var tocador = new AudioStreamPlayer
         {
             Stream = Obtem(nome),
+            Bus = "Efeitos",
             VolumeDb = volumeDb,
             PitchScale = 1f + variacao * (float)(Sorteio.NextDouble() * 2 - 1),
         };
@@ -152,6 +154,9 @@ public static class Som
                 case "negado": // duas batidas graves da lança no chão
                     float batida = t < 0.16f ? t : t - 0.16f;
                     v = (Mathf.Sin(Mathf.Tau * 110f * batida) + branco * 0.25f * Mathf.Exp(-batida * 120f)) * 0.8f * Mathf.Exp(-batida * 26f);
+                    break;
+                case "toque": // nó do dedo na madeira
+                    v = (Mathf.Sin(Mathf.Tau * 520f * t) + 0.5f * Mathf.Sin(Mathf.Tau * 1180f * t)) * 0.5f * Mathf.Exp(-t * 90f);
                     break;
                 case "selo": // carimbo e um acorde claro
                     v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);

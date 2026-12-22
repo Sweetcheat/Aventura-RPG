@@ -26,7 +26,7 @@ public partial class Ambiencia : Node
 
             if (!_tocadores.TryGetValue(laco, out var tocador))
             {
-                _tocadores[laco] = tocador = new AudioStreamPlayer { Stream = Som.Obtem(laco) };
+                _tocadores[laco] = tocador = new AudioStreamPlayer { Stream = Som.Obtem(laco), Bus = "Ambiente" };
                 AddChild(tocador);
             }
             _volumes[laco] = volume;

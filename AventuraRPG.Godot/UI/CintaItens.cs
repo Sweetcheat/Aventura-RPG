@@ -3,12 +3,14 @@ using Godot;
 using Motor;
 
 /* Cinta: a arma em uso e as poções, no canto inferior direito, cada uma com a
-   tecla que a usa (F troca a arma, R bebe). Só exibe o estado do Motor. */
+   tecla que a usa (trocar a arma, beber). Só exibe o estado do Motor. */
 public partial class CintaItens : HBoxContainer
 {
     private Control _iconeArma;
     private PanelContainer _espacoArma;
     private ColorRect _recarga;
+    private Label _teclaArma;
+    private Label _teclaPocao;
     private Label _nomeArma;
     private Label _pocoes;
     private PanelContainer _espacoPocao;
@@ -16,6 +18,7 @@ public partial class CintaItens : HBoxContainer
     // Textos na tela (usados apenas pela validação automática em modo headless)
     public string TextoArma => _nomeArma?.Text ?? "";
     public string TextoPocoes => _pocoes?.Text ?? "";
+    public string TextoTeclas => _teclaArma.Text + " " + _teclaPocao.Text;
 
     public override void _Ready()
     {
@@ -26,23 +29,23 @@ public partial class CintaItens : HBoxContainer
         _nomeArma = Estilo.RotuloSolto("", Estilo.Pergaminho);
         _nomeArma.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         AddChild(_nomeArma);
-        _espacoArma = CriaEspaco("F");
+        _espacoArma = CriaEspaco(out _teclaArma);
         // A recuperação entre golpes: uma sombra que desce sobre a arma
         var area = new Control { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
         _espacoArma.AddChild(area);
         _recarga = new ColorRect { Color = new Color(0.05f, 0.03f, 0.02f, 0.6f), AnchorRight = 1f, AnchorTop = 1f, AnchorBottom = 1f, MouseFilter = MouseFilterEnum.Ignore };
         area.AddChild(_recarga);
-        _espacoPocao = CriaEspaco("R");
+        _espacoPocao = CriaEspaco(out _teclaPocao);
         _espacoPocao.AddChild(Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
     }
 
-    private PanelContainer CriaEspaco(string tecla)
+    private PanelContainer CriaEspaco(out Label tecla)
     {
         var espaco = new PanelContainer { CustomMinimumSize = new Vector2(60, 60), MouseFilter = MouseFilterEnum.Ignore };
         espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.Latao));
         AddChild(espaco);
-        Canto(espaco, tecla, Estilo.Latao, HorizontalAlignment.Left, SizeFlags.ShrinkBegin);
+        tecla = Canto(espaco, "", Estilo.Latao, HorizontalAlignment.Left, SizeFlags.ShrinkBegin);
         return espaco;
     }
 
@@ -61,6 +64,8 @@ public partial class CintaItens : HBoxContainer
 
     public void Atualizar(Partida partida)
     {
+        _teclaArma.Text = Controles.Texto("trocar_arma");
+        _teclaPocao.Text = Controles.Texto("usar_pocao");
         var arma = partida.ArmaSelecionada;
         if (_nomeArma.Text != (arma?.Nome ?? "-"))
         {

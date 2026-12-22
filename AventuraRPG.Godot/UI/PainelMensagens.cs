@@ -43,6 +43,14 @@ public partial class PainelMensagens : PanelContainer
         margem.AddChild(_texto);
     }
 
+    // Outra partida: o histórico da anterior não vale mais
+    public void Limpa()
+    {
+        _esmaecer?.Kill();
+        _texto.Clear();
+        Visible = false;
+    }
+
     public void AdicionaMensagem(string mensagem)
     {
         if (string.IsNullOrWhiteSpace(mensagem))

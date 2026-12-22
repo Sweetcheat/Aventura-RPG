@@ -142,7 +142,7 @@ public partial class Jogador2D : CharacterBody2D
 		CreateTween().TweenProperty(_sprite, "modulate", Colors.White, 0.3);
 		var tremor = CreateTween();
 		foreach (var deslocamento in new[] { new Vector2(3, -2), new Vector2(-3, 2), new Vector2(2, 1), Vector2.Zero })
-			tremor.TweenProperty(_camera, "offset", deslocamento, 0.04);
+			tremor.TweenProperty(_camera, "offset", deslocamento * Preferencias.Tremor, 0.04);
 	}
 
 	// O golpe (só apresentação): o personagem se vira para o alvo, a arma em

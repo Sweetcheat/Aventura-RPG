@@ -60,6 +60,7 @@ Write-Host '== AutoTests do Godot'
 $r = Invoke-Godot '--fixed-fps 60' 180
 $r.Texto | Select-String 'FALHA |CHECK|ERROR' -CaseSensitive | Select-Object -Unique | ForEach-Object { Write-Host $_ }
 if ($r.Codigo -ne 0 -or -not ($r.Texto -match 'TODOS OS CHECKS OK')) { Stop-Falha 'AutoTests' }
-if ($r.Texto -match '^(SCRIPT )?ERROR') { Stop-Falha 'erros do Godot durante os AutoTests' }
+# (um teste entrega de proposito um arquivo de preferencias ilegivel)
+if ($r.Texto -match '^(SCRIPT )?ERROR' -notmatch 'ConfigFile parse error at .*aventura_autoteste_') { Stop-Falha 'erros do Godot durante os AutoTests' }
 
 Write-Host 'TUDO OK' -ForegroundColor Green

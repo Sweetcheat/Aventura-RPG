@@ -18,7 +18,7 @@ public partial class PainelPersonagem : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Personagem", "Setas e Enter, ou mouse: gastar ponto     C fechar", 680);
+        var conteudo = CriaJanela("Personagem", () => $"Setas e Enter, ou mouse: gastar ponto     {Controles.Texto("abrir_personagem")} fechar", 680);
 
         var topo = new HBoxContainer();
         conteudo.AddChild(topo);

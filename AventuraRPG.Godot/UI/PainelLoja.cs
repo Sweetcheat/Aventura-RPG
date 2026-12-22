@@ -28,7 +28,7 @@ public partial class PainelLoja : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Loja", "Setas e Enter, ou mouse: negociar     Esc fechar", 600);
+        var conteudo = CriaJanela("Loja", () => $"Setas e Enter, ou mouse: negociar     {Controles.Texto("interagir")} ou Esc fechar", 600);
         var topo = new HBoxContainer();
         topo.AddThemeConstantOverride("separation", 6);
         conteudo.AddChild(topo);
@@ -73,7 +73,7 @@ public partial class PainelLoja : PainelJanela
         }
         if (loja.RedistribuiPontos)
             Linha(null, "Redistribuir os pontos de atributo", $"-{partida.PrecoRedistribuicao}",
-                jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, "Devolve todos os pontos gastos, para distribuir de novo (tecla C).\nO preço cresce com o nível.", () => Redistribuido?.Invoke());
+                jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, $"Devolve todos os pontos gastos, para distribuir de novo (tecla {Controles.Texto("abrir_personagem")}).\nO preço cresce com o nível.", () => Redistribuido?.Invoke());
         if (loja.CompraLembrancas)
         {
             // Uma linha só, sempre presente: o foco não escorrega para uma compra

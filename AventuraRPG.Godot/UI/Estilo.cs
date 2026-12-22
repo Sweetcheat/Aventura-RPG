@@ -135,7 +135,80 @@ public static class Estilo
         foreach (string estado in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color" })
             tema.SetColor(estado, "Button", Pergaminho);
         tema.SetColor("font_disabled_color", "Button", new Color(TextoSuave, 0.6f));
+
+        // Botão ligado (aba aberta): fundo de latão apagado
+        var ligado = (StyleBoxFlat)tema.GetStylebox("normal", "Button").Duplicate();
+        ligado.BgColor = LataoEscuro;
+        ligado.BorderColor = Latao;
+        tema.SetTypeVariation("Aba", "Button");
+        foreach (string estado in new[] { "pressed", "hover_pressed" })
+            tema.SetStylebox(estado, "Aba", ligado);
+
+        // Itens de menu: só o texto; em foco, uma faixa escura entre dois
+        // filetes de latão
+        tema.SetTypeVariation("ItemMenu", "Button");
+        foreach (string estado in new[] { "normal", "hover", "pressed", "disabled", "focus" })
+        {
+            var caixa = new StyleBoxFlat { BgColor = new Color("1a1010c0"), BorderColor = Latao, DrawCenter = estado == "focus" };
+            caixa.BorderWidthTop = caixa.BorderWidthBottom = estado == "focus" ? 2 : 0;
+            caixa.SetContentMarginAll(8);
+            tema.SetStylebox(estado, "ItemMenu", caixa);
+        }
+        tema.SetColor("font_outline_color", "ItemMenu", new Color("1a1010"));
+        tema.SetConstant("outline_size", "ItemMenu", 6);
+        tema.SetColor("font_focus_color", "ItemMenu", new Color("ffd98a"));
+
+        // Controle deslizante: trilho rebaixado, parte cheia e puxador de latão
+        var trilho = Espaco(LataoEscuro);
+        trilho.SetContentMarginAll(5);
+        tema.SetStylebox("slider", "HSlider", trilho);
+        foreach (var (estado, cor) in new[] { ("grabber_area", LataoEscuro), ("grabber_area_highlight", Latao) })
+        {
+            var cheio = Espaco(cor);
+            cheio.BgColor = cor;
+            tema.SetStylebox(estado, "HSlider", cheio);
+        }
+        tema.SetIcon("grabber", "HSlider", Puxador(Latao));
+        tema.SetIcon("grabber_highlight", "HSlider", Puxador(Pergaminho));
+        tema.SetIcon("grabber_disabled", "HSlider", Puxador(LataoEscuro));
         return tema;
+    }
+
+    private static ImageTexture Puxador(Color cor)
+    {
+        var imagem = Image.CreateEmpty(12, 22, false, Image.Format.Rgba8);
+        imagem.Fill(new Color("1a110d"));
+        imagem.FillRect(new Rect2I(2, 2, 8, 18), cor);
+        return ImageTexture.CreateFromImage(imagem);
+    }
+
+    // O controle ganha o foco quando o mouse passa por ele. Só com o mouse em
+    // movimento: parado, ele não rouba o foco do teclado
+    public static T FocoComMouse<T>(T controle) where T : Control
+    {
+        controle.GuiInput += evento =>
+        {
+            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero && controle.FocusMode != Control.FocusModeEnum.None && !controle.HasFocus())
+                controle.GrabFocus();
+        };
+        return controle;
+    }
+
+    // Um item de menu (título e pausa)
+    public static Button ItemMenu(string texto, System.Action aoEscolher)
+    {
+        var item = FocoComMouse(new Button { Text = texto, ThemeTypeVariation = "ItemMenu" });
+        item.AddThemeFontSizeOverride("font_size", 32);
+        item.FocusEntered += () => Som.Toca(item, "toque", -16f, 0.05f);
+        item.Pressed += () => aoEscolher();
+        return item;
+    }
+
+    // Apagado, um item não recebe foco
+    public static void Habilita(Button botao, bool sim)
+    {
+        botao.Disabled = !sim;
+        botao.FocusMode = sim ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
     }
 
     // Texto no mundo (nome de inimigo, número de dano), centrado em x = 0:

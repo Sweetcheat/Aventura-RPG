@@ -1,14 +1,30 @@
+using System;
 using System.Linq;
 using Godot;
 using Motor;
 
-/* Janela sobre o jogo (inventário, personagem, diário, loja): escurece o mundo
-   e centraliza um painel de madeira com título, conteúdo e rodapé. Com uma
-   janela aberta, o jogo pausa (Jogo). */
+/* Janela sobre o jogo (inventário, personagem, diário, loja e os menus): escurece
+   o mundo e centraliza um painel de madeira com título, conteúdo e rodapé. Com
+   uma janela aberta, o jogo pausa (Jogo). */
 public abstract partial class PainelJanela : Control
 {
-    // Relê o estado do Motor (chamado ao abrir e a cada mudança)
+    protected Label Cabeca { get; private set; }
+    private Label _pe;
+    private Func<string> _rodape;
+
+    // Relê o estado do Motor (chamado ao abrir e a cada mudança). A partida é
+    // nula nos menus abertos pela tela de título
     public abstract void Atualizar(Partida partida);
+
+    // Esc dentro da janela: verdadeiro se ela cancelou algo seu e continua aberta
+    public virtual bool Cancela() => false;
+
+    public void Mostra(Partida partida)
+    {
+        Visible = true;
+        _pe.Text = _rodape(); // as teclas podem ter mudado
+        Atualizar(partida);
+    }
 
     // Textos na janela (usado apenas pela validação automática em modo headless)
     public string Textos
@@ -21,7 +37,7 @@ public abstract partial class PainelJanela : Control
     }
 
     // Monta a janela e devolve a coluna onde entra o conteúdo
-    protected VBoxContainer CriaJanela(string titulo, string rodape, float largura)
+    protected VBoxContainer CriaJanela(string titulo, Func<string> rodape, float largura)
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -41,17 +57,18 @@ public abstract partial class PainelJanela : Control
         coluna.AddThemeConstantOverride("separation", 12);
         caixa.AddChild(coluna);
 
-        var cabeca = Estilo.Rotulo(titulo, Estilo.Latao, Estilo.Titulo);
-        cabeca.HorizontalAlignment = HorizontalAlignment.Center;
-        coluna.AddChild(cabeca);
+        Cabeca = Estilo.Rotulo(titulo, Estilo.Latao, Estilo.Titulo);
+        Cabeca.HorizontalAlignment = HorizontalAlignment.Center;
+        coluna.AddChild(Cabeca);
 
         var conteudo = new VBoxContainer();
         conteudo.AddThemeConstantOverride("separation", 8);
         coluna.AddChild(conteudo);
 
-        var pe = Estilo.Rotulo(rodape, Estilo.TextoSuave);
-        pe.HorizontalAlignment = HorizontalAlignment.Right;
-        coluna.AddChild(pe);
+        _rodape = rodape;
+        _pe = Estilo.Rotulo("", Estilo.TextoSuave);
+        _pe.HorizontalAlignment = HorizontalAlignment.Right;
+        coluna.AddChild(_pe);
         return conteudo;
     }
 

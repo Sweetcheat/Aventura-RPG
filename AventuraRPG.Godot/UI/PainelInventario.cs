@@ -11,7 +11,7 @@ using Motor;
    configurada no project.godot).
    Uma grade de ícones; o item em foco (mouse ou setas) aparece ao lado com o
    que ele faz, segundo o Motor. Enter ou clique usa o item (empunha a arma, bebe
-   a poção); as teclas F e R valem também aqui. */
+   a poção); as teclas de trocar arma e de beber valem também aqui. */
 public partial class PainelInventario : PainelJanela
 {
     private const int Colunas = 4;
@@ -32,7 +32,7 @@ public partial class PainelInventario : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", "Setas ou mouse: ver item     Enter ou clique: usar     I fechar", 680);
+        var conteudo = CriaJanela("Inventário", () => $"Setas ou mouse: ver item     Enter ou clique: usar     {Controles.Texto("abrir_inventario")} fechar", 680);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 20);
         conteudo.AddChild(linha);

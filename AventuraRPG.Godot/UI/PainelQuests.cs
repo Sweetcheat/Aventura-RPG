@@ -34,7 +34,7 @@ public partial class PainelQuests : PainelJanela
 
     public override void _Ready()
     {
-        _lista = CriaJanela("Diário de quests", "Q fechar", 640);
+        _lista = CriaJanela("Diário de quests", () => $"{Controles.Texto("abrir_quests")} fechar", 640);
     }
 
     // Relê o estado real do Motor (nenhuma cópia das quests fica aqui)

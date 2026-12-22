@@ -22,6 +22,7 @@ public partial class Horda : Jogo
     {
         _caminhoSave = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "aventura_horda.json");
         base._Ready();
+        NovaAventura(); // sem passar pela tela de título
         // Um aventureiro do futuro: nível 12, com o Porrete
         var jogador = _partida.Jogador;
         jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(12);

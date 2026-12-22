@@ -7,7 +7,8 @@ using Godot;
 using Motor;
 
 /* Raiz do jogo: dona da Partida (todas as regras estão no Motor), do mundo
-   2D (a área ativa = apresentação visual do Local atual) e da UI.
+   2D (a área ativa = apresentação visual do Local atual) e da UI. Os menus e o
+   começo e o fim da partida estão em Jogo.Menus.cs.
    O Godot não decide nada de gameplay: apresenta o estado, recebe o Local de
    destino (das saídas de cada área 2D), delega a Partida.MoverPara e exibe
    o resultado. */
@@ -39,6 +40,9 @@ public partial class Jogo : Node2D
     private PainelPersonagem _painelPersonagem;
     private PainelLoja _painelLoja;
     private PainelJanela _painelAberto; // no máximo um; com ele aberto, o jogo pausa
+    private CanvasLayer _camadaVinheta;
+    private CanvasLayer _camadaInterface;
+    private Label _atalhos;
     private DicaInteracao _dica;
     private readonly Ambiencia _ambiencia = new Ambiencia();
     private readonly Musica _musica = new Musica();
@@ -53,23 +57,27 @@ public partial class Jogo : Node2D
         GetWindow().Title = "Aventura RPG";
         // A pausa (painel aberto) vale para a área, e não para a raiz
         ProcessMode = ProcessModeEnum.Always;
+        RenderingServer.SetDefaultClearColor(new Color("0b0709")); // além do cenário, em telas largas
+        GetWindow().MinSize = new Vector2I(960, 540); // abaixo disso o texto não se lê
+
+        // Os AutoTests usam arquivos temporários, longe dos do jogador
+        bool testa = AutoTesta && DisplayServer.GetName() == "headless";
+        if (testa)
+        {
+            string temporario = Path.Combine(Path.GetTempPath(), $"aventura_autoteste_{Guid.NewGuid():N}");
+            _caminhoSave = temporario + ".json";
+            Preferencias.Caminho = temporario + ".cfg";
+        }
+
+        Preferencias.Carrega();
         CriaInterface();
+        CriaMenus();
         AddChild(_ambiencia);
         AddChild(_musica);
+        MostraTitulo();
+        GetTree().AutoAcceptQuit = false; // fechar a janela passa por _Notification
 
-        // Inicialização da sessão: cria a Partida e faz o primeiro
-        // MoverPara para a Casa
-        _partida = new Partida();
-        foreach (var mensagem in _partida.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA)))
-            _mensagens.AdicionaMensagem(mensagem);
-
-        AtualizaInterface();
-
-        GD.Print($"[Jogo] Partida criada. Local: {_partida.Jogador.LocalAtual.Nome}, " +
-                 $"Vida: {_partida.Jogador.VidaAtual}/{_partida.Jogador.VidaMaximaEfetiva}, " +
-                 $"Ouro: {_partida.Jogador.Ouro}");
-
-        if (AutoTesta && DisplayServer.GetName() == "headless")
+        if (testa)
             _ = ExecutaAutoTeste();
     }
 
@@ -81,6 +89,7 @@ public partial class Jogo : Node2D
     // finalizar durante o desligamento do motor, o processo cai
     public override void _ExitTree()
     {
+        Preferencias.Salva();
         GC.Collect();
         GC.WaitForPendingFinalizers();
     }
@@ -95,18 +104,18 @@ public partial class Jogo : Node2D
         // personagem (entre o mundo e a interface); com a vida baixa, pulsa
         // em vermelho
         _vinheta = new ShaderMaterial { Shader = new Shader { Code = ShaderVinheta } };
-        var vinheta = new CanvasLayer { Layer = 1 };
-        vinheta.AddChild(new ColorRect
+        _camadaVinheta = new CanvasLayer { Layer = 1 };
+        _camadaVinheta.AddChild(new ColorRect
         {
             AnchorRight = 1f,
             AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Ignore,
             Material = _vinheta,
         });
-        AddChild(vinheta);
+        AddChild(_camadaVinheta);
 
-        var camada = new CanvasLayer { Layer = 2 };
-        AddChild(camada);
+        _camadaInterface = new CanvasLayer { Layer = 2 };
+        AddChild(_camadaInterface);
 
         var raiz = new Control
         {
@@ -115,7 +124,7 @@ public partial class Jogo : Node2D
             MouseFilter = Control.MouseFilterEnum.Ignore,
             Theme = Estilo.CriaTema(),
         };
-        camada.AddChild(raiz);
+        _camadaInterface.AddChild(raiz);
 
         _hud = new Hud { Position = new Vector2(12f, 12f) };
         raiz.AddChild(_hud);
@@ -149,12 +158,22 @@ public partial class Jogo : Node2D
         raiz.AddChild(canto);
         _cinta = new CintaItens();
         canto.AddChild(_cinta);
-        var atalhos = Estilo.RotuloSolto("Espaço atacar   I inventário   C personagem   Q diário   F5 salvar   F9 carregar   M música", Estilo.TextoSuave);
-        atalhos.HorizontalAlignment = HorizontalAlignment.Right;
-        canto.AddChild(atalhos);
+        _atalhos = Estilo.RotuloSolto("", Estilo.TextoSuave);
+        _atalhos.HorizontalAlignment = HorizontalAlignment.Right;
+        canto.AddChild(_atalhos);
 
         _dica = new DicaInteracao();
         raiz.AddChild(_dica);
+
+        // Nada disto se clica: um botão do mouse pode ser a tecla de atacar
+        void IgnoraMouse(Node no)
+        {
+            if (no is Control controle)
+                controle.MouseFilter = Control.MouseFilterEnum.Ignore;
+            foreach (var filho in no.GetChildren())
+                IgnoraMouse(filho);
+        }
+        IgnoraMouse(raiz);
 
         // Overlays: inventário (I), diário (Q), personagem (C) e loja (E perto
         // do mercador) — começam ocultos e ficam sobre a interface principal
@@ -202,9 +221,10 @@ public partial class Jogo : Node2D
     private const string ShaderVinheta = @"
 shader_type canvas_item;
 uniform float perigo = 0.0;
+uniform float ritmo = 0.25;
 void fragment() {
     vec2 d = (UV - 0.5) * vec2(1.0, 0.72);
-    float pulso = perigo * (0.75 + 0.25 * sin(TIME * 5.0));
+    float pulso = perigo * (0.75 + ritmo * sin(TIME * 5.0));
     COLOR = vec4(mix(vec3(0.07, 0.04, 0.03), vec3(0.5, 0.05, 0.03), pulso), smoothstep(0.30, 0.75, length(d)) * (0.55 + 0.25 * pulso));
 }";
 
@@ -212,14 +232,11 @@ void fragment() {
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
     public override void _Process(double delta)
     {
-        if (_areaAtiva != null)
-        {
-            _ambiencia.Atualiza(_areaAtiva.SonsAmbiente, delta);
-            _musica.Atualiza(_areaAtiva.Musica, delta);
-        }
+        _ambiencia.Atualiza(_areaAtiva?.SonsAmbiente ?? TelaTitulo.Sons, delta);
+        _musica.Atualiza(_areaAtiva?.Musica ?? TelaTitulo.Musica, delta);
 
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
-        string dica = _painelAberto != null ? null
+        string dica = EmPausa ? null
             : saida != null ? "Ir para " + saida.Destino.Nome
             : PodeNegociar ? "Negociar: " + _partida.Jogador.LocalAtual.Loja.Mercador
             : null;
@@ -233,7 +250,7 @@ void fragment() {
     // que o intervalo não ataca mais
     public override void _PhysicsProcess(double delta)
     {
-        if (_painelAberto != null)
+        if (EmPausa)
             return;
 
         _recargaGolpe = Math.Max(0, _recargaGolpe - delta);
@@ -285,19 +302,7 @@ void fragment() {
         if (nova == null)
             return; // Local sem área 2D: mantém a área visual atual
 
-        // A área antiga (jogador e inimigos são CharacterBody2D) vai para
-        // longe e para de ser processada; o Free acontece em timer (fora do
-        // passo de física): liberar um corpo físico durante a física deixa
-        // o corpo fantasma no espaço físico e novos corpos colidem com ele
-        if (_areaAtiva != null)
-        {
-            var antiga = _areaAtiva;
-            antiga.Visible = false;
-            antiga.Position = new Vector2(0f, -100000f);
-            antiga.ProcessMode = Node.ProcessModeEnum.Disabled;
-            GetTree().CreateTimer(1f).Timeout += antiga.Free;
-        }
-
+        RetiraArea();
         nova.ProcessMode = ProcessModeEnum.Pausable;
         nova.Cria(_spawnDestino);
         _spawnDestino = null;
@@ -310,6 +315,22 @@ void fragment() {
         // O inimigo da área sinaliza quando está em posição de atacar;
         // as regras (dano, morte, respawn) são todas do Motor
         nova.InimigoAtacou += AoInimigoAtacou;
+    }
+
+    // A área antiga (jogador e inimigos são CharacterBody2D) vai para longe e
+    // para de ser processada; o Free acontece em timer (fora do passo de
+    // física): liberar um corpo físico durante a física deixa o corpo fantasma
+    // no espaço físico e novos corpos colidem com ele
+    private void RetiraArea()
+    {
+        if (_areaAtiva == null)
+            return;
+        var antiga = _areaAtiva;
+        _areaAtiva = null;
+        antiga.Visible = false;
+        antiga.Position = new Vector2(0f, -100000f);
+        antiga.ProcessMode = Node.ProcessModeEnum.Disabled;
+        GetTree().CreateTimer(1f).Timeout += antiga.Free;
     }
 
     // O inimigo (apresentação) sinalizou que está em posição de atacar.
@@ -346,23 +367,27 @@ void fragment() {
             AtualizaInterface();
     }
 
-    // Painéis e ações por tecla, via Input Map (project.godot:
-    // abrir_inventario = I, abrir_personagem = C, abrir_quests = Q, usar_pocao = R, trocar_arma = F,
-    // alternar_musica = M;
-    // ESC é a ação embutida ui_cancel). As teclas podem ser remapeadas no
-    // editor sem tocar no código.
+    // Painéis e ações por tecla, via Input Map (project.godot) e as escolhas do
+    // jogador (Controles). ESC é a ação embutida ui_cancel, que não muda. Com um
+    // menu aberto ou durante uma transição, as teclas do jogo não valem.
     // Vale o próprio evento (e não Input.IsActionJustPressed, que continua
     // verdadeiro para os outros eventos do mesmo quadro, como o do mouse)
     public override void _UnhandledInput(InputEvent evento)
     {
-        if (evento.IsActionPressed("abrir_inventario"))
+        if (_emTransicao)
+            return;
+        if (evento.IsActionPressed("alternar_musica"))
+            AlternaMusica();
+        else if (evento.IsActionPressed("ui_cancel"))
+            Volta();
+        else if (_partida == null || _menus.Count > 0)
+            return;
+        else if (evento.IsActionPressed("abrir_inventario"))
             AlternaPainel(_painelInventario);
         else if (evento.IsActionPressed("abrir_personagem"))
             AlternaPainel(_painelPersonagem);
         else if (evento.IsActionPressed("abrir_quests"))
             AlternaPainel(_painelQuests);
-        else if (evento.IsActionPressed("ui_cancel"))
-            FechaPainelAberto();
         else if (evento.IsActionPressed("interagir"))
             AlternaLoja();
         else if (evento.IsActionPressed("atacar") && _painelAberto == null)
@@ -371,12 +396,10 @@ void fragment() {
             UsarPocao();
         else if (evento.IsActionPressed("trocar_arma"))
             TrocarArma();
-        else if (evento.IsActionPressed("alternar_musica"))
-            _musica.Ligada = !_musica.Ligada;
         else if (evento.IsActionPressed("salvar_jogo"))
-            SalvarJogo();
+            PedeSalvar();
         else if (evento.IsActionPressed("carregar_jogo"))
-            CarregarJogo();
+            PedeCarregar();
     }
 
     // Abre/fecha o painel pedido (ao abrir, fecha o que estiver aberto) e
@@ -390,10 +413,9 @@ void fragment() {
             return;
 
         _painelAberto = painel;
-        painel.Visible = true;
-        painel.Atualizar(_partida);
+        painel.Mostra(_partida);
         _golpePedido = 0;
-        GetTree().Paused = true;
+        AtualizaPausa();
     }
 
     private void FechaPainelAberto()
@@ -403,7 +425,7 @@ void fragment() {
 
         _painelAberto.Visible = false;
         _painelAberto = null;
-        GetTree().Paused = false;
+        AtualizaPausa();
     }
 
     private void AlternaLoja()
@@ -603,28 +625,45 @@ void fragment() {
     }
 
     // O Jogo só reexibe o resultado do save/load: o conteúdo é todo estado do
-    // Motor (Salvamento).
-    private void SalvarJogo()
+    // Motor (Salvamento). Aqui não se pergunta nada: ver PedeSalvar e PedeCarregar
+    private bool SalvarJogo()
     {
-        if (_partida.Salvar(_caminhoSave))
-            _mensagens.AdicionaMensagem("Jogo salvo.\n");
-        else
-            _mensagens.AdicionaMensagem("Falha ao salvar o jogo.\n");
+        bool salvou = _partida.Salvar(_caminhoSave);
+        if (salvou)
+        {
+            _textoSalvo = Salvamento.ParaTexto(_partida);
+            _saveDestaPartida = true;
+        }
+        string resultado = salvou ? "Jogo salvo." : "Falha ao salvar: o arquivo não pôde ser gravado.";
+        _mensagens.AdicionaMensagem(resultado + "\n");
+        Avisa(resultado, !salvou);
+        if (_menus.Count > 0)
+            _menus.Peek().Atualizar(_partida); // a pausa diz se há o que salvar
+        return salvou;
     }
 
     private void CarregarJogo()
     {
         if (_partida.Carregar(_caminhoSave))
         {
+            _textoSalvo = Salvamento.ParaTexto(_partida);
+            _saveDestaPartida = true;
+            _recargaGolpe = _golpePedido = 0;
             _mensagens.AdicionaMensagem("Jogo carregado.\n");
-            FechaPainelAberto(); // podia ser a loja de outro Local
+            Avisa("Jogo carregado.");
+            FechaTudo(); // o painel podia ser a loja de outro Local
+            AtualizaPausa();
             // Reexibe a interface a partir do estado restaurado: HUD e
             // painéis relêem o Motor; a área troca se o Local mudou (senão os
             // inimigos são reconstruídos a partir dos MonstrosAtuais novos)
             AtualizaInterface();
         }
         else
-            _mensagens.AdicionaMensagem("Nenhum save válido encontrado.\n");
+        {
+            string motivo = Motivo(Salvamento.Examinar(_caminhoSave, out _));
+            _mensagens.AdicionaMensagem(motivo + "\n");
+            Avisa(motivo, true);
+        }
     }
 
     // O que diz quem entrega cada quest: com ela em andamento e concluída
@@ -636,6 +675,11 @@ void fragment() {
 
     protected void AtualizaInterface()
     {
+        if (_partida == null)
+            return; // chamada adiada, já na tela de título
+        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("abrir_inventario")} inventário   " +
+            $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   Esc menu";
+        _vinheta.SetShaderParameter("ritmo", Preferencias.MenosClaroes ? 0f : 0.25f);
         var jogador = _partida.Jogador;
         _hud.Atualizar(_partida);
         _cinta.Atualizar(_partida);
@@ -682,14 +726,16 @@ void fragment() {
     // headless ficaria aberto para sempre)
     private async Task ExecutaAutoTeste()
     {
-        string saveReal = _caminhoSave;
-        byte[] conteudoReal = File.Exists(saveReal) ? File.ReadAllBytes(saveReal) : null;
-        _caminhoSave = Path.Combine(Path.GetTempPath(), $"aventura_autoteste_{Guid.NewGuid():N}.json");
+        static byte[] Le(string arquivo) => File.Exists(arquivo) ? File.ReadAllBytes(arquivo) : Array.Empty<byte>();
+        var reais = new[] { "user://save.json", "user://save.json.v1", "user://preferencias.cfg" }
+            .Select(ProjectSettings.GlobalizePath).Select(caminho => (Caminho: caminho, Conteudo: Le(caminho))).ToList();
 
         int falhas;
         try
         {
-            falhas = await AutoTeste();
+            falhas = await TestaTitulo();
+            falhas += await AutoTeste();
+            falhas += await TestaMenus();
         }
         catch (Exception e)
         {
@@ -699,12 +745,11 @@ void fragment() {
         finally
         {
             File.Delete(_caminhoSave);
+            File.Delete(Preferencias.Caminho);
         }
 
-        bool saveIntacto = conteudoReal == null
-            ? !File.Exists(saveReal)
-            : File.Exists(saveReal) && File.ReadAllBytes(saveReal).SequenceEqual(conteudoReal);
-        GD.Print($"[AutoTeste] {(saveIntacto ? "OK   " : "FALHA")} save real do jogador intocado pelos testes");
+        bool saveIntacto = reais.All(r => Le(r.Caminho).SequenceEqual(r.Conteudo));
+        GD.Print($"[AutoTeste] {(saveIntacto ? "OK   " : "FALHA")} save e preferências reais do jogador intocados pelos testes");
         if (!saveIntacto)
             falhas++;
 

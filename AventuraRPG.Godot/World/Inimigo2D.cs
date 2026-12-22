@@ -174,7 +174,7 @@ public partial class Inimigo2D : CharacterBody2D
     // Reação visual a um golpe que acertou: clarão e tremor (só apresentação)
     public void MostraGolpe()
     {
-        _visual.Modulate = new Color(4f, 4f, 4f);
+        _visual.Modulate = Preferencias.MenosClaroes ? new Color(1.5f, 1.3f, 1.3f) : new Color(4f, 4f, 4f);
         CreateTween().TweenProperty(_visual, "modulate", Colors.White, 0.2);
         Desloca(new Vector2(3, 0), 0.05, 0.08);
     }

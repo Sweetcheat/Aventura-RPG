@@ -4,7 +4,11 @@ using Godot;
    da tela (nítida em qualquer zoom), logo acima da cabeça do personagem. */
 public partial class DicaInteracao : PanelContainer
 {
+    private Label _tecla;
     private Label _texto;
+
+    // Texto na tela (usado apenas pela validação automática em modo headless)
+    public string Texto => _tecla.Text + "  " + _texto.Text;
 
     public override void _Ready()
     {
@@ -24,11 +28,11 @@ public partial class DicaInteracao : PanelContainer
         fundoTecla.ContentMarginLeft = 6;
         fundoTecla.ContentMarginRight = 6;
         tecla.AddThemeStyleboxOverride("panel", fundoTecla);
-        var letra = new Label { Text = "E" };
-        letra.AddThemeColorOverride("font_color", Estilo.Madeira);
-        letra.AddThemeConstantOverride("shadow_offset_x", 0);
-        letra.AddThemeConstantOverride("shadow_offset_y", 0);
-        tecla.AddChild(letra);
+        _tecla = new Label();
+        _tecla.AddThemeColorOverride("font_color", Estilo.Madeira);
+        _tecla.AddThemeConstantOverride("shadow_offset_x", 0);
+        _tecla.AddThemeConstantOverride("shadow_offset_y", 0);
+        tecla.AddChild(_tecla);
         linha.AddChild(tecla);
 
         _texto = new Label();
@@ -39,6 +43,7 @@ public partial class DicaInteracao : PanelContainer
     // há uma fala naquele espaço, abaixo dele
     public void Mostra(string texto, Vector2 pesNaTela, bool abaixo)
     {
+        _tecla.Text = Controles.Texto("interagir");
         _texto.Text = texto;
         Visible = true;
         ResetSize();

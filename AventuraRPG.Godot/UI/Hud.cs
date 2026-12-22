@@ -115,7 +115,7 @@ public partial class Hud : PanelContainer
 		_labelExperiencia.Text = $"{_barraExperiencia.Value}/{_barraExperiencia.MaxValue}";
 		// Lembra dos pontos enquanto houver algum
 		_labelPontos.Visible = jogador.PontosDisponiveis > 0;
-		_labelPontos.Text = $"C  Distribuir pontos: {jogador.PontosDisponiveis}";
+		_labelPontos.Text = $"{Controles.Texto("abrir_personagem")}  Distribuir pontos: {jogador.PontosDisponiveis}";
 		_labelLevel.Text = $"Nível {jogador.Level}";
 		_labelOuro.Text = $"{jogador.Ouro}";
 	}

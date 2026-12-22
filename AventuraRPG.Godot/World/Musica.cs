@@ -14,7 +14,8 @@ public partial class Musica : Node
     private const float Transicao = 0.4f; // volume (0..1) por segundo
     private const float VolumeDb = -9f;
 
-    public bool Ligada { get; set; } = true;
+    // Calada nas preferências, some aos poucos e para de tocar
+    private static bool Ligada => Preferencias.Audivel(Canal.Musica);
 
     private readonly Dictionary<string, Task<byte[]>> _sinteses = new();
     private readonly Dictionary<string, AudioStreamPlayer> _tocadores = new();
@@ -35,6 +36,11 @@ public partial class Musica : Node
 
     private static readonly Dictionary<string, Tema> Temas = new()
     {
+        // Tela de título: o motivo do povoado, em tom menor e sem pressa — a casa
+        // lembrada de longe
+        ["titulo"] = new(66, 3, "Em C G D Em C Am B Em G D A C Am B Em",
+            "B4:2 G4:1 E4:2 G4:1 D5:1.5 C5:.5 B4:1 A4:3 B4:2 D5:1 E5:2 G5:1 E5:1 C5:1 A4:1 B4:3 " +
+            "E5:2 B4:1 D5:2 B4:1 A4:1 D5:1 F#5:1 E5:3 E5:1 D5:1 C5:1 C5:1 B4:1 A4:1 F#4:2 B4:1 E4:3", "alaude", "flauta", 0.16f),
         // O mesmo tema na rua (flauta) e em casa (só o alaúde, mais lento)
         ["povoado"] = new(92, 3, AcordesPovoado, MelodiaPovoado, "alaude", "flauta", 0.05f),
         ["lar"] = new(74, 3, AcordesPovoado, MelodiaPovoado, "alaude", "alaude", 0.07f),
@@ -65,7 +71,7 @@ public partial class Musica : Node
 
             if (!_tocadores.TryGetValue(nome, out var tocador))
             {
-                _tocadores[nome] = tocador = new AudioStreamPlayer { Stream = Som(sintese.Result) };
+                _tocadores[nome] = tocador = new AudioStreamPlayer { Stream = Som(sintese.Result), Bus = "Musica" };
                 AddChild(tocador);
             }
             _volumes[nome] = volume;
