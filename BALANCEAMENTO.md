@@ -126,7 +126,7 @@ jogador e nomes só de quem importa.
 | Empurrão de um golpe | proporcional ao intervalo da arma | `Jogo` |
 
 Sapo cuspidor: vida 26, dano 6 a 9, um tiro a cada 2,6 s com aviso de 0,8 s, 16 de
-XP e 7 de ouro. Só existe na arena. Rato, Cobra, Aranha, armas, poções e economia
+XP e 7 de ouro. Rato, Cobra, Aranha, armas, poções e economia
 não mudaram.
 
 ### Medições
@@ -194,6 +194,75 @@ Repetir:
     <godot> --headless --fixed-fps 60 --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --medir=combate "--filtro=Misto 8+Campo+Esmagador, Porrete (4)"
 
 `--sem-grupo` desliga a coordenação. As opções estão no topo de `Arena.cs`.
+
+## A Estrada (Fase 18)
+
+Nada do Prólogo mudou. **[E]** Tudo aqui é primeira versão.
+
+| Inimigo | Vida | Dano | Intervalo | XP | Ouro |
+|---|---|---|---|---|---|
+| Lobo magro | 40 | 8 a 12 | 2,4 s | 15 | 7 |
+| Loba Branca | 280 | 15 a 21 | 2,2 s | 110 | 70 |
+| Oco | 85 | 16 a 22 | 3,0 s | 30 | 12 |
+| Eco | 34 | 7 a 10 por onda | 3,2 s | 22 | 10 |
+| Sineira | 520 | 22 a 30 | 2,8 s | 200 | 100 |
+
+| Equipamento | Efeito | De onde vem |
+|---|---|---|
+| Gibão de couro | -2 por golpe | Tomé, 90 de ouro |
+| Cota remendada | -5 por golpe, ritmo -12% | Tomé, 240 de ouro |
+| Manto da Loba | -3 por golpe, crítico +8 | Loba Branca |
+| Lança de pesca | 7 a 10, 0,8 s, 2 alvos, alcance 1,5x | Quest do brejo |
+| Martelo das Horas | 15 a 21, 1,45 s, 4 alvos | Quest da quarta carta |
+
+### Medições nos lugares de verdade
+
+O mesmo piloto (reage em 0,25 s, não planeja, tem 3 poções), um encontro de cada vez,
+4 sementes. "Vida" é o dano sofrido em barras cheias: acima de 1, só com poção. É a
+tática mista; o nível 5 não tem armadura, e o 7 é o Equilibrado com Lança e Gibão.
+
+| Encontro | Porrete (5) | Faca (5) | Lança e Gibão (7) |
+|---|---|---|---|
+| Carcaça: 2 Lobos | 0,00 | 0,03 | 0,00 |
+| Campo: 5 Cobras, 3 Ratos | 0,00 | 0,00 | 0,04 |
+| Praga: 12 Ratos | 0,00 | 0,01 | 0,00 |
+| Açude: 2 Sapos, 3 Cobras | 0,15 | 0,11 | 0,03 |
+| Caravana: 5 Lobos, 3 Ratos | 0,34 | 1,17 | 0,50 |
+| Barreira: 5 Lobos, 2 Sapos | 1,26 | 1,16 | 0,20 |
+| Capela: Loba, 5 Lobos (opcional) | 1,14 | 1,60 | 0,66 |
+
+| Encontro | Porrete e Cota (7) | Faca e Gibão (7) | Lança e Gibão (7) |
+|---|---|---|---|
+| Brejo, entrada | 0,03 | 0,02 | 0,02 |
+| Brejo, juncal | 0,29 | 0,37 | 0,47 |
+| Brejo, carroça | 0,29 | 0,21 | 0,16 |
+| Brejo, ilha: 3 Sapos, 6 Cobras | 0,40 | 0,50 | 0,23 |
+| Campanário, rua: 2 Ocos | 0,00 | 0,00 | 0,00 |
+| Campanário, casas | 0,35 | 0,40 | 0,11 |
+| Campanário, festa: 5 Ocos, 2 Ecos | 0,73 | 0,33 | 0,26 |
+| Campanário, celeiro: 3 Ocos, 4 Ecos | 1,30 | 1,63, vence 3 de 4 | 0,36 |
+| Campanário, cancela | 0,24 | 0,23 | 0,18 |
+| Campanário, torre: Sineira e 3 | 0,56 | 0,79 | 0,52 |
+
+- Fora o celeiro com a Faca, todas foram vencidas em 4 de 4. Com quatro sementes, os
+  valores altos variam uns 0,4 de uma medição a outra. A dificuldade sobe na
+  Estrada, recua no Brejo e volta a subir em Campanário.
+- A Faca, de um alvo só, sofre com matilhas e com o celeiro, e é a que mais depende de
+  poção. O proprietário deve sentir se é estilo ou castigo.
+- O alcance da Lança é a vantagem mais forte medida. Observar.
+- O piloto não desiste nem foge: um jogador que recua para a estrada tem mais saída.
+
+Desempenho com janela, sem sincronia vertical, na mesma máquina, com todos os
+inimigos da área atentos ao mesmo tempo (pior que o jogo permite):
+
+| Área | Inimigos | Média por quadro | Pior quadro | Abrir a área |
+|---|---|---|---|---|
+| Estrada Velha | 48 | 0,75 ms | 3,6 ms | 162 ms |
+| Brejo do Vau | 29 | 0,64 ms | 2,0 ms | 92 ms |
+| Campanário | 29 | 0,62 ms | 1,8 ms | 68 ms |
+
+Repetir: `--medir=campanha "--filtro=Velha, capela" --sementes=4` e
+`--medir=desempenho` (com janela e `--disable-vsync`), na Arena.
 
 ## O que mudou em relação aos achados da 15-F
 

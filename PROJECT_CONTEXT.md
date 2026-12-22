@@ -6,7 +6,8 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 Versão atual: **v0.2.0-alpha**, as fundações do ARPG (Fase 16) e a experiência
 completa de menus e configurações (Fase 16-B). Anterior: `v0.1.0-alpha`, o port.
 As versões são tags anotadas do Git; não há executável publicado. Depois da tag: a
-Fase 17 (combate em grupo), implementada e à espera da aprovação do proprietário.
+Fase 17 (combate em grupo), aprovada, e a Fase 18 (A Estrada), à espera da aprovação
+do proprietário.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -28,10 +29,12 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `Jogo.cs`: raiz. Dona da Partida, troca de área, trata input e contém o AutoTeste.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
-  Fase 17.
+  Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18.
 - `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
+- `World/AreaAberta.cs`: base das áreas grandes (Fase 18), com `Terreno` (o chão),
+  `PontoInteresse` (o que se examina) e `Caminho` (busca de caminho).
 - `World/Inimigo2D.cs`: corpo de um `Monstro` específico. Persegue e sinaliza o
   ataque (aviso, golpe, recuperação); o dano é do Motor.
 - `World/Grupo.cs`: a luta em grupo de uma área (espaço, papéis, ondas, rótulos).
@@ -42,13 +45,15 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 Mapa:
 
     Jardim ⇄ Cabana ⇄ Praça ⇄ Casa
-                        ├─ Posto ⇄ Ponte ⇄ Floresta
+                        ├─ Posto ⇄ Ponte ⇄ Floresta ⇄ Estrada Velha ⇄ Pouso ⇄ Campanário
+                        │    └───────── atalho ──────────────────────┘
                         └─ Fazenda ⇄ Área dos Camponeses
+    Estrada Velha ⇄ Brejo do Vau (ao sul)
 
 ## Funcionalidades
 
-9 locais, 2 quests, combate com vários inimigos por área (HP, ataque e cadência
-próprios), loot, XP e nível, atributos, comércio, inventário, troca de arma,
+13 locais, 4 quests, combate com vários inimigos por área (HP, ataque e cadência
+próprios), armaduras, achados, loot, XP e nível, atributos, comércio, inventário, troca de arma,
 poções e save/load.
 
 ### Regras de personagem e combate (Fase 16)
@@ -89,12 +94,43 @@ poções e save/load.
   some na troca de área, na morte e ao carregar. Não é salvo.
 - **Mensagens**: em grupo, o painel mostra 2 linhas em vez de 5, para não cobrir
   avisos.
-- **Obstáculos**: os inimigos contornam pela borda. Não é busca de caminho: um
-  beco em U os prende.
-- **`Jogador.DerrotouAranha`**: feito narrativo, salvo. Saves anteriores o deduzem
+- **Obstáculos**: sem passagem direta até o jogador, seguem o `Caminho` (Fase 18).
+- **`Jogador.DerrotouAranha`**: feito narrativo, salvo entre os `Feitos`. Saves anteriores o deduzem
   da presa ou da seda no inventário; quem já vendeu as duas precisa vencê-la outra vez.
 - **Sorteios**: `GeradorNumeroAleatorio.Semear` os torna repetíveis (só em testes e
   na arena).
+
+### Além da Floresta (Fase 18)
+
+Os dados da região estão todos em `Motor/Mundo.Estrada.cs`.
+
+- **Feitos** (`Jogador.Feitos`): números salvos para sempre. Vencer a Aranha, chegar
+  a um lugar e examinar um achado são feitos, e é deles que dependem passagens
+  (`Passagem`), achados e quests (`Quest.Feitos`). Nunca reaproveitar um número.
+- **Achados** (`Achado`): o que se examina uma vez, com texto, recompensa e condições
+  (um feito, um encontro vencido, um item gasto). O Motor decide tudo; a área só diz
+  onde fica (`Ponto`, `Bau`) e muda o desenho em `aoRefletir`.
+- **Encontros** (`Local.Povoa`): grupos com nome. A área dá o centro e o raio, e o
+  lugar de cada um desvia de objetos e água. Acordam juntos e desistem a 380 px.
+- **Repovoamento**: `RepovoaNoDescanso`. O que se venceu continua vencido ao sair,
+  voltar, salvar e carregar, até o descanso: no fogo do Pouso ou entrando na Casa
+  (aonde a morte também leva). No Prólogo, segue por porta.
+- **Armadura**: `Jogador.DanoRecebido`. Valor fixo, um terço sempre passa.
+  `Monstro.IgnoraArmadura` a atravessa. Um escudo entra em `Jogo.AtingeJogador`.
+- **Terreno**: o mapa é uma máscara de baixa resolução (estrada, terra, água, outro
+  chão) pintada com faixas e manchas; um shader a desenha e a colisão da água sai
+  dela. A camada 16 (`Camadas.Agua`) detém corpos, e não projéteis.
+- **Caminho**: um mapa de distâncias a partir do jogador, em células de 16 px e até
+  640 px, serve a todos os inimigos. Só é refeito quando alguém sem passagem direta
+  pergunta e o jogador mudou de célula.
+- **Ataques**: `Inimigo2D.Folhas` ganhou `Investida`, `Area` e `Leque`. Cada um tem o
+  seu aviso desenhado no chão.
+- **Leitura**: `UI/PainelLeitura`. Pausa o jogo, e E também a fecha.
+- **Silêncio**: `AreaLocal.Abafada` passa os efeitos por um filtro, e a música vazia
+  cala o tema. Em Campanário, até o sino tocar.
+
+Lugar novo: `Local` e encontros no Motor, uma classe `AreaAberta`, uma linha em
+`Jogo.CriaArea`. Os AutoTests conferem que se chega a pé a tudo.
 
 ### Menus, preferências e teclas (Fase 16-B)
 
@@ -131,7 +167,9 @@ distingue save ausente, corrompido, de versão futura e sem acesso.
 reconstruídos. Um arquivo inválido não altera a partida. A escrita usa um
 temporário e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 2). Saves da v0.1.0-alpha
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 3). A 3 trouxe feitos, armadura, objetivos de quest
+e o encontro de cada monstro; a 2 é convertida sem perda, e o original fica em
+`save.json.v2`. Saves da v0.1.0-alpha
 (sem versão) são convertidos ao carregar: o nível nunca diminui, a vida mantém a
 proporção e os pontos dos níveis ganhos ficam livres. O primeiro F5 por cima de
 um deles guarda o original em `save.json.v1`. Versão futura é recusada. Se a
@@ -145,9 +183,10 @@ jogador em vez de o save ser recusado.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (205 checks).
-- AutoTests: rodam sozinhos em modo headless (564 checks) e encerram com código
-  0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
+- Motor.Tests: `dotnet run --project Motor.Tests` (269 checks).
+- AutoTests: rodam sozinhos em modo headless (712 checks) e encerram com código
+  0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
+  3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
   mudaram. Em modo headless o jogo os roda sozinho, passando pela tela de título.
 - Roteiros com janela (`.claude/scripts/testar.ps1 -Cenario`) começam no título:
@@ -243,7 +282,11 @@ proprietário testou à mão e aprovou em 22/12/2026: jogabilidade, balanceament
 menu principal, pausa, áudio, teclas, persistência das preferências, salvamento,
 carregamento e tela cheia. A tag `v0.2.0-alpha` marca as Fases 16 e 16-B.
 
-## Fase 17 — Combate em grupo (implementada, aguarda aprovação)
+## Fase 17 — Combate em grupo (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação e aprovou em 22/12/2026: a esquiva
+ativa, o comportamento e a coordenação dos inimigos, os avisos direcionais (muito
+úteis: preservar) e o desafio dos grupos maiores da arena.
 
 Esquiva ativa, grupos coordenados, Sapo cuspidor, projéteis e arena experimental.
 O Prólogo, seus números e a defesa por movimento não mudaram, a não ser por: a
@@ -251,9 +294,22 @@ esquiva; o empurrão nos golpes; Ratos e Cobras que não barram mais o jogador; 
 Espaço, que passou de atacar para esquivar (atacar é o botão esquerdo ou J; quem
 tinha personalizado o ataque mantém a tecla).
 
-Para as próximas fases: o Sapo ainda não está em nenhuma área. Nos encontros da
-Estrada, começar com 4 a 8 inimigos e no máximo 2 Sapos, com algum obstáculo para se
-abrigar, e testar antes na arena.
+## Fase 18 — A Estrada (implementada, aguarda aprovação)
+
+Quatro áreas além da Floresta, cinco inimigos novos (e o Sapo, enfim, em casa), duas
+quests, 19 achados, armaduras, duas armas, descanso e um atalho para o povoado.
+
+| Área | O que é |
+|---|---|
+| Estrada Velha | 2400x1500, a maior. A grama perde a cor no marco da légua. Caravana, covas, capela, açude, lavoura de espantalhos, barreira |
+| Pouso da Légua | Abrigo: fogo, Dalva, Tomé (loja) e a tranca do atalho |
+| Brejo do Vau | Água, passarelas e sapos. Nilo no barco |
+| Campanário | A vila sem som. Festa posta, torre e a Sineira; a cancela dá para a Cidade |
+
+Consolidado (o resto do jogo já depende): feitos, save 3, busca de caminho, áreas
+grandes. Experimental (precisa ser jogado): números dos inimigos e das armaduras,
+repovoar no descanso, a cura de graça, o abafamento do som. Futuro: o que há depois
+da cancela.
 
 ## Direção de arte
 
@@ -334,10 +390,13 @@ Convenções em uso:
 
 ## Pendências conhecidas
 
+- A Estrada Velha leva uns 0,16 s para abrir num PC potente, sob a cortina da troca.
+- Inimigo sem encontro (Prólogo e arena) esquece o jogador a 150 px, mesmo a meio de
+  um contorno.
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Com 50 inimigos ou mais, só a frente se lê bem (ver BALANCEAMENTO.md). As áreas
-  atuais têm no máximo 3.
+- Com 50 inimigos ou mais, só a frente se lê bem (ver BALANCEAMENTO.md). O maior
+  encontro das áreas tem 12.
 - Números de dano podem se cobrir quando um golpe acerta três alvos juntos, e a
   interface ainda pode encobrir um inimigo na borda da tela.
 - As portas das casas da Praça são só decoração.

@@ -6,8 +6,9 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
 Versão atual: **v0.2.0-alpha**. Traz as fundações do ARPG (atributos, níveis,
 ritmo de combate, comércio) e a experiência completa de menus e configurações.
-Em desenvolvimento, ainda sem versão: a Fase 17, com esquiva ativa, luta em grupo
-e o primeiro inimigo à distância.
+Em desenvolvimento, ainda sem versão: a Fase 17 (esquiva ativa e luta em grupo) e a
+Fase 18, com a primeira região além da Floresta: a Estrada Velha, o Pouso da Légua, o
+Brejo do Vau e Campanário.
 
 ## Estrutura
 
@@ -40,7 +41,7 @@ funcionam nos menus.
 | Tecla | Ação |
 |---|---|
 | WASD / setas | Mover |
-| E | Usar a saída / negociar |
+| E | Usar a saída / examinar / conversar / descansar / negociar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | R / F | Usar poção / trocar arma |
@@ -52,11 +53,16 @@ funcionam nos menus.
 
 ## Arena experimental
 
-Grupos e o Sapo cuspidor ainda não aparecem na aventura. Para jogá-los:
+Para montar encontros à parte da aventura:
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn
 
-Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete. A
+Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete. Para
+ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário):
+
+    & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
+
+A
 arena não toca no save e não vai na exportação.
 
 ## Verificação

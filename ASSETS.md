@@ -13,7 +13,7 @@ aparência é a mesma em qualquer clone.
 | Efeitos e som ambiente | `World/Som.cs` | o próprio jogo, ao tocar | — |
 | Música | `World/Musica.cs` (temas escritos como texto) | o próprio jogo, ao tocar | — |
 
-Edite sempre o `.txt` e gere de novo; depois importe (`verificar.ps1` ou o
+Edite sempre o `.txt` e gere de novo (`gerar-arte.ps1 lobo*` gera só alguns); depois importe (`verificar.ps1` ou o
 editor). Vários arquivos têm mais de um quadro, lado a lado; o comentário no
 topo de cada um diz o que são.
 

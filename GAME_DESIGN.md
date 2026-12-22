@@ -100,6 +100,27 @@ nos serve: o som ambiente do jogo já é forte, e tirá-lo é barato e perturbad
 Criaturas do Silêncio seriam o que restou *sem* algo: sem sombra, sem voz, sem
 rosto.
 
+### O que a Estrada já mostrou (Fase 18)
+
+**[E]** Fatos do cenário. Servem às três hipóteses e não escolhem nenhuma:
+
+- O Silêncio chega como ausência, sem fogo nem luta: a mesa de Campanário continua
+  posta, e o pão, macio, nove anos depois. As roupas ficaram; as pessoas, não.
+- Campanário pediu ajuda ao povoado quatro vezes. O mensageiro da quarta carta
+  morreu na Floresta. Das outras três, nada se sabe.
+- O povoado não está em mapa nenhum, e quem vive na estrada nunca ouviu falar dele.
+- O marco da légua tem o desenho do círculo da Cabana, com um pedaço faltando. De um
+  lado a grama é verde; do outro, não.
+- A trilha da patrulha foi vigiada, por muito tempo, para **não** se abrir.
+- A Cidade respondeu a Campanário: "não enviem mais mensageiros".
+- Irene, a sineira, achava que o sino era *ouvido* por alguma coisa. Ela tirou o
+  badalo. O jogador o devolve, toca, e outro sino responde do lado da Cidade.
+- De longe se vê uma luz que pisca sempre no mesmo ritmo.
+- O capitão ouviu o sino. A alquimista diz que não, e pede que o jogador também não.
+
+**Em aberto de propósito:** a causa; quem respondeu; se tocar foi certo; o que a
+alquimista sabe; o que são as outras três cartas. Irene pode estar errada.
+
 ### Regras do mistério
 
 **[D]** Não revelar a causa antes do Ato III. Personagens podem mentir, errar ou
@@ -107,7 +128,7 @@ se calar, mas o jogo não trapaceia: o que o cenário mostra é verdade.
 
 ## 5. Mundo e capítulos
 
-Estrutura provisória **[E]**; o Prólogo existe.
+Estrutura provisória **[E]**; existem o Prólogo e a primeira metade do Ato I.
 
 | Capítulo | Lugar | Pergunta que abre | Mecânica que apresenta |
 |---|---|---|---|
@@ -117,8 +138,9 @@ Estrutura provisória **[E]**; o Prólogo existe.
 | **Ato III — As Terras Perdidas** | Ruínas anteriores ao povoado | O que o Círculo fez? | Sinergias avançadas, inimigos especiais, chefes com fases |
 | **Depois** | Novas terras | Desfazer o Círculo? | Desafios repetíveis para builds prontas |
 
-- **Ato I** começa com o primeiro lugar sem som ambiente. Seu fim não é um
-  chefe, e sim avistar a Cidade.
+- **Ato I**, primeira parte (Fase 18): Estrada Velha, Pouso da Légua, Brejo do Vau e
+  Campanário, a vila sem som. A cancela a leste de Campanário é o limite atual.
+  O fim do ato não é um chefe, e sim avistar a Cidade.
 - **Cidade**: três forças em tensão. Os *Sineiros* (querem devolver o som, custe
   o que custar), a *Partilha* (raciona e decide quem come) e os *Mudos* (dizem
   que o Silêncio é paz). Nenhuma está certa.
@@ -156,7 +178,9 @@ fases.
 
 ### Combate em grupo (Fase 17)
 
-**[E]** Implementado e medido; a aprovação de como se joga é do proprietário.
+**[D]** O proprietário jogou e aprovou em 22/12/2026: a esquiva, o comportamento e a
+coordenação dos inimigos e os grupos maiores da arena. Os avisos direcionais dos
+ataques foram muito úteis: preservar, e dar um a todo ataque novo.
 
 - **Ondas.** Os golpes de um grupo vêm juntos, até três por vez, com um respiro
   entre as ondas. Sair a tempo escapa da onda inteira, e o respiro é a hora de
@@ -174,6 +198,25 @@ fases.
   quem está ferido. Vermelho é o que ameaça ou fere o jogador; pergaminho, o que
   ele causa; magenta, projétil.
 
+### Os encontros da Estrada (Fase 18)
+
+**[E]** Cada bicho novo faz uma pergunta diferente, e toda pergunta tem uma resposta
+com os pés:
+
+| Inimigo | O que pergunta | A abertura |
+|---|---|---|
+| Lobo magro | Você sai da linha? Cerca, mira e corre reto | Passou direto, fica tonto; contra uma árvore, mais ainda |
+| Loba Branca (opcional) | E duas vezes seguidas? | A segunda investida a deixa tonta |
+| Oco | Você sai do círculo? Lento, resistente, bate em volta | Braços erguidos, saia; braços baixos, volte |
+| Eco | Você acha o vão? Três ondas em leque, que a armadura não apara | Frágil, e flutua devagar |
+| Sineira | Os dois juntos: círculo largo e ondas | A recuperação longa de cada badalada |
+
+- Um encontro é um grupo com lugar próprio, que acorda junto e desiste se levado
+  longe demais. Entre eles há silêncio: a distância faz parte do ritmo.
+- O terreno participa: água que só os projéteis atravessam, carroças e bancos para
+  se abrigar e para os lobos trombarem.
+- Os mais duros (capela, ilha, celeiro) são opcionais e guardam os melhores achados.
+
 ### Três modos de se defender
 
 **[D]** Complementares: nenhum torna os outros inúteis.
@@ -181,7 +224,7 @@ fases.
 | Modo | Situação |
 |---|---|
 | Movimento e posição | Existe e está aprovado |
-| Esquiva ativa | **[E]** Implementada (Fase 17); falta aprovar |
+| Esquiva ativa | Existe e está aprovada (Fase 17) |
 | Bloqueio com escudo | **[F]** |
 
 A esquiva cobre 88 px em 0,26 s, na direção do movimento (parado, para trás).
@@ -265,7 +308,13 @@ parecidas.
 **[E]** Itens de quest caem sempre: a sorte decide o extra, não o avanço.
 Lembranças de caça têm preço, então nenhum saque é lixo.
 
-**[F]** Armadura (Ato I, junto de um ferreiro), propriedades aleatórias em
+**[E]** Armadura (Fase 18): tira um valor fixo de cada golpe físico, e um terço
+sempre passa. Protege muito de ratos e pouco de um Oco; não apara o Sapo nem o Eco. Cada uma é
+uma escolha: o Gibão não cobra nada, a Cota protege mais e atrasa os golpes, o Manto
+da Loba dá crítico. A Lança alcança mais longe e o Martelo acerta quatro, devagar.
+Nenhuma peça é exigida: o Ato I até aqui se vence sem armadura.
+
+**[F]** Propriedades aleatórias em
 faixas curtas (Ato II), itens únicos com regra própria. Limite deliberado: sem
 chuva de itens. O jogador lê o que caiu.
 
@@ -277,8 +326,9 @@ chuva de itens. O jogador lê o que caiu.
 |---|---|
 | Caça, venda de lembranças, quests | Poções, Faca de Caça, redistribuir pontos, 25% ao morrer |
 
-**[E]** Dois comerciantes com papéis diferentes: a alquimista cuida do corpo
-(poções e pontos), o feirante negocia coisas. **[F]** Ferreiro, melhoria de
+**[E]** Três comerciantes com papéis diferentes: a alquimista cuida do corpo
+(poções e pontos), o feirante negocia coisas, e Tomé, o ferreiro do Pouso, vende
+armaduras. **[F]** Melhoria de
 armas, preços por facção.
 
 Risco: poções compráveis sem limite podem comprar a vitória. Observar; se
@@ -291,14 +341,19 @@ acontecer, limitar quantas se carrega antes de encarecer.
 - Inimigos têm nível fixo por região. Nada escala com o jogador.
 - Morrer devolve à Casa e custa 25% do ouro. Não se perde experiência, item nem
   ponto.
-- Monstros voltam quando se sai e volta à área. Farmar é livre.
+- Monstros do Prólogo voltam quando se sai e volta à área. Farmar é livre.
 - Farm é opção: quem faz as quests e luta bem chega ao fim do Prólogo sem
   repetir área por obrigação. A experiência por nível cresce, então área antiga
   rende cada vez menos sem que ninguém proíba nada.
 
 **[E]** Sair da Floresta restaura a vida da Aranha: um chefe se vence numa
-tentativa só. **[F]** Regiões grandes devem repovoar por tempo ou descanso, e
-não por porta.
+tentativa só.
+
+**[E]** Além da Floresta, os caminhos só se repovoam no **descanso** junto ao fogo do
+Pouso, que também cura de graça, ou na Casa, aonde a morte leva. Numa área grande, a porta como
+gatilho faria do ir e voltar um castigo; assim, abrir caminho vale até o jogador
+decidir parar. O descanso é ao mesmo tempo o custo e o convite ao farm. A Loba e a
+Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 
 ## 11. Ritmo das mecânicas
 
@@ -315,6 +370,10 @@ não por porta.
 | Lavoura | Cobras alcançam mais longe: recuar no tempo certo |
 | Posto e Ponte | Calma. O mundo escurece |
 | Floresta | A Aranha: tudo junto, com preparo |
+| Estrada Velha | Lobos: sair da linha. Desvios que recompensam |
+| Pouso da Légua | Descanso, armadura, gente. O atalho para casa |
+| Brejo do Vau | Inimigos à distância e água entre você e eles |
+| Campanário | Sem som, os avisos são só para os olhos. Círculos e vãos |
 
 ## 12. Identidade visual e sonora
 
@@ -348,7 +407,8 @@ quando ajudam.
 | Povoado acolhedor × dark fantasy | O contraste é o tom: escurecer com a distância, não o povoado |
 | Hordas × controle atual (um golpe) | Com esquiva e ondas, até uns 25 se lê e se joga na arena; acima disso, esperar uma habilidade de área |
 | Ambição × um desenvolvedor | Uma região jogável por vez |
-| Áreas montadas em C# × mundo grande | Serve ao Ato I; reavaliar antes da Cidade |
+| Áreas montadas em C# × mundo grande | Serviu às quatro áreas da Estrada, com formas de terreno e semeadura; reavaliar antes da Cidade |
+| Descanso que cura de graça × poções | Curar exige voltar e repovoa o caminho. Observar |
 
 ## 15. Roadmap
 
@@ -356,8 +416,8 @@ quando ajudam.
 |---|---|---|
 | **Fase 16** (aprovada) | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
 | **16-B — Menus** (aprovada, v0.2.0-alpha) | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
-| **17 — Combate de grupo** (implementada; aguarda aprovação) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
-| **18 — A Estrada** | Primeiras 2 ou 3 áreas do Ato I, primeiro lugar em Silêncio, armadura | Sair do povoado muda o tom e a build |
+| **17 — Combate de grupo** (aprovada) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
+| **18 — A Estrada** (implementada; aguarda aprovação) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
 | **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |
 | **20 — Fim do Ato I** | Inimigo especial, chefe com fases, vista da Cidade | O Ato I vai do início ao fim |
 | **Depois** | Distrito inicial da Cidade | O Ato I foi jogado e aprovado |

@@ -68,14 +68,18 @@ hook informa o caminho exato. Modelo:
 O jogador é um `CharacterBody2D` dentro da área visível. Sempre termine com
 `quit()`. Abra cada imagem com Read antes de descrevê-la.
 
-Para combate em grupo e o Sapo cuspidor, que não estão na campanha, troque para a
-arena experimental e monte um encontro (índices em `Experimentos/Arena.cs`:
+Para ir direto a uma luta, troque para a arena experimental e monte um encontro (índices em `Experimentos/Arena.cs`:
 encontro, mapa, personagem, semente):
 
         get_tree().change_scene_to_file("res://Experimentos/Arena.tscn")
         await fisica(30)
         get_tree().current_scene.call("Monta", 6, 0, 2, 1)
         await fisica(30)
+
+Ou visite um lugar da campanha, já vencida a Aranha (ID do Local em `Mundo`, posição
+ou zero para a entrada, personagem):
+
+        get_tree().current_scene.call("Visita", 13, Vector2.ZERO, 9)
 
 `Input.action_press("atacar")` golpeia em sequência; a esquiva é um evento:
 `tecla(KEY_SPACE)`.
