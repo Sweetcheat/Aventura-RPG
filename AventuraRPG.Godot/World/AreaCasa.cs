@@ -76,16 +76,20 @@ public partial class AreaCasa : AreaLocal
             return camada;
         }
 
-        // Parede de frente (21 colunas, x -32..640)
+        // Parede de frente (x -32..632). A sala não é múltipla do ladrilho: a última
+        // coluna é uma camada à parte, rente à parede lateral
         void Frente(float y, Vector2I rodape)
         {
-            var camada = Camada(new Vector2(-32, y));
-            for (int coluna = 0; coluna < 21; coluna++)
+            void Coluna(TileMapLayer camada, int coluna, bool comEsteio)
             {
                 camada.SetCell(new Vector2I(coluna, 0), 0, topo);
-                camada.SetCell(new Vector2I(coluna, 1), 0, coluna % 5 == 0 ? esteio : reboco);
+                camada.SetCell(new Vector2I(coluna, 1), 0, comEsteio ? esteio : reboco);
                 camada.SetCell(new Vector2I(coluna, 2), 0, rodape);
             }
+            var parede = Camada(new Vector2(-32, y));
+            for (int coluna = 0; coluna < 20; coluna++)
+                Coluna(parede, coluna, coluna % 5 == 0);
+            Coluna(Camada(new Vector2(TamanhoSala.X, y)), 0, true);
         }
 
         // Laterais: só o topo, entre a parede norte e a fachada sul
