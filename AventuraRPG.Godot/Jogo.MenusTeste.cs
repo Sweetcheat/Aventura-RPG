@@ -142,6 +142,10 @@ public partial class Jogo
         await Quadros(3);
         var jogador = _partida.Jogador;
         var rato = _areaAtiva.Inimigos[0];
+        // O Rato não pode morrer neste teste, que acompanha o aviso dele. Com a vida
+        // normal (20), o golpe abaixo o matava em cerca de 2% das vezes: um crítico
+        // que sorteasse 10 de dano. O teste então lia um inimigo já liberado
+        rato.Monstro.VidaAtual = 1000;
         bool Avisando() => rato.GetChildren().OfType<Label>().Any(l => l.Text == "!" && l.Visible);
         for (int i = 0; i < 300 && !Avisando(); i++)
         {
@@ -149,6 +153,7 @@ public partial class Jogo
             await Quadros(1);
         }
         AtacarInimigo();
+        Confere(rato.Monstro.VidaAtual < 1000, "o golpe acerta o Rato durante o aviso");
         _recargaGolpe = 0.5;
         await Quadros(3);
 
