@@ -49,10 +49,10 @@ namespace Motor
         }
 
         // Segundos entre golpes
-        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * Agilidade + (Armadura?.Ritmo ?? 0)) / 100.0);
+        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * Agilidade + Pecas.Sum(p => p.Ritmo)) / 100.0);
 
         // Chance de crítico (em %)
-        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * Agilidade + arma.BonusCritico + (Armadura?.Critico ?? 0));
+        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * Agilidade + arma.BonusCritico + Pecas.Sum(p => p.Critico));
 
         // Dano médio por segundo contra um alvo, contando o crítico (dano x2)
         public double DanoPorSegundoCom(Arma arma)
@@ -70,12 +70,60 @@ namespace Motor
         // A reserva cheia: um quinto do que o nível atual pede
         public int DescansoCheio => (ExperienciaParaLevel(Level + 1) - ExperienciaParaLevel(Level)) / 5;
 
-        // A armadura vestida (nula = nenhuma)
-        public Armadura Armadura { get; set; }
+        // ---- Equipamento: quem equipa, guarda e troca é a Partida ----
+
+        // O conjunto de armas em uso (1 a Conjuntos.Total)
+        public int ConjuntoAtivo { get; internal set; } = 1;
+
+        // A peça que está ali (nula = nada)
+        public InventarioItem Em(Lugar lugar) => Inventario.Find(ii => ii.Lugar == lugar);
+
+        // O que vale agora: o que está no corpo e nas mãos do conjunto ativo
+        public IEnumerable<Equipamento> EmUso => ComConjunto(ConjuntoAtivo);
+        private IEnumerable<Equipamento> ComConjunto(int conjunto) =>
+            Inventario.Where(ii => ii.Lugar is { } l && (!l.NaMao || l.Conjunto == conjunto)).Select(ii => (Equipamento)ii.Detalhes);
+
+        // A arma em uso; sem nenhuma, as mãos (nunca nula)
+        public Arma Arma => EmUso.OfType<Arma>().FirstOrDefault() ?? Mundo.MaosVazias;
+        // Tudo que protege, somado
+        private IEnumerable<Armadura> Pecas => EmUso.OfType<Armadura>();
+        public int Protecao => Pecas.Sum(p => p.Protecao);
+        // A do corpo (nula = nenhuma)
+        public Armadura Armadura => Em(new Lugar(Slot.Torso))?.Detalhes as Armadura;
 
         // O que sobra de um golpe depois da armadura: nunca menos de um terço
         public int DanoRecebido(int dano, bool ignoraArmadura = false) =>
-            ignoraArmadura || Armadura == null ? dano : Math.Max((dano + 2) / 3, dano - Armadura.Protecao);
+            ignoraArmadura || Protecao == 0 ? dano : Math.Max((dano + 2) / 3, dano - Protecao);
+
+        public Estatisticas Estatisticas => EstatisticasDo(ConjuntoAtivo);
+        // Se o conjunto em uso fosse este
+        public Estatisticas EstatisticasDo(int conjunto) => EstatisticasCom(ComConjunto(conjunto).ToList());
+
+        // Se só estas peças estivessem em uso. As contas são as de sempre, num jogador
+        // de mentira, para o que se mostra nunca divergir do que se luta
+        private Estatisticas EstatisticasCom(List<Equipamento> pecas)
+        {
+            var outro = new Jogador(1, VidaMaxima, 0, PontosExperiencia) { Forca = Forca, Agilidade = Agilidade, Vigor = Vigor };
+            foreach (var peca in pecas)
+                outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
+            var arma = outro.Arma;
+            var (minimo, maximo) = outro.DanoCom(arma);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao);
+        }
+
+        /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se
+            o conjunto daquele lugar, como se estivesse em uso; para o resto, o que está
+            em uso agora. */
+        public (Estatisticas Antes, Estatisticas Depois) Compara(Equipamento peca, Lugar lugar)
+        {
+            var antes = ComConjunto(lugar.NaMao ? lugar.Conjunto : ConjuntoAtivo).ToList();
+            var depois = antes.Where(p => p.Slot != lugar.Slot && !Disputam(p, peca)).Append(peca).ToList();
+            return (EstatisticasCom(antes), EstatisticasCom(depois));
+        }
+
+        // Uma arma de duas mãos e o que iria na outra mão
+        internal static bool Disputam(Equipamento a, Equipamento b) =>
+            a is Arma { DuasMaos: true } && b.Slot == Slot.MaoSecundaria || b is Arma { DuasMaos: true } && a.Slot == Slot.MaoSecundaria;
 
         public Local LocalAtual { get; set; }
         public List<InventarioItem> Inventario { get; set; }
@@ -152,7 +200,8 @@ namespace Motor
 
         public void AdicioneItemAoInventario(Item itemParaAdicionar)
         {
-            var itemExistente = Inventario.FirstOrDefault(ii => ii.Detalhes.ID == itemParaAdicionar.ID);
+            // Equipamento não se empilha: cada peça é uma
+            var itemExistente = itemParaAdicionar is Equipamento ? null : Inventario.FirstOrDefault(ii => ii.Detalhes.ID == itemParaAdicionar.ID);
 
             if (itemExistente != null)
             {

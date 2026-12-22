@@ -19,6 +19,7 @@ static partial class Program
     static string Versao3(string save)
     {
         var json = System.Text.Json.Nodes.JsonNode.Parse(save).AsObject();
+        ComoAVersao5(json);
         json["Versao"] = 3;
         foreach (string campo in DaVersao4.Concat(DaVersao5))
             json.Remove(campo);

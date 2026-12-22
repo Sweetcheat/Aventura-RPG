@@ -16,17 +16,14 @@ namespace Motor
         // local a partir dos templates do Mundo; um local pode ter mais de um
         public List<Monstro> MonstrosAtuais { get; private set; }
 
-        // A arma atualmente em uso pelo jogador (Fase 12): estado da Partida,
-        // não do inventário — selecionar não altera quantidades nem duplica itens
-        public Arma ArmaSelecionada { get; private set; }
+        // A arma do conjunto em uso; sem nenhuma, as mãos (nunca nula)
+        public Arma ArmaSelecionada => Jogador.Arma;
 
         public Partida()
         {
             Jogador = new Jogador(Jogador.VidaInicial, Jogador.VidaInicial, 0, 0);
-            // A espada inicial é adicionada antes do primeiro MoverPara, para que
-            // o inventário já apareça com ela ao iniciar o jogo
-            Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA), 1));
-            ArmaSelecionada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
+            // A espada inicial já vem na mão, antes do primeiro MoverPara
+            Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA), 1) { Lugar = new Lugar(Slot.MaoPrincipal, 1) });
             MonstrosAtuais = new List<Monstro>();
             Refugio = Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
         }
@@ -120,7 +117,7 @@ namespace Motor
                 mensagens.Add(Environment.NewLine);
                 mensagens.Add($"O povoado agradece a sua ajuda: você recebeu um Porrete!{Environment.NewLine}");
 
-                Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE));
+                Recebe(Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE), mensagens);
                 Jogador.RecebeuRecompensaPorrete = true;
             }
 
@@ -176,7 +173,7 @@ namespace Motor
             GanhaExperiencia(quest.PontosExperienciaRecompensa, mensagens);
             Jogador.Ouro += quest.OuroRecompensa;
 
-            Jogador.AdicioneItemAoInventario(quest.ItemRecompensa);
+            Recebe(quest.ItemRecompensa, mensagens);
             Jogador.MarqueQuestCompletada(quest);
         }
 
@@ -225,9 +222,9 @@ namespace Motor
                 Jogador.Inventario.First(ii => ii.Detalhes.ID == achado.ItemExigido.ID).Quantidade--;
             foreach (var item in achado.Itens)
             {
-                for (int i = 0; i < item.Quantidade; i++)
-                    Jogador.AdicioneItemAoInventario(item.Detalhes);
                 mensagens.Add($"Você encontrou: {item.Quantidade} {(item.Quantidade == 1 ? item.Detalhes.Nome : item.Detalhes.NomePlural)}{Environment.NewLine}");
+                for (int i = 0; i < item.Quantidade; i++)
+                    Recebe(item.Detalhes, mensagens);
             }
             if (achado.Ouro > 0)
             {
@@ -404,9 +401,9 @@ namespace Motor
 
                 foreach (var item in itensSaqueados)
                 {
-                    Jogador.AdicioneItemAoInventario(item.Detalhes);
                     var nomeItem = item.Quantidade == 1 ? item.Detalhes.Nome : item.Detalhes.NomePlural;
                     mensagens.Add($"Seu saque: {item.Quantidade} {nomeItem}{Environment.NewLine}");
+                    Recebe(item.Detalhes, mensagens);
                 }
 
                 // Encerra o combate deste monstro: ele sai da luta (os demais
@@ -491,48 +488,132 @@ namespace Motor
                 MorreuNaMaoDo(monstro, mensagens);
         }
 
-        /*  Seleciona a arma em uso pelo jogador. A arma precisa estar no
-            inventário (quantidade > 0); senão a seleção é recusada.
-            Selecionar não altera o inventário: a arma continua onde estava. */
-        public List<string> SelecionarArma(Arma arma)
-        {
-            var mensagens = new List<string>();
-
-            var itemArma = Jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == arma.ID && ii.Detalhes is Arma);
-
-            if (itemArma == null || itemArma.Quantidade <= 0)
-            {
-                mensagens.Add($"Você não tem {arma.Nome} no inventário.{Environment.NewLine}");
-                return mensagens;
-            }
-
-            ArmaSelecionada = (Arma)itemArma.Detalhes;
-            mensagens.Add($"Você equipou o(a) {arma.Nome}.{Environment.NewLine}");
-
-            return mensagens;
-        }
-
-        /*  Veste a armadura do inventário ou, se é a que já está no corpo, a tira. */
-        public List<string> Vestir(Armadura armadura)
-        {
-            var mensagens = new List<string>();
-            if (!Jogador.Tem(armadura))
-                mensagens.Add($"Você não tem {armadura.Nome} no inventário.{Environment.NewLine}");
-            else if (ReferenceEquals(Jogador.Armadura, armadura))
-            {
-                Jogador.Armadura = null;
-                mensagens.Add($"Você tirou: {armadura.Nome}.{Environment.NewLine}");
-            }
-            else
-            {
-                Jogador.Armadura = armadura;
-                mensagens.Add($"Você vestiu: {armadura.Nome}.{Environment.NewLine}");
-            }
-            return mensagens;
-        }
+        // ---- Equipamento ----
 
         // Do que basta ter um
-        public static bool EhEquipamento(Item item) => item is Arma || item is Armadura;
+        public static bool EhEquipamento(Item item) => item is Equipamento;
+
+        /*  Todo item que entra passa por aqui. Uma arma nova ocupa um conjunto que esteja
+            vazio, para a tecla de trocar já servir; nunca o que está em uso, nem o lugar
+            de outra: ganhar um item não muda como se luta. */
+        private void Recebe(Item item, List<string> mensagens)
+        {
+            Jogador.AdicioneItemAoInventario(item);
+            if (item is not Arma arma)
+                return;
+            foreach (var lugar in Mundo.Lugares.Where(l => arma.Cabe(l) && l.Conjunto != Jogador.ConjuntoAtivo && Jogador.Em(l) == null
+                && !(arma.DuasMaos && Jogador.Em(new Lugar(Slot.MaoSecundaria, l.Conjunto)) != null)).Take(1))
+            {
+                Jogador.Inventario[^1].Lugar = lugar;
+                mensagens.Add($"{arma.Nome}: no conjunto {lugar.Conjunto}.{Environment.NewLine}");
+            }
+        }
+
+        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele)
+        public Lugar LugarPadrao(Equipamento peca) =>
+            new[] { new Lugar(peca.Slot), new Lugar(peca.Slot, Jogador.ConjuntoAtivo), new Lugar(peca.Slot, 1), new Lugar(peca.Slot, Conjuntos.ADistancia) }.First(peca.Cabe);
+
+        /*  Põe a peça no lugar. A que estava ali vai para onde esta estava, se servir, ou
+            para a mochila: nada some e nada se duplica. */
+        public List<string> Equipar(InventarioItem item, Lugar lugar)
+        {
+            var mensagens = new List<string>();
+            if (!Jogador.Inventario.Contains(item) || item.Quantidade <= 0)
+                mensagens.Add($"Você não tem {item.Detalhes.Nome} no inventário.{Environment.NewLine}");
+            else if (item.Detalhes is not Equipamento peca || !peca.Cabe(lugar))
+                mensagens.Add($"{item.Detalhes.Nome} não serve aí.{Environment.NewLine}");
+            else if (item.Lugar != lugar)
+            {
+                var antes = item.Lugar;
+                var ocupante = Jogador.Em(lugar);
+                item.Lugar = lugar;
+                if (ocupante != null)
+                    ocupante.Lugar = antes; // o mesmo slot: serve nos dois sentidos
+                SoltaOutraMao(item);
+                if (ocupante != null)
+                    SoltaOutraMao(ocupante);
+                mensagens.Add((!lugar.NaMao ? $"Você vestiu: {peca.Nome}."
+                    : lugar.Conjunto == Jogador.ConjuntoAtivo ? $"Você equipou o(a) {peca.Nome}."
+                    : $"{peca.Nome}: no conjunto {lugar.Conjunto}.") + Environment.NewLine);
+            }
+            return mensagens;
+        }
+
+        // Uma arma de duas mãos não divide o conjunto: o que estava na outra mão é guardado
+        private void SoltaOutraMao(InventarioItem item)
+        {
+            if (item.Lugar is not { NaMao: true } lugar)
+                return;
+            foreach (var outro in Jogador.Inventario.Where(ii => ii != item && ii.Lugar is { NaMao: true } l && l.Conjunto == lugar.Conjunto
+                && Jogador.Disputam((Equipamento)ii.Detalhes, (Equipamento)item.Detalhes)))
+                outro.Lugar = null;
+        }
+
+        /*  Tira a peça de onde está. Ela continua do jogador, na mochila. */
+        public List<string> Guardar(InventarioItem item)
+        {
+            var mensagens = new List<string>();
+            if (item.Lugar == null || !Jogador.Inventario.Contains(item))
+                return mensagens;
+            mensagens.Add($"{(item.Lugar.Value.NaMao ? "Você guardou" : "Você tirou")}: {item.Detalhes.Nome}.{Environment.NewLine}");
+            item.Lugar = null;
+            return mensagens;
+        }
+
+        // Um conjunto está pronto se tem arma: escudo sozinho não luta
+        public bool Pronto(int conjunto) => Jogador.Em(new Lugar(Slot.MaoPrincipal, conjunto)) != null;
+
+        /*  Passa a usar outro conjunto. Um vazio é recusado: a tecla de trocar nunca
+            deixa ninguém de mãos vazias no meio de uma luta. */
+        public List<string> AtivarConjunto(int conjunto)
+        {
+            var mensagens = new List<string>();
+            if (conjunto == Jogador.ConjuntoAtivo)
+                return mensagens;
+            if (!Pronto(conjunto))
+            {
+                mensagens.Add($"O conjunto {conjunto} está vazio.{Environment.NewLine}");
+                return mensagens;
+            }
+            Jogador.ConjuntoAtivo = conjunto;
+            mensagens.Add($"Conjunto {conjunto}: {Jogador.Arma.Nome}.{Environment.NewLine}");
+            return mensagens;
+        }
+
+        // O próximo conjunto pronto (0 = não há outro)
+        public int ProximoConjunto => Enumerable.Range(1, Conjuntos.Total - 1)
+            .Select(passo => (Jogador.ConjuntoAtivo - 1 + passo) % Conjuntos.Total + 1).FirstOrDefault(Pronto);
+
+        public List<string> TrocarConjunto() => ProximoConjunto is var proximo and not 0 ? AtivarConjunto(proximo)
+            : new List<string> { $"Não há arma em outro conjunto.{Environment.NewLine}" };
+
+        /*  Passa a usar esta arma: ativa o conjunto em que ela está ou, se está na
+            mochila, a põe no que está em uso. */
+        public List<string> Empunhar(InventarioItem item)
+        {
+            var arma = (Arma)item.Detalhes;
+            var mensagens = new List<string>();
+            if (item.Lugar == null)
+            {
+                mensagens = Equipar(item, LugarPadrao(arma));
+                if (item.Lugar == null)
+                    return mensagens;
+            }
+            Jogador.ConjuntoAtivo = item.Lugar.Value.Conjunto;
+            return new List<string> { $"Você equipou o(a) {arma.Nome}.{Environment.NewLine}" };
+        }
+
+        // A peça do jogador com esta definição, de preferência a que já está equipada
+        private InventarioItem PecaDe(Item item) =>
+            Jogador.Inventario.Where(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0).OrderBy(ii => ii.Lugar == null).FirstOrDefault();
+
+        public List<string> SelecionarArma(Arma arma) => PecaDe(arma) is { } item ? Empunhar(item)
+            : new List<string> { $"Você não tem {arma.Nome} no inventário.{Environment.NewLine}" };
+
+        /*  Veste a armadura do inventário ou, se é a que já está no corpo, a tira. */
+        public List<string> Vestir(Armadura armadura) => PecaDe(armadura) is not { } item
+            ? new List<string> { $"Você não tem {armadura.Nome} no inventário.{Environment.NewLine}" }
+            : item.Lugar != null ? Guardar(item) : Equipar(item, LugarPadrao(armadura));
 
         /*  Usa uma poção de cura: sem poção no inventário nada acontece e,
             com a vida cheia, a poção não é consumida.
@@ -649,8 +730,8 @@ namespace Motor
             else
             {
                 Jogador.Ouro -= item.Preco;
-                Jogador.AdicioneItemAoInventario(item);
                 mensagens.Add($"Você comprou: {item.Nome} ({item.Preco} de ouro).{Environment.NewLine}");
+                Recebe(item, mensagens);
             }
             return mensagens;
         }
@@ -763,7 +844,10 @@ namespace Motor
 
             Jogador.Inventario = new List<InventarioItem>();
             foreach (var item in estado.Inventario)
-                Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(item.ItemId), item.Quantidade));
+                Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(item.ItemId), item.Quantidade) { Lugar = item.Lugar });
+            Jogador.ConjuntoAtivo = estado.ConjuntoAtivo;
+            foreach (var item in Jogador.Inventario)
+                SoltaOutraMao(item);
 
             Jogador.Quests = new List<JogadorQuest>();
             foreach (var quest in estado.Quests)
@@ -772,9 +856,6 @@ namespace Motor
                 jogadorQuest.Completado = quest.Completado;
                 Jogador.Quests.Add(jogadorQuest);
             }
-
-            ArmaSelecionada = (Arma)Mundo.ItemPorID(estado.ArmaId);
-            Jogador.Armadura = Mundo.ItemPorID(estado.ArmaduraId) as Armadura;
 
             _sobreviventes.Clear();
             foreach (var regiao in estado.Regioes)

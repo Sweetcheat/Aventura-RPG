@@ -2,7 +2,7 @@ namespace Motor
 {
     /*  Cada arma aproveita os atributos do seu jeito: é daí que saem as
         builds (pesada com Força, leve com Agilidade), sem classes. */
-    public class Arma : Item
+    public class Arma : Equipamento
     {
         public int DanoMinimo { get; set; }
         public int DanoMaximo { get; set; }
@@ -17,10 +17,12 @@ namespace Motor
         public int BonusCritico { get; set; }
         // Até onde chega, em relação a uma espada (a distância é da apresentação)
         public double Alcance { get; set; } = 1;
+        // Ocupa também a outra mão do conjunto
+        public bool DuasMaos { get; set; }
 
         public Arma(int id, string nome, string nomePlural, int danoMinimo, int danoMaximo,
             double intervalo, int alvosMaximos, int escalaForca, int escalaAgilidade, int bonusCritico = 0, int preco = 0)
-            : base(id, nome, nomePlural, preco)
+            : base(id, nome, nomePlural, Slot.MaoPrincipal, preco)
         {
             DanoMinimo = danoMinimo;
             DanoMaximo = danoMaximo;

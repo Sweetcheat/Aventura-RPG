@@ -185,6 +185,15 @@ namespace Motor
             Locais.Add(campoAranha);
         }
 
+        // Sem arma no conjunto em uso. Não é um item: não se tem, não se guarda nem se vende
+        public static readonly Arma MaosVazias = new Arma(0, "Mãos vazias", "Mãos vazias", 1, 3, 0.6, 1, 3, 2) { Alcance = 0.8 };
+
+        // Os lugares que alguma peça do Mundo ocupa, na ordem da tela. Um slot novo, ou o
+        // conjunto à distância, passa a existir com o primeiro item que serve nele
+        public static IEnumerable<Lugar> Lugares =>
+            System.Enum.GetValues<Slot>().SelectMany(s => new Lugar(s).NaMao ? Enumerable.Range(1, Conjuntos.Total).Select(c => new Lugar(s, c)) : new[] { new Lugar(s) })
+                .Where(l => Itens.OfType<Equipamento>().Any(e => e.Cabe(l)));
+
         // Métodos auxiliares para buscar objetos pelo ID nas listas estáticas
         public static Item    ItemPorID(int id)    => Itens.FirstOrDefault(x => x.ID == id);
         public static Monstro MonstroPorID(int id) => Monstros.FirstOrDefault(x => x.ID == id);

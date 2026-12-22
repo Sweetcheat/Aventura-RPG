@@ -14,7 +14,7 @@ namespace Motor
         o Motor só lê/escreve texto e não conhece o Godot.
 
         O arquivo representa ESTADO DO JOGO, não estado visual: local, vida,
-        ouro, XP, inventário, arma selecionada, quests e monstros vivos (com
+        ouro, XP, inventário (e onde cada peça está equipada), quests e monstros vivos (com
         o HP individual de cada um). Não há nada de apresentação no save:
         posições 2D, câmera, HUD e sprites vivem no Godot e são
         reconstruídos a partir do Local salvo.
@@ -28,6 +28,18 @@ namespace Motor
         {
             public int ItemId { get; set; }
             public int Quantidade { get; set; }
+            // Onde está equipado, em números (ausentes = na mochila; assim até a versão 5)
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+            public int Slot { get; set; }
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+            public int Conjunto { get; set; }
+
+            [JsonIgnore]
+            public Lugar? Lugar
+            {
+                get => Slot == 0 ? null : new Lugar((Slot)Slot, Conjunto);
+                set => (Slot, Conjunto) = ((int)(value?.Slot ?? 0), value?.Conjunto ?? 0);
+            }
         }
 
         public class EstadoQuest
@@ -53,8 +65,9 @@ namespace Motor
         // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha.
         // 2: v0.2.0-alpha. 3: v0.3.0-alpha (feitos, armadura, locais além da
         // Floresta). 4: v0.4.0-alpha (refúgio, descanso, tempo de jogo, data).
-        // 5: Fase 19-A (nome e aparência)
-        public const int VersaoAtual = 5;
+        // 5: Fase 19-A (nome e aparência). 6: Fase 19-B (cada peça diz onde está
+        // equipada, e o conjunto de armas em uso)
+        public const int VersaoAtual = 6;
 
         public class EstadoJogo
         {
@@ -71,13 +84,17 @@ namespace Motor
             public int VidaMaxima { get; set; }
             public int Ouro { get; set; }
             public int PontosExperiencia { get; set; }
-            public int ArmaId { get; set; }
+            // Só lidos: até a versão 5, a arma e a armadura em uso (0 = nenhuma)
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            public int? ArmaId { get; set; }
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            public int? ArmaduraId { get; set; }
+            public int ConjuntoAtivo { get; set; } = 1;
             public bool RecebeuRecompensaPorrete { get; set; }
             // Só lido: a versão 2 guardava este único feito
             [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
             public bool? DerrotouAranha { get; set; }
             public List<int> Feitos { get; set; } = new List<int>();
-            public int ArmaduraId { get; set; } // 0 = nenhuma
             public int RefugioId { get; set; }  // 0, ou um que não serve mais: a Casa
             public int Descanso { get; set; }
             public int Forca { get; set; } = Jogador.AtributoInicial;
@@ -87,6 +104,9 @@ namespace Motor
             public List<EstadoQuest> Quests { get; set; } = new List<EstadoQuest>();
             public List<EstadoMonstro> Monstros { get; set; } = new List<EstadoMonstro>();
             public List<EstadoRegiao> Regioes { get; set; } = new List<EstadoRegiao>();
+
+            // Os itens que ele tem no corpo e nas mãos, para mostrar quem é sem abrir a aventura
+            public IEnumerable<int> EmUso() => Inventario.Where(i => i.Lugar is { } l && (!l.NaMao || l.Conjunto == ConjuntoAtivo)).Select(i => i.ItemId);
         }
 
         private static readonly JsonSerializerOptions Opcoes = new JsonSerializerOptions
@@ -111,17 +131,16 @@ namespace Motor
                 VidaMaxima = partida.Jogador.VidaMaxima,
                 Ouro = partida.Jogador.Ouro,
                 PontosExperiencia = partida.Jogador.PontosExperiencia,
-                ArmaId = partida.ArmaSelecionada?.ID ?? 0,
+                ConjuntoAtivo = partida.Jogador.ConjuntoAtivo,
                 RecebeuRecompensaPorrete = partida.Jogador.RecebeuRecompensaPorrete,
                 Feitos = partida.Jogador.Feitos.OrderBy(f => f).ToList(),
-                ArmaduraId = partida.Jogador.Armadura?.ID ?? 0,
                 Forca = partida.Jogador.Forca,
                 Agilidade = partida.Jogador.Agilidade,
                 Vigor = partida.Jogador.Vigor,
             };
 
             foreach (var item in partida.Jogador.Inventario)
-                estado.Inventario.Add(new EstadoInventarioItem { ItemId = item.Detalhes.ID, Quantidade = item.Quantidade });
+                estado.Inventario.Add(new EstadoInventarioItem { ItemId = item.Detalhes.ID, Quantidade = item.Quantidade, Lugar = item.Lugar });
 
             foreach (var quest in partida.Jogador.Quests)
                 estado.Quests.Add(new EstadoQuest { QuestId = quest.Detalhes.ID, Completado = quest.Completado });
@@ -218,6 +237,58 @@ namespace Motor
             estado.DerrotouAranha = null;
         }
 
+        // Até a versão 5 havia uma arma em uso e uma armadura vestida, apontadas de fora
+        // do inventário. A arma fica no conjunto 1; no 2, a próxima que a tecla de trocar
+        // traria, para ela continuar servindo
+        private static void MigraDaVersao5(EstadoJogo estado)
+        {
+            Poe(estado.ArmaId, new Lugar(Slot.MaoPrincipal, 1));
+            Poe(estado.ArmaduraId, new Lugar(Slot.Torso));
+            var armas = estado.Inventario.Where(i => i.Quantidade > 0 && Mundo.ItemPorID(i.ItemId) is Arma).Select(i => i.ItemId).Distinct().ToList();
+            if (armas.Count > 1)
+                Poe(armas[(armas.IndexOf(estado.ArmaId.Value) + 1) % armas.Count], new Lugar(Slot.MaoPrincipal, 2));
+            estado.ArmaId = estado.ArmaduraId = null;
+
+            // O que estava em uso é do jogador, mesmo que a lista não o dissesse
+            void Poe(int? itemId, Lugar lugar)
+            {
+                if (itemId is null or 0)
+                    return;
+                var item = estado.Inventario.Find(i => i.ItemId == itemId && i.Quantidade > 0);
+                if (item == null)
+                    estado.Inventario.Add(item = new EstadoInventarioItem { ItemId = itemId.Value, Quantidade = 1 });
+                item.Lugar = lugar;
+            }
+        }
+
+        // Cada equipamento é uma peça só, num lugar em que cabe e que ninguém mais ocupa.
+        // O que um arquivo editado disser de outro modo vai para a mochila: não se perde
+        // a peça nem a aventura
+        private static void ArrumaEquipamento(EstadoJogo estado)
+        {
+            const int maximo = 99; // um número absurdo não vira uma lista absurda
+            var ocupados = new HashSet<Lugar>();
+            var arrumado = new List<EstadoInventarioItem>();
+            foreach (var item in estado.Inventario)
+            {
+                var peca = Mundo.ItemPorID(item.ItemId) as Equipamento;
+                if (peca == null)
+                    item.Lugar = null;
+                else if (item.Lugar is { } lugar && (item.Quantidade <= 0 || !peca.Cabe(lugar) || !ocupados.Add(lugar)))
+                    item.Lugar = null;
+                arrumado.Add(item);
+                if (peca == null || item.Quantidade <= 1)
+                    continue;
+                int copias = Math.Min(item.Quantidade, maximo) - 1;
+                item.Quantidade = 1;
+                for (int i = 0; i < copias; i++)
+                    arrumado.Add(new EstadoInventarioItem { ItemId = item.ItemId, Quantidade = 1 });
+            }
+            estado.Inventario = arrumado;
+            if (estado.ConjuntoAtivo is < 1 or > Conjuntos.Total)
+                estado.ConjuntoAtivo = 1;
+        }
+
         private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
             Math.Clamp((int)Math.Round((double)vida * maximaNova / maximaAntiga), 1, maximaNova);
 
@@ -265,6 +336,9 @@ namespace Motor
                 MigraDaAlpha(lido);
             if (lido.Versao < 3)
                 MigraDaVersao2(lido);
+            if (lido.Versao < 6)
+                MigraDaVersao5(lido);
+            ArrumaEquipamento(lido);
             // Um texto que não serve de nome ou um número sem aparência não tiram a
             // aventura de ninguém (de outro tipo, o JSON já foi recusado acima)
             if (!Enum.IsDefined(lido.Aparencia))
@@ -283,9 +357,8 @@ namespace Motor
             && estado.Inventario.TrueForAll(item => item != null && Mundo.ItemPorID(item.ItemId) != null)
             && estado.Quests.TrueForAll(quest => quest != null && Mundo.QuestPorID(quest.QuestId) != null)
             && estado.Monstros.TrueForAll(monstro => monstro != null && Mundo.MonstroPorID(monstro.MonstroId) != null)
-            && Mundo.ItemPorID(estado.ArmaId) is Arma
+            && (estado.Versao >= 6 || Mundo.ItemPorID(estado.ArmaId ?? 0) is Arma && (estado.ArmaduraId is null or 0 || Mundo.ItemPorID(estado.ArmaduraId.Value) is Armadura))
             && estado.Feitos != null
-            && (estado.ArmaduraId == 0 || Mundo.ItemPorID(estado.ArmaduraId) is Armadura)
             && estado.Regioes != null
             && estado.Regioes.TrueForAll(regiao => regiao?.Vagas != null && Mundo.LocalPorID(regiao.LocalId) != null);
     }
