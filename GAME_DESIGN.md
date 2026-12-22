@@ -328,7 +328,7 @@ quando ajudam.
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
 | **Fase 16** (aprovada) | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
-| **16-B — Menus** | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
+| **16-B — Menus** (aprovada, v0.2.0-alpha) | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
 | **17 — Combate de grupo** | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** | Primeiras 2 ou 3 áreas do Ato I, primeiro lugar em Silêncio, armadura | Sair do povoado muda o tom e a build |
 | **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |

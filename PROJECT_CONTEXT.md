@@ -3,6 +3,10 @@
 Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
+Versão atual: **v0.2.0-alpha**, as fundações do ARPG (Fase 16) e a experiência
+completa de menus e configurações (Fase 16-B). Anterior: `v0.1.0-alpha`, o port.
+As versões são tags anotadas do Git; não há executável publicado.
+
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
 - Visão do jogo, narrativa e roadmap: [GAME_DESIGN.md](GAME_DESIGN.md)
@@ -202,10 +206,12 @@ O proprietário jogou a fase e aprovou o balanceamento e as mecânicas de combat
 22/12/2026, inclusive a esquiva por movimento: o ataque falha se o jogador sai do
 alcance durante o aviso. Não alterar esses números sem pedido.
 
-## Fase 16-B — Menus e opções (implementada, à espera da aprovação do proprietário)
+## Fase 16-B — Menus e opções (concluída e aprovada)
 
-Tela de título, pausa, opções, teclas configuráveis e gerência do save. A aprovação
-visual e de usabilidade é do proprietário.
+Tela de título, pausa, opções, teclas configuráveis e gerência do save. O
+proprietário testou à mão e aprovou em 22/12/2026: jogabilidade, balanceamento,
+menu principal, pausa, áudio, teclas, persistência das preferências, salvamento,
+carregamento e tela cheia. A tag `v0.2.0-alpha` marca as Fases 16 e 16-B.
 
 ## Direção de arte
 

@@ -4,6 +4,9 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
+Versão atual: **v0.2.0-alpha**. Traz as fundações do ARPG (atributos, níveis,
+ritmo de combate, comércio) e a experiência completa de menus e configurações.
+
 ## Estrutura
 
 - `Motor/` — regras do jogo, independentes de interface.
