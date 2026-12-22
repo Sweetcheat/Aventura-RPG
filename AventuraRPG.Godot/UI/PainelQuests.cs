@@ -95,6 +95,17 @@ public partial class PainelQuests : PainelJanela
             if (completo)
                 linha.AddChild(Estilo.Rotulo("Volte para entregar!", Estilo.Cura));
         }
+
+        // Feitos: os cumpridos e o próximo. O que vem depois, o jogador descobre
+        foreach (var feito in quest.Detalhes.Feitos)
+        {
+            bool fez = jogador.Fez(feito.Feito);
+            Linha().AddChild(Estilo.Rotulo(fez ? $"{feito.Texto}: feito" : $"- {feito.Texto}", fez ? Estilo.Cura : Estilo.Pergaminho));
+            if (!fez)
+                break;
+        }
+        if (quest.Detalhes.Feitos.Count > 0 && !quest.Detalhes.ConcluiSozinha && jogador.CumpriuQuest(quest.Detalhes))
+            Linha().AddChild(Estilo.Rotulo("Volte para contar!", Estilo.Cura));
         return ficha;
     }
 }

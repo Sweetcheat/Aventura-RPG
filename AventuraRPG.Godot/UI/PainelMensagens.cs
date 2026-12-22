@@ -52,7 +52,7 @@ public partial class PainelMensagens : PanelContainer
                 return;
             _maximoDeLinhas = value;
             AjustaAltura();
-            Size = new Vector2(Size.X, 0); // encolhe até o mínimo
+            OffsetTop = OffsetBottom; // encolhe até o mínimo, com a base no lugar
         }
     }
     private int _maximoDeLinhas = 5;

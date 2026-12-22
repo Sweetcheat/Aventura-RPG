@@ -827,7 +827,7 @@ static class Program
             Verificar(p.Carregar(caminho) && j.VidaAtual == vida && j.Vigor == 6 && j.PontosExperiencia == 150, "o save novo não é migrado de novo");
 
             string atual = File.ReadAllText(caminho);
-            File.WriteAllText(caminho, atual.Replace("\"Versao\": 2", "\"Versao\": 3"));
+            File.WriteAllText(caminho, atual.Replace("\"Versao\": 3", "\"Versao\": 4"));
             Verificar(!p.Carregar(caminho), "save de uma versão futura é recusado");
             File.WriteAllText(caminho, atual.Replace("\"PontosExperiencia\": 150", "\"PontosExperiencia\": -5"));
             Verificar(!p.Carregar(caminho) && j.Vigor == 6, "experiência negativa é recusada, sem alterar a partida");
@@ -865,7 +865,7 @@ static class Program
             string valido = File.ReadAllText(caminho);
             using (new FileStream(caminho, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 Verificar(Examina() == Salvamento.Situacao.SemAcesso, "arquivo preso por outro programa => sem acesso");
-            File.WriteAllText(caminho, valido.Replace("\"Versao\": 2", "\"Versao\": 99"));
+            File.WriteAllText(caminho, valido.Replace("\"Versao\": 3", "\"Versao\": 99"));
             Verificar(Examina() == Salvamento.Situacao.VersaoFutura, "versão futura => reconhecida");
             foreach (string ruim in new[] { "", "null", "{", "[]", valido.Replace("\"Quests\": []", "\"Quests\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": null") })
             {
@@ -931,6 +931,21 @@ static class Program
         Verificar(p.AcertoDoDisparo(tardio).Count == 0 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "depois da morte, o disparo que sobrou não faz nada");
     }
 
+    // Um save de hoje como a versão 2 o escrevia: sem feitos, armadura, regiões
+    // nem vagas; a Fase 17 anotava só a Aranha
+    static string Versao2(string save, bool? derrotouAranha)
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(save).AsObject();
+        json["Versao"] = 2;
+        foreach (string campo in new[] { "Feitos", "ArmaduraId", "Regioes" })
+            json.Remove(campo);
+        foreach (var monstro in json["Monstros"].AsArray())
+            monstro.AsObject().Remove("Vaga");
+        if (derrotouAranha is { } feito)
+            json["DerrotouAranha"] = feito;
+        return json.ToJsonString();
+    }
+
     static void FeitoDaAranha()
     {
         Cabecalho("A vitória sobre a Aranha é do jogador, e não do saque");
@@ -954,14 +969,300 @@ static class Program
         var q = NovaPartida();
         Verificar(q.Carregar(caminho) && q.Jogador.DerrotouAranha, "o feito volta com o save, sem o saque");
 
-        string semCampo = comSaque.Replace("  \"DerrotouAranha\": true,", "");
-        File.WriteAllText(caminho, semCampo);
+        File.WriteAllText(caminho, Versao2(comSaque, null));
         q = NovaPartida();
-        Verificar(semCampo != comSaque && q.Carregar(caminho) && q.Jogador.DerrotouAranha, "save da v0.2.0-alpha com o saque: o feito é reconhecido");
+        Verificar(q.Carregar(caminho) && q.Jogador.DerrotouAranha, "save da v0.2.0-alpha com o saque: o feito é reconhecido");
         NovaPartida().Salvar(caminho);
-        File.WriteAllText(caminho, File.ReadAllText(caminho).Replace("  \"DerrotouAranha\": false,", ""));
+        string semSaque = File.ReadAllText(caminho);
+        File.WriteAllText(caminho, Versao2(semSaque, null));
         Verificar(q.Carregar(caminho) && !q.Jogador.DerrotouAranha, "save da v0.2.0-alpha sem o saque: nenhum feito");
+        File.WriteAllText(caminho, Versao2(semSaque, true));
+        Verificar(q.Carregar(caminho) && q.Jogador.DerrotouAranha, "save da Fase 17 com o feito anotado: reconhecido, mesmo sem o saque");
         File.Delete(caminho);
+    }
+
+    // ---- Fase 18 ----
+
+    static void Vai(Partida p, params int[] locais)
+    {
+        foreach (int id in locais)
+            p.MoverPara(Mundo.LocalPorID(id));
+    }
+
+    static readonly int[] AteFloresta = { Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS };
+
+    static void Derrota(Partida p, Func<Monstro, bool> quem)
+    {
+        foreach (var monstro in p.MonstrosAtuais.Where(quem).ToList())
+        {
+            monstro.VidaAtual = 1;
+            p.AtaqueDoJogador(p.ArmaSelecionada, monstro);
+        }
+    }
+
+    // Personagem novo com o Passe, que acabou de vencer a Aranha
+    static Partida DepoisDaAranha()
+    {
+        var p = NovaPartida();
+        p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
+        Vai(p, AteFloresta);
+        Derrota(p, _ => true);
+        return p;
+    }
+
+    static int Aqui(Partida p) => p.Jogador.LocalAtual.ID;
+
+    static void MundoDaEstrada()
+    {
+        Cabecalho("Os dados da Estrada");
+        Verificar(Mundo.Locais.Count == 13 && Mundo.Locais.All(l => new[] { l.LocalParaNorte, l.LocalParaSul, l.LocalParaLeste, l.LocalParaOeste }
+            .Where(v => v != null).All(v => new[] { v.LocalParaNorte, v.LocalParaSul, v.LocalParaLeste, v.LocalParaOeste }.Contains(l))), "todo caminho tem volta");
+        var ids = Mundo.Achados.Select(a => a.ID).Concat(Mundo.Monstros.Select(m => m.FeitoDaDerrota)).Concat(Mundo.Locais.Select(l => l.FeitoDaChegada)).Where(id => id != 0).ToList();
+        Verificar(ids.Distinct().Count() == ids.Count, "nenhum feito usa o número de outro");
+        Verificar(Mundo.Achados.All(a => Mundo.LocalPorID(a.LocalID) is { } l && (a.EncontroExigido == null || l.Encontros.Exists(e => e.Nome == a.EncontroExigido))
+            && ((a.EncontroExigido == null && a.ItemExigido == null) || !string.IsNullOrEmpty(a.Aviso))), "todo achado está num Local, e o que o impede existe e se explica");
+        Verificar(Mundo.Quests.SelectMany(q => q.Feitos).All(f => ids.Contains(f.Feito)), "todo objetivo de quest pode ser cumprido");
+        Verificar(Mundo.Locais.Where(l => l.Encontros.Count > 0).All(l => l.Encontros.Sum(e => e.Quantidade) == l.MonstrosVivosAqui.Count
+            && Enumerable.Range(0, l.MonstrosVivosAqui.Count).All(v => l.EncontroDaVaga(v) != null)), "cada monstro dos mapas grandes pertence a um encontro");
+        Verificar(Mundo.Monstros.All(m => m.LootTable.Any(il => il.EItemComum)), "todo monstro deixa alguma coisa");
+    }
+
+    static void PassagemParaAEstrada()
+    {
+        Cabecalho("A passagem além da Floresta");
+        var p = NovaPartida();
+        p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
+        Vai(p, AteFloresta);
+        var aranha = p.MonstrosAtuais[0];
+        var carta = Mundo.AchadoPorID(Mundo.ACHADO_ID_MENSAGEIRO);
+        var msgs = p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_ESTRADA_VELHA));
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS && msgs.Single().Contains("Aranha") && p.MonstrosAtuais.Contains(aranha), "com a Aranha viva, a trilha do leste está fechada, e a luta continua");
+        Verificar(!p.Existe(carta) && p.Examinar(carta).Count == 0, "e a bolsa do mensageiro ainda não apareceu");
+        Derrota(p, _ => true);
+        msgs = p.Examinar(carta);
+        Verificar(p.Jogador.TemEstaQuest(carta.Quest) && TemItem(p, Mundo.ITEM_ID_QUARTA_CARTA, 1) && msgs.Any(m => m.Contains("A quarta carta")), "vencida, a bolsa entrega a carta e a quest");
+        Verificar(p.Examinar(carta).Count == 0 && TemItem(p, Mundo.ITEM_ID_QUARTA_CARTA, 1) && p.TextoDe(carta).Contains("Irene"), "de novo, só se relê");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_ESTRADA_VELHA && p.MonstrosAtuais.Count == p.Jogador.LocalAtual.MonstrosVivosAqui.Count, "e a Estrada se abre");
+        Vai(p, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS);
+        Verificar(p.MonstrosAtuais.Count == 1, "a Aranha volta, como antes");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_ESTRADA_VELHA, "mas a passagem fica aberta para sempre");
+    }
+
+    static void Atalho()
+    {
+        Cabecalho("O atalho entre o Posto e o Pouso");
+        var p = DepoisDaAranha();
+        Vai(p, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_POSTO_DE_GUARDA && p.Bloqueio(Mundo.LocalPorID(Mundo.LOCAL_ID_POUSO_DA_LEGUA)) != null, "do Posto, a portinhola está trancada");
+        Vai(p, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_POUSO_DA_LEGUA, "do Pouso também, até se erguer a tranca");
+        p.Examinar(Mundo.AchadoPorID(Mundo.ACHADO_ID_TRANCA));
+        Vai(p, Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_POSTO_DE_GUARDA, "aberta, leva ao Posto");
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_POUSO_DA_LEGUA, "e de volta");
+    }
+
+    static void DescansoERepovoamento()
+    {
+        Cabecalho("Os mapas grandes se repovoam com o descanso");
+        string caminho = Path.GetTempFileName();
+        var p = DepoisDaAranha();
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        int todos = p.MonstrosAtuais.Count;
+        Derrota(p, m => m.Encontro == "caravana");
+        int restam = p.MonstrosAtuais.Count;
+        var ferido = p.MonstrosAtuais.First(m => m.Encontro == "capela");
+        ferido.VidaAtual = 3;
+        Vai(p, Mundo.LOCAL_ID_BREJO_DO_VAU, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(restam == todos - 8 && p.MonstrosAtuais.Count == restam && p.MonstrosAtuais.All(m => m.Encontro != "caravana"), "sair e voltar não traz os derrotados");
+        Verificar(p.MonstrosAtuais.All(m => m.VidaAtual == m.VidaMaxima), "mas quem escapou ferido volta inteiro");
+        Verificar(p.MonstrosAtuais.All(m => p.Jogador.LocalAtual.MonstrosVivosAqui[m.Vaga].ID == m.ID), "cada um na vaga que era sua");
+
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(p.Salvar(caminho), "salva no Pouso");
+        p.Jogador.VidaAtual = 5;
+        Verificar(p.Descansar().Count > 0 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "descansar no Pouso cura");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(p.MonstrosAtuais.Count == todos, "e a estrada se repovoa");
+        Verificar(p.Descansar().Count == 0, "na estrada não há onde descansar");
+
+        var q = NovaPartida();
+        q.Carregar(caminho);
+        Vai(q, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(q.MonstrosAtuais.Count == restam, "o save lembra quem já caiu");
+        Derrota(q, m => m.Encontro == "carcaça");
+        q.Salvar(caminho);
+        var r = NovaPartida();
+        r.Carregar(caminho);
+        Verificar(r.MonstrosAtuais.Count == restam - 2 && r.MonstrosAtuais.Select(m => (m.Vaga, m.Encontro)).SequenceEqual(q.MonstrosAtuais.Select(m => (m.Vaga, m.Encontro))), "no meio do mapa, o save guarda a vaga e o encontro de cada um");
+
+        r.Jogador.VidaAtual = 1;
+        r.AtaqueDoMonstro(r.MonstrosAtuais[0]);
+        Verificar(Aqui(r) == Mundo.LOCAL_ID_CASA && r.Sobreviventes.Count == 0, "morrer leva para a Casa, e tudo se repovoa");
+        Vai(r, Mundo.LOCAL_ID_PRACA);
+        Derrota(r, _ => true);
+        Vai(r, Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS, Mundo.LOCAL_ID_PRACA);
+        Verificar(r.MonstrosAtuais.Count == 1, "no povoado, os monstros voltam a cada entrada, como antes");
+        File.Delete(caminho);
+    }
+
+    static void RegrasDaArmadura()
+    {
+        Cabecalho("Armadura");
+        var p = DepoisDaAranha();
+        var cota = (Armadura)Mundo.ItemPorID(Mundo.ITEM_ID_COTA_REMENDADA);
+        var manto = (Armadura)Mundo.ItemPorID(Mundo.ITEM_ID_MANTO_DA_LOBA);
+        var j = p.Jogador;
+        p.Vestir(cota);
+        Verificar(j.Armadura == null, "não se veste o que não se tem");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        j.Ouro = 239;
+        p.Comprar(cota);
+        Verificar(!j.Tem(cota) && j.Ouro == 239, "sem ouro, o ferreiro não vende");
+        j.Ouro = 500;
+        p.Comprar(cota);
+        p.Comprar(cota);
+        Verificar(TemItem(p, cota.ID, 1) && j.Ouro == 260, "uma de cada basta");
+        double ritmo = j.IntervaloCom(p.ArmaSelecionada);
+        p.Vestir(cota);
+        Verificar(j.Armadura == cota && j.IntervaloCom(p.ArmaSelecionada) > ritmo, "a cota pesa no ritmo dos golpes");
+        Verificar(j.DanoRecebido(20) == 15 && j.DanoRecebido(6) == 2 && j.DanoRecebido(1) == 1 && j.DanoRecebido(20, true) == 20,
+            "cada golpe fere menos, um terço sempre passa, e o cuspe a ignora");
+        Verificar(Enumerable.Range(1, 60).All(d => j.DanoRecebido(d) >= 1 && j.DanoRecebido(d) <= d), "a armadura nunca cura nem piora");
+
+        string caminho = Path.GetTempFileName();
+        p.Salvar(caminho);
+        var q = NovaPartida();
+        Verificar(q.Carregar(caminho) && ReferenceEquals(q.Jogador.Armadura, cota), "o save lembra a armadura vestida");
+        File.WriteAllText(caminho, File.ReadAllText(caminho).Replace("\"ArmaduraId\": 16", "\"ArmaduraId\": 6"));
+        Verificar(!NovaPartida().Carregar(caminho), "um porrete no lugar da armadura: save recusado");
+        File.Delete(caminho);
+
+        // No golpe de verdade, com e sem
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        int Pior(int monstroId)
+        {
+            int pior = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                j.VidaAtual = 1000;
+                p.AtaqueDoMonstro(p.MonstrosAtuais.First(m => m.ID == monstroId));
+                pior = Math.Max(pior, 1000 - j.VidaAtual);
+            }
+            return pior;
+        }
+        Verificar(Pior(Mundo.MONSTRO_ID_LOBO) == 7 && Pior(Mundo.MONSTRO_ID_SAPO_CUSPIDOR) == 9, "a cota apara a mordida do Lobo (12 vira 7), não o cuspe do Sapo (9)");
+        p.Vestir(cota);
+        Verificar(j.Armadura == null && Pior(Mundo.MONSTRO_ID_LOBO) == 12, "vestir de novo tira");
+
+        // A Loba deixa o manto uma vez só
+        Derrota(p, m => m.ID == Mundo.MONSTRO_ID_LOBA_BRANCA);
+        Verificar(j.Fez(Mundo.FEITO_ID_LOBA_BRANCA) && TemItem(p, manto.ID, 1), "a Loba Branca deixa o manto");
+        int critico = j.CriticoCom(p.ArmaSelecionada);
+        p.Vestir(manto);
+        Verificar(j.CriticoCom(p.ArmaSelecionada) == critico + 8, "o manto aumenta a chance de crítico");
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        p.Descansar();
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Derrota(p, m => m.ID == Mundo.MONSTRO_ID_LOBA_BRANCA);
+        Verificar(TemItem(p, manto.ID, 1), "vencida outra vez, não deixa outro");
+        Verificar(j.QuantidadeVendavel(manto) == 0, "armadura não é lembrança: não se vende");
+    }
+
+    static void QuestsDaEstrada()
+    {
+        Cabecalho("As quests da Estrada, do começo ao fim");
+        var p = DepoisDaAranha();
+        var j = p.Jogador;
+        void Examina(int id) => p.Examinar(Mundo.AchadoPorID(id));
+        Examina(Mundo.ACHADO_ID_MENSAGEIRO);
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Examina(Mundo.ACHADO_ID_BAU_DA_CARAVANA);
+        Verificar(!j.Fez(Mundo.ACHADO_ID_BAU_DA_CARAVANA) && p.TextoDe(Mundo.AchadoPorID(Mundo.ACHADO_ID_BAU_DA_CARAVANA)).Contains("lobos"), "o baú não se abre com os lobos em volta");
+        Derrota(p, m => m.Encontro == "caravana");
+        int ouro = j.Ouro, pocoes = j.Inventario.FirstOrDefault(ii => ii.Detalhes is PocaoCura)?.Quantidade ?? 0;
+        Examina(Mundo.ACHADO_ID_BAU_DA_CARAVANA);
+        Examina(Mundo.ACHADO_ID_BAU_DA_CARAVANA);
+        Verificar(j.Ouro == ouro + 45 && TemItem(p, Mundo.ITEM_ID_POCAO_DE_CURA, pocoes + 2), "vencidos, ele dá o que tem, uma vez");
+        Examina(Mundo.ACHADO_ID_NILO);
+        Verificar(!j.Fez(Mundo.ACHADO_ID_NILO), "não se examina o que está em outro Local");
+
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        var brejo = Mundo.QuestPorID(Mundo.QUEST_ID_QUEM_FICOU_NO_BREJO);
+        Verificar(j.TemEstaQuest(brejo) && j.Fez(Mundo.FEITO_ID_CHEGOU_AO_POUSO), "no Pouso, Dalva pede ajuda");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_BREJO_DO_VAU);
+        Examina(Mundo.ACHADO_ID_NILO);
+        Verificar(!j.Fez(Mundo.ACHADO_ID_NILO), "Nilo não desce com a ilha cercada");
+        Derrota(p, m => m.Encontro == "ilha");
+        Examina(Mundo.ACHADO_ID_NILO);
+        Verificar(j.Fez(Mundo.ACHADO_ID_NILO) && !j.QuestEstaCompletada(brejo), "resgatado, falta avisar a avó");
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(j.QuestEstaCompletada(brejo) && TemItem(p, Mundo.ITEM_ID_LANCA_DE_PESCA, 1), "no Pouso, a quest termina, com a lança");
+
+        // Quem acha Nilo antes de conhecer Dalva
+        var antes = NovaPartida();
+        antes.Jogador.Feitos.Add(Mundo.FEITO_ID_ARANHA);
+        antes.Jogador.Feitos.Add(Mundo.ACHADO_ID_NILO);
+        antes.Jogador.LocalAtual = Mundo.LocalPorID(Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Vai(antes, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(antes.Jogador.QuestEstaCompletada(brejo) && TemItem(antes, Mundo.ITEM_ID_LANCA_DE_PESCA, 1), "achado Nilo antes, a quest termina ao chegar ao Pouso");
+
+        var carta = Mundo.QuestPorID(Mundo.QUEST_ID_QUARTA_CARTA);
+        var sino = Mundo.AchadoPorID(Mundo.ACHADO_ID_SINO);
+        Vai(p, Mundo.LOCAL_ID_CAMPANARIO);
+        Examina(sino.ID);
+        Verificar(!j.Fez(sino.ID) && p.TextoDe(sino).Contains("badalo"), "sem o badalo, o sino não soa");
+        Derrota(p, m => m.Encontro == "torre");
+        Verificar(TemItem(p, Mundo.ITEM_ID_BADALO, 1) && p.MonstrosAtuais.Count > 0, "a Sineira o guardava");
+        int xp = j.PontosExperiencia;
+        var msgs = p.Examinar(sino);
+        Verificar(j.QuestEstaCompletada(carta) && msgs.Any(m => m.Contains("Você completou 'A quarta carta'")) && j.PontosExperiencia == xp + 250
+            && TemItem(p, Mundo.ITEM_ID_MARTELO_DAS_HORAS, 1) && TemItem(p, Mundo.ITEM_ID_BADALO, 0), "o sino soa: a quest termina ali mesmo");
+        Verificar(p.MonstrosAtuais.Count == 0, "e os vazios se desfazem");
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        p.Descansar();
+        Vai(p, Mundo.LOCAL_ID_CAMPANARIO);
+        Verificar(p.MonstrosAtuais.Any(m => m.ID == Mundo.MONSTRO_ID_OCO) && p.MonstrosAtuais.All(m => m.ID != Mundo.MONSTRO_ID_SINEIRA), "depois de um descanso, os Ocos voltam; a Sineira, nunca");
+
+        // Quem passou direto pela bolsa do mensageiro não fica sem a história
+        p = DepoisDaAranha();
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_CAMPANARIO);
+        Derrota(p, m => m.Encontro == "torre");
+        p.Examinar(sino);
+        Verificar(p.Jogador.QuestEstaCompletada(carta), "sem ter lido a carta, tocar o sino também conclui a quest");
+    }
+
+    static void SaveDaVersao2()
+    {
+        Cabecalho("Saves anteriores à Estrada");
+        string caminho = Path.GetTempFileName();
+        var p = DepoisDaAranha();
+        Vai(p, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS, Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS);
+        Derrota(p, m => m == p.MonstrosAtuais[0]);
+        p.MonstrosAtuais[1].VidaAtual = 7;
+        p.Salvar(caminho);
+        string antigo = Versao2(File.ReadAllText(caminho), true);
+        File.WriteAllText(caminho, antigo);
+        var q = NovaPartida();
+        Verificar(q.Carregar(caminho) && q.MonstrosAtuais.Select(m => m.VidaAtual).SequenceEqual(new[] { 20, 7 }) && q.MonstrosAtuais.Select(m => m.Vaga).SequenceEqual(new[] { 0, 1 }),
+            "abre no meio de uma luta, com os feridos como estavam");
+        Verificar(q.Jogador.Ouro == p.Jogador.Ouro && q.Jogador.PontosExperiencia == p.Jogador.PontosExperiencia && q.Jogador.Armadura == null, "nada se perde na conversão");
+        Vai(q, Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS, Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        Verificar(Aqui(q) == Mundo.LOCAL_ID_ESTRADA_VELHA, "quem já tinha vencido a Aranha segue direto para a Estrada");
+        q.Salvar(caminho);
+        Verificar(File.ReadAllText(caminho + ".v2") == antigo && NovaPartida().Carregar(caminho), "o save anterior ganha uma cópia (.v2) antes de ser substituído");
+        q.Salvar(caminho);
+        Verificar(File.ReadAllText(caminho + ".v2") == antigo, "e a cópia não é trocada depois");
+        foreach (string ruim in new[] { File.ReadAllText(caminho).Replace("\"Regioes\": []", "\"Regioes\": [null]"), File.ReadAllText(caminho).Replace("\"LocalId\": 10", "\"LocalId\": 99") })
+        {
+            File.WriteAllText(caminho + ".ruim", ruim);
+            Verificar(!NovaPartida().Carregar(caminho + ".ruim"), "um save com região ou Local impossível é recusado");
+        }
+        foreach (string arquivo in new[] { caminho, caminho + ".v2", caminho + ".ruim" })
+            File.Delete(arquivo);
     }
 
     static void SorteioSemeado()
@@ -998,6 +1299,13 @@ static class Program
         RegrasDosProjeteis();
         FeitoDaAranha();
         SorteioSemeado();
+        MundoDaEstrada();
+        PassagemParaAEstrada();
+        Atalho();
+        DescansoERepovoamento();
+        RegrasDaArmadura();
+        QuestsDaEstrada();
+        SaveDaVersao2();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

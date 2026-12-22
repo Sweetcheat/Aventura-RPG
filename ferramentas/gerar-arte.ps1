@@ -1,12 +1,13 @@
 # Gera os PNGs da arte original do jogo a partir dos arquivos de texto em
 # ferramentas/arte/*.txt (pixel art escrita como texto, versionável).
-# Uso: .\ferramentas\gerar-arte.ps1    (grava em AventuraRPG.Godot/assets/arte/)
+# Uso: .\ferramentas\gerar-arte.ps1 [nome ou padrão]    (grava em AventuraRPG.Godot/assets/arte/)
 #
 # Formato do .txt:
 #   - linhas "<letra> <rrggbb>" definem a paleta ('.' é sempre transparente);
 #   - "---" começa um quadro; as linhas seguintes são os pixels;
 #   - vários quadros ficam lado a lado no PNG, na ordem do arquivo;
 #   - linhas começando com '#' são comentários.
+param([string]$Nome = '*')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
@@ -14,7 +15,7 @@ $raiz = Split-Path $PSScriptRoot -Parent
 $destino = Join-Path $raiz 'AventuraRPG.Godot/assets/arte'
 New-Item -ItemType Directory -Force $destino | Out-Null
 
-foreach ($arquivo in Get-ChildItem (Join-Path $PSScriptRoot 'arte/*.txt')) {
+foreach ($arquivo in Get-ChildItem (Join-Path $PSScriptRoot "arte/$Nome.txt")) {
     # Dicionário (e não @{}): as letras da paleta diferenciam maiúsculas de minúsculas
     $paleta = [System.Collections.Generic.Dictionary[string, System.Drawing.Color]]::new()
     $paleta['.'] = [System.Drawing.Color]::Transparent

@@ -17,6 +17,9 @@ public partial class Projetil2D : Node2D
 
     public Disparo Disparo { get; }
     public Vector2 Origem { get; }
+    // Folha com 2 quadros de 12x12, e a cor do rastro e do respingo
+    public string Folha { get; init; } = "cuspe";
+    public Color Cor { get; init; } = new Color("ff7ad8");
 
     // Encontrou o jogador: devolve se o acertou (falso = ele escapou, e o
     // projétil segue)
@@ -53,12 +56,12 @@ public partial class Projetil2D : Node2D
             InitialVelocityMax = 6f,
             ScaleAmountMin = 1f,
             ScaleAmountMax = 2f,
-            Color = new Color("ff7ad8b0"),
+            Color = new Color(Cor, 0.69f),
             Material = semLuz,
         };
         AddChild(_rastro);
 
-        var textura = GD.Load<Texture2D>("res://assets/arte/cuspe.png");
+        var textura = GD.Load<Texture2D>($"res://assets/arte/{Folha}.png");
         var quadros = new SpriteFrames();
         quadros.SetAnimationSpeed("default", 9f);
         for (int i = 0; i < 2; i++)
@@ -116,7 +119,7 @@ public partial class Projetil2D : Node2D
             AoSePerder?.Invoke(this);
             Som.Toca(_jogador, "respingo", -14f, 0.15f);
         }
-        Efeitos.Respingo(GetParent<Node2D>(), Position + new Vector2(0, -Altura));
+        Efeitos.Respingo(GetParent<Node2D>(), Position + new Vector2(0, -Altura), Cor);
         QueueFree();
     }
 }

@@ -54,13 +54,24 @@ public partial class Musica : Node
             "A3:3 C4:1 C4:2 A3:2 B3:3 D4:1 C4:4 D4:2 F4:2 E4:4 E4:2 D4:1 B3:1 A3:4", "alaude", "trompa", 0.12f),
         ["mata"] = new(48, 4, "Em Em F Em Em Bb F Em",
             "-:2 B4:2 -:4 C5:2 -:2 -:4 -:3 E4:1 A#4:4 F4:3 -:1 E4:4", "nenhum", "sino", 0.3f),
+        // O motivo do povoado, partido: anda, para, e não chega a resolver
+        ["estrada"] = new(76, 4, "Am G F Em Am C Dm E F G Am Am Dm F E Am",
+            "E4:3 C4:1 D4:3 -:1 A4:2 G4:1 F4:1 E4:4 A4:1.5 B4:.5 C5:2 E5:3 -:1 D5:2 A4:2 B4:4 " +
+            "C5:2 A4:2 B4:2 D5:2 C5:3 B4:1 A4:4 F4:2 A4:2 C5:3 A4:1 G#4:4 A4:2 -:2", "alaude", "trompa", 0.14f),
+        ["pouso"] = new(70, 3, "C G Am F C G F C F C Dm G Am F G C",
+            "E4:2 G4:1 D4:3 C4:1 E4:1 A4:1 A4:2 G4:1 G4:3 B4:2 D5:1 C5:1 A4:1 F4:1 G4:3 " +
+            "A4:2 C5:1 G4:3 F4:1 A4:1 D5:1 B4:3 C5:2 E5:1 A4:3 B4:1 G4:1 D4:1 E4:3", "alaude", "flauta", 0.1f),
+        ["brejo"] = new(54, 4, "Dm Bb Dm A Gm Dm Bb A",
+            "-:1 D4:2 F4:1 F4:3 -:1 A4:1 G#4:1 A4:2 E4:4 -:2 A#4:2 A4:3 -:1 D5:2 A#4:2 C#5:3 -:1", "nenhum", "flauta", 0.26f),
+        // Campanário depois do sino: o tema do povoado, em sinos
+        ["campanario"] = new(60, 3, AcordesPovoado, MelodiaPovoado, "nenhum", "sino", 0.14f),
     };
 
     public static IEnumerable<string> Nomes => Temas.Keys;
 
     public void Atualiza(string atual, double delta)
     {
-        if (!_sinteses.ContainsKey(atual))
+        if (atual != "" && !_sinteses.ContainsKey(atual)) // vazio: silêncio
             _sinteses[atual] = Task.Run(() => Sintetiza(atual));
 
         foreach (var (nome, sintese) in _sinteses)

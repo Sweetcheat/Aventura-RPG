@@ -107,5 +107,7 @@ public partial class PainelPersonagem : PainelJanela
         Estatistica("Inimigos por golpe", $"{arma.AlvosMaximos}");
         Estatistica("Dano por segundo", $"{jogador.DanoPorSegundoCom(arma):0.0} num inimigo");
         Estatistica("Ouro", $"{jogador.Ouro}");
+        Estatistica("Armadura", jogador.Armadura?.Nome ?? "nenhuma");
+        Estatistica("Proteção", $"-{jogador.Armadura?.Protecao ?? 0} por golpe");
     }
 }

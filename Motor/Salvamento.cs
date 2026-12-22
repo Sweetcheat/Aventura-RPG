@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Motor
 {
@@ -38,10 +40,19 @@ namespace Motor
         {
             public int MonstroId { get; set; }
             public int VidaAtual { get; set; }
+            public int? Vaga { get; set; } // ausente até a versão 2
         }
 
-        // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha
-        public const int VersaoAtual = 2;
+        // Quem ainda vive num mapa grande desde o último descanso
+        public class EstadoRegiao
+        {
+            public int LocalId { get; set; }
+            public List<int> Vagas { get; set; } = new List<int>();
+        }
+
+        // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha.
+        // 2: v0.2.0-alpha. 3: Fase 18 (feitos, armadura, locais além da Floresta)
+        public const int VersaoAtual = 3;
 
         public class EstadoJogo
         {
@@ -53,13 +64,18 @@ namespace Motor
             public int PontosExperiencia { get; set; }
             public int ArmaId { get; set; }
             public bool RecebeuRecompensaPorrete { get; set; }
-            public bool DerrotouAranha { get; set; } // ausente nos saves até a v0.2.0-alpha
+            // Só lido: a versão 2 guardava este único feito
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            public bool? DerrotouAranha { get; set; }
+            public List<int> Feitos { get; set; } = new List<int>();
+            public int ArmaduraId { get; set; } // 0 = nenhuma
             public int Forca { get; set; } = Jogador.AtributoInicial;
             public int Agilidade { get; set; } = Jogador.AtributoInicial;
             public int Vigor { get; set; } = Jogador.AtributoInicial;
             public List<EstadoInventarioItem> Inventario { get; set; } = new List<EstadoInventarioItem>();
             public List<EstadoQuest> Quests { get; set; } = new List<EstadoQuest>();
             public List<EstadoMonstro> Monstros { get; set; } = new List<EstadoMonstro>();
+            public List<EstadoRegiao> Regioes { get; set; } = new List<EstadoRegiao>();
         }
 
         private static readonly JsonSerializerOptions Opcoes = new JsonSerializerOptions
@@ -81,7 +97,8 @@ namespace Motor
                 PontosExperiencia = partida.Jogador.PontosExperiencia,
                 ArmaId = partida.ArmaSelecionada?.ID ?? 0,
                 RecebeuRecompensaPorrete = partida.Jogador.RecebeuRecompensaPorrete,
-                DerrotouAranha = partida.Jogador.DerrotouAranha,
+                Feitos = partida.Jogador.Feitos.OrderBy(f => f).ToList(),
+                ArmaduraId = partida.Jogador.Armadura?.ID ?? 0,
                 Forca = partida.Jogador.Forca,
                 Agilidade = partida.Jogador.Agilidade,
                 Vigor = partida.Jogador.Vigor,
@@ -96,7 +113,10 @@ namespace Motor
             // Monstros vivos (a ordem da lista é mantida); os mortos não
             // existem mais na Partida e por isso não entram no save
             foreach (var monstro in partida.MonstrosAtuais)
-                estado.Monstros.Add(new EstadoMonstro { MonstroId = monstro.ID, VidaAtual = monstro.VidaAtual });
+                estado.Monstros.Add(new EstadoMonstro { MonstroId = monstro.ID, VidaAtual = monstro.VidaAtual, Vaga = monstro.Vaga });
+
+            foreach (var regiao in partida.Sobreviventes.OrderBy(r => r.Key))
+                estado.Regioes.Add(new EstadoRegiao { LocalId = regiao.Key, Vagas = regiao.Value.ToList() });
 
             return estado;
         }
@@ -107,16 +127,17 @@ namespace Motor
         // Grava o estado em JSON no caminho informado. false = falha de escrita
         // (disco, permissão, diretório inexistente). Escreve em um temporário e
         // só então substitui o arquivo: uma falha no meio da escrita não destrói
-        // o save anterior. Um save da v0.1.0-alpha ganha uma cópia (.v1) antes
-        // de ser substituído, para ainda abrir naquela versão.
+        // o save anterior. Um save de uma versão anterior ganha uma cópia (.v1,
+        // .v2) antes de ser substituído, para ainda abrir nela.
         public static bool EscreverArquivo(string caminho, EstadoJogo estado)
         {
             try
             {
                 string temporario = caminho + ".tmp";
                 File.WriteAllText(temporario, JsonSerializer.Serialize(estado, Opcoes));
-                if (EhDaVersaoAlpha(caminho) && !File.Exists(caminho + ".v1"))
-                    File.Copy(caminho, caminho + ".v1");
+                string copia = CopiaDaVersaoAnterior(caminho);
+                if (copia != null && !File.Exists(copia))
+                    File.Copy(caminho, copia);
                 File.Move(temporario, caminho, true);
                 return true;
             }
@@ -126,15 +147,17 @@ namespace Motor
             }
         }
 
-        private static bool EhDaVersaoAlpha(string caminho)
+        // Onde guardar o arquivo atual, se ele é de uma versão anterior (nulo = não é)
+        private static string CopiaDaVersaoAnterior(string caminho)
         {
             try
             {
-                return JsonSerializer.Deserialize<EstadoJogo>(File.ReadAllText(caminho), Opcoes)?.Versao == 0;
+                int versao = JsonSerializer.Deserialize<EstadoJogo>(File.ReadAllText(caminho), Opcoes)?.Versao ?? VersaoAtual;
+                return versao < VersaoAtual ? $"{caminho}.v{Math.Max(1, versao)}" : null;
             }
             catch (Exception)
             {
-                return false; // sem arquivo ou ilegível: nada a preservar
+                return null; // sem arquivo ou ilegível: nada a preservar
             }
         }
 
@@ -155,7 +178,16 @@ namespace Motor
                 monstro.VidaAtual = Proporcao(monstro.VidaAtual,
                     monstro.MonstroId == Mundo.MONSTRO_ID_ARANHA_GIGANTE ? 10 : 3, // a vida que tinham
                     Mundo.MonstroPorID(monstro.MonstroId).VidaMaxima);
-            estado.Versao = VersaoAtual;
+        }
+
+        // Até a versão 2 só havia um feito, a Aranha. Sem o registro dele, o saque
+        // guardado o comprova
+        private static void MigraDaVersao2(EstadoJogo estado)
+        {
+            if (estado.DerrotouAranha == true || estado.Inventario.Exists(item => item.Quantidade > 0
+                && item.ItemId is Mundo.ITEM_ID_PRESA_DE_ARANHA or Mundo.ITEM_ID_SEDA_DE_ARANHA))
+                estado.Feitos = new List<int> { Mundo.FEITO_ID_ARANHA };
+            estado.DerrotouAranha = null;
         }
 
         private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
@@ -201,11 +233,11 @@ namespace Motor
             if (lido == null || !Coerente(lido))
                 return Situacao.Corrompido;
 
-            if (lido.Versao < VersaoAtual)
+            if (lido.Versao < 2)
                 MigraDaAlpha(lido);
-            // Saves sem o registro do feito: o saque guardado o comprova
-            lido.DerrotouAranha |= lido.Inventario.Exists(item => item.Quantidade > 0
-                && item.ItemId is Mundo.ITEM_ID_PRESA_DE_ARANHA or Mundo.ITEM_ID_SEDA_DE_ARANHA);
+            if (lido.Versao < 3)
+                MigraDaVersao2(lido);
+            lido.Versao = VersaoAtual;
 
             estado = lido;
             return Situacao.Valido;
@@ -218,6 +250,10 @@ namespace Motor
             && estado.Inventario.TrueForAll(item => item != null && Mundo.ItemPorID(item.ItemId) != null)
             && estado.Quests.TrueForAll(quest => quest != null && Mundo.QuestPorID(quest.QuestId) != null)
             && estado.Monstros.TrueForAll(monstro => monstro != null && Mundo.MonstroPorID(monstro.MonstroId) != null)
-            && Mundo.ItemPorID(estado.ArmaId) is Arma;
+            && Mundo.ItemPorID(estado.ArmaId) is Arma
+            && estado.Feitos != null
+            && (estado.ArmaduraId == 0 || Mundo.ItemPorID(estado.ArmaduraId) is Armadura)
+            && estado.Regioes != null
+            && estado.Regioes.TrueForAll(regiao => regiao?.Vagas != null && Mundo.LocalPorID(regiao.LocalId) != null);
     }
 }

@@ -452,13 +452,13 @@ public partial class Jogo
         Confere(Ganhos().Contains("+3 ouro"), "um ganho que chega quando o anterior se apaga tem rótulo próprio");
 
         // O capitão se lembra da Aranha depois de vendidas as lembranças
-        _partida.Jogador.DerrotouAranha = true;
+        _partida.Jogador.Feitos.Add(Mundo.FEITO_ID_ARANHA);
         foreach (int id in new[] { Mundo.ITEM_ID_PRESA_DE_ARANHA, Mundo.ITEM_ID_SEDA_DE_ARANHA })
             _partida.Jogador.Inventario.RemoveAll(ii => ii.Detalhes.ID == id);
         if (!_partida.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PASSE_AVENTUREIRO))
             _partida.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
         SalvarJogo();
-        _partida.Jogador.DerrotouAranha = false;
+        _partida.Jogador.Feitos.Remove(Mundo.FEITO_ID_ARANHA);
         CarregarJogo();
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_POSTO_DE_GUARDA));
         await Quadros(2);

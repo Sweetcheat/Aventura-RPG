@@ -64,6 +64,19 @@ public partial class AreaPosto : AreaLocal
         // Saída: porta leste -> LocalParaLeste (Ponte); entrada na Ponte na extremidade oeste
         var saidaLeste = CriaSaida(new Vector2(500, 200), Local.LocalParaLeste);
         saidaLeste.PosicaoEntradaDestino = new Vector2(100, 150);
+
+        // Portinhola norte -> LocalParaNorte (Pouso da Légua): o atalho, trancado por fora
+        CriaSaida(new Vector2(470, 44), Local.LocalParaNorte).PosicaoEntradaDestino = new Vector2(640, 165);
+        _portinhola = Movel(Arte + "portinhola.png", new Vector2(470, 8), Vector2.Zero, 76, 0);
+        _portinhola.ZIndex = -1;
+    }
+
+    private Sprite2D _portinhola;
+
+    public override void Reflete(Partida partida)
+    {
+        base.Reflete(partida);
+        _portinhola.RegionRect = new Rect2(partida.Jogador.Fez(Mundo.ACHADO_ID_TRANCA) ? 76 : 0, 0, 76, 70);
     }
 
     // O capitão confere o passe: continência por um instante

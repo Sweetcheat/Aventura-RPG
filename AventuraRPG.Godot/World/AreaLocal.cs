@@ -28,11 +28,12 @@ public abstract partial class AreaLocal : Node2D
     public event Action<Inimigo2D, Vector2> InimigoDisparou;
 
     // A luta em grupo desta área
-    public Grupo Grupo { get; } = new Grupo();
+    public Grupo Grupo { get; }
 
     protected AreaLocal(Local local)
     {
         Local = local;
+        Grupo = new Grupo { Caminho = new Caminho(this) };
     }
 
     // Ponto de spawn do jogador nesta área
@@ -44,6 +45,41 @@ public abstract partial class AreaLocal : Node2D
     // Onde os inimigos aparecem nesta área (lista vazia = a área não tem
     // inimigo; a i-ésima posição é do i-ésimo monstro do local)
     protected virtual List<Vector2> PosicoesInimigos => new List<Vector2>();
+
+    // Onde aparece cada monstro de um encontro (áreas grandes), pelo nome do
+    // encontro e a ordem dentro dele
+    public virtual Vector2 LugarNoEncontro(string encontro, int ordem) => throw new KeyNotFoundException(encontro);
+
+    // Onde fica o inimigo de uma vaga do Local (nulo = sem lugar no mapa)
+    private Vector2? Lugar(Monstro monstro, int ordem)
+    {
+        if (Local.EncontroDaVaga(monstro.Vaga) is { } encontro)
+            return LugarNoEncontro(encontro.Nome, monstro.Vaga - encontro.Inicio);
+        return ordem < PosicoesInimigos.Count ? PosicoesInimigos[ordem] : null;
+    }
+
+    // O que se examina nesta área (ver PontoInteresse)
+    public List<PontoInteresse> Pontos { get; } = new List<PontoInteresse>();
+    public PontoInteresse PontoPerto => Pontos.Where(p => p.Perto(Jogador.Position)).MinBy(p => p.Position.DistanceSquaredTo(Jogador.Position));
+
+    protected PontoInteresse CriaPonto(int achadoId, Vector2 posicao, string dica, bool pessoa = false, Action<bool> aoRefletir = null)
+    {
+        var ponto = new PontoInteresse { Achado = Mundo.AchadoPorID(achadoId), Position = posicao, Dica = dica, Pessoa = pessoa, AoRefletir = aoRefletir };
+        AddChild(ponto);
+        Pontos.Add(ponto);
+        return ponto;
+    }
+
+    // A área reflete o que o Motor sabe (chamado a cada mudança): baús abertos,
+    // passagens, quem voltou
+    public virtual void Reflete(Partida partida)
+    {
+        foreach (var ponto in Pontos)
+            ponto.Reflete(partida);
+    }
+
+    // Aqui os sons chegam abafados (Som.Abafa)
+    public virtual bool Abafada => false;
 
     // Zoom da câmera do jogador: 2 em todas as áreas (escala inteira, sem
     // distorcer a pixel art)
@@ -75,6 +111,8 @@ public abstract partial class AreaLocal : Node2D
     // Força da luz que o jogador carrega (áreas escuras)
     protected virtual float Lanterna => 0f;
 
+    protected CanvasModulate LuzAmbiente { get; private set; }
+
     // Monta a área completa (cenário + jogador + saídas).
     // Chamada pelo Jogo antes de a área entrar na cena. Se spawnDestino é
     // informado (entrada contextual vinda de uma saída), o jogador aparece
@@ -83,7 +121,7 @@ public abstract partial class AreaLocal : Node2D
     {
         CriaCenario();
         if (Luz != Colors.White)
-            AddChild(new CanvasModulate { Color = Luz });
+            AddChild(LuzAmbiente = new CanvasModulate { Color = Luz });
 
         Jogador = new Jogador2D
         {
@@ -260,38 +298,41 @@ public abstract partial class AreaLocal : Node2D
     // texto pelo estado da quest no Motor (vazio = nada a dizer); aparece
     // acima do personagem com o jogador perto
     private const float DistanciaFala = 120f;
-    private Label _fala;
-    private Vector2 _falante;
+    private readonly List<(Label Rotulo, Vector2 Falante)> _falas = new();
 
-    public string Fala => _fala?.Text ?? "";
-    public bool FalaVisivel => _fala is { Visible: true };
+    public string Fala => _falas.Count > 0 ? _falas[0].Rotulo.Text : "";
+    public bool FalaVisivel => _falas.Any(f => f.Rotulo.Visible);
 
-    public void DefineFala(string fala)
+    // quem: a ordem em que a área criou as falas
+    public void DefineFala(string fala, int quem = 0)
     {
-        if (_fala != null)
-            _fala.Text = fala;
+        if (quem < _falas.Count)
+            _falas[quem].Rotulo.Text = fala;
     }
 
     protected void CriaFala(Vector2 falante, float altura)
     {
-        _falante = falante;
         // Num balão com o painel da interface: legível sobre qualquer fundo.
         // Mais largo que o rótulo padrão, para a fala caber centrada
         const float largura = 280f;
-        _fala = Estilo.RotuloMundo("", Estilo.Pergaminho, ZoomCamera);
-        _fala.Size = new Vector2(largura, 0f);
-        _fala.Position = falante + new Vector2(-largura / 2f / ZoomCamera, -altura);
-        _fala.AddThemeStyleboxOverride("normal", Estilo.Painel(0.85f, 6));
-        _fala.GrowHorizontal = Control.GrowDirection.Both; // fala longa cresce centrada
-        _fala.ZIndex = 10;
-        _fala.Visible = false;
-        AddChild(_fala);
+        var fala = Estilo.RotuloMundo("", Estilo.Pergaminho, ZoomCamera);
+        fala.Size = new Vector2(largura, 0f);
+        fala.Position = falante + new Vector2(-largura / 2f / ZoomCamera, -altura);
+        fala.AddThemeStyleboxOverride("normal", Estilo.Painel(0.85f, 6));
+        fala.GrowHorizontal = Control.GrowDirection.Both; // fala longa cresce centrada
+        fala.ZIndex = 10;
+        fala.Visible = false;
+        AddChild(fala);
+        _falas.Add((fala, falante));
     }
 
     public override void _Process(double delta)
     {
-        if (_fala != null)
-            _fala.Visible = _fala.Text != "" && Jogador.Position.DistanceTo(_falante) < DistanciaFala;
+        // Uma por vez: a de quem está mais perto
+        var perto = _falas.Where(f => f.Rotulo.Text != "" && Jogador.Position.DistanceTo(f.Falante) < DistanciaFala)
+            .OrderBy(f => Jogador.Position.DistanceSquaredTo(f.Falante)).Select(f => f.Rotulo).FirstOrDefault();
+        foreach (var (rotulo, _) in _falas)
+            rotulo.Visible = rotulo == perto;
     }
 
     // Antes dos inimigos (os filhos vêm depois do pai): o grupo decide quem age
@@ -348,17 +389,16 @@ public abstract partial class AreaLocal : Node2D
             return;
 
         // Cria um inimigo para cada monstro vivo ainda sem representação
-        var posicoes = PosicoesInimigos;
         int proximaPosicao = 0;
         foreach (var monstro in monstros)
         {
             if (Inimigos.Any(i => ReferenceEquals(i.Monstro, monstro)))
                 continue;
 
-            if (proximaPosicao >= posicoes.Count)
+            if (Lugar(monstro, proximaPosicao) is not { } lugar)
                 break; // esta área não tem ponto para mais inimigos
 
-            var inimigo = new Inimigo2D(monstro, Jogador, Grupo) { Position = posicoes[proximaPosicao], Ordem = proximaPosicao };
+            var inimigo = new Inimigo2D(monstro, Jogador, Grupo) { Position = lugar, Ordem = proximaPosicao };
             inimigo.AtaqueSolicitado += i => InimigoAtacou?.Invoke(i);
             inimigo.DisparoSolicitado += (i, direcao) => InimigoDisparou?.Invoke(i, direcao);
             AddChild(inimigo);

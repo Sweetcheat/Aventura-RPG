@@ -39,6 +39,20 @@ public static class Som
         ["papo"] = 0.7f,     // enche o papo: vai cuspir
         ["cuspe"] = 0.2f,    // o projétil sai
         ["respingo"] = 0.22f, // e se desfaz
+        ["rosnado"] = 0.55f, // o Lobo percebeu o jogador
+        ["uivo"] = 1.5f,     // a Loba Branca
+        ["arrasto"] = 0.7f,  // o Oco: pano no chão
+        ["sussurro"] = 0.9f, // o Eco e a Sineira: uma voz sem palavras
+        ["zumbido"] = 0.8f,  // o Eco junta som
+        ["onda"] = 0.45f,    // e o solta
+        ["pancada"] = 0.45f, // golpe pesado no chão
+        ["bau"] = 0.4f,      // a tampa range
+        ["papel"] = 0.3f,    // uma folha
+        ["tranca"] = 0.6f,   // a barra de madeira
+        ["vestir"] = 0.35f,  // couro e fivela
+        ["descanso"] = 1.6f, // o fogo e um acorde calmo
+        ["sino"] = 6f,       // o sino de Campanário
+        ["sino_longe"] = 5f, // e a resposta
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -51,6 +65,19 @@ public static class Som
         ["fogo"] = 5f,
         ["mata"] = 12f,     // o fundo grave da Floresta, com a coruja ao longe
     };
+
+    // Os efeitos chegam abafados, como se o ar os engolisse (Campanário)
+    public static void Abafa(bool sim)
+    {
+        int canal = AudioServer.GetBusIndex("Efeitos");
+        if (AudioServer.GetBusEffectCount(canal) == 0)
+        {
+            if (!sim)
+                return;
+            AudioServer.AddBusEffect(canal, new AudioEffectLowPassFilter { CutoffHz = 900f });
+        }
+        AudioServer.SetBusEffectEnabled(canal, 0, sim);
+    }
 
     // Toca o som (variacao: desvio aleatório de altura, para não repetir igual)
     // O mesmo som duas vezes no mesmo instante só soma volume: toca uma
@@ -196,6 +223,67 @@ public static class Som
                     filtrado += (branco - filtrado) * 0.2f;
                     fase += Mathf.Tau * (300f + 500f * (t * 14f % 1f)) / Taxa;
                     v = (filtrado * 0.9f + Mathf.Sin(fase) * 0.35f) * Mathf.Exp(-t * 16f);
+                    break;
+                case "rosnado": // garganta: pulsos graves e ásperos
+                    filtrado += (branco - filtrado) * 0.25f;
+                    fase += Mathf.Tau * (78f + 22f * Mathf.Sin(Mathf.Pi * u)) / Taxa;
+                    v = (Mathf.Sin(fase + 2.4f * Mathf.Sin(fase)) * 0.6f + filtrado * 0.7f) * (0.6f + 0.4f * Mathf.Sin(Mathf.Tau * 27f * t)) * Mathf.Sin(Mathf.Pi * Mathf.Sqrt(u));
+                    break;
+                case "uivo": // sobe, sustenta e cai
+                    float subida = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 4f)) - 0.45f * Mathf.SmoothStep(0.65f, 1f, u);
+                    fase += Mathf.Tau * (330f + 330f * subida + 5f * Mathf.Sin(Mathf.Tau * 5.5f * t)) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.3f * Mathf.Sin(2f * fase) + 0.1f * Mathf.Sin(3f * fase)) * 0.4f * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.6f));
+                    break;
+                case "arrasto": // pano pesado, em dois puxões
+                    filtrado += (branco - filtrado) * 0.07f;
+                    v = filtrado * 1.8f * Mathf.Abs(Mathf.Sin(Mathf.Tau * u)) * (1f - 0.4f * u);
+                    break;
+                case "sussurro": // sopro com a forma de sílabas
+                    filtrado += (branco - filtrado) * (0.16f + 0.12f * Mathf.Sin(Mathf.Tau * 3.3f * t));
+                    v = filtrado * 0.9f * Mathf.Abs(Mathf.Sin(Mathf.Tau * 2.6f * t + 0.6f * Mathf.Sin(9f * t))) * Mathf.Sin(Mathf.Pi * u);
+                    break;
+                case "zumbido": // dois tons próximos que crescem
+                    v = (Mathf.Sin(Mathf.Tau * 415f * t) + Mathf.Sin(Mathf.Tau * (415f + 14f * u) * t)) * 0.3f * u * u;
+                    break;
+                case "onda": // o tom solto, que desce
+                    fase += Mathf.Tau * Mathf.Lerp(620f, 310f, Mathf.Sqrt(u)) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.4f * Mathf.Sin(2.76f * fase)) * 0.45f * (1f - u) * (1f - u);
+                    break;
+                case "pancada": // baque fundo e terra
+                    filtrado += (branco - filtrado) * 0.09f;
+                    fase += Mathf.Tau * Mathf.Lerp(92f, 38f, Mathf.Sqrt(u)) / Taxa;
+                    v = Mathf.Clamp(Mathf.Sin(fase) * 1.5f, -0.76f, 0.76f) * Mathf.Exp(-t * 9f) + filtrado * 0.9f * Mathf.Exp(-t * 14f);
+                    break;
+                case "bau": // rangido e o baque da tampa
+                    fase += Mathf.Tau * (210f + 120f * u + 30f * Mathf.Sin(Mathf.Tau * 19f * t)) / Taxa;
+                    v = t < 0.26f ? Mathf.Sin(fase + 2f * Mathf.Sin(fase * 0.5f)) * 0.22f * Mathf.Sin(Mathf.Pi * t / 0.26f)
+                        : (Mathf.Sin(Mathf.Tau * 120f * t) * 0.8f + branco * 0.2f) * Mathf.Exp(-(t - 0.26f) * 38f);
+                    break;
+                case "papel": // folha que se abre
+                    filtrado += (branco - filtrado) * 0.5f;
+                    v = (branco - filtrado) * 0.45f * Mathf.Abs(Mathf.Sin(Mathf.Tau * 4.5f * t)) * (1f - u);
+                    break;
+                case "tranca": // madeira que corre e bate
+                    filtrado += (branco - filtrado) * 0.14f;
+                    v = t < 0.34f ? filtrado * 1.1f * (0.6f + 0.4f * Mathf.Sin(Mathf.Tau * 22f * t))
+                        : (Mathf.Sin(Mathf.Tau * 88f * t) + 0.5f * Mathf.Sin(Mathf.Tau * 210f * t)) * 0.7f * Mathf.Exp(-(t - 0.34f) * 22f);
+                    break;
+                case "vestir": // couro e o clique da fivela
+                    filtrado += (branco - filtrado) * 0.2f;
+                    v = filtrado * 0.8f * Mathf.Sin(Mathf.Pi * u) + (t > 0.24f ? Mathf.Sin(Mathf.Tau * 2100f * t) * 0.25f * Mathf.Exp(-(t - 0.24f) * 60f) : 0f);
+                    break;
+                case "descanso": // acorde que se abre devagar
+                    foreach (float tom in new[] { 196f, 294f, 392f, 494f })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t);
+                    v = v0 * 0.13f * Mathf.Sin(Mathf.Pi * Mathf.Sqrt(u)) + (ruido.NextDouble() < 0.0006 ? branco * 0.4f : 0f);
+                    break;
+                case "sino": // bronze grande: o zumbido grave fica, os agudos morrem
+                case "sino_longe":
+                    float bronze = nome == "sino" ? 165f : 247f;
+                    foreach (var (parcial, forca, morre) in new[] { (0.5f, 0.5f, 0.5f), (1f, 0.6f, 0.75f), (1.19f, 0.4f, 1.1f), (1.5f, 0.25f, 1.5f), (2f, 0.45f, 1.7f), (2.74f, 0.25f, 3f), (4.1f, 0.18f, 5f) })
+                        if (nome == "sino" || parcial < 2.5f) // de longe, o ar comeu os agudos
+                            v0 += Mathf.Sin(Mathf.Tau * bronze * parcial * t) * forca * Mathf.Exp(-t * morre);
+                    v = v0 * (nome == "sino" ? 0.42f : 0.2f * Mathf.Min(1f, t * 6f)) * (1f + 0.12f * Mathf.Sin(Mathf.Tau * 1.7f * t)) * Mathf.Min(1f, (1f - u) * 5f);
                     break;
                 case "selo": // carimbo e um acorde claro
                     v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);

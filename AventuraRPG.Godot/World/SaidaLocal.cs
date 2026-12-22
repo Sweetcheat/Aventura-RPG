@@ -58,8 +58,11 @@ public partial class SaidaLocal : Area2D
 
     public override void _UnhandledInput(InputEvent evento)
     {
-        if (evento.IsActionPressed("interagir"))
-            Interagir();
+        if (!evento.IsActionPressed("interagir") || !PodeInteragir)
+            return;
+        // A tecla já serviu: não vale também para algo da área de chegada
+        GetViewport().SetInputAsHandled();
+        Interagir();
     }
 
     // Única entrada da saída: só o Motor decide o movimento

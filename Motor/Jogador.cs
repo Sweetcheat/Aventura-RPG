@@ -49,10 +49,10 @@ namespace Motor
         }
 
         // Segundos entre golpes
-        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + RitmoPorAgilidade * Agilidade / 100.0);
+        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * Agilidade + (Armadura?.Ritmo ?? 0)) / 100.0);
 
         // Chance de crítico (em %)
-        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * Agilidade + arma.BonusCritico);
+        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * Agilidade + arma.BonusCritico + (Armadura?.Critico ?? 0));
 
         // Dano médio por segundo contra um alvo, contando o crítico (dano x2)
         public double DanoPorSegundoCom(Arma arma)
@@ -61,13 +61,25 @@ namespace Motor
             return (minimo + maximo) / 2.0 * (1 + CriticoCom(arma) / 100.0) / IntervaloCom(arma);
         }
 
+        // A armadura vestida (nula = nenhuma)
+        public Armadura Armadura { get; set; }
+
+        // O que sobra de um golpe depois da armadura: nunca menos de um terço
+        public int DanoRecebido(int dano, bool ignoraArmadura = false) =>
+            ignoraArmadura || Armadura == null ? dano : Math.Max((dano + 2) / 3, dano - Armadura.Protecao);
+
         public Local LocalAtual { get; set; }
         public List<InventarioItem> Inventario { get; set; }
         public List<JogadorQuest> Quests { get; set; }
         // Marca se a recompensa do Porrete (concluir a primeira quest) já foi entregue
         public bool RecebeuRecompensaPorrete { get; set; }
-        // O feito fica, mesmo que o saque dela seja vendido
-        public bool DerrotouAranha { get; set; }
+        // O que o jogador já fez e o mundo não esquece (Mundo.FEITO_ID_* e os IDs
+        // dos Achados): não depende de guardar o saque
+        public HashSet<int> Feitos { get; } = new HashSet<int>();
+        public bool Fez(int feito) => Feitos.Contains(feito);
+        public bool DerrotouAranha => Fez(Mundo.FEITO_ID_ARANHA);
+
+        public bool Tem(Item item) => Inventario.Any(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0);
 
         public Jogador(int vidaAtual, int vidaMaxima, int ouro, int pontosExperiencia)
             : base(vidaAtual, vidaMaxima)
@@ -100,9 +112,9 @@ namespace Motor
             return jogadorQuest != null && jogadorQuest.Completado;
         }
 
-        public bool TemTodosItensParaCompletarQuest(Quest quest)
+        public bool CumpriuQuest(Quest quest)
         {
-            // Verifica se o jogador tem todos os itens necessários na quantidade certa
+            // Todos os itens pedidos, na quantidade certa, e todos os feitos
             foreach (var qci in quest.QuestCompletadaItem)
             {
                 var itemNoInventario = Inventario.FirstOrDefault(ii => ii.Detalhes.ID == qci.Detalhes.ID);
@@ -111,7 +123,7 @@ namespace Motor
                     return false;
             }
 
-            return true;
+            return quest.Feitos.All(f => Fez(f.Feito));
         }
 
         public void RemovaItensDeQuestCompletada(Quest quest)

@@ -96,7 +96,7 @@ public partial class Jogador2D : CharacterBody2D
 		var forma = new CollisionShape2D { Shape = new CircleShape2D { Radius = 10f } };
 		AddChild(forma);
 		CollisionLayer = Camadas.Jogador;
-		CollisionMask = Camadas.Cenario | Camadas.InimigoGrande;
+		CollisionMask = Camadas.Barreiras | Camadas.InimigoGrande;
 		MotionMode = MotionModeEnum.Floating;
 		WallMinSlideAngle = 0f;
 
@@ -209,7 +209,7 @@ public partial class Jogador2D : CharacterBody2D
 		Animacao = "idle_" + (Mathf.Abs(direcao.X) >= Mathf.Abs(direcao.Y)
 			? direcao.X < 0 ? "left" : "right"
 			: direcao.Y < 0 ? "up" : "down");
-		_folhaArma = armaId switch { Mundo.ITEM_ID_PORRETE => 8, Mundo.ITEM_ID_FACA_DE_CACA => 16, _ => 0 };
+		_folhaArma = armaId switch { Mundo.ITEM_ID_PORRETE => 8, Mundo.ITEM_ID_FACA_DE_CACA => 16, Mundo.ITEM_ID_LANCA_DE_PESCA => 24, Mundo.ITEM_ID_MARTELO_DAS_HORAS => 32, _ => 0 };
 		Acao("ataque", 0.24);
 		PosicionaArma();
 
@@ -346,7 +346,7 @@ public partial class Jogador2D : CharacterBody2D
 		_esquivaPedida = 0;
 		_esperaEsquiva = EsperaEsquiva;
 		_direcaoEsquiva = DirecaoPedida != Vector2.Zero ? DirecaoPedida : -Direcao;
-		CollisionMask = Camadas.Cenario;
+		CollisionMask = Camadas.Barreiras;
 		_tempoAcao = 0;
 		_arma.Visible = false;
 		_sprite.Visible = false;
@@ -381,7 +381,7 @@ public partial class Jogador2D : CharacterBody2D
 			{
 				_rolando.Visible = false;
 				_sprite.Visible = true;
-				CollisionMask = Camadas.Cenario | Camadas.InimigoGrande;
+				CollisionMask = Camadas.Barreiras | Camadas.InimigoGrande;
 				Animacao = "idle_" + (Mathf.Abs(_direcaoEsquiva.X) >= Mathf.Abs(_direcaoEsquiva.Y)
 					? _direcaoEsquiva.X < 0 ? "left" : "right"
 					: _direcaoEsquiva.Y < 0 ? "up" : "down");

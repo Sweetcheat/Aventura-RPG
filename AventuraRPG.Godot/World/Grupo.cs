@@ -38,6 +38,15 @@ public class Grupo
     public bool HaEspera { get; private set; }
     public Inimigo2D Alvo { get; private set; }
 
+    // O caminho em volta dos obstáculos da área
+    public Caminho Caminho { get; init; }
+
+    // Nas áreas grandes, os monstros formam encontros (Monstro.Encontro): quando
+    // um percebe o jogador, todos os do encontro acordam, e só desistem quando ele
+    // está longe de todos
+    private const float DistanciaDaDesistencia = 380f;
+    private readonly HashSet<string> _despertos = new();
+
     private Inimigo2D _golpeado;     // o último que o jogador acertou
     private double _lembraGolpeado;
     private double _onda;            // há quanto tempo a onda abriu
@@ -61,12 +70,13 @@ public class Grupo
         var centro = jogador.Position;
         Separa(inimigos, centro);
 
+        Acorda(inimigos, centro);
+
         _perto.Clear();
         int atentos = 0, peso = 0;
         for (int i = 0; i < n; i++)
         {
             var inimigo = inimigos[i];
-            inimigo.Distancia = _posicoes[i].DistanceTo(centro);
             if (inimigo.Distancia > inimigo.AlcanceDaPercepcao)
                 continue;
             atentos++;
@@ -106,7 +116,22 @@ public class Grupo
         _entreDisparos -= delta;
 
         _lembraGolpeado -= delta;
-        DefineLeitura(inimigos);
+        DefineLeitura(inimigos, atentos);
+    }
+
+    private void Acorda(List<Inimigo2D> inimigos, Vector2 centro)
+    {
+        _despertos.Clear();
+        for (int i = 0; i < inimigos.Count; i++)
+        {
+            var inimigo = inimigos[i];
+            inimigo.Distancia = _posicoes[i].DistanceTo(centro);
+            if (inimigo.Monstro.Encontro != null && !inimigo.Desistiu
+                && inimigo.Distancia <= (inimigo.Alerta ? DistanciaDaDesistencia : inimigo.AlcanceDaPercepcao))
+                _despertos.Add(inimigo.Monstro.Encontro);
+        }
+        foreach (var inimigo in inimigos)
+            inimigo.Alerta = inimigo.Monstro.Encontro != null && !inimigo.Desistiu && _despertos.Contains(inimigo.Monstro.Encontro);
     }
 
     // Afastamento entre os corpos: cada um empurra o vizinho conforme o quanto
@@ -172,12 +197,12 @@ public class Grupo
 
     // Nome e barra: de todos quando são poucos; em grupo, do alvo (o último
     // golpeado ou o mais próximo ao alcance), e a barra de quem está ferido
-    private void DefineLeitura(List<Inimigo2D> inimigos)
+    private void DefineLeitura(List<Inimigo2D> inimigos, int atentos)
     {
         if (_lembraGolpeado <= 0 || !inimigos.Contains(_golpeado))
             _golpeado = null;
         Alvo = _golpeado ?? inimigos.Where(i => i.Distancia <= Inimigo2D.DistanciaAtaque).MinBy(i => i.Distancia);
-        bool poucos = inimigos.Count <= Independentes;
+        bool poucos = inimigos.Count <= Independentes || atentos <= Independentes;
         foreach (var inimigo in inimigos)
             inimigo.MostraInfo(poucos || inimigo.Especial || inimigo == Alvo,
                 poucos || inimigo.Especial || inimigo == Alvo || inimigo.Ferido);

@@ -67,8 +67,8 @@ public partial class PainelLoja : PainelJanela
         int Tem(Item item) => jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == item.ID)?.Quantidade ?? 0;
         foreach (var item in loja.Itens)
         {
-            bool unico = item is Arma && Tem(item) > 0;
-            Linha(item, unico ? $"{item.Nome}: já é sua" : item is Arma ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
+            bool unico = Partida.EhEquipamento(item) && Tem(item) > 0;
+            Linha(item, unico ? $"{item.Nome}: você já tem" : Partida.EhEquipamento(item) ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
                 !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item), () => Comprado?.Invoke(item));
         }
         if (loja.RedistribuiPontos)
@@ -80,7 +80,7 @@ public partial class PainelLoja : PainelJanela
             var vendaveis = jogador.Inventario.Where(ii => jogador.QuantidadeVendavel(ii.Detalhes) > 0)
                 .Select(ii => $"{jogador.QuantidadeVendavel(ii.Detalhes)} {(jogador.QuantidadeVendavel(ii.Detalhes) == 1 ? ii.Detalhes.Nome : ii.Detalhes.NomePlural)}").ToList();
             Linha(null, "Vender lembranças de caça", $"+{jogador.ValorDasLembrancas}", vendaveis.Count > 0,
-                vendaveis.Count > 0 ? string.Join(", ", vendaveis) + "." : "O feirante compra o que nenhuma quest vá pedir.", () => Vendido?.Invoke());
+                vendaveis.Count > 0 ? string.Join(", ", vendaveis) + "." : "Compra-se aqui o que nenhuma quest vá pedir.", () => Vendido?.Invoke());
         }
 
         _descricao.Text = "";

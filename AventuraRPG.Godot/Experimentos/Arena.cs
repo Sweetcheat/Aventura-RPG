@@ -9,11 +9,14 @@ using Motor;
    encontros montados na hora, para jogar à mão ou medir.
      Jogar:  <godot> --path AventuraRPG.Godot res://Experimentos/Arena.tscn
              Tab abre o painel; F1 repete o encontro.
+             --ir=<ID do Local>,<personagem> começa num lugar de verdade (ex.: --ir=13,9).
      Medir:  <godot> --headless --fixed-fps 60 --path AventuraRPG.Godot
-               res://Experimentos/Arena.tscn -- --medir=combate   (ou desempenho)
+               res://Experimentos/Arena.tscn -- --medir=combate   (ou campanha: os
+             encontros dos Locais; ou desempenho)
              Um piloto joga cada encontro e sai uma tabela. Mesma semente, mesmo
              resultado. Opções: --filtro=<texto> (só as linhas com esse nome; + exige dois, ; aceita outro),
              --sementes=N, --fotos=<pasta> (com janela), --sem-grupo (cada inimigo por si, como na v0.2.0-alpha).
+             Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
    O F5 daqui grava num arquivo temporário, longe do save do jogo. */
 public partial class Arena : Jogo
 {
@@ -29,15 +32,21 @@ public partial class Arena : Jogo
         ("Misto 50", 32, 12, 6, 0), ("Misto 100", 66, 24, 10, 0),
     };
     private static readonly string[] Mapas = { "Campo aberto", "Pedras", "Corredor" };
-    private static readonly (string Nome, int Nivel, int Arma, int Forca, int Agilidade, int Vigor)[] Personagens =
+    private static readonly (string Nome, int Nivel, int Arma, int Forca, int Agilidade, int Vigor, int Armadura)[] Personagens =
     {
-        ("Iniciante, Espada (1)", 1, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 0, 0, 0),
-        ("Equilibrado, Espada (4)", 4, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1),
-        ("Esmagador, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 2, 0, 1),
-        ("Lâmina, Faca (4)", 4, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1),
-        ("Resistente, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 0, 0, 3),
-        ("Esmagador, Porrete (12)", 12, Mundo.ITEM_ID_PORRETE, 2, 0, 1),
-        ("Lâmina, Faca (12)", 12, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1),
+        ("Iniciante, Espada (1)", 1, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 0, 0, 0, 0),
+        ("Equilibrado, Espada (4)", 4, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, 0),
+        ("Esmagador, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0),
+        ("Lâmina, Faca (4)", 4, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0),
+        ("Resistente, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 0, 0, 3, 0),
+        ("Esmagador, Porrete (12)", 12, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0),
+        ("Lâmina, Faca (12)", 12, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0),
+        // A campanha além da Floresta
+        ("Esmagador, Porrete (5)", 5, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0),
+        ("Lâmina, Faca (5)", 5, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0),
+        ("Equilibrado, Lança e Gibão (7)", 7, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO),
+        ("Esmagador, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA),
+        ("Lâmina, Faca e Gibão (7)", 7, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO),
     };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
@@ -60,8 +69,70 @@ public partial class Arena : Jogo
         Monta(_encontro, _mapa, _personagem, _semente);
         _fotos = Opcao("--fotos");
         string medir = Opcao("--medir");
-        if (medir != null)
+        if (OS.GetCmdlineUserArgs().Contains("--panorama"))
+            _ = Panorama();
+        else if (Opcao("--ver") is { } lugares)
+            _ = Ve(lugares);
+        else if (Opcao("--ir")?.Split(',') is { } ir)
+            Visita(int.Parse(ir[0]), Vector2.Zero, int.Parse(ir[1]));
+        else if (medir != null)
             _ = Mede(medir, Opcao("--filtro") ?? "", int.Parse(Opcao("--sementes") ?? "6"));
+    }
+
+    // Um Local de verdade, com o personagem dado, já passada a Aranha. Também para
+    // roteiros de teste (call("Visita", local, posição, personagem))
+    public void Visita(int localId, Vector2 onde, int personagem)
+    {
+        CriaPersonagem(personagem);
+        _partida.Jogador.Feitos.Add(Mundo.FEITO_ID_ARANHA);
+        _partida.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
+        _partida.MoverPara(Mundo.LocalPorID(localId));
+        AtualizaInterface();
+        if (onde != Vector2.Zero)
+            _areaAtiva.Jogador.Position = onde;
+        _vidaAntes = _partida.Jogador.VidaAtual;
+        _tempo = _sofrido = 0;
+        _total = _partida.MonstrosAtuais.Count;
+    }
+
+    // Cada área grande inteira, vista de longe
+    private async Task Panorama()
+    {
+        foreach (int id in new[] { Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_BREJO_DO_VAU, Mundo.LOCAL_ID_CAMPANARIO, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS, Mundo.LOCAL_ID_POSTO_DE_GUARDA })
+        {
+            Visita(id, Vector2.Zero, 2);
+            await Quadros(10);
+            var camera = GetViewport().GetCamera2D();
+            var limites = new Rect2(camera.LimitLeft, camera.LimitTop, camera.LimitRight - camera.LimitLeft, camera.LimitBottom - camera.LimitTop);
+            var vista = GetViewportRect().Size;
+            var longe = new Camera2D { Position = limites.GetCenter(), Zoom = Vector2.One * Mathf.Min(vista.X / limites.Size.X, vista.Y / limites.Size.Y) };
+            _areaAtiva.AddChild(longe);
+            longe.MakeCurrent();
+            MostraInterface(false);
+            await Quadros(30);
+            GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/panorama_{id}.png");
+        }
+        GetTree().Quit();
+    }
+
+    // Fotos de pontos dos Locais: "local,x,y,segundos;..."
+    private async Task Ve(string lugares)
+    {
+        foreach (string lugar in lugares.Split(';'))
+        {
+            var n = lugar.Split(',').Select(int.Parse).ToArray();
+            Visita(n[0], new Vector2(n[1], n[2]), 2);
+            _imortal = true;
+            await Quadros(60 * n[3] + 20);
+            GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/{lugar.Replace(',', '_')}.png");
+        }
+        GetTree().Quit();
+    }
+
+    private void MostraInterface(bool visivel)
+    {
+        foreach (var camada in GetChildren().OfType<CanvasLayer>())
+            camada.Visible = visivel;
     }
 
     protected override AreaLocal CriaArea(Local local) => local.ID == 99 ? new Campo(local, _mapa) : base.CriaArea(local);
@@ -72,17 +143,7 @@ public partial class Arena : Jogo
     {
         (_encontro, _mapa, _personagem, _semente) = (encontro, mapa, personagem, semente);
         GeradorNumeroAleatorio.Semear(semente);
-        NovaAventura(); // sem passar pela tela de título
-        var (_, nivel, arma, forca, agilidade, vigor) = Personagens[personagem];
-        var jogador = _partida.Jogador;
-        jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(nivel);
-        jogador.Forca += forca * (nivel - 1);
-        jogador.Agilidade += agilidade * (nivel - 1);
-        jogador.Vigor += vigor * (nivel - 1);
-        foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA })
-            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
-        _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
-        jogador.VidaAtual = jogador.VidaMaximaEfetiva;
+        var jogador = CriaPersonagem(personagem);
 
         // Intercalados: os tipos se espalham em volta do jogador
         var (_, ratos, cobras, sapos, aranhas) = Encontros[encontro];
@@ -98,6 +159,28 @@ public partial class Arena : Jogo
         _total = tipos.Count;
     }
 
+    private Jogador CriaPersonagem(int personagem)
+    {
+        NovaAventura(); // sem passar pela tela de título
+        var (_, nivel, arma, forca, agilidade, vigor, armadura) = Personagens[personagem];
+        var jogador = _partida.Jogador;
+        jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(nivel);
+        jogador.Forca += forca * (nivel - 1);
+        jogador.Agilidade += agilidade * (nivel - 1);
+        jogador.Vigor += vigor * (nivel - 1);
+        foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA })
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
+        jogador.AdicioneItemAoInventario(Mundo.ItemPorID(arma));
+        _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
+        if (armadura != 0)
+        {
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(armadura));
+            _partida.Vestir((Armadura)Mundo.ItemPorID(armadura));
+        }
+        jogador.VidaAtual = jogador.VidaMaximaEfetiva;
+        return jogador;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
@@ -106,7 +189,7 @@ public partial class Arena : Jogo
         int perda = _vidaAntes - _partida.Jogador.VidaAtual;
         if (perda > 0)
             _sofrido += perda;
-        if (_imortal && _areaAtiva is Campo)
+        if (_imortal)
             _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva;
         _vidaAntes = _partida.Jogador.VidaAtual;
         if (_partida.MonstrosAtuais.Count > 0)
@@ -176,7 +259,9 @@ public partial class Arena : Jogo
         await Quadros(5);
         try
         {
-            if (oQue == "desempenho")
+            if (oQue == "campanha")
+                await MedeCampanha(filtro, sementes);
+            else if (oQue == "desempenho")
                 await MedeDesempenho();
             else
                 await MedeCombate(filtro, sementes);
@@ -211,20 +296,65 @@ public partial class Arena : Jogo
                             continue;
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
                         for (int s = 1; s <= sementes; s++)
-                            r.Add(await Joga(e, mapa, personagem, s, tatica));
+                            r.Add(await Joga(() => Monta(e, mapa, personagem, s), tatica, $"{Encontros[e].Nome} {Mapas[mapa]} {personagem} {s}"));
                         double tempo = r.Sum(x => x.Tempo);
                         GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}%");
                     }
     }
 
-    private async Task<(bool, double, int, int, int, int)> Joga(int encontro, int mapa, int personagem, int semente, Tatica tatica)
+    // Cada encontro de verdade, no lugar dele, sem os vizinhos: chega-se a pé,
+    // com 3 poções
+    private async Task MedeCampanha(string filtro, int sementes)
     {
-        Monta(encontro, mapa, personagem, semente);
+        GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
+        foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
+            foreach (var encontro in local.Encontros)
+                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : new[] { 9, 10, 11 })
+                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista })
+                    {
+                        string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
+                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
+                            continue;
+                        var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
+                        int pocoes = 0, vida = 1;
+                        for (int s = 1; s <= sementes; s++)
+                        {
+                            int semente = s;
+                            r.Add(await Joga(() => VaiAoEncontro(local, encontro, personagem, semente), tatica, nome.Replace(" | ", " ") + s));
+                            vida = _partida.Jogador.VidaMaximaEfetiva;
+                            pocoes += 3 - _partida.Jogador.Inventario.Where(ii => ii.Detalhes is PocaoCura).Sum(ii => ii.Quantidade);
+                        }
+                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0}/{encontro.Quantidade} | {r.Average(x => x.Dano) / vida:0.00} | {pocoes / (double)sementes:0.0} | {Enumerable.Range(encontro.Inicio, encontro.Quantidade).Sum(v => local.MonstrosVivosAqui[v].PontosExperienciaRecompensa)}");
+                    }
+    }
+
+    private void VaiAoEncontro(Local local, Encontro encontro, int personagem, int semente)
+    {
+        GeradorNumeroAleatorio.Semear(semente);
+        Visita(local.ID, Vector2.Zero, personagem);
+        _partida.MonstrosAtuais.RemoveAll(m => m.Encontro != encontro.Nome);
+        AtualizaInterface();
+        _total = _partida.MonstrosAtuais.Count;
+        // De onde se vem: em terreno livre, com caminho até o meio, do lado da entrada
+        var meio = _areaAtiva.LugarNoEncontro(encontro.Nome, 0);
+        var entrada = _areaAtiva.Jogador.Position;
+        var passos = new Caminho(_areaAtiva);
+        _areaAtiva.Jogador.Position = Enumerable.Range(0, 96).Select(i => meio + Vector2.FromAngle(i % 24 * Mathf.Tau / 24) * (260f - i / 24 * 30f))
+            .Where(p => passos.Direcao(p, meio) != Vector2.Zero).Append(entrada).MinBy(p => p.DistanceTo(entrada) + (p == entrada ? 9999f : 0f));
+        _vidaAntes = _partida.Jogador.VidaAtual;
+    }
+
+    private async Task<(bool, double, int, int, int, int)> Joga(Action prepara, Tatica tatica, string rotulo)
+    {
+        prepara();
+        var arena = _areaAtiva;
+        var limites = arena is Campo ? new Rect2(Vector2.Zero, Campo.Tamanho) : new Rect2(Vector2.Zero, arena.Jogador.LimitesCamera.Size - new Vector2(140, 140));
+        var passos = new Caminho(arena);
         var jogador = _partida.Jogador;
         var avisando = new HashSet<Inimigo2D>();
         int avisos = 0, golpes = 0, vida = jogador.VidaAtual, dano = 0, quadro = 0, derrotados = 0;
         var alarme = new Queue<(int Quadro, Inimigo2D De)>();
-        for (; quadro < 45 * 60 && _areaAtiva is Campo && _partida.MonstrosAtuais.Count > 0; quadro++)
+        for (; quadro < 60 * 60 && _areaAtiva == arena && _partida.MonstrosAtuais.Count > 0; quadro++)
         {
             var eu = _areaAtiva.Jogador;
             foreach (var inimigo in _areaAtiva.Inimigos)
@@ -241,19 +371,23 @@ public partial class Arena : Jogo
             // Perigos já percebidos: quem avisa e me alcança, e o que voa para cá
             while (alarme.Count > 0 && (alarme.Peek().Quadro < quadro - 40 || !_areaAtiva.Inimigos.Contains(alarme.Peek().De)))
                 alarme.Dequeue();
-            var perigos = alarme.Where(a => a.Quadro <= quadro && _areaAtiva.Inimigos.Contains(a.De) && a.De.Avisando && !a.De.AtacaDeLonge && a.De.Distancia < 80f).Select(a => a.De.Position).ToList();
+            var perigos = alarme.Where(a => a.Quadro <= quadro && _areaAtiva.Inimigos.Contains(a.De) && a.De.Avisando && !a.De.AtacaDeLonge && a.De.Distancia < Math.Max(80f, a.De.AlcanceDoGolpe + 12f)).Select(a => a.De).ToList();
             var gota = _areaAtiva.Projeteis.FirstOrDefault(p => p.Position.DistanceTo(eu.Position) < 70f);
             var fuga = Vector2.Zero;
             foreach (var p in perigos)
-                fuga += (eu.Position - p).Normalized();
+            {
+                // De uma investida se sai pelo lado; do resto, para longe
+                var de = (eu.Position - p.Position).Normalized();
+                fuga += p.Investe ? de.Orthogonal() * (de.Orthogonal().Dot(eu.Position - p.Position - p.Mira * 200f) >= 0 ? 1 : -1) : de;
+            }
             if (gota != null)
                 fuga += (eu.Position - gota.Position).Normalized().Orthogonal() * 1.2f;
             var alvo = _areaAtiva.Inimigos.MinBy(i => i.Distancia);
             var rumo = fuga.Length() > 0.1f && tatica != Tatica.Parado ? fuga.Normalized()
-                : alvo != null && alvo.Distancia > 42f && tatica != Tatica.Parado ? (alvo.Position - eu.Position).Normalized() : Vector2.Zero;
+                : alvo != null && alvo.Distancia > 42f && tatica != Tatica.Parado ? passos.Direcao(eu.Position, alvo.Position) is { } passo && passo != Vector2.Zero && alvo.Distancia > 60f ? passo : (alvo.Position - eu.Position).Normalized() : Vector2.Zero;
             // Longe das bordas
-            if (rumo != Vector2.Zero && !new Rect2(60, 60, Campo.Tamanho.X - 120, Campo.Tamanho.Y - 120).HasPoint(eu.Position))
-                rumo = (rumo + (Campo.Tamanho / 2 - eu.Position).Normalized() * 1.5f).Normalized();
+            if (rumo != Vector2.Zero && !limites.Grow(-60).HasPoint(eu.Position))
+                rumo = (rumo + (limites.GetCenter() - eu.Position).Normalized() * 1.5f).Normalized();
             bool usaEsquiva = fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica == Tatica.Mista && (perigos.Count > 1 || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
             if (tatica == Tatica.Esquiva && !usaEsquiva && fuga != Vector2.Zero)
                 rumo = Vector2.Zero;
@@ -264,9 +398,9 @@ public partial class Arena : Jogo
                 Input.ActionPress("atacar");
             await Quadros(1);
             if (_fotos != null && quadro % 50 == 40)
-                GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/{Encontros[encontro].Nome} {Mapas[mapa]} {personagem} {tatica} {semente} {quadro:0000}.png".Replace(' ', '_'));
+                GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/{rotulo} {tatica} {quadro:0000}.png".Replace(' ', '_'));
             int perda = vida - jogador.VidaAtual;
-            if (_areaAtiva is not Campo) // morreu
+            if (_areaAtiva != arena) // morreu
             {
                 dano += vida;
                 golpes++;
@@ -282,7 +416,7 @@ public partial class Arena : Jogo
         }
         Aperta(Vector2.Zero);
         Input.ActionRelease("atacar");
-        bool venceu = _areaAtiva is Campo && _partida.MonstrosAtuais.Count == 0;
+        bool venceu = _areaAtiva == arena && _partida.MonstrosAtuais.Count == 0;
         await Quadros(2);
         return (venceu, quadro / 60.0, derrotados, dano, golpes, avisos);
     }
@@ -304,24 +438,39 @@ public partial class Arena : Jogo
         foreach (int e in new[] { 2, 6, 10, 12, 13 })
         {
             Monta(e, 1, 5, 1);
-            await Quadros(90); // assenta: a área anterior ainda é liberada
-            Input.ActionPress("atacar");
-            ulong inicio = Time.GetTicksUsec(), antes = inicio, pior = 0;
-            const int amostra = 240;
-            for (int i = 0; i < amostra; i++)
-            {
-                _partida.Jogador.VidaAtual = 1000000; // mede o custo, não a morte
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                ulong agora = Time.GetTicksUsec();
-                pior = Math.Max(pior, agora - antes);
-                antes = agora;
-                foreach (var monstro in _partida.MonstrosAtuais)
-                    monstro.VidaAtual = monstro.VidaMaxima; // e ninguém sai da conta
-            }
-            Input.ActionRelease("atacar");
-            double ms = (Time.GetTicksUsec() - inicio) / 1000.0 / amostra;
-            GD.Print($"{_total,8} | {ms:0.00} | {1000 / ms:0} | {pior / 1000.0:0.0} | {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0}");
+            await MedeQuadros("");
         }
+        // Os Locais de verdade, no meio do maior encontro e com todos atentos
+        foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
+        {
+            ulong inicio = Time.GetTicksUsec();
+            Visita(local.ID, Vector2.Zero, 9);
+            double abrir = (Time.GetTicksUsec() - inicio) / 1000.0;
+            _areaAtiva.Jogador.Position = _areaAtiva.LugarNoEncontro(local.Encontros.MaxBy(e => e.Quantidade).Nome, 0);
+            _areaAtiva.Grupo.Percepcao = 3000f;
+            await MedeQuadros($" {local.Nome} (abre em {abrir:0} ms)");
+        }
+    }
+
+    private async Task MedeQuadros(string onde)
+    {
+        await Quadros(90); // assenta: a área anterior ainda é liberada
+        Input.ActionPress("atacar");
+        ulong inicio = Time.GetTicksUsec(), antes = inicio, pior = 0;
+        const int amostra = 240;
+        for (int i = 0; i < amostra; i++)
+        {
+            _partida.Jogador.VidaAtual = 1000000; // mede o custo, não a morte
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            ulong agora = Time.GetTicksUsec();
+            pior = Math.Max(pior, agora - antes);
+            antes = agora;
+            foreach (var monstro in _partida.MonstrosAtuais)
+                monstro.VidaAtual = monstro.VidaMaxima; // e ninguém sai da conta
+        }
+        Input.ActionRelease("atacar");
+        double ms = (Time.GetTicksUsec() - inicio) / 1000.0 / amostra;
+        GD.Print($"{_total,8} | {ms:0.00} | {1000 / ms:0} | {pior / 1000.0:0.0} | {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0}{onde}");
     }
 
     // ---- O lugar ----

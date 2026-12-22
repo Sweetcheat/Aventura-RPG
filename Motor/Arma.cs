@@ -15,6 +15,8 @@ namespace Motor
         public int EscalaAgilidade { get; set; }
         // Somado à chance de crítico (em %)
         public int BonusCritico { get; set; }
+        // Até onde chega, em relação a uma espada (a distância é da apresentação)
+        public double Alcance { get; set; } = 1;
 
         public Arma(int id, string nome, string nomePlural, int danoMinimo, int danoMaximo,
             double intervalo, int alvosMaximos, int escalaForca, int escalaAgilidade, int bonusCritico = 0, int preco = 0)

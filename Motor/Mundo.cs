@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace Motor
 {
-    public static class Mundo
+    public static partial class Mundo
     {
         /*  Listas estáticas que contêm todos os objetos do mundo do jogo.
             São preenchidas uma única vez pelo construtor estático abaixo. */
@@ -56,9 +56,14 @@ namespace Motor
         static Mundo()
         {
             ColoqueItems();
+            ColoqueItensDaEstrada();
             ColoqueMonstros();
+            ColoqueMonstrosDaEstrada();
             ColoqueQuests();
+            ColoqueQuestsDaEstrada();
             ColoqueLocais();
+            ColoqueLocaisDaEstrada();
+            ColoqueAchados();
         }
 
         private static void ColoqueItems()
@@ -89,7 +94,7 @@ namespace Motor
             cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_COBRA), 100, true));
             cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_COBRA),  50, false));
 
-            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300);
+            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300) { FeitoDaDerrota = FEITO_ID_ARANHA };
             aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_ARANHA), 100, true));
             aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  35, false));
 
@@ -97,8 +102,7 @@ namespace Motor
             Monstros.Add(cobra);
             Monstros.Add(aranhaGigante);
 
-            // Protótipo da Estrada (Fase 17): ainda sem lugar na campanha nem
-            // saque. Ataca de longe, com um projétil
+            // Ataca de longe, com um projétil. Vive na Estrada (ver Mundo.Estrada.cs)
             Monstros.Add(new Monstro(MONSTRO_ID_SAPO_CUSPIDOR, "Sapo cuspidor", 6, 9, 2.6, 16, 7, 26, 26));
         }
 

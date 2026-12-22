@@ -55,6 +55,7 @@ public partial class AreaFloresta : AreaLocal
         CriaAcampamento();
         CriaCovil();
         CriaAtmosfera();
+        CriaPassagem();
 
         // Paredes (limites da área)
         AdicionaParede(new Vector2(TamanhoArea.X / 2, -20), new Vector2(TamanhoArea.X + 40, 40));               // topo
@@ -65,6 +66,48 @@ public partial class AreaFloresta : AreaLocal
         // Saída: porta oeste -> LocalParaOeste (Ponte); entrada na Ponte na extremidade leste
         var saida = CriaSaida(new Vector2(100, 300), Local.LocalParaOeste);
         saida.PosicaoEntradaDestino = new Vector2(700, 150);
+
+        // Além do covil, a leste -> LocalParaLeste (Estrada Velha)
+        CriaSaida(new Vector2(745, 215), Local.LocalParaLeste).PosicaoEntradaDestino = new Vector2(180, 752);
+    }
+
+    // A trilha recomeça depois do covil. Enquanto a Aranha não foi vencida, a teia
+    // a fecha; depois, um casulo se abre junto dela. Longe do covil o bastante para
+    // passar sem acordar a que voltou
+    private void CriaPassagem()
+    {
+        var trilha = CriaCamada("TrilhaLeste", Arte + "trilha_floresta.png", new Vector2I(0, 0), new Vector2I(1, 0));
+        trilha.ZIndex = -3;
+        trilha.Position = new Vector2(0, -9);
+        trilha.Modulate = new Color(0.85f, 0.95f, 0.85f, 0.8f);
+        for (int coluna = 22; coluna < 29; coluna++)
+            for (int i = 0; i < 2; i++)
+                trilha.SetCell(new Vector2I(coluna, 6 + i), 0, new Vector2I(i, 0));
+        // Lá fora ainda é dia
+        Ambiente.Feixe(this, new[] { new Vector2(880, 150), new Vector2(880, 290), new Vector2(700, 250), new Vector2(700, 190) }, new Color(0.9f, 0.92f, 1f, 0.3f), new Color(0.9f, 0.92f, 1f, 0f));
+        Ambiente.Luz(this, new Vector2(800, 220), 130f, new Color(0.85f, 0.9f, 1f), 0.7f);
+        foreach (float x in new[] { 760f, 792f })
+        {
+            var teia = Movel(Arte + "teia_vao.png", new Vector2(x, 262), Vector2.Zero);
+            _teia.Add(teia);
+        }
+
+        var bolsa = Movel(Arte + "bolsa_mensageiro.png", new Vector2(612, 214), Vector2.Zero, 46, 0);
+        CriaPonto(Mundo.ACHADO_ID_MENSAGEIRO, new Vector2(612, 216), "Examinar o casulo aberto",
+            aoRefletir: feito => bolsa.RegionRect = new Rect2(feito ? 46 : 0, 0, 46, 38));
+        _bolsa = bolsa;
+    }
+
+    private readonly List<Sprite2D> _teia = new();
+    private Sprite2D _bolsa;
+
+    public override void Reflete(Partida partida)
+    {
+        base.Reflete(partida);
+        bool venceu = partida.Jogador.DerrotouAranha;
+        _bolsa.Visible = venceu;
+        foreach (var teia in _teia)
+            teia.Visible = !venceu;
     }
 
     private void CriaChao()
@@ -101,7 +144,8 @@ public partial class AreaFloresta : AreaLocal
         for (int i = 0; i < 9; i++)
         {
             float y = 60 + i * 68;
-            Movel(Arte + "pinheiro.png", new Vector2(832 + i % 2 * 26, y), Vector2.Zero, 80, i % 3 == 0 ? 1 : 0);
+            if (y < 150 || y > 340) // aberto na passagem para a Estrada
+                Movel(Arte + "pinheiro.png", new Vector2(832 + i % 2 * 26, y), Vector2.Zero, 80, i % 3 == 0 ? 1 : 0);
             if (y < 250 || y > 420)
                 Movel(Arte + "pinheiro.png", new Vector2(-30 - i % 2 * 24, y), Vector2.Zero, 80, i % 3 == 1 ? 1 : 0);
         }

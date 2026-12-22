@@ -14,6 +14,17 @@ namespace Motor
         public List<Monstro> MonstrosVivosAqui { get; set; }
         // O comércio do local (nulo = não há)
         public Loja Loja { get; set; }
+        // Os grupos dentro de MonstrosVivosAqui (só nos mapas grandes)
+        public List<Encontro> Encontros { get; } = new List<Encontro>();
+        // Quem foi derrotado aqui só volta depois que o jogador descansa (e não
+        // a cada entrada, como no povoado)
+        public bool RepovoaNoDescanso { get; set; }
+        // Há onde descansar: ver Partida.Descansar
+        public bool TemDescanso { get; set; }
+        // Registrado na primeira vez que se chega (0 = nenhum)
+        public int FeitoDaChegada { get; set; }
+        // As saídas que dependem de um feito
+        public List<Passagem> Passagens { get; } = new List<Passagem>();
         public Local LocalParaNorte { get; set; }
         public Local LocalParaLeste { get; set; }
         public Local LocalParaSul { get; set; }
@@ -29,5 +40,18 @@ namespace Motor
             QuestDisponivelAqui = questDisponivelAqui;
             MonstrosVivosAqui = monstrosVivosAqui ?? new List<Monstro>();
         }
+
+        // Acrescenta um encontro: o nome liga estes monstros a um lugar do mapa
+        public void Povoa(string encontro, params (int MonstroID, int Quantidade)[] monstros)
+        {
+            int inicio = MonstrosVivosAqui.Count;
+            foreach (var (id, quantidade) in monstros)
+                for (int i = 0; i < quantidade; i++)
+                    MonstrosVivosAqui.Add(Mundo.MonstroPorID(id));
+            Encontros.Add(new Encontro(encontro, inicio, MonstrosVivosAqui.Count - inicio));
+        }
+
+        public Encontro EncontroDaVaga(int vaga) =>
+            Encontros.Find(e => vaga >= e.Inicio && vaga < e.Inicio + e.Quantidade);
     }
 }

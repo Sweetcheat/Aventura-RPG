@@ -86,7 +86,7 @@ public partial class PainelInventario : PainelJanela
     private PanelContainer CriaEspaco(Partida partida, InventarioItem item)
     {
         _nomes.Add($"{item.Detalhes.Nome} x{item.Quantidade}");
-        bool emUso = ReferenceEquals(item.Detalhes, partida.ArmaSelecionada);
+        bool emUso = ReferenceEquals(item.Detalhes, partida.ArmaSelecionada) || ReferenceEquals(item.Detalhes, partida.Jogador.Armadura);
 
         var espaco = CriaVazio();
         espaco.FocusMode = FocusModeEnum.All;
@@ -138,7 +138,7 @@ public partial class PainelInventario : PainelJanela
         }
         Linha(item.Detalhes.Nome, Estilo.Latao);
         Linha(Descricao(_partida, item.Detalhes), Estilo.Pergaminho);
-        Linha(emUso ? "Arma em uso" : $"Quantidade: {item.Quantidade}", Estilo.TextoSuave);
+        Linha(emUso ? item.Detalhes is Armadura ? "Vestida" : "Arma em uso" : $"Quantidade: {item.Quantidade}", Estilo.TextoSuave);
     }
 
     // O que o item faz, lido dos dados do Motor
@@ -148,10 +148,19 @@ public partial class PainelInventario : PainelJanela
         {
             var (minimo, maximo) = partida.Jogador.DanoCom(arma);
             string alvos = arma.AlvosMaximos == 1 ? "Atinge um inimigo." : $"Atinge até {arma.AlvosMaximos} inimigos.";
+            if (arma.Alcance > 1)
+                alvos += " Alcança mais longe.";
             string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
             return $"Dano de {minimo} a {maximo}, {1 / partida.Jogador.IntervaloCom(arma):0.0} golpes por segundo.\n{alvos}\nCada ponto conta: {escala}.";
         }
+        if (item is Armadura armadura)
+            return $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
+                + (armadura.Ritmo != 0 ? $"\nRitmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
+                + (armadura.Critico != 0 ? $"\nChance de crítico: {armadura.Critico:+0;-0}%." : "")
+                + "\nNão apara cuspe nem som.";
+        if (item.Descricao != null)
+            return item.Descricao;
         if (item is PocaoCura pocao)
             return $"Recupera {pocao.PorcentagemCura}% da vida máxima.";
 
@@ -160,7 +169,7 @@ public partial class PainelInventario : PainelJanela
             return $"Abre o caminho: {local.Nome}.";
         var quest = Mundo.Quests.FirstOrDefault(q => !partida.Jogador.QuestEstaCompletada(q) && q.QuestCompletadaItem.Any(qci => qci.Detalhes.ID == item.ID));
         if (quest != null)
-            return $"Pedido em: {quest.Nome}. O feirante paga {item.Preco}.";
-        return $"Lembrança de uma caçada. O feirante paga {item.Preco}.";
+            return $"Pedido em: {quest.Nome}. Os mercadores pagam {item.Preco}.";
+        return $"Lembrança de uma caçada. Os mercadores pagam {item.Preco}.";
     }
 }

@@ -39,6 +39,7 @@ public partial class Jogo : Node2D
     private PainelQuests _painelQuests;
     private PainelPersonagem _painelPersonagem;
     private PainelLoja _painelLoja;
+    private PainelLeitura _painelLeitura;
     private PainelJanela _painelAberto; // no máximo um; com ele aberto, o jogo pausa
     private CanvasLayer _camadaVinheta;
     private CanvasLayer _camadaInterface;
@@ -190,6 +191,8 @@ public partial class Jogo : Node2D
         _painelLoja.Vendido += () => Negocia(_partida.VenderLembrancas);
         _painelLoja.Redistribuido += () => Negocia(_partida.RedistribuirPontos);
         raiz.AddChild(_painelLoja);
+        _painelLeitura = new PainelLeitura { Visible = false };
+        raiz.AddChild(_painelLeitura);
     }
 
     // Um pedido ao Motor feito num painel: registra as mensagens e reexibe
@@ -209,11 +212,16 @@ public partial class Jogo : Node2D
         Som.Toca(this, _partida.Jogador.Ouro != ouroAntes ? "moeda" : "negado", -8f);
     }
 
-    // Item escolhido no inventário: arma se empunha, poção se bebe
+    // Item escolhido no inventário: arma se empunha, armadura se veste, poção se bebe
     private void UsaItem(Item item)
     {
         if (item is Arma arma)
             Pede(() => _partida.SelecionarArma(arma));
+        else if (item is Armadura armadura)
+        {
+            Pede(() => _partida.Vestir(armadura));
+            Som.Toca(this, "vestir", -8f, 0.05f);
+        }
         else if (item is PocaoCura)
             UsarPocao();
     }
@@ -234,16 +242,18 @@ void fragment() {
     {
         _ambiencia.Atualiza(_areaAtiva?.SonsAmbiente ?? TelaTitulo.Sons, delta);
         _musica.Atualiza(_areaAtiva?.Musica ?? TelaTitulo.Musica, delta);
+        Som.Abafa(_areaAtiva is { Abafada: true });
 
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
         string dica = EmPausa ? null
             : saida != null ? "Ir para " + saida.Destino.Nome
+            : _areaAtiva.PontoPerto is { } ponto ? ponto.Dica
             : PodeNegociar ? "Negociar: " + _partida.Jogador.LocalAtual.Loja.Mercador
             : null;
         if (dica == null)
             _dica.Esconde();
         else
-            _dica.Mostra(dica, _areaAtiva.Jogador.GetGlobalTransformWithCanvas().Origin, _areaAtiva.FalaVisivel);
+            _dica.Mostra(dica, _areaAtiva.Jogador.GetGlobalTransformWithCanvas().Origin, _areaAtiva.FalaVisivel || _areaAtiva.PontoPerto != null);
     }
 
     // Golpes no ritmo do Motor: segurar a tecla repete; apertar mais rápido
@@ -270,7 +280,7 @@ void fragment() {
 
     // Perto do mercador do Local, sem uma saída disputando a tecla E
     private bool PodeNegociar => _areaAtiva is { PertoDaLoja: true } && _partida.Jogador.LocalAtual.Loja != null
-        && !_areaAtiva.Saidas.Any(s => s.PodeInteragir);
+        && _areaAtiva.PontoPerto == null && !_areaAtiva.Saidas.Any(s => s.PodeInteragir);
 
     // Os Locais que já têm mapa 2D. Novos Locais = nova classe de área +
     // uma linha aqui.
@@ -287,6 +297,10 @@ void fragment() {
             Mundo.LOCAL_ID_AREA_DOS_CAMPONESES    => new AreaCamponeses(local),
             Mundo.LOCAL_ID_PONTE                  => new AreaPonte(local),
             Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS      => new AreaFloresta(local),
+            Mundo.LOCAL_ID_ESTRADA_VELHA          => new AreaEstrada(local),
+            Mundo.LOCAL_ID_POUSO_DA_LEGUA         => new AreaPouso(local),
+            Mundo.LOCAL_ID_BREJO_DO_VAU           => new AreaBrejo(local),
+            Mundo.LOCAL_ID_CAMPANARIO             => new AreaCampanario(local),
             LocalDeTeste                          => new CampoDeTeste(local),
             _ => null, // Local sem área 2D
         };
@@ -319,6 +333,8 @@ void fragment() {
         // as regras (dano, morte, respawn) são todas do Motor
         nova.InimigoAtacou += AoInimigoAtacou;
         nova.InimigoDisparou += AoInimigoDisparou;
+        if (nova is AreaPouso pouso)
+            pouso.Descanso += Descansa;
     }
 
     // A área antiga (jogador e inimigos são CharacterBody2D) vai para longe e
@@ -345,7 +361,7 @@ void fragment() {
     // meio do próprio callback dele seria inseguro.
     private void AoInimigoAtacou(Inimigo2D inimigo)
     {
-        if (AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro)))
+        if (AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro)) && inimigo.Morde)
             Efeitos.Mordida(_areaAtiva, _areaAtiva.Jogador.Position);
     }
 
@@ -358,6 +374,8 @@ void fragment() {
             return;
         _areaAtiva.Lanca(new Projetil2D(disparo, _areaAtiva.Jogador, inimigo.Position + direcao * 12f, direcao)
         {
+            Folha = inimigo.FolhaDoProjetil,
+            Cor = new Color(inimigo.FolhaDoProjetil == "onda" ? "8fd8ff" : "ff7ad8"),
             AoEncontrar = p => AtingeJogador(p.Origem, () => _partida.AcertoDoDisparo(p.Disparo)),
             AoSePerder = p => _partida?.DisparoPerdido(p.Disparo),
         });
@@ -424,7 +442,7 @@ void fragment() {
         else if (evento.IsActionPressed("abrir_quests"))
             AlternaPainel(_painelQuests);
         else if (evento.IsActionPressed("interagir"))
-            AlternaLoja();
+            Interage();
         else if (evento.IsActionPressed("atacar") && _painelAberto == null)
             _golpePedido = MemoriaDoGolpe;
         else if (evento.IsActionPressed("esquivar") && _painelAberto == null)
@@ -465,6 +483,82 @@ void fragment() {
         AtualizaPausa();
     }
 
+    // A tecla E: fecha o que ela abriu ou, perto de algo, usa. As saídas cuidam
+    // de si (SaidaLocal) e têm a preferência
+    private void Interage()
+    {
+        if (_painelAberto == _painelLeitura)
+            FechaPainelAberto();
+        else if (_painelAberto == null && _areaAtiva.PontoPerto is { } ponto && !_areaAtiva.Saidas.Any(s => s.PodeInteragir))
+            Examina(ponto);
+        else
+            AlternaLoja();
+    }
+
+    // O que está ali, o que impede e o que entrega, tudo é do Motor
+    private bool _sinoSoando; // as palavras do sino ainda não apareceram
+
+    private void Examina(PontoInteresse ponto)
+    {
+        if (_sinoSoando)
+            return;
+        if (ponto.Achado is not { } achado)
+        {
+            ponto.Gesto();
+            return;
+        }
+        string texto = _partida.TextoDe(achado);
+        bool impedido = _partida.Impedido(achado);
+        if (impedido && achado.ItemExigido == null)
+        {
+            Avisa(texto, true);
+            Som.Toca(this, "negado", -8f);
+            return;
+        }
+
+        bool novo = !impedido && !_partida.Jogador.Fez(achado.ID);
+        int concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado), levelAntes = _partida.Jogador.Level;
+        string ganhos = string.Join("\n", string.Concat(Pede(() => _partida.Examinar(achado))).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        _painelLeitura.Escreve(achado.Titulo, texto, ganhos);
+        if (_partida.Jogador.Quests.Count(q => q.Completado) > concluidasAntes)
+            Som.Toca(this, "quest", -4f);
+        ApresentaNivel(levelAntes);
+
+        if (novo && _areaAtiva is AreaCampanario vila && achado.ID == Mundo.ACHADO_ID_SINO)
+        {
+            // Primeiro o som; as palavras vêm quando ele assenta, e a resposta, depois delas
+            vila.Soa();
+            _sinoSoando = true;
+            GetTree().CreateTimer(3.2, false).Timeout += () =>
+            {
+                _sinoSoando = false;
+                if (_areaAtiva == vila && !EmPausa)
+                    AlternaPainel(_painelLeitura);
+            };
+            GetTree().CreateTimer(7.5).Timeout += () =>
+            {
+                if (_areaAtiva == vila)
+                    Som.Toca(this, "sino_longe", -7f);
+            };
+            return;
+        }
+        Som.Toca(this, !novo ? "papel" : achado.ID == Mundo.ACHADO_ID_TRANCA ? "tranca" : achado.Ouro > 0 ? "bau" : "papel", -8f);
+        AlternaPainel(_painelLeitura);
+    }
+
+    // Junto ao fogo: a tela escurece por um instante e o mundo se refaz
+    private void Descansa()
+    {
+        Pede(_partida.Descansar);
+        Som.Toca(this, "descanso", -8f);
+        Avisa("Você descansou. A estrada voltou a ter passos.");
+        if (_emTransicao)
+            return;
+        var tween = _cortina.CreateTween();
+        tween.TweenProperty(_cortina, "modulate", Colors.White, 0.35);
+        tween.TweenProperty(_cortina, "modulate", Colors.Transparent, 0.7).SetDelay(0.25);
+    }
+
     private void AlternaLoja()
     {
         if (_painelAberto == _painelLoja)
@@ -493,6 +587,7 @@ void fragment() {
             return;
 
         var origem = _partida.Jogador.LocalAtual;
+        var bloqueio = _partida.Bloqueio(destino);
         int concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         int levelAntes = _partida.Jogador.Level;
         foreach (var mensagem in _partida.MoverPara(destino))
@@ -500,6 +595,13 @@ void fragment() {
         if (_partida.Jogador.Quests.Count(q => q.Completado) > concluidasAntes)
             Som.Toca(this, "quest", -4f);
 
+        if (ReferenceEquals(origem, _partida.Jogador.LocalAtual))
+            _spawnDestino = null; // a saída recusada não vale para a próxima
+        if (bloqueio != null)
+        {
+            Avisa(bloqueio.Aviso, true);
+            Som.Toca(this, "negado", -5f);
+        }
         AtualizaInterface();
         ApresentaPasse(origem, destino);
         ApresentaNivel(levelAntes);
@@ -527,8 +629,6 @@ void fragment() {
             return;
 
         bool aceito = ReferenceEquals(_partida.Jogador.LocalAtual, destino);
-        if (!aceito)
-            _spawnDestino = null; // a saída recusada não vale para a próxima
         Som.Toca(this, aceito ? "selo" : "negado", -5f);
         Efeitos.Passe(_areaAtiva, _areaAtiva.Jogador.Position, aceito);
         if (_areaAtiva is AreaPosto posto)
@@ -550,7 +650,7 @@ void fragment() {
         var jogador2d = _areaAtiva.Jogador;
         var rumo = jogador2d.DirecaoPedida;
         var alvos = _areaAtiva.Inimigos
-            .Where(i => jogador2d.Position.DistanceTo(i.Position) <= ALCANCE_ATAQUE)
+            .Where(i => jogador2d.Position.DistanceTo(i.Position) <= ALCANCE_ATAQUE * arma.Alcance)
             .OrderBy(i => rumo == Vector2.Zero || (i.Position - jogador2d.Position).Normalized().Dot(rumo) > 0.5f ? 0 : 1)
             .ThenBy(i => jogador2d.Position.DistanceSquaredTo(i.Position))
             .ToList();
@@ -558,7 +658,7 @@ void fragment() {
         // O golpe aparece sempre (resposta imediata à tecla): na direção do
         // alvo ou, no vazio, para onde o personagem está virado
         var direcaoGolpe = alvos.Count > 0 ? (alvos[0].Position - jogador2d.Position).Normalized() : jogador2d.Direcao;
-        Efeitos.Golpe(_areaAtiva, jogador2d.Position, direcaoGolpe);
+        Efeitos.Golpe(_areaAtiva, jogador2d.Position, direcaoGolpe, (float)arma.Alcance);
         jogador2d.MostraAtaque(direcaoGolpe, arma.ID);
         Som.Toca(this, "golpe", -8f, 0.1f);
 
@@ -692,7 +792,10 @@ void fragment() {
             _mensagens.AdicionaMensagem("Jogo carregado.\n");
             Avisa("Jogo carregado.");
             FechaTudo(); // o painel podia ser a loja de outro Local
-            _areaAtiva?.LimpaProjeteis(); // no mesmo Local, a área continua
+            // Nas áreas grandes volta-se à entrada, longe dos encontros refeitos
+            if (_areaAtiva is AreaAberta)
+                RetiraArea();
+            _areaAtiva?.LimpaProjeteis(); // no mesmo Local, as outras continuam
             AtualizaPausa();
             // Reexibe a interface a partir do estado restaurado: HUD e
             // painéis relêem o Motor; a área troca se o Local mudou (senão os
@@ -736,12 +839,18 @@ void fragment() {
         // perdem HP ou desaparecem conforme o estado real)
         _areaAtiva?.AtualizaInimigos(_partida.MonstrosAtuais);
 
+        _areaAtiva?.Reflete(_partida);
+
         // Quem entrega a quest do Local (a alquimista, o fazendeiro) comenta
         // conforme o estado dela no Motor
         var quest = _areaAtiva?.Local.QuestDisponivelAqui;
         if (quest != null && FalasQuest.TryGetValue(quest.ID, out var fala))
             _areaAtiva.DefineFala(jogador.QuestEstaCompletada(quest) ? fala.Concluida
                 : jogador.TemEstaQuest(quest) ? fala.EmAndamento : "");
+
+        // Na Cabana, o sino de Campanário não passou despercebido
+        if (_areaAtiva is AreaCabana && jogador.Fez(Mundo.ACHADO_ID_SINO))
+            _areaAtiva.DefineFala("Um sino? Não ouvi sino algum.\nE se eu fosse você, também não.");
 
         // A guarda comenta o passe que o jogador carrega e o que ele já fez
         bool Tem(int itemId) => jogador.Inventario.Any(ii => ii.Detalhes.ID == itemId && ii.Quantidade > 0);
@@ -750,7 +859,9 @@ void fragment() {
                 ? "Passe em ordem.\nO capitão guarda o portão."
                 : "Alto! Daqui em diante,\nsó com o Passe de Aventureiro.");
         else if (_areaAtiva is AreaPosto)
-            _areaAtiva.DefineFala(jogador.DerrotouAranha
+            _areaAtiva.DefineFala(jogador.Fez(Mundo.ACHADO_ID_SINO)
+                ? "Ouvi um sino esta noite.\nNós não temos sino."
+                : jogador.DerrotouAranha
                 ? "Você enfrentou a Aranha\ne voltou andando? Respeito."
                 : "Além da ponte não há patrulha.\nSe vir teias, volte.");
 
@@ -768,16 +879,18 @@ void fragment() {
     private async Task ExecutaAutoTeste()
     {
         static byte[] Le(string arquivo) => File.Exists(arquivo) ? File.ReadAllBytes(arquivo) : Array.Empty<byte>();
-        var reais = new[] { "user://save.json", "user://save.json.v1", "user://preferencias.cfg" }
+        var reais = new[] { "user://save.json", "user://save.json.v1", "user://save.json.v2", "user://preferencias.cfg" }
             .Select(ProjectSettings.GlobalizePath).Select(caminho => (Caminho: caminho, Conteudo: Le(caminho))).ToList();
 
         int falhas;
         try
         {
-            falhas = await TestaTitulo();
-            falhas += await AutoTeste();
-            falhas += await TestaMenus();
-            falhas += await TestaCombate();
+            // --so=N corre só uma das partes (ao mexer nela)
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada };
+            string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
+            falhas = 0;
+            foreach (var parte in so == null ? partes : new[] { partes[int.Parse(so[5..])] })
+                falhas += await parte();
         }
         catch (Exception e)
         {
@@ -1240,7 +1353,7 @@ void fragment() {
         // Motor (Posto de Guarda, Casa de Fazenda, Area dos Camponeses, Ponte
         // e Floresta) e suas conexões pelas saídas 2D ----
 
-        // Os 9 Locais do Motor agora possuem representação 2D
+        // Todos os Locais do Motor agora possuem representação 2D
         bool todosLocaisComArea = true;
         foreach (var local in Mundo.Locais)
         {
@@ -1249,7 +1362,7 @@ void fragment() {
                 todosLocaisComArea = false;
             area?.Free();
         }
-        Verificar(todosLocaisComArea, "os 9 Locais do Motor possuem representação 2D");
+        Verificar(todosLocaisComArea, "todos os Locais do Motor possuem representação 2D");
 
         var areaTestePosto = CriaArea(Mundo.LocalPorID(Mundo.LOCAL_ID_POSTO_DE_GUARDA));
         Verificar(areaTestePosto is AreaPosto, "Posto de Guarda tem representação 2D válida (AreaPosto)");
@@ -1817,13 +1930,14 @@ void fragment() {
         foreach (var local in Mundo.Locais)
         {
             var area = CriaArea(local);
-            Verificar(Musica.Nomes.Contains(area.Musica), $"F15-F: '{local.Nome}' tem música ({area.Musica})");
+            Verificar(Musica.Nomes.Contains(area.Musica) || area is AreaCampanario && area.Musica == "", $"F15-F: '{local.Nome}' tem música ({area.Musica})");
             area.Free();
         }
         Verificar(GD.Load<Texture2D>("res://assets/arte/itens.png").GetWidth() / 24 == Mundo.Itens.Max(i => i.ID), "F15-F: há um ícone para cada item do Motor");
         const string caracteres = "ABCÇDEFGHIJKLMNOPQRSTUVWXYZabcçdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚáàâãéêíóôõú0123456789.,;:!?()+-/'\"";
         Verificar(caracteres.All(c => Estilo.Fonte.HasChar(c)), "F15-F: a fonte original tem todos os caracteres do português");
         Verificar(Mundo.Itens.SelectMany(i => i.Nome).Concat(Mundo.Quests.SelectMany(q => q.Nome + q.Descricao)).Concat(Mundo.Locais.SelectMany(l => l.Nome))
+            .Concat(Mundo.Achados.SelectMany(a => a.Titulo + a.Texto + a.TextoDepois + a.Aviso)).Where(c => c != '\n')
             .All(c => Estilo.Fonte.HasChar(c)), "F15-F: a fonte cobre os textos do Motor");
 
         var questLavoura = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES);

@@ -37,6 +37,14 @@ namespace Motor
         {
             var mensagens = new List<string>();
 
+            // A saída usada depende de algo que o jogador ainda não fez
+            var passagem = Bloqueio(novoLocal);
+            if (passagem != null)
+            {
+                mensagens.Add(passagem.Aviso + Environment.NewLine);
+                return mensagens;
+            }
+
             // Se o local exige um item que o jogador não tem, bloqueia a entrada
             if (!Jogador.TemItemNecessarioParaEntrarNesteLocal(novoLocal))
             {
@@ -48,12 +56,16 @@ namespace Motor
             // Ao encerrar um combate, a apresentação não reentra em MoverPara (ver Atacar),
             // então o monstro derrotado só volta quando o jogador sair e voltar a este local.
             bool mudouDeLocal = !ReferenceEquals(novoLocal, Jogador.LocalAtual);
+            if (mudouDeLocal && Jogador.LocalAtual?.RepovoaNoDescanso == true)
+                _sobreviventes[Jogador.LocalAtual.ID] = MonstrosAtuais.Select(m => m.Vaga).ToList();
             Jogador.LocalAtual = novoLocal;
 
             // Apenas a Casa cura a vida (total): nos demais locais o jogador
             // mantém a vida que tinha (cura em campo só com poção)
             if (mudouDeLocal && novoLocal.ID == Mundo.LOCAL_ID_CASA)
-                Jogador.VidaAtual = Jogador.VidaMaximaEfetiva;
+                Descansa();
+
+            RegistraFeito(novoLocal.FeitoDaChegada, mensagens);
 
             // Lógica de quest do local
             if (novoLocal.QuestDisponivelAqui != null)
@@ -61,45 +73,12 @@ namespace Motor
                 bool jogadorJaTemQuest    = Jogador.TemEstaQuest(novoLocal.QuestDisponivelAqui);
                 bool jogadorJaCompletouQuest = Jogador.QuestEstaCompletada(novoLocal.QuestDisponivelAqui);
 
-                if (jogadorJaTemQuest)
-                {
-                    if (!jogadorJaCompletouQuest && Jogador.TemTodosItensParaCompletarQuest(novoLocal.QuestDisponivelAqui))
-                    {
-                        mensagens.Add(Environment.NewLine);
-                        mensagens.Add($"Você completou '{novoLocal.QuestDisponivelAqui.Nome}'.{Environment.NewLine}");
-
-                        Jogador.RemovaItensDeQuestCompletada(novoLocal.QuestDisponivelAqui);
-
-                        mensagens.Add($"Você recebe:{Environment.NewLine}");
-                        mensagens.Add($"{novoLocal.QuestDisponivelAqui.PontosExperienciaRecompensa} pontos de experiência{Environment.NewLine}");
-                        mensagens.Add($"{novoLocal.QuestDisponivelAqui.OuroRecompensa} ouro{Environment.NewLine}");
-                        mensagens.Add($"{novoLocal.QuestDisponivelAqui.ItemRecompensa.Nome}{Environment.NewLine}");
-                        mensagens.Add(Environment.NewLine);
-
-                        GanhaExperiencia(novoLocal.QuestDisponivelAqui.PontosExperienciaRecompensa, mensagens);
-                        Jogador.Ouro              += novoLocal.QuestDisponivelAqui.OuroRecompensa;
-
-                        Jogador.AdicioneItemAoInventario(novoLocal.QuestDisponivelAqui.ItemRecompensa);
-                        Jogador.MarqueQuestCompletada(novoLocal.QuestDisponivelAqui);
-                    }
-                }
-                else
-                {
-                    // Jogador ainda não tem a quest: entrega ela
-                    mensagens.Add(Environment.NewLine);
-                    mensagens.Add($"Você recebeu a quest: {novoLocal.QuestDisponivelAqui.Nome}.{Environment.NewLine}");
-                    mensagens.Add($"{novoLocal.QuestDisponivelAqui.Descricao}{Environment.NewLine}");
-                    mensagens.Add($"Para completá-la, retorne com:{Environment.NewLine}");
-
-                    foreach (var qci in novoLocal.QuestDisponivelAqui.QuestCompletadaItem)
-                    {
-                        var nomeItem = qci.Quantidade == 1 ? qci.Detalhes.Nome : qci.Detalhes.NomePlural;
-                        mensagens.Add($"{qci.Quantidade} {nomeItem}{Environment.NewLine}");
-                    }
-
-                    mensagens.Add(Environment.NewLine);
-                    Jogador.Quests.Add(new JogadorQuest(novoLocal.QuestDisponivelAqui));
-                }
+                if (!jogadorJaTemQuest)
+                    RecebeQuest(novoLocal.QuestDisponivelAqui, mensagens);
+                // O que se pede pode já estar feito: a que é só de feitos termina na hora
+                bool podeConcluir = jogadorJaTemQuest || novoLocal.QuestDisponivelAqui.Feitos.Count > 0;
+                if (podeConcluir && !jogadorJaCompletouQuest && Jogador.CumpriuQuest(novoLocal.QuestDisponivelAqui))
+                    ConcluiQuest(novoLocal.QuestDisponivelAqui, mensagens);
             }
 
             // Recompensa especial: o Porrete é concedido uma única vez, na primeira
@@ -120,26 +99,178 @@ namespace Motor
             {
                 MonstrosAtuais.Clear();
                 _disparos.Clear();
+                PovoaLocal(novoLocal);
 
-                foreach (var monstroNormal in novoLocal.MonstrosVivosAqui)
-                {
-                    mensagens.Add($"Você vê um(a) {monstroNormal.Nome}{Environment.NewLine}");
-                    MonstrosAtuais.Add(CriaMonstro(monstroNormal));
-                }
+                // Num mapa grande, quem está longe não se vê da entrada
+                if (novoLocal.Encontros.Count == 0)
+                    foreach (var monstro in MonstrosAtuais)
+                        mensagens.Add($"Você vê um(a) {monstro.Nome}{Environment.NewLine}");
             }
 
+            return mensagens;
+        }
+
+        // ---- Quests ----
+
+        private void RecebeQuest(Quest quest, List<string> mensagens)
+        {
+            mensagens.Add(Environment.NewLine);
+            mensagens.Add($"Você recebeu a quest: {quest.Nome}.{Environment.NewLine}");
+            mensagens.Add($"{quest.Descricao}{Environment.NewLine}");
+            if (quest.QuestCompletadaItem.Count > 0)
+                mensagens.Add($"Para completá-la, retorne com:{Environment.NewLine}");
+
+            foreach (var qci in quest.QuestCompletadaItem)
+            {
+                var nomeItem = qci.Quantidade == 1 ? qci.Detalhes.Nome : qci.Detalhes.NomePlural;
+                mensagens.Add($"{qci.Quantidade} {nomeItem}{Environment.NewLine}");
+            }
+
+            mensagens.Add(Environment.NewLine);
+            Jogador.Quests.Add(new JogadorQuest(quest));
+        }
+
+        private void ConcluiQuest(Quest quest, List<string> mensagens)
+        {
+            mensagens.Add(Environment.NewLine);
+            mensagens.Add($"Você completou '{quest.Nome}'.{Environment.NewLine}");
+
+            Jogador.RemovaItensDeQuestCompletada(quest);
+
+            mensagens.Add($"Você recebe:{Environment.NewLine}");
+            mensagens.Add($"{quest.PontosExperienciaRecompensa} pontos de experiência{Environment.NewLine}");
+            mensagens.Add($"{quest.OuroRecompensa} ouro{Environment.NewLine}");
+            mensagens.Add($"{quest.ItemRecompensa.Nome}{Environment.NewLine}");
+            mensagens.Add(Environment.NewLine);
+
+            GanhaExperiencia(quest.PontosExperienciaRecompensa, mensagens);
+            Jogador.Ouro += quest.OuroRecompensa;
+
+            Jogador.AdicioneItemAoInventario(quest.ItemRecompensa);
+            Jogador.MarqueQuestCompletada(quest);
+        }
+
+        // ---- Feitos, passagens e achados ----
+
+        // O que impede de ir daqui para o destino (nulo = nada)
+        public Passagem Bloqueio(Local destino) =>
+            Jogador.LocalAtual?.Passagens.Find(p => ReferenceEquals(p.Destino, destino) && !Jogador.Fez(p.Feito));
+
+        private void RegistraFeito(int feito, List<string> mensagens)
+        {
+            if (feito == 0 || !Jogador.Feitos.Add(feito))
+                return;
+            foreach (var quest in Jogador.Quests.Where(q => !q.Completado && q.Detalhes.ConcluiSozinha && Jogador.CumpriuQuest(q.Detalhes)).ToList())
+                ConcluiQuest(quest.Detalhes, mensagens);
+        }
+
+        // Existe para este jogador, no Local em que ele está
+        public bool Existe(Achado achado) =>
+            Jogador.LocalAtual?.ID == achado.LocalID && (achado.FeitoExigido == 0 || Jogador.Fez(achado.FeitoExigido));
+
+        // Falta algo para alcançá-lo: o encontro que o guarda ou o item que pede
+        public bool Impedido(Achado achado) => !Jogador.Fez(achado.ID)
+            && (achado.EncontroExigido != null && MonstrosAtuais.Any(m => m.Encontro == achado.EncontroExigido)
+                || achado.ItemExigido != null && !Jogador.Tem(achado.ItemExigido));
+
+        // O que se lê ao examiná-lo agora
+        public string TextoDe(Achado achado) =>
+            Impedido(achado) ? achado.Aviso
+            : Jogador.Fez(achado.ID) ? achado.TextoDepois ?? achado.Texto
+            : achado.Texto;
+
+        /*  Examina algo do Local. Na primeira vez (e se nada impede), entrega o
+            que há, começa a quest e registra o feito; depois, só se relê. */
+        public List<string> Examinar(Achado achado)
+        {
+            var mensagens = new List<string>();
+            if (!Existe(achado) || Jogador.Fez(achado.ID) || Impedido(achado))
+                return mensagens;
+
+            if (achado.ItemExigido != null)
+                Jogador.Inventario.First(ii => ii.Detalhes.ID == achado.ItemExigido.ID).Quantidade--;
+            foreach (var item in achado.Itens)
+            {
+                for (int i = 0; i < item.Quantidade; i++)
+                    Jogador.AdicioneItemAoInventario(item.Detalhes);
+                mensagens.Add($"Você encontrou: {item.Quantidade} {(item.Quantidade == 1 ? item.Detalhes.Nome : item.Detalhes.NomePlural)}{Environment.NewLine}");
+            }
+            if (achado.Ouro > 0)
+            {
+                Jogador.Ouro += achado.Ouro;
+                mensagens.Add($"Você encontrou {achado.Ouro} de ouro.{Environment.NewLine}");
+            }
+            if (achado.Experiencia > 0)
+            {
+                mensagens.Add($"Você recebe {achado.Experiencia} pontos de experiência.{Environment.NewLine}");
+                GanhaExperiencia(achado.Experiencia, mensagens);
+            }
+            if (achado.DesfazMonstros)
+            {
+                MonstrosAtuais.Clear();
+                _disparos.Clear();
+            }
+            if (achado.Quest != null && !Jogador.TemEstaQuest(achado.Quest))
+                RecebeQuest(achado.Quest, mensagens);
+            RegistraFeito(achado.ID, mensagens);
+            return mensagens;
+        }
+
+        // ---- Monstros do Local e descanso ----
+
+        // Onde RepovoaNoDescanso: as vagas de quem ainda vive em cada Local já
+        // visitado desde o último descanso
+        private readonly Dictionary<int, List<int>> _sobreviventes = new Dictionary<int, List<int>>();
+        public IReadOnlyDictionary<int, List<int>> Sobreviventes => _sobreviventes;
+
+        // Quem escapou de uma luta volta inteiro: só a morte é lembrada
+        private void PovoaLocal(Local local)
+        {
+            bool lembra = _sobreviventes.TryGetValue(local.ID, out var vagas);
+            for (int vaga = 0; vaga < local.MonstrosVivosAqui.Count; vaga++)
+            {
+                var modelo = local.MonstrosVivosAqui[vaga];
+                if (lembra && !vagas.Contains(vaga) || modelo.Unico && Jogador.Fez(modelo.FeitoDaDerrota))
+                    continue;
+                MonstrosAtuais.Add(CriaMonstro(modelo, local, vaga));
+            }
+        }
+
+        // Cura e devolve os monstros aos mapas grandes
+        private void Descansa()
+        {
+            Jogador.VidaAtual = Jogador.VidaMaximaEfetiva;
+            _sobreviventes.Clear();
+        }
+
+        /*  Descansa onde há um fogo e um teto (Local.TemDescanso): a mesma cura da
+            Casa e, como nela, o mundo lá fora se repovoa. */
+        public List<string> Descansar()
+        {
+            var mensagens = new List<string>();
+            if (Jogador.LocalAtual?.TemDescanso != true)
+                return mensagens;
+            Descansa();
+            mensagens.Add($"Você descansa junto ao fogo. Lá fora, a estrada volta a ter passos.{Environment.NewLine}");
             return mensagens;
         }
 
         /*  Instancia um monstro vivo a partir do template do Mundo (dados
             fixos do mundo: dano, XP, ouro e LootTable). Usado na troca de
             local e no load de save. */
-        private Monstro CriaMonstro(Monstro modelo)
+        private static Monstro CriaMonstro(Monstro modelo, Local local, int vaga)
         {
             var monstro = new Monstro(
                 modelo.ID, modelo.Nome, modelo.DanoMinimo, modelo.DanoMaximo, modelo.IntervaloAtaque,
                 modelo.PontosExperienciaRecompensa, modelo.OuroRecompensa,
-                modelo.VidaMaxima, modelo.VidaMaxima);
+                modelo.VidaMaxima, modelo.VidaMaxima)
+            {
+                FeitoDaDerrota = modelo.FeitoDaDerrota,
+                Unico = modelo.Unico,
+                IgnoraArmadura = modelo.IgnoraArmadura,
+                Vaga = vaga,
+                Encontro = local.EncontroDaVaga(vaga)?.Nome,
+            };
 
             foreach (var itemLoot in modelo.LootTable)
                 monstro.LootTable.Add(itemLoot);
@@ -188,6 +319,7 @@ namespace Motor
                 // Sorteia o loot do monstro
                 var itensSaqueados = alvo.LootTable
                     .Where(il => GeradorNumeroAleatorio.NumeroEntre(1, 100) <= il.PorcentagemDrop)
+                    .Where(il => !(EhEquipamento(il.Detalhes) && Jogador.Tem(il.Detalhes))) // um de cada basta
                     .Select(il => new InventarioItem(il.Detalhes, 1))
                     .ToList();
 
@@ -212,8 +344,7 @@ namespace Motor
                 // não ressuscita no local nem o jogador ganha cura gratuita.
                 // Só volta se o jogador sair e voltar a este local.
                 MonstrosAtuais.Remove(alvo);
-                if (alvo.ID == Mundo.MONSTRO_ID_ARANHA_GIGANTE)
-                    Jogador.DerrotouAranha = true;
+                RegistraFeito(alvo.FeitoDaDerrota, mensagens);
 
                 mensagens.Add(Environment.NewLine);
             }
@@ -280,7 +411,9 @@ namespace Motor
         private void FereJogador(Monstro monstro, List<string> mensagens)
         {
             int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
-            mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano.{Environment.NewLine}");
+            int aparado = danoAoJogador - Jogador.DanoRecebido(danoAoJogador, monstro.IgnoraArmadura);
+            danoAoJogador -= aparado;
+            mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano{(aparado > 0 ? $" (a armadura aparou {aparado})" : "")}.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
 
@@ -308,6 +441,28 @@ namespace Motor
 
             return mensagens;
         }
+
+        /*  Veste a armadura do inventário ou, se é a que já está no corpo, a tira. */
+        public List<string> Vestir(Armadura armadura)
+        {
+            var mensagens = new List<string>();
+            if (!Jogador.Tem(armadura))
+                mensagens.Add($"Você não tem {armadura.Nome} no inventário.{Environment.NewLine}");
+            else if (ReferenceEquals(Jogador.Armadura, armadura))
+            {
+                Jogador.Armadura = null;
+                mensagens.Add($"Você tirou: {armadura.Nome}.{Environment.NewLine}");
+            }
+            else
+            {
+                Jogador.Armadura = armadura;
+                mensagens.Add($"Você vestiu: {armadura.Nome}.{Environment.NewLine}");
+            }
+            return mensagens;
+        }
+
+        // Do que basta ter um
+        public static bool EhEquipamento(Item item) => item is Arma || item is Armadura;
 
         /*  Usa uma poção de cura: sem poção no inventário nada acontece e,
             com a vida cheia, a poção não é consumida.
@@ -404,7 +559,7 @@ namespace Motor
             if (loja == null || !loja.Itens.Contains(item))
                 return mensagens;
 
-            if (item is Arma && Jogador.Inventario.Any(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0))
+            if (EhEquipamento(item) && Jogador.Tem(item))
                 mensagens.Add($"Você já tem: {item.Nome}.{Environment.NewLine}");
             else if (Jogador.Ouro < item.Preco)
                 mensagens.Add($"Ouro insuficiente: {item.Nome} custa {item.Preco}.{Environment.NewLine}");
@@ -504,7 +659,8 @@ namespace Motor
             Jogador.Ouro = estado.Ouro;
             Jogador.PontosExperiencia = estado.PontosExperiencia;
             Jogador.RecebeuRecompensaPorrete = estado.RecebeuRecompensaPorrete;
-            Jogador.DerrotouAranha = estado.DerrotouAranha;
+            Jogador.Feitos.Clear();
+            Jogador.Feitos.UnionWith(estado.Feitos);
             Jogador.Forca = estado.Forca;
             Jogador.Agilidade = estado.Agilidade;
             Jogador.Vigor = estado.Vigor;
@@ -527,12 +683,19 @@ namespace Motor
             }
 
             ArmaSelecionada = (Arma)Mundo.ItemPorID(estado.ArmaId);
+            Jogador.Armadura = Mundo.ItemPorID(estado.ArmaduraId) as Armadura;
+
+            _sobreviventes.Clear();
+            foreach (var regiao in estado.Regioes)
+                _sobreviventes[regiao.LocalId] = regiao.Vagas;
 
             _disparos.Clear();
             MonstrosAtuais = new List<Monstro>();
-            foreach (var monstroSalvo in estado.Monstros)
+            for (int i = 0; i < estado.Monstros.Count; i++)
             {
-                var monstro = CriaMonstro(Mundo.MonstroPorID(monstroSalvo.MonstroId));
+                var monstroSalvo = estado.Monstros[i];
+                // Até a versão 2 não se guardava a vaga: valia a ordem
+                var monstro = CriaMonstro(Mundo.MonstroPorID(monstroSalvo.MonstroId), Jogador.LocalAtual, monstroSalvo.Vaga ?? i);
                 monstro.VidaAtual = monstroSalvo.VidaAtual;
                 MonstrosAtuais.Add(monstro);
             }

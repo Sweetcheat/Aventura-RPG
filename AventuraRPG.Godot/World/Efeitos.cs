@@ -77,7 +77,7 @@ public static class Efeitos
     }
 
     // Arco do golpe da arma, à frente do personagem
-    public static void Golpe(Node2D area, Vector2 pes, Vector2 direcao)
+    public static void Golpe(Node2D area, Vector2 pes, Vector2 direcao, float alcance = 1f)
     {
         var arco = new Line2D
         {
@@ -85,7 +85,7 @@ public static class Efeitos
             DefaultColor = new Color(Estilo.Pergaminho, 0.9f),
             BeginCapMode = Line2D.LineCapMode.Round,
             EndCapMode = Line2D.LineCapMode.Round,
-            Position = pes + new Vector2(0, -12) + direcao * 8f,
+            Position = pes + new Vector2(0, -12) + direcao * (8f + 30f * (alcance - 1f)),
             Rotation = direcao.Angle(),
             ZIndex = Camada,
         };
@@ -199,8 +199,21 @@ public static class Efeitos
         Particulas(area, pes, 7, 0.3, direcao, 35f, 25f, 50f, new Color("d8cbb0c0"));
 
     // A gota que se desfaz
-    public static void Respingo(Node2D area, Vector2 posicao) =>
-        Particulas(area, posicao, 12, 0.35, Vector2.Up, 180f, 30f, 65f, new Color("ff7ad8"));
+    public static void Respingo(Node2D area, Vector2 posicao, Color cor) =>
+        Particulas(area, posicao, 12, 0.35, Vector2.Up, 180f, 30f, 65f, cor);
+
+    // Um anel que se abre no chão: a pancada de um inimigo, o som do sino
+    public static void Anel(Node2D area, Vector2 centro, float raio, double duracao, Color cor, float largura = 4f)
+    {
+        var anel = new Line2D { Width = largura, DefaultColor = cor, Closed = true, Position = centro, ZIndex = -1, Scale = Vector2.One * 0.2f };
+        for (int i = 0; i < 48; i++)
+            anel.AddPoint(Vector2.FromAngle(Mathf.Tau * i / 48) * raio);
+        area.AddChild(anel);
+        var tween = anel.CreateTween();
+        tween.TweenProperty(anel, "scale", Vector2.One, duracao).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        tween.Parallel().TweenProperty(anel, "modulate:a", 0f, duracao * 0.6).SetDelay(duracao * 0.4);
+        tween.TweenCallback(Callable.From(anel.QueueFree));
+    }
 
     private static void Particulas(Node2D area, Vector2 posicao, int quantidade, double vida, Vector2 direcao, float abertura, float minima, float maxima, Color cor)
     {
