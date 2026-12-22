@@ -40,8 +40,12 @@ namespace Motor
             public int VidaAtual { get; set; }
         }
 
+        // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha
+        public const int VersaoAtual = 2;
+
         public class EstadoJogo
         {
+            public int Versao { get; set; }
             public int LocalId { get; set; }
             public int VidaAtual { get; set; }
             public int VidaMaxima { get; set; }
@@ -49,6 +53,9 @@ namespace Motor
             public int PontosExperiencia { get; set; }
             public int ArmaId { get; set; }
             public bool RecebeuRecompensaPorrete { get; set; }
+            public int Forca { get; set; } = Jogador.AtributoInicial;
+            public int Agilidade { get; set; } = Jogador.AtributoInicial;
+            public int Vigor { get; set; } = Jogador.AtributoInicial;
             public List<EstadoInventarioItem> Inventario { get; set; } = new List<EstadoInventarioItem>();
             public List<EstadoQuest> Quests { get; set; } = new List<EstadoQuest>();
             public List<EstadoMonstro> Monstros { get; set; } = new List<EstadoMonstro>();
@@ -65,6 +72,7 @@ namespace Motor
         {
             var estado = new EstadoJogo
             {
+                Versao = VersaoAtual,
                 LocalId = partida.Jogador.LocalAtual?.ID ?? 0,
                 VidaAtual = partida.Jogador.VidaAtual,
                 VidaMaxima = partida.Jogador.VidaMaxima,
@@ -72,6 +80,9 @@ namespace Motor
                 PontosExperiencia = partida.Jogador.PontosExperiencia,
                 ArmaId = partida.ArmaSelecionada?.ID ?? 0,
                 RecebeuRecompensaPorrete = partida.Jogador.RecebeuRecompensaPorrete,
+                Forca = partida.Jogador.Forca,
+                Agilidade = partida.Jogador.Agilidade,
+                Vigor = partida.Jogador.Vigor,
             };
 
             foreach (var item in partida.Jogador.Inventario)
@@ -91,13 +102,16 @@ namespace Motor
         // Grava o estado em JSON no caminho informado. false = falha de escrita
         // (disco, permissão, diretório inexistente). Escreve em um temporário e
         // só então substitui o arquivo: uma falha no meio da escrita não destrói
-        // o save anterior.
+        // o save anterior. Um save da v0.1.0-alpha ganha uma cópia (.v1) antes
+        // de ser substituído, para ainda abrir naquela versão.
         public static bool EscreverArquivo(string caminho, EstadoJogo estado)
         {
             try
             {
                 string temporario = caminho + ".tmp";
                 File.WriteAllText(temporario, JsonSerializer.Serialize(estado, Opcoes));
+                if (EhDaVersaoAlpha(caminho) && !File.Exists(caminho + ".v1"))
+                    File.Copy(caminho, caminho + ".v1");
                 File.Move(temporario, caminho, true);
                 return true;
             }
@@ -106,6 +120,41 @@ namespace Motor
                 return false;
             }
         }
+
+        private static bool EhDaVersaoAlpha(string caminho)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<EstadoJogo>(File.ReadAllText(caminho), Opcoes)?.Versao == 0;
+            }
+            catch (Exception)
+            {
+                return false; // sem arquivo ou ilegível: nada a preservar
+            }
+        }
+
+        /*  Save da v0.1.0-alpha para as regras atuais. A experiência nunca
+            rebaixa o level; a vida (do jogador e dos monstros) mantém a
+            proporção. Os pontos dos levels já ganhos ficam livres. */
+        private static void MigraDaAlpha(EstadoJogo estado)
+        {
+            int levelAntigo = estado.PontosExperiencia / 100 + 1;
+            int vidaMaximaAntiga = Math.Max(1, estado.VidaMaxima + (levelAntigo - 1) * 2);
+            estado.PontosExperiencia = Math.Min(Jogador.ExperienciaMaxima,
+                Math.Max(estado.PontosExperiencia, Jogador.ExperienciaParaLevel(levelAntigo)));
+            estado.VidaMaxima = Jogador.VidaInicial;
+
+            var jogador = new Jogador(0, estado.VidaMaxima, 0, estado.PontosExperiencia);
+            estado.VidaAtual = Proporcao(estado.VidaAtual, vidaMaximaAntiga, jogador.VidaMaximaEfetiva);
+            foreach (var monstro in estado.Monstros)
+                monstro.VidaAtual = Proporcao(monstro.VidaAtual,
+                    monstro.MonstroId == Mundo.MONSTRO_ID_ARANHA_GIGANTE ? 10 : 3, // a vida que tinham
+                    Mundo.MonstroPorID(monstro.MonstroId).VidaMaxima);
+            estado.Versao = VersaoAtual;
+        }
+
+        private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
+            Math.Clamp((int)Math.Round((double)vida * maximaNova / maximaAntiga), 1, maximaNova);
 
         // Lê e valida o arquivo. null = sem arquivo, JSON inválido/corrompido,
         // estrutura incompleta ou qualquer ID inexistente no Mundo (save de
@@ -127,6 +176,8 @@ namespace Motor
                 return null;
             if (estado.Inventario == null || estado.Quests == null || estado.Monstros == null)
                 return null; // estrutura incompleta
+            if (estado.Versao > VersaoAtual || estado.PontosExperiencia is < 0 or > Jogador.ExperienciaMaxima)
+                return null; // de uma versão futura do jogo, ou experiência absurda
             if (Mundo.LocalPorID(estado.LocalId) == null)
                 return null; // local inexistente no mundo
 
@@ -144,6 +195,9 @@ namespace Motor
 
             if (!(Mundo.ItemPorID(estado.ArmaId) is Arma))
                 return null; // arma ausente ou não é uma arma
+
+            if (estado.Versao < VersaoAtual)
+                MigraDaAlpha(estado);
 
             return estado;
         }

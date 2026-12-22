@@ -14,9 +14,6 @@ public partial class Jogador2D : CharacterBody2D
 {
 	private const float Velocidade = 150f;
 
-	// A apresentação pode pausar o jogador (ex.: um painel aberto)
-	public bool Ativo { get; set; } = true;
-
 	// Zoom da câmera que acompanha o jogador (definido pela área)
 	public float ZoomCamera { get; set; } = 1f;
 
@@ -155,7 +152,7 @@ public partial class Jogador2D : CharacterBody2D
 		Animacao = "idle_" + (Mathf.Abs(direcao.X) >= Mathf.Abs(direcao.Y)
 			? direcao.X < 0 ? "left" : "right"
 			: direcao.Y < 0 ? "up" : "down");
-		_folhaArma = armaId == Mundo.ITEM_ID_PORRETE ? 8 : 0;
+		_folhaArma = armaId switch { Mundo.ITEM_ID_PORRETE => 8, Mundo.ITEM_ID_FACA_DE_CACA => 16, _ => 0 };
 		Acao("ataque", 0.24);
 		PosicionaArma();
 
@@ -229,17 +226,14 @@ public partial class Jogador2D : CharacterBody2D
 	public override void _PhysicsProcess(double delta)
 	{
 		var direcao = Vector2.Zero;
-		if (Ativo)
-		{
-			if (Input.IsActionPressed("mover_cima"))
-				direcao.Y -= 1f;
-			if (Input.IsActionPressed("mover_baixo"))
-				direcao.Y += 1f;
-			if (Input.IsActionPressed("mover_esquerda"))
-				direcao.X -= 1f;
-			if (Input.IsActionPressed("mover_direita"))
-				direcao.X += 1f;
-		}
+		if (Input.IsActionPressed("mover_cima"))
+			direcao.Y -= 1f;
+		if (Input.IsActionPressed("mover_baixo"))
+			direcao.Y += 1f;
+		if (Input.IsActionPressed("mover_esquerda"))
+			direcao.X -= 1f;
+		if (Input.IsActionPressed("mover_direita"))
+			direcao.X += 1f;
 
 		Velocity = direcao.Normalized() * Velocidade;
 		MoveAndSlide();

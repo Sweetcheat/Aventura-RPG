@@ -1,0 +1,130 @@
+using System;
+using System.Linq;
+using Godot;
+using Motor;
+
+/* Loja: o que o mercador do Local (Local.Loja, do Motor) vende, compra e faz.
+   Cada linha é um pedido ao Jogo, que chama a Partida; preços e regras são do
+   Motor. Aberta com E perto do mercador. */
+public partial class PainelLoja : PainelJanela
+{
+    public event Action<Item> Comprado;
+    public event Action Vendido;
+    public event Action Redistribuido;
+
+    private Label _titulo;
+    private Label _ouro;
+    private VBoxContainer _lista;
+    private Label _descricao;
+    private Label _resposta;
+    private int _foco;
+
+    // O que o mercador respondeu ao último pedido (mensagem do Motor)
+    public string Resposta
+    {
+        get => _resposta.Text;
+        set => _resposta.Text = value;
+    }
+
+    public override void _Ready()
+    {
+        var conteudo = CriaJanela("Loja", "Setas e Enter, ou mouse: negociar     Esc fechar", 600);
+        var topo = new HBoxContainer();
+        topo.AddThemeConstantOverride("separation", 6);
+        conteudo.AddChild(topo);
+        _titulo = Estilo.Rotulo("", Estilo.Pergaminho);
+        _titulo.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        topo.AddChild(_titulo);
+        topo.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
+        _ouro = Estilo.Rotulo("", Estilo.Latao);
+        topo.AddChild(_ouro);
+
+        _lista = new VBoxContainer();
+        _lista.AddThemeConstantOverride("separation", 6);
+        conteudo.AddChild(_lista);
+        // O que faz o item em foco: três linhas, para a janela não mudar de tamanho
+        _descricao = Estilo.Rotulo("", Estilo.TextoSuave);
+        _descricao.CustomMinimumSize = new Vector2(0, 66);
+        _descricao.AutowrapMode = TextServer.AutowrapMode.Word;
+        conteudo.AddChild(_descricao);
+        _resposta = Estilo.Rotulo("", Estilo.Cura);
+        _resposta.AutowrapMode = TextServer.AutowrapMode.Word;
+        _resposta.CustomMinimumSize = new Vector2(0, 20);
+        conteudo.AddChild(_resposta);
+    }
+
+    public override void Atualizar(Partida partida)
+    {
+        var jogador = partida.Jogador;
+        var loja = jogador.LocalAtual.Loja;
+        Esvazia(_lista);
+        if (loja == null)
+            return;
+
+        _titulo.Text = loja.Mercador;
+        _ouro.Text = $"{jogador.Ouro}";
+
+        int Tem(Item item) => jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == item.ID)?.Quantidade ?? 0;
+        foreach (var item in loja.Itens)
+        {
+            bool unico = item is Arma && Tem(item) > 0;
+            Linha(item, unico ? $"{item.Nome}: já é sua" : item is Arma ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
+                !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item), () => Comprado?.Invoke(item));
+        }
+        if (loja.RedistribuiPontos)
+            Linha(null, "Redistribuir os pontos de atributo", $"-{partida.PrecoRedistribuicao}",
+                jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, "Devolve todos os pontos gastos, para distribuir de novo (tecla C).\nO preço cresce com o nível.", () => Redistribuido?.Invoke());
+        if (loja.CompraLembrancas)
+        {
+            // Uma linha só, sempre presente: o foco não escorrega para uma compra
+            var vendaveis = jogador.Inventario.Where(ii => jogador.QuantidadeVendavel(ii.Detalhes) > 0)
+                .Select(ii => $"{jogador.QuantidadeVendavel(ii.Detalhes)} {(jogador.QuantidadeVendavel(ii.Detalhes) == 1 ? ii.Detalhes.Nome : ii.Detalhes.NomePlural)}").ToList();
+            Linha(null, "Vender lembranças de caça", $"+{jogador.ValorDasLembrancas}", vendaveis.Count > 0,
+                vendaveis.Count > 0 ? string.Join(", ", vendaveis) + "." : "O feirante compra o que nenhuma quest vá pedir.", () => Vendido?.Invoke());
+        }
+
+        _descricao.Text = "";
+        // O foco continua na mesma linha depois de um pedido
+        var linhas = _lista.GetChildren().OfType<Button>().ToList();
+        if (linhas.Count > 0)
+            linhas[Mathf.Clamp(_foco, 0, linhas.Count - 1)].GrabFocus();
+    }
+
+    // Uma linha apagada ainda recebe o foco: as setas percorrem a lista toda
+    private void Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar)
+    {
+        int indice = _lista.GetChildren().OfType<Button>().Count();
+        var botao = new Button { CustomMinimumSize = new Vector2(0, 40), Modulate = new Color(1f, 1f, 1f, podeUsar ? 1f : 0.5f) };
+        var linha = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        linha.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        linha.OffsetLeft = 10;
+        linha.OffsetRight = -10;
+        linha.AddThemeConstantOverride("separation", 10);
+        botao.AddChild(linha);
+        linha.AddChild(item != null ? Estilo.IconeItem(item.ID, 1) : new Control { CustomMinimumSize = new Vector2(24, 24), MouseFilter = MouseFilterEnum.Ignore });
+        var nome = Estilo.Rotulo(texto, Estilo.Pergaminho);
+        nome.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        linha.AddChild(nome);
+        linha.AddChild(Estilo.Rotulo(preco, preco[0] == '+' ? Estilo.Cura : Estilo.Latao));
+        botao.FocusEntered += () =>
+        {
+            _foco = indice;
+            _descricao.Text = descricao;
+        };
+        // Só com o mouse em movimento: parado, ele não rouba o foco do teclado quando a lista é refeita
+        botao.GuiInput += evento =>
+        {
+            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero)
+                botao.GrabFocus();
+        };
+        botao.Pressed += aoUsar; // sem ouro, quem recusa (e explica) é o Motor
+        _lista.AddChild(botao);
+    }
+
+    // Uma visita nova começa do topo, sem a resposta anterior
+    public void Reinicia()
+    {
+        _foco = 0;
+        Resposta = "";
+    }
+}

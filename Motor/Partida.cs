@@ -10,9 +10,6 @@ namespace Motor
         as mensagens retornadas. */
     public class Partida
     {
-        // Chance (em 100) de evento de combate: crítico do jogador (dano x2) ou falha do monstro (dano zero)
-        private const int CHANCE_EVENTO_COMBATE = 10;
-
         public Jogador Jogador { get; private set; }
 
         // Monstros vivos do local atual (Fase 13): recriados a cada mudança de
@@ -25,7 +22,7 @@ namespace Motor
 
         public Partida()
         {
-            Jogador = new Jogador(15, 15, 0, 0);
+            Jogador = new Jogador(Jogador.VidaInicial, Jogador.VidaInicial, 0, 0);
             // A espada inicial é adicionada antes do primeiro MoverPara, para que
             // o inventário já apareça com ela ao iniciar o jogo
             Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA), 1));
@@ -105,17 +102,12 @@ namespace Motor
                 }
             }
 
-            // Recompensa especial: o Porrete é concedido uma única vez quando o jogador
-            // completa as duas quests, independentemente da ordem em que foram feitas
-            var questJardimAlquimistas = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
-            var questAreaCamponeses    = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES);
-
-            if (!Jogador.RecebeuRecompensaPorrete
-                && Jogador.QuestEstaCompletada(questJardimAlquimistas)
-                && Jogador.QuestEstaCompletada(questAreaCamponeses))
+            // Recompensa especial: o Porrete é concedido uma única vez, na primeira
+            // quest completada (qualquer uma), para ser usado no resto da jornada
+            if (!Jogador.RecebeuRecompensaPorrete && Jogador.Quests.Any(jq => jq.Completado))
             {
                 mensagens.Add(Environment.NewLine);
-                mensagens.Add($"Você completou as duas quests e recebeu um Porrete!{Environment.NewLine}");
+                mensagens.Add($"O povoado agradece a sua ajuda: você recebeu um Porrete!{Environment.NewLine}");
 
                 Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE));
                 Jogador.RecebeuRecompensaPorrete = true;
@@ -144,7 +136,7 @@ namespace Motor
         private Monstro CriaMonstro(Monstro modelo)
         {
             var monstro = new Monstro(
-                modelo.ID, modelo.Nome, modelo.DanoMaximo,
+                modelo.ID, modelo.Nome, modelo.DanoMinimo, modelo.DanoMaximo, modelo.IntervaloAtaque,
                 modelo.PontosExperienciaRecompensa, modelo.OuroRecompensa,
                 modelo.VidaMaxima, modelo.VidaMaxima);
 
@@ -154,25 +146,27 @@ namespace Motor
             return monstro;
         }
 
-        /*  Ataque do jogador contra um monstro específico: dano (mínimo 1 +
-            bônus de level), crítico e morte do monstro (XP, ouro e loot com
-            garantia do item comum). O monstro não contra-ataca: esta é a parte
-            do turno que pertence ao jogador (também usada pelo combate
-            espacial). O alvo precisa estar em combate (MonstrosAtuais);
-            sem alvo válido, não faz nada. */
-        public List<string> AtaqueDoJogador(Arma armaAtual, Monstro alvo)
+        /*  Ataque do jogador: dano da arma com os atributos, crítico (sorteado
+            para cada alvo) e morte do monstro (XP, ouro e loot). A arma limita
+            quantos dos alvos são atingidos, na ordem dada (o mais próximo
+            primeiro). O monstro não contra-ataca: esta é a parte do turno que
+            pertence ao jogador (também usada pelo combate espacial). Só vale
+            quem está em combate (MonstrosAtuais); sem alvo válido, não faz nada. */
+        public List<string> AtaqueDoJogador(Arma armaAtual, params Monstro[] alvos)
         {
             var mensagens = new List<string>();
+            foreach (var alvo in alvos.Where(MonstrosAtuais.Contains).Distinct().Take(armaAtual.AlvosMaximos).ToList())
+                GolpeiaMonstro(armaAtual, alvo, mensagens);
+            return mensagens;
+        }
 
-            if (alvo == null || !MonstrosAtuais.Contains(alvo))
-                return mensagens;
+        private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens)
+        {
+            var (minimo, maximo) = Jogador.DanoCom(armaAtual);
+            int danoAoMonstro = GeradorNumeroAleatorio.NumeroEntre(minimo, maximo);
 
-            // Bônus de level (a partir do level 2): +1 de dano, aplicado antes do crítico
-            // Dano mínimo de 1: a arma sempre acerta (o bônus de level é somado depois)
-            int danoAoMonstro = Math.Max(1, GeradorNumeroAleatorio.NumeroEntre(armaAtual.DanoMinimo, armaAtual.DanoMaximo)) + (Jogador.Level - 1);
-
-            // Crítico (10%): dobra o dano final, desde que seja maior que zero
-            bool critico = danoAoMonstro > 0 && GeradorNumeroAleatorio.NumeroEntre(1, 100) <= CHANCE_EVENTO_COMBATE;
+            // Crítico: dobra o dano
+            bool critico = GeradorNumeroAleatorio.NumeroEntre(1, 100) <= Jogador.CriticoCom(armaAtual);
             if (critico)
                 danoAoMonstro *= 2;
 
@@ -220,26 +214,26 @@ namespace Motor
 
                 mensagens.Add(Environment.NewLine);
             }
-            return mensagens;
         }
 
         /*  Turno completo de combate por turnos: ataque do jogador ao primeiro
-            monstro vivo do local seguido, se ele sobreviver, do contra-ataque
-            (com chance de falha). Se o jogador morre, é teletransportado para
-            a Casa. */
+            monstro vivo do local seguido, se ele sobreviver, do contra-ataque.
+            Se o jogador morre, é teletransportado para a Casa. */
         public List<string> Atacar(Arma armaAtual)
         {
             var mensagens = AtaqueDoJogador(armaAtual, MonstrosAtuais.Count > 0 ? MonstrosAtuais[0] : null);
 
-            // Monstro ainda vivo: contra-ataca (10% de chance de falha)
+            // Monstro ainda vivo: contra-ataca
             if (MonstrosAtuais.Count > 0)
                 mensagens.AddRange(AtaqueDoMonstro(MonstrosAtuais[0]));
 
             return mensagens;
         }
 
-        /*  Ataque de um monstro específico contra o jogador (10% de falha,
-            dano 0..DanoMaximo). Usado pelo contra-ataque do combate por turnos
+        /*  Ataque de um monstro específico contra o jogador (dano de
+            DanoMinimo a DanoMaximo). Não há erro sorteado: evita-se o golpe
+            saindo do alcance, o que a apresentação decide. Usado pelo
+            contra-ataque do combate por turnos
             (Atacar) e pelo combate espacial (quando a apresentação avisa que o
             inimigo está em posição de atacar). Se o jogador morre, a regra de
             morte é aplicada (Casa, ouro, respawn). Sem monstro em combate,
@@ -251,13 +245,8 @@ namespace Motor
             if (monstro == null || !MonstrosAtuais.Contains(monstro))
                 return mensagens;
 
-            bool monstroFalhou = GeradorNumeroAleatorio.NumeroEntre(1, 100) <= CHANCE_EVENTO_COMBATE;
-            int danoAoJogador = monstroFalhou ? 0 : GeradorNumeroAleatorio.NumeroEntre(0, monstro.DanoMaximo);
-
-            if (monstroFalhou)
-                mensagens.Add($"O(A) {monstro.Nome} errou o ataque.{Environment.NewLine}");
-            else
-                mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano.{Environment.NewLine}");
+            int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
+            mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
 
@@ -314,7 +303,8 @@ namespace Motor
             }
 
             // Aplica cura sem exceder a vida máxima
-            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + pocao.QtdCura, Jogador.VidaMaximaEfetiva);
+            int cura = (int)Math.Ceiling(Jogador.VidaMaximaEfetiva * pocao.PorcentagemCura / 100.0);
+            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + cura, Jogador.VidaMaximaEfetiva);
 
             // Remove a poção do inventário
             itemPocao.Quantidade--;
@@ -340,14 +330,112 @@ namespace Motor
             mensagens.AddRange(MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA)));
         }
 
-        // Concentra o ganho de XP e avisa quando o jogador sobe de level
+        // Concentra o ganho de XP. Subir de level enche a vida e dá pontos de atributo
         private void GanhaExperiencia(int quantidade, List<string> mensagens)
         {
             int levelAntes = Jogador.Level;
-            Jogador.PontosExperiencia += quantidade;
+            Jogador.PontosExperiencia = Math.Min(Jogador.ExperienciaMaxima, Jogador.PontosExperiencia + quantidade);
 
             if (Jogador.Level > levelAntes)
-                mensagens.Add($"Você subiu para o level {Jogador.Level}!{Environment.NewLine}");
+            {
+                Jogador.VidaAtual = Math.Max(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
+                mensagens.Add($"Você subiu para o nível {Jogador.Level}! Pontos de atributo para distribuir: {Jogador.PontosDisponiveis}.{Environment.NewLine}");
+            }
+        }
+
+        /*  Gasta um ponto de atributo. O Vigor novo já vem cheio. */
+        public List<string> DistribuirPonto(Atributo atributo)
+        {
+            var mensagens = new List<string>();
+            if (Jogador.PontosDisponiveis <= 0)
+            {
+                mensagens.Add($"Você não tem pontos para distribuir.{Environment.NewLine}");
+                return mensagens;
+            }
+
+            switch (atributo)
+            {
+                case Atributo.Forca: Jogador.Forca++; break;
+                case Atributo.Agilidade: Jogador.Agilidade++; break;
+                case Atributo.Vigor:
+                    Jogador.Vigor++;
+                    Jogador.VidaAtual += Jogador.VidaPorVigor;
+                    break;
+            }
+            return mensagens;
+        }
+
+        // ---- Comércio: só com a loja do local atual ----
+
+        public List<string> Comprar(Item item)
+        {
+            var mensagens = new List<string>();
+            var loja = Jogador.LocalAtual?.Loja;
+            if (loja == null || !loja.Itens.Contains(item))
+                return mensagens;
+
+            if (item is Arma && Jogador.Inventario.Any(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0))
+                mensagens.Add($"Você já tem: {item.Nome}.{Environment.NewLine}");
+            else if (Jogador.Ouro < item.Preco)
+                mensagens.Add($"Ouro insuficiente: {item.Nome} custa {item.Preco}.{Environment.NewLine}");
+            else
+            {
+                Jogador.Ouro -= item.Preco;
+                Jogador.AdicioneItemAoInventario(item);
+                mensagens.Add($"Você comprou: {item.Nome} ({item.Preco} de ouro).{Environment.NewLine}");
+            }
+            return mensagens;
+        }
+
+        /*  Vende de uma vez todas as lembranças de caça que nenhuma quest vai
+            pedir (Jogador.QuantidadeVendavel). */
+        public List<string> VenderLembrancas()
+        {
+            var mensagens = new List<string>();
+            if (Jogador.LocalAtual?.Loja?.CompraLembrancas != true)
+                return mensagens;
+
+            int total = Jogador.ValorDasLembrancas;
+            if (total == 0)
+            {
+                mensagens.Add($"Você não tem lembranças de caça para vender.{Environment.NewLine}");
+                return mensagens;
+            }
+
+            foreach (var ii in Jogador.Inventario)
+                ii.Quantidade -= Jogador.QuantidadeVendavel(ii.Detalhes);
+            Jogador.Ouro += total;
+            mensagens.Add($"Você vendeu suas lembranças de caça por {total} de ouro.{Environment.NewLine}");
+            return mensagens;
+        }
+
+        // Barato no começo, uma decisão depois
+        public int PrecoRedistribuicao => 10 * Jogador.Level;
+
+        /*  Devolve todos os pontos de atributo para distribuir de novo. */
+        public List<string> RedistribuirPontos()
+        {
+            var mensagens = new List<string>();
+            if (Jogador.LocalAtual?.Loja?.RedistribuiPontos != true)
+                return mensagens;
+
+            if (Jogador.PontosDistribuidos == 0)
+                mensagens.Add($"Você não tem pontos distribuídos.{Environment.NewLine}");
+            else if (Jogador.Ouro < PrecoRedistribuicao)
+                mensagens.Add($"Ouro insuficiente: redistribuir os pontos custa {PrecoRedistribuicao}.{Environment.NewLine}");
+            else
+            {
+                Jogador.Ouro -= PrecoRedistribuicao;
+                ZerarPontos();
+                mensagens.Add($"Seus pontos voltaram: {Jogador.PontosDisponiveis} para distribuir.{Environment.NewLine}");
+            }
+            return mensagens;
+        }
+
+        private void ZerarPontos()
+        {
+            Jogador.Forca = Jogador.Agilidade = Jogador.Vigor = Jogador.AtributoInicial;
+            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
         }
 
         /*  Save (Fase 14): grava o estado do jogo em JSON no caminho
@@ -386,6 +474,14 @@ namespace Motor
             Jogador.Ouro = estado.Ouro;
             Jogador.PontosExperiencia = estado.PontosExperiencia;
             Jogador.RecebeuRecompensaPorrete = estado.RecebeuRecompensaPorrete;
+            Jogador.Forca = estado.Forca;
+            Jogador.Agilidade = estado.Agilidade;
+            Jogador.Vigor = estado.Vigor;
+            // Distribuição impossível (regra de pontos mudou, arquivo editado):
+            // os pontos voltam para o jogador em vez de o save ser recusado
+            if (Math.Min(estado.Forca, Math.Min(estado.Agilidade, estado.Vigor)) < Jogador.AtributoInicial
+                || (long)estado.Forca + estado.Agilidade + estado.Vigor - 3 * Jogador.AtributoInicial > (Jogador.Level - 1) * Jogador.PontosPorLevel)
+                ZerarPontos();
 
             Jogador.Inventario = new List<InventarioItem>();
             foreach (var item in estado.Inventario)

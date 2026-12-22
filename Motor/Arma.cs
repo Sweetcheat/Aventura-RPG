@@ -1,15 +1,32 @@
 namespace Motor
 {
+    /*  Cada arma aproveita os atributos do seu jeito: é daí que saem as
+        builds (pesada com Força, leve com Agilidade), sem classes. */
     public class Arma : Item
     {
         public int DanoMinimo { get; set; }
         public int DanoMaximo { get; set; }
+        // Segundos entre golpes, antes da Agilidade
+        public double Intervalo { get; set; }
+        // Quantos inimigos um golpe pode acertar
+        public int AlvosMaximos { get; set; }
+        // Quanto cada ponto do atributo aumenta o dano (em %)
+        public int EscalaForca { get; set; }
+        public int EscalaAgilidade { get; set; }
+        // Somado à chance de crítico (em %)
+        public int BonusCritico { get; set; }
 
-        public Arma(int id, string nome, string nomePlural, int danoMinimo, int danoMaximo)
-            : base(id, nome, nomePlural)
+        public Arma(int id, string nome, string nomePlural, int danoMinimo, int danoMaximo,
+            double intervalo, int alvosMaximos, int escalaForca, int escalaAgilidade, int bonusCritico = 0, int preco = 0)
+            : base(id, nome, nomePlural, preco)
         {
             DanoMinimo = danoMinimo;
             DanoMaximo = danoMaximo;
+            Intervalo = intervalo;
+            AlvosMaximos = alvosMaximos;
+            EscalaForca = escalaForca;
+            EscalaAgilidade = escalaAgilidade;
+            BonusCritico = bonusCritico;
         }
     }
 }

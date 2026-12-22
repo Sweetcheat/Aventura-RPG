@@ -41,11 +41,13 @@ public partial class AreaCamponeses : AreaLocal
     // Inclui o trigal além da cerca norte e a cerca sul
     protected override Rect2 LimitesCamera => new Rect2(-48, -72, 896, 712);
 
-    // A Cobra da area (MonstrosVivosAqui do Motor) fica no meio da lavoura,
-    // junto à toca, longe da porta
+    // As Cobras da area (MonstrosVivosAqui do Motor): uma junto à toca e duas
+    // nos canteiros, longe da porta e uma da outra (dá para enfrentar uma por vez)
     protected override List<Vector2> PosicoesInimigos => new List<Vector2>
     {
         new Vector2(400, 300),
+        new Vector2(270, 160),
+        new Vector2(290, 440),
     };
 
     protected override string Superficie(Vector2 ponto) => ponto.X > 608 && ponto.Y is > 256 and < 320 ? "terra" : "grama";

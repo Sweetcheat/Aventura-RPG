@@ -62,6 +62,11 @@ public abstract partial class AreaLocal : Node2D
     // Tema musical da região (Musica.Temas)
     public virtual string Musica => "povoado";
 
+    // Onde se negocia com o mercador do Local (Local.Loja; nulo = não há)
+    protected virtual Vector2? PontoLoja => null;
+    private const float DistanciaLoja = 50f;
+    public bool PertoDaLoja => PontoLoja is { } ponto && Jogador.Position.DistanceTo(ponto) < DistanciaLoja;
+
     // Força da luz que o jogador carrega (áreas escuras)
     protected virtual float Lanterna => 0f;
 
@@ -253,6 +258,7 @@ public abstract partial class AreaLocal : Node2D
     private Vector2 _falante;
 
     public string Fala => _fala?.Text ?? "";
+    public bool FalaVisivel => _fala is { Visible: true };
 
     public void DefineFala(string fala)
     {

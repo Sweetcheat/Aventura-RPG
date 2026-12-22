@@ -2,12 +2,13 @@ namespace Motor
 {
     public class PocaoCura : Item
     {
-        public int QtdCura { get; set; }
+        // Parte da vida máxima que a poção recupera (em %): acompanha o Vigor
+        public int PorcentagemCura { get; set; }
 
-        public PocaoCura(int id, string nome, string nomePlural, int qtdCura)
-            : base(id, nome, nomePlural)
+        public PocaoCura(int id, string nome, string nomePlural, int porcentagemCura, int preco = 0)
+            : base(id, nome, nomePlural, preco)
         {
-            QtdCura = qtdCura;
+            PorcentagemCura = porcentagemCura;
         }
     }
 }

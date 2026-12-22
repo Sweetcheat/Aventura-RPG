@@ -67,7 +67,7 @@ static class Program
 
     static void CenarioPorreteOrdem1()
     {
-        Cabecalho("Porrete: ordem Jardim dos Alquimistas -> Area dos Camponeses");
+        Cabecalho("Porrete: ordem Jardim dos Alquimistas -> Área dos Camponeses");
 
         var p = NovaPartida();
         var questJardim  = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
@@ -81,21 +81,20 @@ static class Program
 
         Verificar(p.Jogador.QuestEstaCompletada(questJardim), "quest do Jardim concluída");
         Verificar(msgs.Any(m => m.Contains("Você completou 'Limpe o Jardim dos Alquimistas'.")), "mensagem de conclusão da quest");
-        Verificar(p.Jogador.Ouro == 10, "ouro de recompensa da quest (10)");
-        Verificar(TemItem(p, Mundo.ITEM_ID_POCAO_DE_CURA, 1), "recompensa da quest: pocao de cura");
+        Verificar(p.Jogador.Ouro == 25, "ouro de recompensa da quest (25)");
+        Verificar(TemItem(p, Mundo.ITEM_ID_POCAO_DE_CURA, 1), "recompensa da quest: poção de cura");
         Verificar(!TemItem(p, Mundo.ITEM_ID_CAUDA_DE_RATO, 3) && !p.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_CAUDA_DE_RATO && ii.Quantidade > 0), "itens da quest removidos do inventário");
-        Verificar(!p.Jogador.RecebeuRecompensaPorrete, "apenas uma quest concluída => sem Porrete");
-        Verificar(!p.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PORRETE), "sem item Porrete no inventário");
+        Verificar(p.Jogador.RecebeuRecompensaPorrete && TemItem(p, Mundo.ITEM_ID_PORRETE, 1), "primeira quest concluída => Porrete (quantidade 1)");
+        Verificar(msgs.Any(m => m.Contains("você recebeu um Porrete!")), "mensagem de concessão do Porrete");
 
         IrParaAreaCamponeses(p);                           // recebe a quest dos Camponeses
         for (int i = 0; i < 3; i++)
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PRESA_DE_COBRA));
         IrParaCasa(p);
-        msgs = p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));             // completa a quest dos Camponeses => Porrete
+        msgs = p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));             // completa a quest dos Camponeses
 
-        Verificar(p.Jogador.RecebeuRecompensaPorrete, "duas quests concluídas => flag de recompensa ativada");
-        Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 1), "Porrete concedido (quantidade 1)");
-        Verificar(msgs.Any(m => m.Contains("Você completou as duas quests e recebeu um Porrete!")), "mensagem de concessão do Porrete");
+        Verificar(p.Jogador.QuestEstaCompletada(questCampos), "quest dos Camponeses concluída");
+        Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 1) && !msgs.Any(m => m.Contains("Porrete")), "segunda quest => sem segundo Porrete");
 
         IrParaCasa(p);
         p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));                    // novas entradas => sem segunda concessão
@@ -106,7 +105,7 @@ static class Program
 
     static void CenarioPorreteOrdem2()
     {
-        Cabecalho("Porrete: ordem Area dos Camponeses -> Jardim dos Alquimistas");
+        Cabecalho("Porrete: ordem Área dos Camponeses -> Jardim dos Alquimistas");
 
         var p = NovaPartida();
         var questJardim = Mundo.QuestPorID(Mundo.QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS);
@@ -116,19 +115,18 @@ static class Program
         for (int i = 0; i < 3; i++)
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PRESA_DE_COBRA));
         IrParaCasa(p);
-        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));                    // completa a 1ª quest
+        var msgs = p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA_DA_FAZENDA));         // completa a 1ª quest => Porrete
 
-        Verificar(!p.Jogador.RecebeuRecompensaPorrete, "apenas uma quest concluída => sem Porrete");
+        Verificar(p.Jogador.RecebeuRecompensaPorrete && TemItem(p, Mundo.ITEM_ID_PORRETE, 1), "primeira quest concluída => Porrete (quantidade 1)");
+        Verificar(msgs.Any(m => m.Contains("recebeu um Porrete!")), "mensagem de concessão do Porrete");
 
         IrParaCabana(p);
         for (int i = 0; i < 3; i++)
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_CAUDA_DE_RATO));
         IrParaCasa(p);
-        var msgs = p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS));  // completa a 2ª quest => Porrete
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS));             // completa a 2ª quest
 
-        Verificar(p.Jogador.QuestEstaCompletada(questCampos) && p.Jogador.QuestEstaCompletada(questJardim), "duas quests concluídas => flag de recompensa ativada");
-        Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 1), "Porrete concedido (quantidade 1)");
-        Verificar(msgs.Any(m => m.Contains("recebeu um Porrete!")), "mensagem de concessão do Porrete");
+        Verificar(p.Jogador.QuestEstaCompletada(questCampos) && p.Jogador.QuestEstaCompletada(questJardim), "duas quests concluídas");
 
         IrParaCasa(p);
         IrParaAreaCamponeses(p);
@@ -137,15 +135,13 @@ static class Program
 
     static void CenarioPorreteParcial()
     {
-        Cabecalho("Porrete: uma quest concluída, a outra nem recebida");
+        Cabecalho("Porrete: nenhuma quest concluída");
 
         var p = NovaPartida();
 
         IrParaCabana(p);
-        for (int i = 0; i < 3; i++)
-            p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_CAUDA_DE_RATO));
         IrParaCasa(p);
-        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS));             // só a quest do Jardim
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS));             // volta sem as caudas
 
         Verificar(!p.Jogador.RecebeuRecompensaPorrete, "quest pendente => sem Porrete");
         Verificar(!p.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PORRETE), "sem item Porrete no inventário");
@@ -178,11 +174,11 @@ static class Program
 
     static void RegrasCombate()
     {
-        Cabecalho("Combate: dano mínimo, morte do monstro, loot, XP, level-up, respawn");
+        Cabecalho("Combate: morte do monstro, loot, XP, level-up, respawn");
 
         var p = NovaPartida();
         var espada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
-        p.Jogador.PontosExperiencia = 99;   // +3 do rato => level 2
+        p.Jogador.PontosExperiencia = 45;   // +8 do rato => level 2
         p.Jogador.Ouro = 100;
 
         IrParaJardim(p);
@@ -190,7 +186,7 @@ static class Program
             "monstros aparecem ao entrar no local (3 Ratos no Jardim)");
 
         var alvo = p.MonstrosAtuais[0];
-        alvo.VidaAtual = 1;                                             // mata em 1 golpe (dano mínimo 1)
+        alvo.VidaAtual = 1;                                             // mata em 1 golpe
         alvo.LootTable.Clear();
         alvo.LootTable.Add(new ItemLoot(Mundo.ItemPorID(Mundo.ITEM_ID_PELO_DE_RATO), 100, false)); // drop garantido p/ teste determinístico
 
@@ -199,23 +195,23 @@ static class Program
         Verificar(p.MonstrosAtuais.Count == 2, "os demais monstros do local continuam vivos");
         Verificar(msgs.Any(m => m.Contains("Você acertou o(a) Rato")), "mensagem de acerto");
         Verificar(msgs.Any(m => m.Contains("Você derrotou o(a) Rato")), "mensagem de derrota do monstro");
-        Verificar(msgs.Any(m => m == "Você recebe 3 pontos de experiência." + Environment.NewLine), "XP do monstro (3)");
-        Verificar(msgs.Any(m => m == "Você recebe 10 de ouro." + Environment.NewLine), "ouro do monstro (10)");
+        Verificar(msgs.Any(m => m == "Você recebe 8 pontos de experiência." + Environment.NewLine), "XP do monstro (8)");
+        Verificar(msgs.Any(m => m == "Você recebe 3 de ouro." + Environment.NewLine), "ouro do monstro (3)");
         Verificar(msgs.Any(m => m.Contains("Seu saque: 1 Pelo de rato")), "loot com drop de 100% cai");
-        Verificar(msgs.Any(m => m == "Você subiu para o level 2!" + Environment.NewLine), "level-up (99 + 3 >= 100)");
+        Verificar(msgs.Any(m => m.StartsWith("Você subiu para o nível 2! Pontos de atributo para distribuir: 3.")), "level-up (45 + 8 >= 50) com 3 pontos");
         Verificar(p.Jogador.Level == 2, "level 2 após o XP");
-        Verificar(p.Jogador.Ouro == 110, "ouro somado (100 + 10)");
+        Verificar(p.Jogador.Ouro == 103, "ouro somado (100 + 3)");
         Verificar(TemItem(p, Mundo.ITEM_ID_PELO_DE_RATO, 1), "item do saque no inventário");
 
         IrParaCasa(p);
         IrParaJardim(p);
-        Verificar(p.MonstrosAtuais.Count == 3 && p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 3),
+        Verificar(p.MonstrosAtuais.Count == 3 && p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 20),
             "monstros ressurgem ao sair e voltar ao local");
     }
 
-    static void RegrasCriticoEFalha()
+    static void RegrasCritico()
     {
-        Cabecalho("Combate: crítico (10%) e falha do monstro (10%) — amostra de 300 golpes");
+        Cabecalho("Combate: crítico (10%) — amostra de 300 golpes");
 
         var p = NovaPartida();
         var espada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
@@ -223,7 +219,7 @@ static class Program
         IrParaJardim(p);
         p.MonstrosAtuais[0].VidaAtual = 100000;   // o monstro atacado não morre durante a amostra
 
-        int criticos = 0, falhasMonstro = 0;
+        int criticos = 0;
         for (int i = 0; i < 300; i++)
         {
             // O jogador pode morrer no meio da amostra (comportamento normal:
@@ -236,16 +232,15 @@ static class Program
                 p.MonstrosAtuais[0].VidaAtual = 100000;
             }
 
-            if (p.Jogador.VidaAtual < 5)
-                p.Jogador.VidaAtual = 15;    // mantém o jogador vivo na amostra
+            if (p.Jogador.VidaAtual < 10)
+                p.Jogador.VidaAtual = 50;    // mantém o jogador vivo na amostra
 
             var msgs = p.Atacar(espada);
             if (msgs.Any(m => m.Contains("(CRÍTICO!)"))) criticos++;
-            if (msgs.Any(m => m.Contains("errou o ataque"))) falhasMonstro++;
         }
 
-        Verificar(criticos > 0, $"críticos ocorreram na amostra ({criticos} em 300)");
-        Verificar(falhasMonstro > 0, $"falhas do monstro ocorreram na amostra ({falhasMonstro} em 300)");
+        Verificar(p.Jogador.CriticoCom(espada) == 10, "chance de crítico inicial: 10%");
+        Verificar(criticos is > 5 and < 70, $"críticos ocorreram na amostra ({criticos} em 300)");
     }
 
     static void RegrasLootVazioEPoacao()
@@ -268,20 +263,20 @@ static class Program
         var p2 = NovaPartida();
         p2.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         var msgsCheia = p2.UsarPocao(pocao);
-        Verificar(msgsCheia.Count == 1 && msgsCheia[0] == "Sua vida já está cheia; a Pocao de cura não foi utilizada." + Environment.NewLine, "vida cheia => poção não utilizada (mensagem exata)");
+        Verificar(msgsCheia.Count == 1 && msgsCheia[0] == "Sua vida já está cheia; a Poção de cura não foi utilizada." + Environment.NewLine, "vida cheia => poção não utilizada (mensagem exata)");
         Verificar(TemItem(p2, Mundo.ITEM_ID_POCAO_DE_CURA, 1), "poção não consumida com vida cheia");
         Verificar(p2.Jogador.VidaAtual == p2.Jogador.VidaMaximaEfetiva, "vida inalterada");
 
         // Poção com vida parcial: cura e consome, com teto na vida máxima
         p2.Jogador.VidaAtual = 5;
         p2.UsarPocao(pocao);
-        Verificar(p2.Jogador.VidaAtual == 10, "cura aplicada (5 + 5 = 10)");
+        Verificar(p2.Jogador.VidaAtual == 25, "cura aplicada: 40% da vida máxima (5 + 20 = 25)");
         Verificar(!p2.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA && ii.Quantidade > 0), "poção consumida");
 
         p2.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
-        p2.Jogador.VidaAtual = 12;
+        p2.Jogador.VidaAtual = 42;
         p2.UsarPocao(pocao);
-        Verificar(p2.Jogador.VidaAtual == 15, "cura não excede a vida máxima (12 + 5 => 15)");
+        Verificar(p2.Jogador.VidaAtual == 50, "cura não excede a vida máxima (42 + 20 => 50)");
     }
 
     static void RegrasMorte()
@@ -293,7 +288,7 @@ static class Program
 
         IrParaJardim(p);
         p.MonstrosAtuais[0].VidaAtual = 100000;   // o monstro não morre
-        p.MonstrosAtuais[0].DanoMaximo = 10;      // dano 0..10 contra vida 1 => morte rápida
+        p.MonstrosAtuais[0].DanoMaximo = 10;      // contra vida 1 => morte certa
         p.Jogador.Ouro = 100;
         p.Jogador.VidaAtual = 1;
 
@@ -321,21 +316,19 @@ static class Program
         int vidaInicial = p.Jogador.VidaAtual;
         int xpInicial = p.Jogador.PontosExperiencia;
         int ouroInicial = p.Jogador.Ouro;
-        bool houveDano = false, houveFalha = false;
+        bool houveDano = false;
         for (int i = 0; i < 200; i++)
         {
             var msgs = p.AtaqueDoMonstro(p.MonstrosAtuais.Count > 0 ? p.MonstrosAtuais[0] : null);
             if (msgs.Any(m => m.Contains("causou a você"))) houveDano = true;
-            if (msgs.Any(m => m.Contains("errou o ataque"))) houveFalha = true;
         }
 
         Verificar(p.Jogador.VidaAtual < vidaInicial, "ataque do monstro causa dano ao jogador");
-        Verificar(p.Jogador.VidaAtual >= vidaInicial - 5 * 200, "dano do monstro respeita o teto (0..DanoMaximo)");
+        Verificar(p.Jogador.VidaAtual >= vidaInicial - 5 * 200 && p.Jogador.VidaAtual <= vidaInicial - 4 * 200, "dano do monstro fica entre o mínimo e o máximo, sem erro sorteado");
         Verificar(houveDano, "mensagem de dano do monstro existe");
-        Verificar(houveFalha, "falha do monstro (10%) ocorre na amostra");
         Verificar(p.Jogador.LocalAtual.ID == Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS, "jogador sobrevive com HP > 0 (sem morte)");
         Verificar(p.Jogador.PontosExperiencia == xpInicial && p.Jogador.Ouro == ouroInicial, "ataque do monstro não altera XP/ouro");
-        Verificar(p.MonstrosAtuais.Count == 3 && p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 3),
+        Verificar(p.MonstrosAtuais.Count == 3 && p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 20),
             "ataque do monstro não altera a vida dos monstros");
 
         // Morte: HP 1 => o próximo acerto mata; a regra existente é aplicada
@@ -384,8 +377,8 @@ static class Program
         Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 1) && TemItem(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1),
             "seleção não altera o inventário (sem duplicar armas)");
 
-        // O ataque usa a arma selecionada: o Porrete (dano mínimo 3) em vez da
-        // Espada (dano mínimo 1) — amostra de 50 golpes
+        // O ataque usa a arma selecionada: o Porrete em vez da
+        // Espada, mais fraca — amostra de 50 golpes
         IrParaJardim(p);
         p.MonstrosAtuais[0].VidaAtual = 100000;
 
@@ -402,15 +395,15 @@ static class Program
                 p.MonstrosAtuais[0].VidaAtual = 100000;
             }
 
-            if (p.Jogador.VidaAtual < 5)
-                p.Jogador.VidaAtual = 15;    // mantém o jogador vivo na amostra
+            if (p.Jogador.VidaAtual < 10)
+                p.Jogador.VidaAtual = 50;    // mantém o jogador vivo na amostra
 
             int vidaAntes = p.MonstrosAtuais[0].VidaAtual;
             p.Atacar(p.ArmaSelecionada);
-            if (p.MonstrosAtuais.Count > 0 && vidaAntes - p.MonstrosAtuais[0].VidaAtual < 3)
+            if (p.MonstrosAtuais.Count > 0 && vidaAntes - p.MonstrosAtuais[0].VidaAtual < p.Jogador.DanoCom(porrete).Minimo)
                 danoSempreNoMinimo = false;
         }
-        Verificar(danoSempreNoMinimo, "50 ataques com o Porrete: dano sempre >= 3 (a arma selecionada é usada)");
+        Verificar(danoSempreNoMinimo, "50 ataques com o Porrete: dano sempre a partir do mínimo dele (a arma selecionada é usada)");
     }
 
     static void RegrasMultiplosMonstros()
@@ -436,10 +429,10 @@ static class Program
 
         Verificar(!p.MonstrosAtuais.Contains(alvo), "monstro derrotado sai da luta");
         Verificar(p.MonstrosAtuais.Count == 2, "matar um monstro não remove os demais");
-        Verificar(p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 3), "monstros restantes não são afetados pelo golpe");
+        Verificar(p.MonstrosAtuais.TrueForAll(m => m.VidaAtual == 20), "monstros restantes não são afetados pelo golpe");
         Verificar(msgs.Any(m => m.Contains("Você derrotou o(a) Rato")), "mensagem de derrota do monstro");
-        Verificar(p.Jogador.PontosExperiencia == xpAntes + 3 && p.Jogador.Ouro == ouroAntes + 10,
-            "XP (3) e ouro (10) do monstro morto (e não dos demais)");
+        Verificar(p.Jogador.PontosExperiencia == xpAntes + 8 && p.Jogador.Ouro == ouroAntes + 3,
+            "XP (8) e ouro (3) do monstro morto (e não dos demais)");
         Verificar(p.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_PELO_DE_RATO && ii.Quantidade > 0),
             "loot do monstro morto no inventário");
 
@@ -450,7 +443,7 @@ static class Program
         int vidaJogador = p.Jogador.VidaAtual;
         p.AtaqueDoMonstro(monstro2);
         Verificar(monstro2.VidaAtual == vidaMonstro2, "ataque do monstro não altera a vida dele");
-        Verificar(p.MonstrosAtuais[1].VidaAtual == 3, "outro monstro não é afetado");
+        Verificar(p.MonstrosAtuais[1].VidaAtual == 20, "outro monstro não é afetado");
         Verificar(p.Jogador.VidaAtual <= vidaJogador, "o monstro escolhido causa dano ao jogador");
 
         // Alvo fora da luta não pode ser atacado
@@ -488,7 +481,7 @@ static class Program
 
         var msgs = p.UsarPocao(pocao);
         Verificar(p.Jogador.VidaAtual == 5, "sem poção: vida inalterada");
-        Verificar(msgs.Count == 1 && msgs[0] == "Você não tem uma Pocao de cura para usar." + Environment.NewLine,
+        Verificar(msgs.Count == 1 && msgs[0] == "Você não tem uma Poção de cura para usar." + Environment.NewLine,
             "mensagem exata do Motor para uso sem poção");
     }
 
@@ -523,7 +516,12 @@ static class Program
             p.MonstrosAtuais[0].VidaAtual = 2;        // o Rato ferido do save
             p.Jogador.VidaAtual = 7;
             p.Jogador.Ouro = 42;
-            p.Jogador.PontosExperiencia = 150;        // level 2
+            p.Jogador.PontosExperiencia = 150;        // level 3
+            p.DistribuirPonto(Atributo.Forca);
+            p.DistribuirPonto(Atributo.Forca);
+            p.DistribuirPonto(Atributo.Agilidade);
+            p.DistribuirPonto(Atributo.Vigor);
+            p.Jogador.VidaAtual = 7;
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE));
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
             p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
@@ -537,6 +535,7 @@ static class Program
             p.Jogador.Ouro = 0;
             p.Jogador.PontosExperiencia = 0;
             p.Jogador.VidaAtual = 15;
+            p.Jogador.Forca = p.Jogador.Agilidade = p.Jogador.Vigor = Jogador.AtributoInicial;
             p.MonstrosAtuais.Clear();
 
             Verificar(p.Carregar(caminho), "carregar restaura o estado");
@@ -544,16 +543,18 @@ static class Program
             Verificar(p.Jogador.VidaAtual == 7, "HP restaurado (7)");
             Verificar(p.Jogador.Ouro == 42, "ouro restaurado (42)");
             Verificar(p.Jogador.PontosExperiencia == 150, "XP restaurado (150)");
-            Verificar(p.Jogador.Level == 2, "level restaurado (2, derivado do XP)");
+            Verificar(p.Jogador.Level == 3, "level restaurado (3, derivado do XP)");
+            Verificar(p.Jogador.Forca == 7 && p.Jogador.Agilidade == 6 && p.Jogador.Vigor == 6 && p.Jogador.PontosDisponiveis == 2,
+                "atributos restaurados, com os 2 pontos que faltavam distribuir");
             Verificar(p.ArmaSelecionada != null && p.ArmaSelecionada.ID == Mundo.ITEM_ID_PORRETE,
                 "arma selecionada restaurada (Porrete)");
             Verificar(TemItem(p, Mundo.ITEM_ID_POCAO_DE_CURA, 3), "quantidade de poções restaurada (1 da quest + 2)");
-            Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 1), "arma no inventário restaurada");
+            Verificar(TemItem(p, Mundo.ITEM_ID_PORRETE, 2), "armas no inventário restauradas (1 da quest + 1)");
             Verificar(p.Jogador.QuestEstaCompletada(questJardim), "quest concluída restaurada");
             Verificar(!p.Jogador.TemEstaQuest(questCampos), "quest não recebida continua ausente");
             Verificar(p.MonstrosAtuais.Count == 2, "monstros vivos restaurados (2 Ratos)");
             Verificar(p.MonstrosAtuais[0].VidaAtual == 2, "HP individual do monstro ferido restaurado");
-            Verificar(p.MonstrosAtuais[1].VidaAtual == 3, "monstro intacto restaurado com vida cheia");
+            Verificar(p.MonstrosAtuais[1].VidaAtual == 20, "monstro intacto restaurado com vida cheia");
             Verificar(p.MonstrosAtuais.TrueForAll(m => m.LootTable.Count > 0),
                 "LootTable recriada dos templates do Mundo (não é persistida)");
         }
@@ -627,6 +628,222 @@ static class Program
         }
     }
 
+    static void RegrasDeLevelEAtributos()
+    {
+        Cabecalho("Level, atributos e estatísticas derivadas");
+
+        var p = NovaPartida();
+        var j = p.Jogador;
+        var porrete = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE);
+        var faca = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA);
+
+        bool curva = true;
+        for (int level = 2; level <= 100; level++)
+        {
+            j.PontosExperiencia = Jogador.ExperienciaParaLevel(level) - 1;
+            curva &= j.Level == level - 1;
+            j.PontosExperiencia++;
+            curva &= j.Level == level;
+        }
+        Verificar(curva, "o level muda exatamente na experiência prevista (levels 2 a 100)");
+        Verificar(Jogador.ExperienciaParaLevel(2) == 50 && Jogador.ExperienciaParaLevel(3) == 150 && Jogador.ExperienciaParaLevel(4) == 300,
+            "cada level custa 50 a mais que o anterior (50, 150, 300)");
+
+        j.PontosExperiencia = 0;
+        Verificar(j.PontosDisponiveis == 0, "level 1: nenhum ponto");
+        p.DistribuirPonto(Atributo.Forca);
+        Verificar(j.Forca == 5, "sem pontos, nada muda");
+
+        j.PontosExperiencia = 150;   // level 3: 6 pontos
+        Verificar(j.PontosDisponiveis == 6, "3 pontos por level acima do primeiro");
+        Verificar(j.VidaMaximaEfetiva == 60, "vida máxima: +5 por level");
+
+        var danoAntes = j.DanoCom(porrete);
+        var danoFaca = j.DanoCom(faca);
+        double ritmo = j.IntervaloCom(porrete);
+        p.DistribuirPonto(Atributo.Forca);
+        p.DistribuirPonto(Atributo.Forca);
+        Verificar(j.DanoCom(porrete).Maximo > danoAntes.Maximo && j.DanoCom(faca) == danoFaca, "Força aumenta o dano do Porrete, não o da Faca");
+        Verificar(j.IntervaloCom(porrete) == ritmo, "Força não muda o ritmo");
+
+        int critico = j.CriticoCom(faca);
+        p.DistribuirPonto(Atributo.Agilidade);
+        p.DistribuirPonto(Atributo.Agilidade);
+        Verificar(j.IntervaloCom(porrete) < ritmo && j.CriticoCom(faca) == critico + 2, "Agilidade acelera o golpe e aumenta o crítico");
+        Verificar(j.CriticoCom(faca) == j.CriticoCom(porrete) + 10, "a Faca de Caça tem crítico próprio (+10%)");
+
+        j.VidaAtual = 20;
+        p.DistribuirPonto(Atributo.Vigor);
+        Verificar(j.VidaMaximaEfetiva == 65 && j.VidaAtual == 25, "Vigor aumenta a vida máxima, e o ganho já vem cheio");
+        p.DistribuirPonto(Atributo.Vigor);
+        var msgs = p.DistribuirPonto(Atributo.Vigor);
+        Verificar(j.Vigor == 7 && j.PontosDisponiveis == 0 && msgs.Any(m => m.Contains("não tem pontos")), "não se gasta mais do que se tem");
+
+        // Subir de level enche a vida
+        var p2 = NovaPartida();
+        IrParaJardim(p2);
+        p2.Jogador.PontosExperiencia = 45;
+        p2.Jogador.VidaAtual = 3;
+        p2.MonstrosAtuais[0].VidaAtual = 1;
+        p2.AtaqueDoJogador(p2.ArmaSelecionada, p2.MonstrosAtuais[0]);
+        Verificar(p2.Jogador.Level == 2 && p2.Jogador.VidaAtual == 55, "subir de level enche a vida (55)");
+    }
+
+    static void RegrasDeAlvosPorGolpe()
+    {
+        Cabecalho("Alvos por golpe: a arma limita quantos são atingidos");
+
+        foreach (var (id, esperado) in new[] { (Mundo.ITEM_ID_FACA_DE_CACA, 1), (Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 2), (Mundo.ITEM_ID_PORRETE, 3) })
+        {
+            var p = NovaPartida();
+            IrParaJardim(p);
+            foreach (var m in p.MonstrosAtuais)
+                m.VidaAtual = 1000;
+            var alvos = p.MonstrosAtuais.ToArray();
+            p.AtaqueDoJogador((Arma)Mundo.ItemPorID(id), alvos);
+            Verificar(alvos.Count(m => m.VidaAtual < 1000) == esperado && alvos.Take(esperado).All(m => m.VidaAtual < 1000),
+                $"{Mundo.ItemPorID(id).Nome}: atinge {esperado}, a partir do primeiro");
+        }
+
+        var p2 = NovaPartida();
+        IrParaJardim(p2);
+        foreach (var m in p2.MonstrosAtuais)
+            m.VidaAtual = 1;
+        p2.AtaqueDoJogador((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE), p2.MonstrosAtuais.ToArray());
+        Verificar(p2.MonstrosAtuais.Count == 0 && p2.Jogador.PontosExperiencia == 24 && TemItem(p2, Mundo.ITEM_ID_CAUDA_DE_RATO, 3),
+            "um golpe derruba os três, com XP e a cauda garantida de cada um");
+    }
+
+    static void RegrasDoComercio()
+    {
+        Cabecalho("Comércio: comprar, vender e redistribuir pontos");
+
+        var p = NovaPartida();
+        var j = p.Jogador;
+        var pocao = Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
+        var faca = Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA);
+        var cauda = Mundo.ItemPorID(Mundo.ITEM_ID_CAUDA_DE_RATO);
+
+        j.Ouro = 1000;
+        p.Comprar(pocao);
+        Verificar(j.Ouro == 1000 && !TemItem(p, pocao.ID, 1), "sem loja no local, nada se compra");
+
+        IrParaCabana(p);
+        p.Comprar(faca);
+        Verificar(j.Ouro == 1000, "a alquimista não vende a Faca");
+        p.Comprar(pocao);
+        p.Comprar(pocao);
+        Verificar(j.Ouro == 970 && TemItem(p, pocao.ID, 2), "duas poções por 30 de ouro");
+        j.Ouro = 14;
+        var msgs = p.Comprar(pocao);
+        Verificar(j.Ouro == 14 && TemItem(p, pocao.ID, 2) && msgs.Any(m => m.Contains("Ouro insuficiente")), "ouro insuficiente => não compra");
+
+        // Vender: a quest do Jardim está aberta e reserva 3 caudas
+        for (int i = 0; i < 5; i++)
+            j.AdicioneItemAoInventario(cauda);
+        p.VenderLembrancas();
+        Verificar(TemItem(p, cauda.ID, 5), "a alquimista não compra lembranças");
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
+        p.VenderLembrancas();
+        Verificar(TemItem(p, cauda.ID, 3) && j.Ouro == 18, "vende as que sobram e guarda as 3 da quest");
+        j.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
+        p.VenderLembrancas();
+        Verificar(TemItem(p, cauda.ID, 3) && j.Ouro == 18, "as da quest não são vendidas");
+        Verificar(TemItem(p, Mundo.ITEM_ID_PASSE_AVENTUREIRO, 1) && TemItem(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1) && TemItem(p, pocao.ID, 2) && j.Ouro == 18,
+            "passe, armas e poções não se vendem");
+
+        j.Ouro = 200;
+        p.Comprar(faca);
+        msgs = p.Comprar(faca);
+        Verificar(j.Ouro == 120 && TemItem(p, faca.ID, 1) && msgs.Any(m => m.Contains("já tem")), "a Faca se compra uma vez só");
+
+        // Redistribuir: só na Cabana, por 10 de ouro por level
+        j.PontosExperiencia = 50;
+        p.DistribuirPonto(Atributo.Vigor);
+        p.DistribuirPonto(Atributo.Vigor);
+        j.VidaAtual = j.VidaMaximaEfetiva;
+        p.RedistribuirPontos();
+        Verificar(j.Vigor == 7 && j.Ouro == 120, "fora da Cabana os pontos não voltam");
+        p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS)); // com 3 caudas: conclui a quest
+        int ouro = j.Ouro, preco = p.PrecoRedistribuicao, level = j.Level;
+        p.RedistribuirPontos();
+        Verificar(j.Vigor == 5 && j.PontosDisponiveis == (level - 1) * 3 && j.Ouro == ouro - preco && preco == 10 * level, "os pontos voltam pelo preço do level");
+        Verificar(j.VidaAtual == j.VidaMaximaEfetiva, "a vida não passa da nova máxima");
+        p.RedistribuirPontos();
+        Verificar(j.Ouro == ouro - preco, "sem pontos distribuídos, nada é cobrado");
+        p.DistribuirPonto(Atributo.Forca);
+        j.Ouro = 1;
+        p.RedistribuirPontos();
+        Verificar(j.Forca == 6 && j.Ouro == 1, "sem ouro, os pontos ficam");
+    }
+
+    static void MigracaoDoSaveAlpha()
+    {
+        Cabecalho("Save: migração da v0.1.0-alpha, versões futuras e distribuição inválida");
+
+        string pasta = Path.Combine(Path.GetTempPath(), "motor_teste_save_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(pasta);
+        try
+        {
+            string caminho = Path.Combine(pasta, "save.json");
+            // Como a v0.1.0-alpha gravava: sem versão nem atributos
+            string alpha = "{\"LocalId\": 9, \"VidaAtual\": 9, \"VidaMaxima\": 15, \"Ouro\": 130, \"PontosExperiencia\": 150, " +
+                "\"ArmaId\": 6, \"RecebeuRecompensaPorrete\": true, " +
+                "\"Inventario\": [{\"ItemId\": 1, \"Quantidade\": 1}, {\"ItemId\": 6, \"Quantidade\": 1}, {\"ItemId\": 10, \"Quantidade\": 1}], " +
+                "\"Quests\": [{\"QuestId\": 1, \"Completado\": true}, {\"QuestId\": 2, \"Completado\": true}], " +
+                "\"Monstros\": [{\"MonstroId\": 3, \"VidaAtual\": 5}]}";
+            File.WriteAllText(caminho, alpha);
+
+            var p = NovaPartida();
+            var j = p.Jogador;
+            Verificar(p.Carregar(caminho), "save da alpha é aceito");
+            Verificar(File.ReadAllText(caminho) == alpha, "carregar não altera o arquivo");
+            Verificar(j.LocalAtual.ID == Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS && j.Ouro == 130 && p.ArmaSelecionada.ID == Mundo.ITEM_ID_PORRETE
+                && TemItem(p, Mundo.ITEM_ID_PASSE_AVENTUREIRO, 1) && j.Quests.Count(q => q.Completado) == 2, "local, ouro, arma, itens e quests mantidos");
+            Verificar(j.Level == 3 && j.PontosDisponiveis == 6 && j.Forca == 5, "level não diminui, e os pontos dele ficam livres");
+            Verificar(j.VidaMaximaEfetiva == 60 && j.VidaAtual == 32, "a vida mantém a proporção (9/17 => 32/60)");
+            Verificar(p.MonstrosAtuais.Count == 1 && p.MonstrosAtuais[0].VidaAtual == 150, "a Aranha ferida mantém a proporção (5/10 => 150/300)");
+
+            // Um level alto na regra antiga continua o mesmo na nova
+            File.WriteAllText(caminho, alpha.Replace("\"PontosExperiencia\": 150", "\"PontosExperiencia\": 1000"));
+            Verificar(p.Carregar(caminho) && j.Level == 11, "1000 de experiência (level 11 na alpha) continua level 11");
+
+            // No teto de experiência, o que se salva continua carregando
+            File.WriteAllText(caminho, alpha.Replace("\"PontosExperiencia\": 150", "\"PontosExperiencia\": 20000"));
+            Verificar(p.Carregar(caminho) && p.Salvar(caminho) && p.Carregar(caminho) && j.Level == 200, "experiência altíssima da alpha: migra, salva e carrega");
+            j.VidaAtual = j.VidaMaximaEfetiva;
+            p.MonstrosAtuais[0].VidaAtual = 1;
+            p.AtaqueDoJogador(p.ArmaSelecionada, p.MonstrosAtuais[0]);
+            Verificar(j.PontosExperiencia == Jogador.ExperienciaMaxima && p.Salvar(caminho) && p.Carregar(caminho), "a experiência para no teto, e o save continua válido");
+            File.Delete(caminho + ".v1");
+
+            // Salvar por cima guarda uma cópia do arquivo antigo, uma vez só
+            File.WriteAllText(caminho, alpha);
+            p.Carregar(caminho);
+            Verificar(p.Salvar(caminho) && File.ReadAllText(caminho + ".v1") == alpha, "salvar por cima guarda o save da alpha em .v1");
+            p.DistribuirPonto(Atributo.Vigor);
+            int vida = j.VidaAtual;
+            Verificar(p.Salvar(caminho) && File.ReadAllText(caminho + ".v1") == alpha, "novos saves não mexem na cópia");
+            Verificar(p.Carregar(caminho) && j.VidaAtual == vida && j.Vigor == 6 && j.PontosExperiencia == 150, "o save novo não é migrado de novo");
+
+            string atual = File.ReadAllText(caminho);
+            File.WriteAllText(caminho, atual.Replace("\"Versao\": 2", "\"Versao\": 3"));
+            Verificar(!p.Carregar(caminho), "save de uma versão futura é recusado");
+            File.WriteAllText(caminho, atual.Replace("\"PontosExperiencia\": 150", "\"PontosExperiencia\": -5"));
+            Verificar(!p.Carregar(caminho) && j.Vigor == 6, "experiência negativa é recusada, sem alterar a partida");
+            foreach (string vigor in new[] { "500", "-3", "2147483647" })
+            {
+                File.WriteAllText(caminho, atual.Replace("\"Vigor\": 6", "\"Vigor\": " + vigor));
+                Verificar(p.Carregar(caminho) && j.Vigor == 5 && j.PontosDisponiveis == 6 && j.VidaAtual <= j.VidaMaximaEfetiva,
+                    $"distribuição impossível (Vigor {vigor}) => os pontos voltam, o save abre");
+            }
+        }
+        finally
+        {
+            Directory.Delete(pasta, true);
+        }
+    }
+
     static int Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -636,7 +853,7 @@ static class Program
         CenarioPorreteParcial();
         RegrasIniciaisEGates();
         RegrasCombate();
-        RegrasCriticoEFalha();
+        RegrasCritico();
         RegrasLootVazioEPoacao();
         RegrasMorte();
         RegrasAtaqueDoMonstro();
@@ -645,6 +862,10 @@ static class Program
         RegrasMultiplosMonstros();
         CenarioSalvamento();
         FalhasDeEscritaDoSave();
+        RegrasDeLevelEAtributos();
+        RegrasDeAlvosPorGolpe();
+        RegrasDoComercio();
+        MigracaoDoSaveAlpha();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

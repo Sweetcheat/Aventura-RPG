@@ -35,13 +35,14 @@ public partial class DicaInteracao : PanelContainer
         linha.AddChild(_texto);
     }
 
-    // Mostra o texto centrado acima do ponto dos pés do personagem na tela
-    public void Mostra(string texto, Vector2 pesNaTela)
+    // Mostra o texto centrado acima do personagem (pelos pés, na tela) ou, se
+    // há uma fala naquele espaço, abaixo dele
+    public void Mostra(string texto, Vector2 pesNaTela, bool abaixo)
     {
         _texto.Text = texto;
         Visible = true;
         ResetSize();
-        Position = (pesNaTela - new Vector2(Size.X / 2f, Size.Y + 76f)).Round();
+        Position = (pesNaTela + new Vector2(-Size.X / 2f, abaixo ? 22f : -Size.Y - 76f)).Round();
     }
 
     public void Esconde()

@@ -123,6 +123,18 @@ public static class Estilo
         tema.SetColor("font_shadow_color", "Label", new Color(0f, 0f, 0f, 0.6f));
         tema.SetConstant("shadow_offset_x", "Label", 1);
         tema.SetConstant("shadow_offset_y", "Label", 1);
+
+        // Botões: latão apagado; claro quando em foco (mouse ou setas)
+        foreach (var (estado, borda) in new[] { ("normal", LataoEscuro), ("hover", Latao), ("pressed", Pergaminho), ("disabled", new Color(LataoEscuro, 0.45f)), ("focus", Pergaminho) })
+        {
+            var caixa = Espaco(borda);
+            caixa.DrawCenter = estado != "focus"; // desenhado por cima dos outros
+            caixa.ContentMarginLeft = caixa.ContentMarginRight = 10;
+            tema.SetStylebox(estado, "Button", caixa);
+        }
+        foreach (string estado in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color" })
+            tema.SetColor(estado, "Button", Pergaminho);
+        tema.SetColor("font_disabled_color", "Button", new Color(TextoSuave, 0.6f));
         return tema;
     }
 

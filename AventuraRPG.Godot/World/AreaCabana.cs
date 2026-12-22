@@ -27,6 +27,9 @@ public partial class AreaCabana : AreaLocal
 
     protected override Vector2 PosicaoSpawn => new Vector2(TamanhoSala.X / 2, TamanhoSala.Y / 2);
 
+    // Diante da alquimista
+    protected override Vector2? PontoLoja => PosicaoAlquimista + new Vector2(0, 20);
+
     // Penumbra fria: o caldeirão, o alambique e a vela dão a cor da sala
     protected override Color Luz => new Color(0.72f, 0.76f, 0.82f);
 

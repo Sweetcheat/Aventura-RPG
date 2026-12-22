@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -9,13 +10,17 @@ using Motor;
    Aberto/fechado com a tecla I (ação abrir_inventario do Input Map,
    configurada no project.godot).
    Uma grade de ícones; o item em foco (mouse ou setas) aparece ao lado com o
-   que ele faz, segundo o Motor. Somente visualização: armas e poções são
-   usadas pelas teclas F e R. */
+   que ele faz, segundo o Motor. Enter ou clique usa o item (empunha a arma, bebe
+   a poção); as teclas F e R valem também aqui. */
 public partial class PainelInventario : PainelJanela
 {
     private const int Colunas = 4;
     private const int EspacosMinimos = 12;
 
+    // O jogador escolheu usar um item: quem decide é o Motor, pelo Jogo
+    public event Action<Item> ItemUsado;
+
+    private Partida _partida;
     private GridContainer _grade;
     private VBoxContainer _detalhe;
     private readonly List<string> _nomes = new List<string>();
@@ -27,7 +32,7 @@ public partial class PainelInventario : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", "Setas ou mouse: ver item     F trocar arma     R beber poção     I fechar", 640);
+        var conteudo = CriaJanela("Inventário", "Setas ou mouse: ver item     Enter ou clique: usar     I fechar", 680);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 20);
         conteudo.AddChild(linha);
@@ -49,8 +54,9 @@ public partial class PainelInventario : PainelJanela
 
     // Relê o estado real do Motor (nenhuma cópia do inventário fica aqui).
     // Só com o painel visível: o foco do teclado vai para o item
-    public void Atualizar(Partida partida)
+    public override void Atualizar(Partida partida)
     {
+        _partida = partida;
         Esvazia(_grade);
         _nomes.Clear();
 
@@ -94,6 +100,14 @@ public partial class PainelInventario : PainelJanela
             espaco.AddChild(canto);
         }
 
+        espaco.GuiInput += evento =>
+        {
+            if (evento.IsActionPressed("ui_accept") || evento is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            {
+                espaco.AcceptEvent();
+                ItemUsado?.Invoke(item.Detalhes);
+            }
+        };
         espaco.MouseEntered += () => espaco.GrabFocus();
         espaco.FocusEntered += () =>
         {
@@ -123,24 +137,30 @@ public partial class PainelInventario : PainelJanela
             _detalhe.AddChild(rotulo);
         }
         Linha(item.Detalhes.Nome, Estilo.Latao);
-        Linha(Descricao(item.Detalhes), Estilo.Pergaminho);
+        Linha(Descricao(_partida, item.Detalhes), Estilo.Pergaminho);
         Linha(emUso ? "Arma em uso" : $"Quantidade: {item.Quantidade}", Estilo.TextoSuave);
     }
 
     // O que o item faz, lido dos dados do Motor
-    private static string Descricao(Item item)
+    public static string Descricao(Partida partida, Item item)
     {
         if (item is Arma arma)
-            return $"Arma. Dano de {Mathf.Max(1, arma.DanoMinimo)} a {arma.DanoMaximo}.";
+        {
+            var (minimo, maximo) = partida.Jogador.DanoCom(arma);
+            string alvos = arma.AlvosMaximos == 1 ? "Atinge um inimigo." : $"Atinge até {arma.AlvosMaximos} inimigos.";
+            string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
+                .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
+            return $"Dano de {minimo} a {maximo}, {1 / partida.Jogador.IntervaloCom(arma):0.0} golpes por segundo.\n{alvos}\nCada ponto conta: {escala}.";
+        }
         if (item is PocaoCura pocao)
-            return $"Recupera {pocao.QtdCura} de vida.";
+            return $"Recupera {pocao.PorcentagemCura}% da vida máxima.";
 
         var local = Mundo.Locais.FirstOrDefault(l => l.ItemNecessarioEntrar?.ID == item.ID);
         if (local != null)
             return $"Abre o caminho: {local.Nome}.";
-        var quest = Mundo.Quests.FirstOrDefault(q => q.QuestCompletadaItem.Any(qci => qci.Detalhes.ID == item.ID));
+        var quest = Mundo.Quests.FirstOrDefault(q => !partida.Jogador.QuestEstaCompletada(q) && q.QuestCompletadaItem.Any(qci => qci.Detalhes.ID == item.ID));
         if (quest != null)
-            return $"Pedido em: {quest.Nome}.";
-        return "Lembrança de uma caçada.";
+            return $"Pedido em: {quest.Nome}. O feirante paga {item.Preco}.";
+        return $"Lembrança de uma caçada. O feirante paga {item.Preco}.";
     }
 }

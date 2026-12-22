@@ -38,8 +38,9 @@ public partial class PainelQuests : PainelJanela
     }
 
     // Relê o estado real do Motor (nenhuma cópia das quests fica aqui)
-    public void Atualizar(Jogador jogador)
+    public override void Atualizar(Partida partida)
     {
+        var jogador = partida.Jogador;
         Esvazia(_lista);
         if (jogador.Quests.Count == 0)
         {

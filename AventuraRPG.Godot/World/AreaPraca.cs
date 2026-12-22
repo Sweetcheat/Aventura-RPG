@@ -126,6 +126,9 @@ public partial class AreaPraca : AreaLocal
         new Vector2(550, 450),
     };
 
+    // Diante das bancas da feira
+    protected override Vector2? PontoLoja => new Vector2(320, 264);
+
     // Pedra no largo e nos quatro caminhos (ver CriaChao); grama no resto
     protected override string Superficie(Vector2 ponto) =>
         (ponto.X is > 164 and < 636 && ponto.Y is > 196 and < 572)

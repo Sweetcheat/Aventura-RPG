@@ -12,6 +12,8 @@ namespace Motor
         // Monstros que vivem neste local (templates do Mundo; a Partida cria as
         // instâncias vivas). Pode haver mais de um (ex.: 3 Ratos no Jardim)
         public List<Monstro> MonstrosVivosAqui { get; set; }
+        // O comércio do local (nulo = não há)
+        public Loja Loja { get; set; }
         public Local LocalParaNorte { get; set; }
         public Local LocalParaLeste { get; set; }
         public Local LocalParaSul { get; set; }

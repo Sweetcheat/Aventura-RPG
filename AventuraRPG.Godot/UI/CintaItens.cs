@@ -8,6 +8,7 @@ public partial class CintaItens : HBoxContainer
 {
     private Control _iconeArma;
     private PanelContainer _espacoArma;
+    private ColorRect _recarga;
     private Label _nomeArma;
     private Label _pocoes;
     private PanelContainer _espacoPocao;
@@ -26,6 +27,11 @@ public partial class CintaItens : HBoxContainer
         _nomeArma.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         AddChild(_nomeArma);
         _espacoArma = CriaEspaco("F");
+        // A recuperação entre golpes: uma sombra que desce sobre a arma
+        var area = new Control { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
+        _espacoArma.AddChild(area);
+        _recarga = new ColorRect { Color = new Color(0.05f, 0.03f, 0.02f, 0.6f), AnchorRight = 1f, AnchorTop = 1f, AnchorBottom = 1f, MouseFilter = MouseFilterEnum.Ignore };
+        area.AddChild(_recarga);
         _espacoPocao = CriaEspaco("R");
         _espacoPocao.AddChild(Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
@@ -49,6 +55,9 @@ public partial class CintaItens : HBoxContainer
         espaco.AddChild(rotulo);
         return rotulo;
     }
+
+    // Quanto falta para o próximo golpe (1 = acabou de golpear, 0 = pronto)
+    public void MostraRecarga(float fracao) => _recarga.AnchorTop = 1f - Mathf.Clamp(fracao, 0f, 1f);
 
     public void Atualizar(Partida partida)
     {

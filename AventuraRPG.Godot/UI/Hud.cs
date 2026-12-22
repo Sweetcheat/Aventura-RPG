@@ -17,6 +17,7 @@ public partial class Hud : PanelContainer
 	private Label _labelExperiencia;
 	private Label _labelLevel;
 	private Label _labelOuro;
+	private Label _labelPontos;
 
 	// Vida baixa: até um terço da máxima
 	public static bool VidaBaixa(Jogador jogador) => jogador.VidaAtual * 3 <= jogador.VidaMaximaEfetiva;
@@ -59,6 +60,7 @@ public partial class Hud : PanelContainer
 		_labelExperiencia.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		rodape.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
 		_labelOuro = CriaRotulo(rodape, Estilo.Latao);
+		_labelPontos = CriaRotulo(coluna, Estilo.Cura);
 	}
 
 	private static Label CriaRotulo(Control pai, Color cor)
@@ -94,6 +96,7 @@ public partial class Hud : PanelContainer
 
 	// Textos na tela (usados apenas pela validação automática em modo headless)
 	public string TextoLocal => _labelLocal != null ? _labelLocal.Text : "";
+	public string TextoPontos => _labelPontos is { Visible: true } ? _labelPontos.Text : "";
 	public string TextoVida => _labelVida != null ? _labelVida.Text : "";
 
 	public void Atualizar(Partida partida)
@@ -105,9 +108,14 @@ public partial class Hud : PanelContainer
 		_barraVida.MaxValue = jogador.VidaMaximaEfetiva;
 		_barraVida.Value = jogador.VidaAtual;
 		_labelVida.Text = $"{jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}";
-		// No Motor, cada nível leva 100 pontos (Jogador.Level)
-		_barraExperiencia.Value = jogador.PontosExperiencia % 100;
-		_labelExperiencia.Text = $"{jogador.PontosExperiencia % 100}/100";
+		// Experiência dentro do nível atual
+		int inicio = Jogador.ExperienciaParaLevel(jogador.Level);
+		_barraExperiencia.MaxValue = Jogador.ExperienciaParaLevel(jogador.Level + 1) - inicio;
+		_barraExperiencia.Value = jogador.PontosExperiencia - inicio;
+		_labelExperiencia.Text = $"{_barraExperiencia.Value}/{_barraExperiencia.MaxValue}";
+		// Lembra dos pontos enquanto houver algum
+		_labelPontos.Visible = jogador.PontosDisponiveis > 0;
+		_labelPontos.Text = $"C  Distribuir pontos: {jogador.PontosDisponiveis}";
 		_labelLevel.Text = $"Nível {jogador.Level}";
 		_labelOuro.Text = $"{jogador.Ouro}";
 	}

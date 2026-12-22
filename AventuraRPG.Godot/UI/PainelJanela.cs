@@ -1,9 +1,25 @@
+using System.Linq;
 using Godot;
+using Motor;
 
-/* Janela sobre o jogo (inventário e diário): escurece o mundo e centraliza um
-   painel de madeira com título, conteúdo e rodapé. */
+/* Janela sobre o jogo (inventário, personagem, diário, loja): escurece o mundo
+   e centraliza um painel de madeira com título, conteúdo e rodapé. Com uma
+   janela aberta, o jogo pausa (Jogo). */
 public abstract partial class PainelJanela : Control
 {
+    // Relê o estado do Motor (chamado ao abrir e a cada mudança)
+    public abstract void Atualizar(Partida partida);
+
+    // Textos na janela (usado apenas pela validação automática em modo headless)
+    public string Textos
+    {
+        get
+        {
+            string Junta(Node no) => ((no as Label)?.Text ?? (no as Button)?.Text ?? "") + "\n" + string.Concat(no.GetChildren().Select(Junta));
+            return Junta(this);
+        }
+    }
+
     // Monta a janela e devolve a coluna onde entra o conteúdo
     protected VBoxContainer CriaJanela(string titulo, string rodape, float largura)
     {

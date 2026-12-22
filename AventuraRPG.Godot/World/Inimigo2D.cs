@@ -24,22 +24,22 @@ public partial class Inimigo2D : CharacterBody2D
     public const float Percepcao = 150f;
     public const float DistanciaParada = 30f;
     public const float Velocidade = 80f;
-    // Dentro desta distância o inimigo está em posição de atacar (o mesmo
-    // alcance do ataque do jogador no Jogo); a cadência (AtaqueCooldown)
-    // é apenas apresentação — o dano é todo do Motor.
+    // Alcance do ataque (o mesmo do jogador no Jogo), salvo o de cada bicho
+    // (Folhas). O ataque tem três tempos: aviso (parado, com um "!"), golpe e
+    // recuperação. Só acerta quem ainda está no alcance no fim do aviso: é
+    // assim que o jogador esquiva. O intervalo e o dano são do Motor.
     public const float DistanciaAtaque = 50f;
-    public const double AtaqueCooldown = 1.0; // segundos entre ataques
+    // Entre perceber o jogador e poder dar o primeiro aviso
+    private const double Reacao = 0.4;
 
     // O Jogo assina para aplicar as regras (Partida.AtaqueDoMonstro com o
     // Monstro deste inimigo); o inimigo não conhece dano, morte, ouro nem
     // respawn
     public event Action<Inimigo2D> AtaqueSolicitado;
 
-    // Antes de atacar, o inimigo que tem esse gesto se ergue: um aviso
-    private const double Aviso = 0.35;
-
     private readonly Jogador2D _jogador;
-    private double _tempoSemAtaque;
+    private double _recarga = Reacao; // até poder avisar de novo
+    private double _aviso;            // aviso em andamento (0 = nenhum)
     private bool _percebeu;
     private double _tempoBote;       // bote em exibição
     private Vector2 _posicaoVisual;  // posição de repouso do visual
@@ -49,6 +49,7 @@ public partial class Inimigo2D : CharacterBody2D
     private Polygon2D _sombra;
 
     private Node2D _visual;
+    private Label _alerta;
     private ColorRect _barraFundo;
     private ColorRect _barraVida;
 
@@ -107,6 +108,13 @@ public partial class Inimigo2D : CharacterBody2D
         rotulo.Position = new Vector2(rotulo.Position.X, topo - 1 - 24f / zoom);
         AddChild(rotulo);
 
+        // O aviso do ataque: acima do nome, visível no meio de um grupo
+        _alerta = Estilo.RotuloMundo("!", Estilo.Dano, zoom, 32);
+        _alerta.Position = new Vector2(_alerta.Position.X, rotulo.Position.Y - 34f / zoom);
+        _alerta.ZIndex = 9;
+        _alerta.Visible = false;
+        AddChild(_alerta);
+
         _barraFundo = new ColorRect
         {
             Position = new Vector2(-13, topo),
@@ -128,14 +136,16 @@ public partial class Inimigo2D : CharacterBody2D
     // Arte original por monstro (gerada por ferramentas/gerar-arte.ps1): folha
     // com os quadros lado a lado. Os de andar vêm primeiro; se Gestos, depois
     // deles há o aviso, o bote e o corpo caído. Recuo: quanto o desenho fica
-    // atrás do ponto de colisão, para um corpo grande não cobrir o jogador
-    private record Arte(string Folha, int Largura, string Voz, float Sombra = 11f, int Andar = 0, bool Gestos = false, string Olhos = null, int Recuo = 0);
+    // atrás do ponto de colisão, para um corpo grande não cobrir o jogador.
+    // Passo, Alcance e Aviso são o jeito de lutar de cada um
+    private record Arte(string Folha, int Largura, string Voz, float Sombra = 11f, int Andar = 0, bool Gestos = false, string Olhos = null, int Recuo = 0,
+        float Passo = Velocidade, float Alcance = DistanciaAtaque, double Aviso = 0.35);
 
     private static readonly Dictionary<int, Arte> Folhas = new()
     {
-        [Mundo.MONSTRO_ID_RATO] = new("rato", 24, "guincho"),
-        [Mundo.MONSTRO_ID_COBRA] = new("cobra", 32, "silvo"),
-        [Mundo.MONSTRO_ID_ARANHA_GIGANTE] = new("aranha", 72, "chiado", 27f, 4, true, "aranha_olhos", 13),
+        [Mundo.MONSTRO_ID_RATO] = new("rato", 24, "guincho", Passo: 90f, Aviso: 0.45),
+        [Mundo.MONSTRO_ID_COBRA] = new("cobra", 32, "silvo", Passo: 65f, Alcance: 72f, Aviso: 0.65),
+        [Mundo.MONSTRO_ID_ARANHA_GIGANTE] = new("aranha", 72, "chiado", 27f, 4, true, "aranha_olhos", 13, Passo: 75f, Alcance: 66f, Aviso: 0.7),
     };
 
     // Onde o número do dano aparece: num corpo grande, sobre ele, para não
@@ -183,7 +193,9 @@ public partial class Inimigo2D : CharacterBody2D
     private void MostraBote()
     {
         _tempoBote = 0.2;
-        Desloca((_jogador.Position - Position).Normalized() * 8f, 0.06, 0.14);
+        // Quem alcança de longe avança mais
+        float avanco = Mathf.Clamp(Position.DistanceTo(_jogador.Position) - DistanciaParada, 8f, 34f);
+        Desloca((_jogador.Position - Position).Normalized() * avanco, 0.06, 0.14);
         Som.Toca(_jogador, "bote", -10f, 0.1f);
     }
 
@@ -232,7 +244,7 @@ public partial class Inimigo2D : CharacterBody2D
         _tempoBote -= delta;
         string gesto = _arte is not { Gestos: true } ? "default"
             : _tempoBote > 0 ? "bote"
-            : _jogador.Position.DistanceTo(Position) <= DistanciaAtaque && _tempoSemAtaque >= AtaqueCooldown - Aviso ? "aviso"
+            : _aviso > 0 ? "aviso"
             : "default";
         if (corpo.Animation != gesto)
             corpo.Animation = gesto;
@@ -259,11 +271,12 @@ public partial class Inimigo2D : CharacterBody2D
         float distancia = Position.DistanceTo(_jogador.Position);
 
         // Fora da percepção: fica parado (sem aggro persistente).
-        // Dentro: persegue em linha reta até a distância de parada.
-        if (distancia > Percepcao || distancia < DistanciaParada)
+        // Dentro: persegue em linha reta até a distância de parada; avisando
+        // um ataque, não sai do lugar.
+        if (_aviso > 0 || distancia > Percepcao || distancia < DistanciaParada)
             Velocity = Vector2.Zero;
         else
-            Velocity = (_jogador.Position - Position).Normalized() * Velocidade;
+            Velocity = (_jogador.Position - Position).Normalized() * (_arte?.Passo ?? Velocidade);
 
         MoveAndSlide();
 
@@ -271,22 +284,40 @@ public partial class Inimigo2D : CharacterBody2D
         if (_visual is AnimatedSprite2D corpo)
             Anima(corpo, delta);
 
-        // Ataque espacial: dentro do alcance, a cada AtaqueCooldown o inimigo
-        // sinaliza que está em posição de atacar (o Jogo pergunta ao Motor).
-        // Sair da percepção (o jogador fugiu) zera o cooldown.
-        if (distancia > Percepcao)
+        Ataca(distancia, delta);
+    }
+
+    // Aviso, golpe e recuperação. No golpe, o inimigo sinaliza que acertou (o
+    // Jogo pergunta ao Motor) ou, se o jogador saiu do alcance, erra
+    private void Ataca(float distancia, double delta)
+    {
+        float alcance = _arte?.Alcance ?? DistanciaAtaque;
+        double duracaoAviso = _arte?.Aviso ?? 0.35;
+
+        if (_aviso > 0)
         {
-            _tempoSemAtaque = 0;
-        }
-        else if (distancia <= DistanciaAtaque)
-        {
-            _tempoSemAtaque += delta;
-            if (_tempoSemAtaque >= AtaqueCooldown)
-            {
-                _tempoSemAtaque = 0;
-                MostraBote();
+            _aviso -= delta;
+            if (_aviso > 0)
+                return;
+
+            _alerta.Visible = false;
+            _recarga = Monstro.IntervaloAtaque - duracaoAviso;
+            MostraBote();
+            if (distancia <= alcance)
                 AtaqueSolicitado?.Invoke(this);
-            }
+            else
+                Efeitos.Texto(GetParent<Node2D>(), _jogador.Position, "esquivou", Estilo.Pergaminho, _jogador.ZoomCamera);
+            return;
+        }
+
+        // Fugir da percepção recomeça o encontro
+        _recarga = distancia > Percepcao ? Reacao : _recarga - delta;
+        if (_recarga <= 0 && distancia <= alcance)
+        {
+            _aviso = duracaoAviso;
+            _alerta.Visible = true;
+            if (_arte is not { Gestos: true }) // sem gesto próprio, recua para o bote
+                Desloca((Position - _jogador.Position).Normalized() * 4f, duracaoAviso * 0.6, duracaoAviso * 0.4);
         }
     }
 

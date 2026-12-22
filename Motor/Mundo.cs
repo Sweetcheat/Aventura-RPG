@@ -27,6 +27,7 @@ namespace Motor
         public const int ITEM_ID_PRESA_DE_ARANHA      = 8;
         public const int ITEM_ID_SEDA_DE_ARANHA       = 9;
         public const int ITEM_ID_PASSE_AVENTUREIRO    = 10;
+        public const int ITEM_ID_FACA_DE_CACA         = 11;
 
         // Monstros
         public const int MONSTRO_ID_RATO              = 1;
@@ -61,31 +62,35 @@ namespace Motor
 
         private static void ColoqueItems()
         {
-            Itens.Add(new Arma(ITEM_ID_ESPADA_ENFERRUJADA, "Espada Enferrujada", "Espadas Enferrujadas", 0, 5));
-            Itens.Add(new Item(ITEM_ID_CAUDA_DE_RATO,      "Cauda de rato",      "Caudas de rato"));
-            Itens.Add(new Item(ITEM_ID_PELO_DE_RATO,       "Pelo de rato",       "Pelos de rato"));
-            Itens.Add(new Item(ITEM_ID_PRESA_DE_COBRA,     "Presa de cobra",     "Presas de cobra"));
-            Itens.Add(new Item(ITEM_ID_PELE_DE_COBRA,      "Pele de cobra",      "Pele de cobras"));
-            Itens.Add(new Arma(ITEM_ID_PORRETE,            "Porrete",            "Porretes", 3, 10));
-            Itens.Add(new PocaoCura(ITEM_ID_POCAO_DE_CURA, "Pocao de cura",      "Pocoes de cura", 5));
-            Itens.Add(new Item(ITEM_ID_PRESA_DE_ARANHA,    "Presa de aranha",    "Presas de Aranha"));
-            Itens.Add(new Item(ITEM_ID_SEDA_DE_ARANHA,     "Seda de aranha",     "Sedas de Aranha"));
+            // Armas: dano, intervalo, alvos por golpe, escala de Força e de Agilidade (% por ponto)
+            Itens.Add(new Arma(ITEM_ID_ESPADA_ENFERRUJADA, "Espada Enferrujada", "Espadas Enferrujadas", 4, 8, 0.6, 2, 3, 2));
+            Itens.Add(new Item(ITEM_ID_CAUDA_DE_RATO,      "Cauda de rato",      "Caudas de rato", 2));
+            Itens.Add(new Item(ITEM_ID_PELO_DE_RATO,       "Pelo de rato",       "Pelos de rato", 3));
+            Itens.Add(new Item(ITEM_ID_PRESA_DE_COBRA,     "Presa de cobra",     "Presas de cobra", 4));
+            Itens.Add(new Item(ITEM_ID_PELE_DE_COBRA,      "Pele de cobra",      "Peles de cobra", 6));
+            Itens.Add(new Arma(ITEM_ID_PORRETE,            "Porrete",            "Porretes", 9, 13, 1.1, 3, 7, 0));
+            Itens.Add(new PocaoCura(ITEM_ID_POCAO_DE_CURA, "Poção de cura",      "Poções de cura", 40, 15));
+            Itens.Add(new Item(ITEM_ID_PRESA_DE_ARANHA,    "Presa de aranha",    "Presas de aranha", 25));
+            Itens.Add(new Item(ITEM_ID_SEDA_DE_ARANHA,     "Seda de aranha",     "Sedas de aranha", 40));
             Itens.Add(new Item(ITEM_ID_PASSE_AVENTUREIRO,  "Passe de Aventureiro","Passes de Aventureiro"));
+            Itens.Add(new Arma(ITEM_ID_FACA_DE_CACA,       "Faca de Caça",       "Facas de Caça", 4, 6, 0.42, 1, 0, 3, 10, 80));
         }
 
         private static void ColoqueMonstros()
         {
-            var rato = new Monstro(MONSTRO_ID_RATO, "Rato", 5, 3, 10, 3, 3);
-            rato.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_CAUDA_DE_RATO), 75, false));
-            rato.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELO_DE_RATO),  75, true));
+            // Monstros: dano mínimo e máximo, intervalo, XP, ouro e vida. O item
+            // pedido por uma quest cai sempre; a sorte decide só o extra
+            var rato = new Monstro(MONSTRO_ID_RATO, "Rato", 4, 6, 1.2, 8, 3, 20, 20);
+            rato.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_CAUDA_DE_RATO), 100, true));
+            rato.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELO_DE_RATO),  50, false));
 
-            var cobra = new Monstro(MONSTRO_ID_COBRA, "Cobra", 5, 3, 10, 3, 3);
-            cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_COBRA), 75, false));
-            cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_COBRA),  75, true));
+            var cobra = new Monstro(MONSTRO_ID_COBRA, "Cobra", 7, 11, 1.6, 14, 6, 36, 36);
+            cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_COBRA), 100, true));
+            cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_COBRA),  50, false));
 
-            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 20, 20, 40, 10, 10);
-            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_ARANHA), 75, true));
-            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  25, false));
+            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300);
+            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_ARANHA), 100, true));
+            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  35, false));
 
             Monstros.Add(rato);
             Monstros.Add(cobra);
@@ -97,16 +102,16 @@ namespace Motor
             var limparJardimAlquimista = new Quest(
                 QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS,
                 "Limpe o Jardim dos Alquimistas",
-                "Mate os ratos no jardim dos alquimistas e traga 3 caudas de rato. Você irá receber uma pocao de cura e 10 moedas de ouro.",
-                20, 10);
+                "Mate os ratos no jardim dos alquimistas e traga 3 caudas de rato. Você irá receber uma poção de cura e 25 moedas de ouro.",
+                50, 25);
             limparJardimAlquimista.QuestCompletadaItem.Add(new QuestCompletadaItem(ItemPorID(ITEM_ID_CAUDA_DE_RATO), 3));
             limparJardimAlquimista.ItemRecompensa = ItemPorID(ITEM_ID_POCAO_DE_CURA);
 
             var limparAreaCamponeses = new Quest(
                 QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES,
                 "Limpar a área dos camponeses",
-                "Mate cobras na area dos camponeses e traga 3 presas de cobra. Você irá receber um passe de aventureiro e 20 moedas de ouro.",
-                20, 20);
+                "Mate as cobras na área dos camponeses e traga 3 presas de cobra. Você irá receber um passe de aventureiro e 40 moedas de ouro.",
+                80, 40);
             limparAreaCamponeses.QuestCompletadaItem.Add(new QuestCompletadaItem(ItemPorID(ITEM_ID_PRESA_DE_COBRA), 3));
             limparAreaCamponeses.ItemRecompensa = ItemPorID(ITEM_ID_PASSE_AVENTUREIRO);
 
@@ -116,16 +121,20 @@ namespace Motor
 
         private static void ColoqueLocais()
         {
-            // Cria cada local (o Jardim tem 3 Ratos: múltiplos monstros por local)
+            // Cria cada local (o Jardim tem 3 Ratos e a Área dos Camponeses, 3 Cobras)
             var casa              = new Local(LOCAL_ID_CASA,                   "Casa",                  "Esta é a sua casa.",                                                  null,                              null,                                         null);
             var praca             = new Local(LOCAL_ID_PRACA,                  "Praça",                 "Você vê uma fonte grande.",                                           null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_RATO) });
             var cabanaAlquimistas = new Local(LOCAL_ID_CABANA_DOS_ALQUIMISTAS, "Cabana dos Alquimistas","Há várias plantas esquisitas nas prateleiras.",                       null,                              QuestPorID(QUEST_ID_LIMPAR_JARDIM_DOS_ALQUIMISTAS), null);
             var jardimAlquimistas = new Local(LOCAL_ID_JARDIM_DOS_ALQUIMISTAS, "Jardim dos Alquimistas","Várias plantas estão crescendo aqui.",                                null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_RATO), MonstroPorID(MONSTRO_ID_RATO), MonstroPorID(MONSTRO_ID_RATO) });
             var casaFazenda       = new Local(LOCAL_ID_CASA_DA_FAZENDA,        "Casa de Fazenda",       "Há uma pequena casa de fazenda aqui, com um fazendeiro na frente.",   null,                              QuestPorID(QUEST_ID_LIMPAR_AREA_DOS_CAMPONESES),    null);
-            var areaCamponeses    = new Local(LOCAL_ID_AREA_DOS_CAMPONESES,    "Area dos Camponeses",   "Você vê vegetais crescendo aqui.",                                    null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_COBRA) });
+            var areaCamponeses    = new Local(LOCAL_ID_AREA_DOS_CAMPONESES,    "Área dos Camponeses",   "Você vê vegetais crescendo aqui.",                                    null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_COBRA), MonstroPorID(MONSTRO_ID_COBRA), MonstroPorID(MONSTRO_ID_COBRA) });
             var postoGuarda       = new Local(LOCAL_ID_POSTO_DE_GUARDA,        "Posto de Guarda",       "Há um grande e forte guarda aqui.",                                   ItemPorID(ITEM_ID_PASSE_AVENTUREIRO), null,                                      null);
             var ponte             = new Local(LOCAL_ID_PONTE,                  "Ponte",                 "Uma ponte de pedra que cruza um rio grande.",                         null,                              null,                                         null);
             var campoAranha       = new Local(LOCAL_ID_CAMPO_DAS_ARANHAS,      "Floresta",              "Você vê teias de aranha cobrindo as árvores.",                        null,                              null,                                         new List<Monstro> { MonstroPorID(MONSTRO_ID_ARANHA_GIGANTE) });
+
+            // Comércio: a alquimista cuida do corpo; o feirante negocia coisas
+            cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA) }, false, true);
+            praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA) }, true, false);
 
             // Liga os locais pelo mapa (desenhado à mão para não errar as conexões)
             casa.LocalParaNorte              = praca;
