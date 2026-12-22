@@ -844,6 +844,46 @@ static class Program
         }
     }
 
+    // Fase 16-B: o menu precisa saber por que um save não abre
+    static void SituacaoDoSave()
+    {
+        Cabecalho("Save: situação do arquivo e progresso não salvo");
+        string pasta = Path.Combine(Path.GetTempPath(), "aventura_situacao_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(pasta);
+        string caminho = Path.Combine(pasta, "save.json");
+        Salvamento.Situacao Examina() => Salvamento.Examinar(caminho, out _);
+        try
+        {
+            Verificar(Examina() == Salvamento.Situacao.Ausente, "sem arquivo => ausente");
+            Verificar(Salvamento.Examinar(Path.Combine(pasta, "nao", "existe.json"), out _) == Salvamento.Situacao.Ausente, "sem a pasta => ausente");
+
+            var p = new Partida();
+            p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA));
+            p.Salvar(caminho);
+            Verificar(Salvamento.Examinar(caminho, out var estado) == Salvamento.Situacao.Valido && estado.LocalId == Mundo.LOCAL_ID_CASA, "save íntegro => válido, com o estado");
+
+            string valido = File.ReadAllText(caminho);
+            using (new FileStream(caminho, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Verificar(Examina() == Salvamento.Situacao.SemAcesso, "arquivo preso por outro programa => sem acesso");
+            File.WriteAllText(caminho, valido.Replace("\"Versao\": 2", "\"Versao\": 99"));
+            Verificar(Examina() == Salvamento.Situacao.VersaoFutura, "versão futura => reconhecida");
+            foreach (string ruim in new[] { "", "null", "{", "[]", valido.Replace("\"Quests\": []", "\"Quests\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": [null]"), valido.Replace("\"Monstros\": []", "\"Monstros\": null") })
+            {
+                File.WriteAllText(caminho, ruim);
+                Verificar(Salvamento.Examinar(caminho, out estado) == Salvamento.Situacao.Corrompido && estado == null && !p.Carregar(caminho), $"conteúdo estragado ({ruim.Length} letras) => corrompido, sem exceção");
+            }
+
+            string antes = Salvamento.ParaTexto(p);
+            Verificar(antes == Salvamento.ParaTexto(p), "sem jogar, o texto do estado não muda");
+            p.Jogador.Ouro++;
+            Verificar(antes != Salvamento.ParaTexto(p), "qualquer progresso muda o texto do estado");
+        }
+        finally
+        {
+            Directory.Delete(pasta, true);
+        }
+    }
+
     static int Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -866,6 +906,7 @@ static class Program
         RegrasDeAlvosPorGolpe();
         RegrasDoComercio();
         MigracaoDoSaveAlpha();
+        SituacaoDoSave();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

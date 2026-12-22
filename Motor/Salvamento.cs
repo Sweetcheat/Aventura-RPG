@@ -99,6 +99,9 @@ namespace Motor
             return estado;
         }
 
+        // O estado como texto: dois textos iguais = nada mudou entre eles
+        public static string ParaTexto(Partida partida) => JsonSerializer.Serialize(ParaEstado(partida), Opcoes);
+
         // Grava o estado em JSON no caminho informado. false = falha de escrita
         // (disco, permissão, diretório inexistente). Escreve em um temporário e
         // só então substitui o arquivo: uma falha no meio da escrita não destrói
@@ -156,50 +159,60 @@ namespace Motor
         private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
             Math.Clamp((int)Math.Round((double)vida * maximaNova / maximaAntiga), 1, maximaNova);
 
-        // Lê e valida o arquivo. null = sem arquivo, JSON inválido/corrompido,
-        // estrutura incompleta ou qualquer ID inexistente no Mundo (save de
-        // versão incompatível). Quem lê valida tudo antes de aplicar nada:
-        // a Partida não deve ser alterada se o save for inválido.
+        // O que há no caminho do save, para a apresentação explicar ao jogador
+        public enum Situacao { Ausente, Valido, Corrompido, VersaoFutura, SemAcesso }
+
+        // Lê e valida o arquivo; null = não há save utilizável (ver Examinar).
+        // Quem lê valida tudo antes de aplicar nada: a Partida não deve ser
+        // alterada se o save for inválido.
         public static EstadoJogo LerArquivo(string caminho)
         {
-            EstadoJogo estado;
+            Examinar(caminho, out var estado);
+            return estado;
+        }
+
+        // Corrompido: JSON inválido, estrutura incompleta ou qualquer ID
+        // inexistente no Mundo. O estado só vem preenchido se for Valido
+        public static Situacao Examinar(string caminho, out EstadoJogo estado)
+        {
+            estado = null;
+            EstadoJogo lido;
             try
             {
-                estado = JsonSerializer.Deserialize<EstadoJogo>(File.ReadAllText(caminho), Opcoes);
+                lido = JsonSerializer.Deserialize<EstadoJogo>(File.ReadAllText(caminho), Opcoes);
+            }
+            catch (Exception e) when (e is FileNotFoundException || e is DirectoryNotFoundException)
+            {
+                return Situacao.Ausente;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return Situacao.SemAcesso;
             }
             catch (Exception)
             {
-                return null; // arquivo ausente, ilegível ou JSON corrompido
+                return Situacao.Corrompido;
             }
 
-            if (estado == null)
-                return null;
-            if (estado.Inventario == null || estado.Quests == null || estado.Monstros == null)
-                return null; // estrutura incompleta
-            if (estado.Versao > VersaoAtual || estado.PontosExperiencia is < 0 or > Jogador.ExperienciaMaxima)
-                return null; // de uma versão futura do jogo, ou experiência absurda
-            if (Mundo.LocalPorID(estado.LocalId) == null)
-                return null; // local inexistente no mundo
+            if (lido?.Versao > VersaoAtual)
+                return Situacao.VersaoFutura;
+            if (lido == null || !Coerente(lido))
+                return Situacao.Corrompido;
 
-            foreach (var item in estado.Inventario)
-                if (Mundo.ItemPorID(item.ItemId) == null)
-                    return null; // item inexistente no mundo
+            if (lido.Versao < VersaoAtual)
+                MigraDaAlpha(lido);
 
-            foreach (var quest in estado.Quests)
-                if (Mundo.QuestPorID(quest.QuestId) == null)
-                    return null; // quest inexistente no mundo
-
-            foreach (var monstro in estado.Monstros)
-                if (Mundo.MonstroPorID(monstro.MonstroId) == null)
-                    return null; // monstro inexistente no mundo
-
-            if (!(Mundo.ItemPorID(estado.ArmaId) is Arma))
-                return null; // arma ausente ou não é uma arma
-
-            if (estado.Versao < VersaoAtual)
-                MigraDaAlpha(estado);
-
-            return estado;
+            estado = lido;
+            return Situacao.Valido;
         }
+
+        private static bool Coerente(EstadoJogo estado) =>
+            estado.Inventario != null && estado.Quests != null && estado.Monstros != null
+            && estado.PontosExperiencia is >= 0 and <= Jogador.ExperienciaMaxima
+            && Mundo.LocalPorID(estado.LocalId) != null
+            && estado.Inventario.TrueForAll(item => item != null && Mundo.ItemPorID(item.ItemId) != null)
+            && estado.Quests.TrueForAll(quest => quest != null && Mundo.QuestPorID(quest.QuestId) != null)
+            && estado.Monstros.TrueForAll(monstro => monstro != null && Mundo.MonstroPorID(monstro.MonstroId) != null)
+            && Mundo.ItemPorID(estado.ArmaId) is Arma;
     }
 }
