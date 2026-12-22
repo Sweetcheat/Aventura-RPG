@@ -5,7 +5,8 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
-- Análise da progressão e do combate: [BALANCEAMENTO.md](BALANCEAMENTO.md)
+- Visão do jogo, narrativa e roadmap: [GAME_DESIGN.md](GAME_DESIGN.md)
+- Números, simulações e medições: [BALANCEAMENTO.md](BALANCEAMENTO.md)
 
 ## Arquitetura
 
@@ -13,7 +14,7 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 | Camada | Responsável por |
 |---|---|
-| `Motor/` (.NET 8) | Combate, HP, XP, ouro, inventário, armas, quests, loot, morte, save/load. Não depende do Godot |
+| `Motor/` (.NET 8) | Combate, HP, XP, atributos, ouro, comércio, inventário, armas, quests, loot, morte, save/load. Não depende do Godot |
 | `Motor/Partida.cs` | Fachada: toda ação de gameplay passa por ela e devolve as mensagens a exibir |
 | `AventuraRPG.Godot/` | Cenários, física, colisões, input, câmera, HUD, sprites, animações |
 
@@ -23,7 +24,7 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
 - `World/Inimigo2D.cs`: corpo de um `Monstro` específico. Persegue e sinaliza o
-  ataque; o dano é do Motor.
+  ataque (aviso, golpe, recuperação); o dano é do Motor.
 - `World/SaidaLocal.cs`: saída de área (tecla E).
 
 Mapa:
@@ -32,10 +33,32 @@ Mapa:
                         ├─ Posto ⇄ Ponte ⇄ Floresta
                         └─ Fazenda ⇄ Área dos Camponeses
 
-## Funcionalidades (Fases 1–14)
+## Funcionalidades
 
-9 locais, 2 quests, combate com vários inimigos por área (HP, ataque e cooldown
-próprios), loot, XP e level, inventário, troca de arma, poções e save/load.
+9 locais, 2 quests, combate com vários inimigos por área (HP, ataque e cadência
+próprios), loot, XP e nível, atributos, comércio, inventário, troca de arma,
+poções e save/load.
+
+### Regras de personagem e combate (Fase 16)
+
+- **Atributos** (`Jogador`): Força, Agilidade e Vigor, 3 pontos por nível. Dano,
+  ritmo, crítico e vida são derivados (`DanoCom`, `IntervaloCom`,
+  `CriticoCom`, `VidaMaximaEfetiva`); nível e pontos livres também, e não são
+  salvos. Cada `Arma` diz quanto aproveita cada atributo.
+- **Cadência**: o intervalo é do Motor; o relógio é do Godot
+  (`Jogo._PhysicsProcess`). `AtacarInimigo` golpeia na hora, sem esperar: os
+  AutoTests a chamam direto.
+- **Alvos**: o Godot manda quem está ao alcance e do mesmo lado, do mais próximo
+  ao mais distante; o Motor limita pela arma (`AlvosMaximos`).
+- **Inimigos**: avisam (parados, com "!"), golpeiam e se recuperam. Quem sai do
+  alcance durante o aviso não é atingido. Alcance, passo e aviso de cada um:
+  `Inimigo2D.Folhas`.
+- **Comércio**: `Local.Loja`. Na Cabana, poções e redistribuição de pontos; na
+  Praça, a Faca de Caça e a venda de lembranças (nunca as que uma quest aberta
+  pede). O ponto de cada mercador é `AreaLocal.PontoLoja`.
+- **Pausa**: com um painel aberto, `GetTree().Paused`. O `Jogo` é
+  `Always` e a área, `Pausable`.
+- Painel novo: herda de `PainelJanela` e abre por `Jogo.AlternaPainel`.
 
 ### Save/load
 
@@ -44,6 +67,13 @@ automático. Guarda IDs e números; level, dados do Mundo e tudo que é visual s
 reconstruídos. Um arquivo inválido não altera a partida. A escrita usa um
 temporário e só então substitui o save anterior.
 
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 2). Saves da v0.1.0-alpha
+(sem versão) são convertidos ao carregar: o nível nunca diminui, a vida mantém a
+proporção e os pontos dos níveis ganhos ficam livres. O primeiro F5 por cima de
+um deles guarda o original em `save.json.v1`. Versão futura é recusada. Se a
+distribuição de pontos ficar impossível (regra mudou), os pontos voltam para o
+jogador em vez de o save ser recusado.
+
 ## Build e testes
 
     .\verificar.ps1        # usa GODOT_PATH ou -Godot <caminho>
@@ -51,14 +81,17 @@ temporário e só então substitui o save anterior.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (356 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (174 checks).
+- AutoTests: rodam sozinhos em modo headless (381 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
 
 O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
 abertos. `[editor_overrides]` no `project.godot` impede isso: não remover.
+
+Ferramentas de medição: `ferramentas/balanceamento` (simulador, no Motor) e
+`Experimentos/Horda.tscn` (grupos grandes, no Godot; fora da exportação).
 
 ## Exportação (Windows)
 
@@ -119,7 +152,7 @@ os sons e a música são originais.
 | Cabana dos Alquimistas | Pronta (15-C), toda em arte original: oficina com estantes, caldeirão, bancada, alquimista e círculo alquímico |
 | Jardim dos Alquimistas | Pronto (15-C), toda em arte original: horto murado ao anoitecer, canteiros, poço, tocas, cogumelos e vaga-lumes |
 | Casa de Fazenda | Pronta (15-D), toda em arte original: terreiro dourado, casa de palha com janelas acesas e fumaça, fazendeiro com fala conforme a quest, feno, carroça, horta, galinhas e trigal |
-| Area dos Camponeses | Pronta (15-D), toda em arte original: lavoura cercada com a toca e os rastros da Cobra, plantas roídas e murchas; ferramentas largadas antes da quest e camponesas de volta depois |
+| Área dos Camponeses | Pronta (15-D), toda em arte original: lavoura cercada com a toca e os rastros da Cobra, plantas roídas e murchas; ferramentas largadas antes da quest e camponesas de volta depois |
 | Cobra | Pixel art original (rastejar em 4 quadros) |
 | Posto de Guarda | Pronto (15-E), todo em arte original: pátio ao pôr do sol, muralha, portão entre torres, braseiros, o capitão e o Passe apresentado na entrada; na Praça, uma sentinela guarda a estrada |
 | Ponte | Pronta (15-E), toda em arte original: rio em shader, arcos, lampiões que se apagam; luz, lanterna e sons mudam com a travessia |
@@ -145,9 +178,9 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 - Região dos Alquimistas: verde-azulado (caldeirão, alambique, círculo) e roxo
   (manto, lavanda) contra o laranja da Casa. A Cabana é fria e iluminada pelos
   objetos; o Jardim, atrás dela, é azulado ao anoitecer, com a luz quente das
-  janelas da Cabana. A alquimista é decoração: a fala (`AreaLocal.DefineFala`)
+  janelas da Cabana. A alquimista vende poções e devolve pontos (Fase 16); a fala (`AreaLocal.DefineFala`)
   é escolhida pelo Jogo a partir do estado da quest no Motor.
-- Região Agrícola (Fazenda e Area dos Camponeses): ouro do trigo e da palha,
+- Região Agrícola (Fazenda e Área dos Camponeses): ouro do trigo e da palha,
   madeira e terracota sob uma luz de fim de tarde mais quente que a da Praça.
   Cercas e trigal (`AreaLocal.CercaETrigal`) unem as duas áreas. O problema
   da quest aparece no cenário: rastros e toca da Cobra, plantas estragadas perto
@@ -205,19 +238,17 @@ Convenções em uso:
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Balanceamento: quase não se sobe de nível, o ouro não tem uso, há uma única
-  poção, e a luta com a Aranha é curta e aleatória. Ver BALANCEAMENTO.md.
-- Painel aberto não segura o jogador depois de uma troca de área (morte, F9 ou
-  saída): `AtualizaInterface` bloqueia o movimento antes de `TrocaArea`, e o
-  jogador novo nasce livre. Anterior à 15-F.
-- Os monstros continuam atacando com o inventário ou o diário aberto.
-- Na Cabana, a dica da saída norte cobre parte do balão da alquimista.
+- Os números da Fase 16 foram simulados e jogados por roteiro, não por uma
+  pessoa. O que observar está em BALANCEAMENTO.md.
+- Grupos com mais de uns 8 inimigos: cerco sem saída e rótulos ilegíveis (ver
+  BALANCEAMENTO.md). As áreas atuais têm no máximo 3.
+- Depois de vender a presa e a seda da Aranha, o capitão do Posto esquece o
+  feito: a fala dele olha o inventário.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
 - O repositório não declara licença para o código e a arte do projeto, por decisão
   pendente do proprietário.
-- "Pocao de cura" e "Area dos Camponeses" estão sem acento nos dados do Motor.
 - A escolha de música ligada ou desligada não é guardada entre sessões.
 
 ## Princípios

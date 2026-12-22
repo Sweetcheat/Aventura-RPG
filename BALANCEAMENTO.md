@@ -1,89 +1,135 @@
-# Análise de balanceamento (Fase 15-F)
+# Balanceamento (Fase 16)
 
-Análise da progressão normal: personagem novo, as duas quests e a Floresta. Nada
-foi alterado no Motor; as propostas ficam para decisão do proprietário.
+Números do Prólogo e o que se mediu. As nove áreas são só o começo da jornada:
+isto não é o balanceamento do jogo inteiro. A intenção por trás das regras está
+em [GAME_DESIGN.md](GAME_DESIGN.md). A análise da v0.1.0-alpha está no histórico
+do Git (commit `41cdf67`).
 
-## Método
+## Regras atuais
 
-Simulação de 4.000 jornadas por linha com o Motor real (`Partida`), em
-`ferramentas/balanceamento` (`dotnet run -c Release --project
-ferramentas/balanceamento`, alguns segundos), sem inflar
-vida, equipamento ou poções: 15 de vida, Espada Enferrujada, 0 poções. O jogador
-volta à Casa para se curar quando está fraco e enfrenta a Aranha com o Porrete e
-a poção da quest. Cadência de combate igual à do jogo: cada inimigo ataca 1 s
-depois de o jogador entrar no alcance e depois a cada 1 s; o jogador dá um golpe
-por tecla.
+| Regra | Valor |
+|---|---|
+| Experiência total para o nível *n* | 25 · n · (n − 1): 50, 150, 300, 500... |
+| Pontos por nível | 3 |
+| Atributos iniciais | 5 em cada |
+| Vida máxima | 50, +5 por nível, +5 por ponto de Vigor |
+| Força | dano: +3% (Espada), +7% (Porrete) por ponto |
+| Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
+| Crítico | 5% + Agilidade + bônus da arma; dano x2 |
+| Poção | 40% da vida máxima, 15 de ouro |
+| Redistribuir pontos | 10 de ouro por nível |
+| Subir de nível | enche a vida |
 
-Limites do modelo: não simula deslocamento nem fuga; no Jardim, os três Ratos
-atacam ao mesmo tempo (o pior caso); o Rato da Praça é evitado. São estimativas
-para comparar situações, não a experiência medida de jogadores reais.
-
-## Resultados
-
-"Hesitação" é o tempo entre entrar no alcance e dar o primeiro golpe.
-
-| Hesitação | Golpes/s | Mortes no Jardim | Mortes na Lavoura | Vence a Aranha na 1ª tentativa |
+| Arma | Dano | Intervalo | Alvos | Origem |
 |---|---|---|---|---|
-| 0,15 s | 1,0 | 0,96 | 0,01 | 75% |
-| 0,15 s | 2,5 | 0,01 | 0,00 | 100% |
-| 0,15 s | 4,0 | 0,00 | 0,00 | 100% |
-| 0,5 s | 1,0 | 1,01 | 0,01 | 75% |
-| 0,5 s | 1,5 | 0,37 | 0,00 | 79% |
-| 0,5 s | 2,5 | 0,05 | 0,00 | 96% |
-| 1,1 s | 1,0 | 2,77 | 0,12 | 45% |
-| 1,1 s | 2,5 | 0,28 | 0,00 | 75% |
+| Espada Enferrujada | 4–8 | 0,60 s | 2 | inicial |
+| Porrete | 9–13 | 1,10 s | 3 | primeira quest concluída |
+| Faca de Caça | 4–6, crítico +10% | 0,42 s | 1 | feirante, 80 de ouro |
 
-Ao chegar à Aranha, em média: 66 de XP (de 58 a 103), nível 1 em quase todas as
-jornadas, cerca de 115 de ouro e 1 poção. São umas 6 visitas a áreas de combate.
+| Monstro | Vida | Dano | Intervalo | Aviso | XP | Ouro |
+|---|---|---|---|---|---|---|
+| Rato | 20 | 4–6 | 1,2 s | 0,45 s | 8 | 3 |
+| Cobra | 36 | 7–11 | 1,6 s | 0,65 s | 14 | 6 |
+| Aranha gigante | 300 | 16–24 | 1,8 s | 0,70 s | 120 | 60 |
 
-## Achados
+O aviso, o alcance e a velocidade são do Godot (`Inimigo2D.Folhas`); o resto é do
+Motor (`Mundo`, `Jogador`).
 
-1. **Progressão de nível: quase não existe.** Um nível pede 100 de XP; o caminho
-   completo rende perto de 66, e 86 com a Aranha. O jogador termina o conteúdo
-   no nível 1. Subir antes exigiria mais 12 Ratos ou Cobras (3 de XP cada).
-2. **Cura: uma poção no jogo inteiro.** Só a primeira quest dá poção; nenhum
-   monstro a derruba e não há loja. Ela cura 5. A Casa cura tudo, de graça, e
-   vira a única cura prática, ao custo de caminhada.
-3. **O ouro não tem uso.** Acumula sem nada para comprar, então perder 25% ao
-   morrer não pesa.
-4. **Dano das armas.** A Espada (0 a 5, mínimo 1) derruba um Rato ou uma Cobra
-   em 1,6 golpe e a Aranha em 3,9. O Porrete (3 a 10) derruba os pequenos em 1
-   golpe e a Aranha em 2. Ele só chega depois das duas quests, quando resta
-   apenas a Aranha.
-5. **O golpe do jogador não tem intervalo.** Vale um por tecla: apertar mais
-   rápido vence tudo. É o fator que mais pesa nos números acima.
-6. **A Aranha é frágil e letal ao mesmo tempo.** Tem 10 de vida, e quem ataca
-   primeiro costuma vencê-la antes do primeiro bote. Mas o bote causa de 0 a 20:
-   com a vida cheia no nível 1 (15), cada um tem 26% de chance de matar (17% no
-   nível 2, 9% no 3, zero a partir do 4). A luta se decide por sorte e pressa,
-   não por tática, e a poção quase não muda o resultado.
-7. **O Jardim é mais perigoso que a Lavoura.** Três Ratos juntos podem tirar 15
-   por segundo; a Cobra tem os mesmos números de um Rato e está sozinha. A
-   segunda quest é mais fácil que a primeira.
-8. **Respawn.** Os monstros voltam a cada troca de área, sem limite. Isso evita
-   que o jogador fique preso, mas sair e voltar também restaura a vida do
-   inimigo ferido, o que impede recuar da Aranha para se curar.
+## Simulação
 
-A Aranha é vencível em jogo normal. O problema não é ela ser difícil demais: é a
-luta ser curta e aleatória.
+    dotnet run -c Release --project ferramentas/balanceamento
 
-## Propostas para a Fase 16
+2.000 jornadas por linha com o Motor real: personagem novo, duas quests, até três
+poções, sem inflar nada. "Esquiva" é a parte dos avisos a que o jogador reage a
+tempo. É um modelo, com simplificações descritas no próprio programa: serve para
+comparar opções, não para prever jogadores.
 
-Em ordem de prioridade; todas mudam o Motor ou o ritmo do combate e pedem
-aprovação. Os valores são pontos de partida, ainda não simulados.
+Vitória contra a Aranha na primeira tentativa, chegando no nível 3:
 
-1. **Intervalo entre golpes** (cerca de 0,4 s, na apresentação): sem ele,
-   nenhum outro ajuste de vida ou dano se sustenta.
-2. **Aranha:** vida de 10 para 30 a 40 e dano de "0 a 20" para "3 a 8". A luta
-   passa a durar vários botes, e o aviso (ela se ergue) vira algo a que reagir.
-3. **XP:** as quests passam de 20 para 40, ou o primeiro nível custa 50, para o
-   jogador chegar à Floresta no nível 2.
-4. **Cura:** a alquimista vende poções (por exemplo, 15 de ouro). Resolve a
-   falta de cura e o ouro sem uso de uma vez.
-5. **Cobra:** 5 ou 6 de vida e dano até 6, para a segunda quest ser um degrau.
-6. **Porrete** ao concluir a primeira quest que o jogador terminar, para ser
-   usado antes do fim.
+| Build | sem esquivar | 30% | 60% | 80% |
+|---|---|---|---|---|
+| Sem gastar pontos | 0% | 36% | 95% | 100% |
+| Esmagador (Força, Porrete) | 27% | 92% | 100% | 100% |
+| Lâmina veloz (Agilidade, Faca) | 28% | 80% | 99% | 100% |
+| Resistente (Vigor, Porrete) | 40% | 97% | 100% | 100% |
+| Equilibrado (Espada) | 0% | 60% | 98% | 100% |
 
-Depois de cada mudança, repetir a simulação e jogar o percurso inteiro.
-Compatibilidade: o save guarda só IDs e a vida atual dos monstros. Uma Aranha
-salva com a vida antiga continua válida.
+A luta dura de 12 a 20 s (eram 2 a 4 golpes).
+
+Sem esquivar nada, um nível a mais muda tudo:
+
+| Build | Nível 3 | Nível 4 | Nível 5 |
+|---|---|---|---|
+| Sem gastar pontos | 0% | 0% | 1% |
+| Esmagador | 28% | 98% | 100% |
+| Lâmina veloz (com 3 poções) | 67% | 100% | 100% |
+| Resistente | 39% | 100% | 100% |
+| Equilibrado | 0% | 31% | 99% |
+
+Poder ao longo dos níveis (dano por segundo num alvo):
+
+| Build | N1 | N3 | N5 | N8 | N12 |
+|---|---|---|---|---|---|
+| Esmagador (até 3 alvos) | 17 | 20 | 23 | 28 | 35 |
+| Lâmina veloz (1 alvo) | 19 | 23 | 27 | 33 | 47 |
+| Equilibrado (até 2 alvos) | 15 | 17 | 20 | 23 | 28 |
+
+## No jogo real
+
+Um roteiro jogou o Prólogo no Godot com teclas e física de verdade (só as
+caminhadas entre saídas foram encurtadas), com Força e Vigor e o Porrete:
+
+| Reação ao aviso | Jardim | Lavoura | Aranha |
+|---|---|---|---|
+| Nunca | vence, 37/50 | vence, 28/60 | perde 4 de 4 |
+| 0,35 s | vence, 46/50 | vence, 60/60 | vence em 22 s, sem dano |
+| 0,25 s | vence, 50/50 | vence, 60/60 | vence em 21 s, sem dano |
+
+O roteiro reage sempre, e uma pessoa não: espere algo entre a primeira linha e as
+outras. Os avisos eram mais curtos; com 0,35 s de reação não dava para escapar do
+Rato nem da Cobra, e foram aumentados.
+
+## Grupos grandes
+
+Cena experimental `AventuraRPG.Godot/Experimentos/Horda.tscn`: nível 12, Porrete,
+três Ratos para cada Cobra.
+
+| Inimigos | Custo por quadro | Ao alcance (máx.) | Golpes sofridos por segundo |
+|---|---|---|---|
+| 3 | 0,3 ms | 1 | 0 |
+| 10 | 0,3 ms | 7 | 1,3 |
+| 25 | 1,0 ms | 17 | 10 |
+| 50 | 1,9 ms | 18 | 12 |
+| 100 | 3,0 ms | 17 | 11 |
+
+- **Desempenho não é o limite**: 100 inimigos cabem com folga num quadro de
+  16,7 ms (medido num PC potente; repetir numa máquina modesta).
+- **O cerco é**: até 18 inimigos atacam ao mesmo tempo e bloqueiam a fuga. Acima
+  de uns 8, esquivar deixa de existir.
+- **A leitura também**: nomes, barras, números e avisos se cobrem.
+
+Antes de usar grupos com mais de 8: limitar quantos avisam ao mesmo tempo, dar ao
+jogador uma saída (esquiva ativa ou empurrão) e esconder nomes em grupo.
+
+## O que mudou em relação aos achados da 15-F
+
+| Achado | Situação |
+|---|---|
+| Quase não se subia de nível | Nível 3 na Aranha, 4 depois dela |
+| Uma única poção | A alquimista vende |
+| Ouro sem uso | Poções, Faca, redistribuição; o feirante compra lembranças |
+| Porrete tarde demais | Vem na primeira quest |
+| Golpe sem intervalo | Intervalo da arma e da Agilidade |
+| Aranha curta e aleatória | 300 de vida, dano de 16 a 24, golpe evitável |
+| Segunda quest mais fácil | Três Cobras, mais fortes e de alcance maior |
+| Sair e voltar cura a Aranha | Mantido de propósito: chefe se vence numa tentativa |
+
+## A observar
+
+- Vigor é a escolha mais segura no Prólogo e não cresce em dano: rever quando
+  houver inimigos que punam lutas longas.
+- A Agilidade soma ritmo, crítico e dano: a Lâmina veloz cresce mais rápido num
+  alvo só. É o contrapeso aos três alvos do Porrete, mas pode disparar em níveis
+  altos.
+- Poções não têm limite de quantidade nem espera entre goles.
+- Nada disto foi jogado ainda por uma pessoa.

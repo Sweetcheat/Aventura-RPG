@@ -23,9 +23,10 @@ Veja [ASSETS.md](ASSETS.md) para as fontes editáveis e as licenças.
 | Tecla | Ação |
 |---|---|
 | WASD / setas | Mover |
-| E | Usar a saída |
-| Espaço | Atacar |
+| E | Usar a saída / negociar |
+| Espaço | Atacar (segure para manter o ritmo) |
 | R / F | Usar poção / trocar arma |
+| C | Personagem: distribuir pontos de atributo |
 | I / Q / Esc | Inventário / quests / fechar |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
@@ -43,6 +44,8 @@ pode vir da variável de ambiente `GODOT_PATH`.
 
 Exige os modelos de exportação do Godot (no editor: Editor > Gerenciar Modelos de
 Exportação). O jogo sai em `exportado/`, que o Git ignora.
+
+A visão do jogo, a narrativa e o roadmap estão em [GAME_DESIGN.md](GAME_DESIGN.md).
 
 Para o estado do projeto e as regras de desenvolvimento, veja
 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
