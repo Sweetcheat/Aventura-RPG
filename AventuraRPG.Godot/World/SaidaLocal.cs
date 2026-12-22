@@ -30,6 +30,7 @@ public partial class SaidaLocal : Area2D
 
     public override void _Ready()
     {
+        CollisionMask = Camadas.Jogador;
         var forma = new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(90, 70) } };
         AddChild(forma);
 

@@ -9,7 +9,9 @@ public partial class CintaItens : HBoxContainer
     private Control _iconeArma;
     private PanelContainer _espacoArma;
     private ColorRect _recarga;
+    private ColorRect _recargaEsquiva;
     private Label _teclaArma;
+    private Label _teclaEsquiva;
     private Label _teclaPocao;
     private Label _nomeArma;
     private Label _pocoes;
@@ -19,6 +21,7 @@ public partial class CintaItens : HBoxContainer
     public string TextoArma => _nomeArma?.Text ?? "";
     public string TextoPocoes => _pocoes?.Text ?? "";
     public string TextoTeclas => _teclaArma.Text + " " + _teclaPocao.Text;
+    public float RecargaEsquiva => 1f - _recargaEsquiva.AnchorTop;
 
     public override void _Ready()
     {
@@ -30,14 +33,23 @@ public partial class CintaItens : HBoxContainer
         _nomeArma.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         AddChild(_nomeArma);
         _espacoArma = CriaEspaco(out _teclaArma);
-        // A recuperação entre golpes: uma sombra que desce sobre a arma
-        var area = new Control { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
-        _espacoArma.AddChild(area);
-        _recarga = new ColorRect { Color = new Color(0.05f, 0.03f, 0.02f, 0.6f), AnchorRight = 1f, AnchorTop = 1f, AnchorBottom = 1f, MouseFilter = MouseFilterEnum.Ignore };
-        area.AddChild(_recarga);
+        _recarga = CriaRecarga(_espacoArma);
+        var espacoEsquiva = CriaEspaco(out _teclaEsquiva);
+        _recargaEsquiva = CriaRecarga(espacoEsquiva);
+        espacoEsquiva.AddChild(Estilo.Icone("heroi_rolando", 24, 0, 2));
         _espacoPocao = CriaEspaco(out _teclaPocao);
         _espacoPocao.AddChild(Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
+    }
+
+    // A recuperação (do golpe, da esquiva): uma sombra que desce sobre o ícone
+    private static ColorRect CriaRecarga(PanelContainer espaco)
+    {
+        var area = new Control { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
+        espaco.AddChild(area);
+        var recarga = new ColorRect { Color = new Color(0.05f, 0.03f, 0.02f, 0.6f), AnchorRight = 1f, AnchorTop = 1f, AnchorBottom = 1f, MouseFilter = MouseFilterEnum.Ignore };
+        area.AddChild(recarga);
+        return recarga;
     }
 
     private PanelContainer CriaEspaco(out Label tecla)
@@ -62,8 +74,11 @@ public partial class CintaItens : HBoxContainer
     // Quanto falta para o próximo golpe (1 = acabou de golpear, 0 = pronto)
     public void MostraRecarga(float fracao) => _recarga.AnchorTop = 1f - Mathf.Clamp(fracao, 0f, 1f);
 
+    public void MostraEsquiva(float fracao) => _recargaEsquiva.AnchorTop = 1f - Mathf.Clamp(fracao, 0f, 1f);
+
     public void Atualizar(Partida partida)
     {
+        _teclaEsquiva.Text = Controles.Texto("esquivar");
         _teclaArma.Text = Controles.Texto("trocar_arma");
         _teclaPocao.Text = Controles.Texto("usar_pocao");
         var arma = partida.ArmaSelecionada;

@@ -255,7 +255,9 @@ void fragment() {
 
         _recargaGolpe = Math.Max(0, _recargaGolpe - delta);
         _golpePedido -= delta;
-        if (_recargaGolpe <= 0 && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
+        _cinta.MostraEsquiva(_areaAtiva.Jogador.FracaoDaEspera);
+        _mensagens.MaximoDeLinhas = _areaAtiva.Grupo.Numeroso ? 2 : 5; // em grupo, o chão importa mais
+        if (_recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
         {
             _golpePedido = 0;
             _recargaGolpe = IntervaloGolpe;
@@ -285,6 +287,7 @@ void fragment() {
             Mundo.LOCAL_ID_AREA_DOS_CAMPONESES    => new AreaCamponeses(local),
             Mundo.LOCAL_ID_PONTE                  => new AreaPonte(local),
             Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS      => new AreaFloresta(local),
+            LocalDeTeste                          => new CampoDeTeste(local),
             _ => null, // Local sem área 2D
         };
     }
@@ -315,6 +318,7 @@ void fragment() {
         // O inimigo da área sinaliza quando está em posição de atacar;
         // as regras (dano, morte, respawn) são todas do Motor
         nova.InimigoAtacou += AoInimigoAtacou;
+        nova.InimigoDisparou += AoInimigoDisparou;
     }
 
     // A área antiga (jogador e inimigos são CharacterBody2D) vai para longe e
@@ -341,10 +345,41 @@ void fragment() {
     // meio do próprio callback dele seria inseguro.
     private void AoInimigoAtacou(Inimigo2D inimigo)
     {
+        if (AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro)))
+            Efeitos.Mordida(_areaAtiva, _areaAtiva.Jogador.Position);
+    }
+
+    // O inimigo lançou um projétil: o Motor registra o Disparo, e a área o põe
+    // em voo. O que ele causar, o Motor decide quando chegar
+    private void AoInimigoDisparou(Inimigo2D inimigo, Vector2 direcao)
+    {
+        var disparo = _partida.Disparar(inimigo.Monstro);
+        if (disparo == null)
+            return;
+        _areaAtiva.Lanca(new Projetil2D(disparo, _areaAtiva.Jogador, inimigo.Position + direcao * 12f, direcao)
+        {
+            AoEncontrar = p => AtingeJogador(p.Origem, () => _partida.AcertoDoDisparo(p.Disparo)),
+            AoSePerder = p => _partida?.DisparoPerdido(p.Disparo),
+        });
+    }
+
+    // Todo ataque que alcança o jogador passa por aqui, com o ponto de onde veio.
+    // Falso: ele não foi atingido (hoje, só a esquiva; um bloqueio entraria aqui)
+    private bool AtingeJogador(Vector2 origem, Func<List<string>> ataque)
+    {
+        // Outro golpe deste mesmo quadro já o derrubou: a área está de saída
+        if (_areaAtiva.Local.ID != _partida.Jogador.LocalAtual.ID)
+            return false;
+        if (_areaAtiva.Jogador.Intocavel)
+        {
+            Efeitos.Esquivou(_areaAtiva, _areaAtiva.Jogador.Position, _areaAtiva.Jogador.ZoomCamera);
+            return false;
+        }
+
         int localAntes = _partida.Jogador.LocalAtual.ID;
         int vidaAntes = _partida.Jogador.VidaAtual;
 
-        foreach (var mensagem in _partida.AtaqueDoMonstro(inimigo.Monstro))
+        foreach (var mensagem in ataque())
             _mensagens.AdicionaMensagem(mensagem);
 
         // Apresentação do resultado (só se o jogador continua na área)
@@ -356,8 +391,7 @@ void fragment() {
             {
                 Som.Toca(this, "dano", -6f, 0.08f);
                 jogador2d.MostraDano();
-                Efeitos.Mordida(_areaAtiva, jogador2d.Position);
-                Efeitos.Texto(_areaAtiva, jogador2d.Position, $"-{dano}", Estilo.Dano, jogador2d.ZoomCamera);
+                Efeitos.DanoSofrido(_areaAtiva, jogador2d.Position, origem, dano, jogador2d.ZoomCamera);
             }
         }
 
@@ -365,6 +399,7 @@ void fragment() {
             CallDeferred(nameof(AtualizaInterface));
         else
             AtualizaInterface();
+        return true;
     }
 
     // Painéis e ações por tecla, via Input Map (project.godot) e as escolhas do
@@ -392,6 +427,8 @@ void fragment() {
             AlternaLoja();
         else if (evento.IsActionPressed("atacar") && _painelAberto == null)
             _golpePedido = MemoriaDoGolpe;
+        else if (evento.IsActionPressed("esquivar") && _painelAberto == null)
+            _areaAtiva.Jogador.PedeEsquiva();
         else if (evento.IsActionPressed("usar_pocao"))
             UsarPocao();
         else if (evento.IsActionPressed("trocar_arma"))
@@ -507,12 +544,15 @@ void fragment() {
         if (_areaAtiva == null || arma == null)
             return;
 
-        // Do mais próximo ao mais distante; além do primeiro, só quem está do
-        // mesmo lado que ele
+        // Do mais próximo ao mais distante, começando por quem está para onde o
+        // jogador anda: cercado, ele escolhe por onde abrir caminho. Além do
+        // primeiro, só quem está do mesmo lado que ele
         var jogador2d = _areaAtiva.Jogador;
+        var rumo = jogador2d.DirecaoPedida;
         var alvos = _areaAtiva.Inimigos
             .Where(i => jogador2d.Position.DistanceTo(i.Position) <= ALCANCE_ATAQUE)
-            .OrderBy(i => jogador2d.Position.DistanceSquaredTo(i.Position))
+            .OrderBy(i => rumo == Vector2.Zero || (i.Position - jogador2d.Position).Normalized().Dot(rumo) > 0.5f ? 0 : 1)
+            .ThenBy(i => jogador2d.Position.DistanceSquaredTo(i.Position))
             .ToList();
 
         // O golpe aparece sempre (resposta imediata à tecla): na direção do
@@ -544,9 +584,10 @@ void fragment() {
             if (dano <= 0)
                 continue; // além do que a arma alcança
 
-            Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Dano, zoom);
-            if (alvo.Monstro.VidaAtual > 0)
-                alvo.MostraGolpe();
+            // Claro o que ele causa, vermelho o que ele sofre
+            Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Pergaminho, zoom);
+            if (alvo.Monstro.VidaAtual > 0) // arma mais lenta, empurrão maior
+                alvo.MostraGolpe((alvo.Position - jogador2d.Position).Normalized(), 140f * (float)arma.Intervalo);
             else // derrotado, ele some na poeira
             {
                 derrotado ??= alvo;
@@ -561,16 +602,15 @@ void fragment() {
 
             // A recompensa que o Motor creditou (diferença de ouro e de
             // inventário) sobe de onde o inimigo caiu
-            int ordem = 0;
             if (_partida.Jogador.Ouro > ouroAntes)
-                Efeitos.Ganho(_areaAtiva, derrotado.Position, $"+{_partida.Jogador.Ouro - ouroAntes} ouro", zoom, ordem++);
+                Efeitos.Recompensa(_areaAtiva, derrotado.Position, "ouro", _partida.Jogador.Ouro - ouroAntes, zoom);
             foreach (var item in _partida.Jogador.Inventario)
             {
                 int ganho = item.Quantidade - itensAntes.GetValueOrDefault(item.Detalhes.ID);
                 if (ganho > 0)
-                    Efeitos.Ganho(_areaAtiva, derrotado.Position, $"+{ganho} {item.Detalhes.Nome}", zoom, ordem++, item.Detalhes.ID);
+                    Efeitos.Recompensa(_areaAtiva, derrotado.Position, item.Detalhes.Nome, ganho, zoom, item.Detalhes.ID);
             }
-            if (ordem > 0)
+            if (_partida.Jogador.Ouro > ouroAntes)
                 Som.Toca(this, "moeda", -10f);
         }
 
@@ -652,6 +692,7 @@ void fragment() {
             _mensagens.AdicionaMensagem("Jogo carregado.\n");
             Avisa("Jogo carregado.");
             FechaTudo(); // o painel podia ser a loja de outro Local
+            _areaAtiva?.LimpaProjeteis(); // no mesmo Local, a área continua
             AtualizaPausa();
             // Reexibe a interface a partir do estado restaurado: HUD e
             // painéis relêem o Motor; a área troca se o Local mudou (senão os
@@ -677,7 +718,7 @@ void fragment() {
     {
         if (_partida == null)
             return; // chamada adiada, já na tela de título
-        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("abrir_inventario")} inventário   " +
+        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {Controles.Texto("abrir_inventario")} inventário   " +
             $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   Esc menu";
         _vinheta.SetShaderParameter("ritmo", Preferencias.MenosClaroes ? 0f : 0.25f);
         var jogador = _partida.Jogador;
@@ -702,14 +743,14 @@ void fragment() {
             _areaAtiva.DefineFala(jogador.QuestEstaCompletada(quest) ? fala.Concluida
                 : jogador.TemEstaQuest(quest) ? fala.EmAndamento : "");
 
-        // A guarda comenta o que o jogador carrega (inventário do Motor)
+        // A guarda comenta o passe que o jogador carrega e o que ele já fez
         bool Tem(int itemId) => jogador.Inventario.Any(ii => ii.Detalhes.ID == itemId && ii.Quantidade > 0);
         if (_areaAtiva is AreaPraca)
             _areaAtiva.DefineFala(Tem(Mundo.ITEM_ID_PASSE_AVENTUREIRO)
                 ? "Passe em ordem.\nO capitão guarda o portão."
                 : "Alto! Daqui em diante,\nsó com o Passe de Aventureiro.");
         else if (_areaAtiva is AreaPosto)
-            _areaAtiva.DefineFala(Tem(Mundo.ITEM_ID_PRESA_DE_ARANHA) || Tem(Mundo.ITEM_ID_SEDA_DE_ARANHA)
+            _areaAtiva.DefineFala(jogador.DerrotouAranha
                 ? "Você enfrentou a Aranha\ne voltou andando? Respeito."
                 : "Além da ponte não há patrulha.\nSe vir teias, volte.");
 
@@ -736,6 +777,7 @@ void fragment() {
             falhas = await TestaTitulo();
             falhas += await AutoTeste();
             falhas += await TestaMenus();
+            falhas += await TestaCombate();
         }
         catch (Exception e)
         {
@@ -834,7 +876,8 @@ void fragment() {
         Verificar(ConteemTecla("abrir_personagem", Key.C), "tecla C mapeada para abrir_personagem");
         Verificar(ConteemTecla("abrir_quests", Key.Q), "tecla Q mapeada para abrir_quests");
         Verificar(ConteemTecla("interagir", Key.E), "tecla E mapeada para interagir");
-        Verificar(ConteemTecla("atacar", Key.Space), "tecla Espaço mapeada para atacar");
+        Verificar(ConteemTecla("atacar", Key.J) && InputMap.ActionGetEvents("atacar").OfType<InputEventMouseButton>().Any(b => b.ButtonIndex == MouseButton.Left), "botão esquerdo do mouse e J mapeados para atacar");
+        Verificar(ConteemTecla("esquivar", Key.Space) && InputMap.ActionGetEvents("esquivar").OfType<InputEventMouseButton>().Any(b => b.ButtonIndex == MouseButton.Right), "Espaço e botão direito mapeados para esquivar");
         Verificar(ConteemTecla("usar_pocao", Key.R), "tecla R mapeada para usar_pocao");
         Verificar(ConteemTecla("alternar_musica", Key.M), "tecla M mapeada para alternar_musica");
         Verificar(ConteemTecla("trocar_arma", Key.F), "tecla F mapeada para trocar_arma");

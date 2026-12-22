@@ -274,7 +274,7 @@ public partial class AreaPraca : AreaLocal
     {
         var pombo = MovelAnimado(Arte + "pombo.png", pe, 14, 1.3f + pe.X % 3 * 0.3f, 2);
         pombo.FlipH = espelho;
-        var perto = new Area2D { Position = pe };
+        var perto = new Area2D { Position = pe, CollisionMask = Camadas.Jogador };
         perto.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 34f } });
         AddChild(perto);
         perto.BodyEntered += corpo =>

@@ -24,6 +24,11 @@ public abstract partial class AreaLocal : Node2D
     // Repassa o sinal do inimigo (estava em posição de atacar, com a fonte)
     // para o Jogo, que pergunta ao Motor as regras de dano/morte
     public event Action<Inimigo2D> InimigoAtacou;
+    // Um inimigo lançou um projétil: o Jogo pede o Disparo ao Motor e o lança
+    public event Action<Inimigo2D, Vector2> InimigoDisparou;
+
+    // A luta em grupo desta área
+    public Grupo Grupo { get; } = new Grupo();
 
     protected AreaLocal(Local local)
     {
@@ -87,6 +92,7 @@ public abstract partial class AreaLocal : Node2D
             LimitesCamera = LimitesCamera,
             Superficie = Superficie,
             Lanterna = Lanterna,
+            Vizinhos = () => Inimigos,
         };
         AddChild(Jogador);
     }
@@ -288,6 +294,17 @@ public abstract partial class AreaLocal : Node2D
             _fala.Visible = _fala.Text != "" && Jogador.Position.DistanceTo(_falante) < DistanciaFala;
     }
 
+    // Antes dos inimigos (os filhos vêm depois do pai): o grupo decide quem age
+    public override void _PhysicsProcess(double delta) => Grupo.Atualiza(Inimigos, Jogador, delta);
+
+    public void Lanca(Projetil2D projetil) => AddChild(projetil);
+    public void LimpaProjeteis()
+    {
+        foreach (var projetil in Projeteis.ToList())
+            projetil.QueueFree();
+    }
+    public IEnumerable<Projetil2D> Projeteis => GetChildren().OfType<Projetil2D>().Where(p => !p.IsQueuedForDeletion());
+
     // Cria uma saída para um Local vizinho do grafo (ex.: Local.LocalParaNorte)
     // e devolve a saída criada (para a área definir o ponto de entrada no destino)
     protected SaidaLocal CriaSaida(Vector2 posicao, Local destino)
@@ -341,8 +358,9 @@ public abstract partial class AreaLocal : Node2D
             if (proximaPosicao >= posicoes.Count)
                 break; // esta área não tem ponto para mais inimigos
 
-            var inimigo = new Inimigo2D(monstro, Jogador) { Position = posicoes[proximaPosicao] };
+            var inimigo = new Inimigo2D(monstro, Jogador, Grupo) { Position = posicoes[proximaPosicao], Ordem = proximaPosicao };
             inimigo.AtaqueSolicitado += i => InimigoAtacou?.Invoke(i);
+            inimigo.DisparoSolicitado += (i, direcao) => InimigoDisparou?.Invoke(i, direcao);
             AddChild(inimigo);
             Inimigos.Add(inimigo);
             proximaPosicao++;

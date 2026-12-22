@@ -11,10 +11,11 @@ using Motor;
 public partial class Jogo
 {
     private int _falhasMenus;
+    private string _prefixo = "F16-B";
 
     private void Confere(bool ok, string nome)
     {
-        GD.Print($"[AutoTeste] {(ok ? "OK   " : "FALHA")} F16-B: {nome}");
+        GD.Print($"[AutoTeste] {(ok ? "OK   " : "FALHA")} {_prefixo}: {nome}");
         if (!ok)
             _falhasMenus++;
     }
@@ -254,7 +255,7 @@ public partial class Jogo
         File.WriteAllText(Preferencias.Caminho, "[audio]\nEfeitos=\"alto\"\nMusica=7.5\nAmbiente=0.4\n[controles]\natacar=12\ninteragir=\"tecla:4194305,xis:3\"\nusar_pocao=\"tecla:75,mouse:4\"\ntrocar_arma=\"tecla:75\"\n");
         Preferencias.Carrega();
         Confere(Preferencias.Volume(Canal.Efeitos) == 1f && Preferencias.Volume(Canal.Musica) == 1f && Preferencias.Volume(Canal.Ambiente) == 0.4f, "valor inválido vira o padrão; o válido fica");
-        Confere(Controles.Texto("atacar") == "Espaço" && Controles.Texto("interagir") == "E" && Controles.Texto("usar_pocao") == "K" && Controles.Texto("trocar_arma") == "F",
+        Confere(Controles.Texto("atacar") == "Mouse esq." && Controles.Texto("interagir") == "E" && Controles.Texto("usar_pocao") == "K" && Controles.Texto("trocar_arma") == "F",
             "tecla inválida, reservada ou repetida no arquivo volta ao padrão");
         File.WriteAllText(Preferencias.Caminho, "\u0000\u0001 [[[ lixo");
         Preferencias.Carrega();
@@ -275,15 +276,15 @@ public partial class Jogo
         }
         void Pede(string acao, int coluna) => Vaga(acao, coluna).EmitSignal(BaseButton.SignalName.Pressed);
 
-        Confere(Controles.Acoes.All(a => InputMap.HasAction(a.Id)) && Vaga("atacar", 0).Text == "Espaço" && Vaga("mover_cima", 1).Text == "Seta cima", "o menu mostra as teclas atuais");
+        Confere(Controles.Acoes.All(a => InputMap.HasAction(a.Id)) && Vaga("atacar", 0).Text == "Mouse esq." && Vaga("mover_cima", 1).Text == "Seta cima", "o menu mostra as teclas atuais");
         Pede("atacar", 0);
         Confere(_opcoes.Capturando, "escolher uma vaga espera a tecla");
         Tecla(Key.Escape);
-        Confere(!_opcoes.Capturando && NoAlto(_opcoes) && Controles.Texto("atacar") == "Espaço", "Esc cancela a troca e fica nas opções");
+        Confere(!_opcoes.Capturando && NoAlto(_opcoes) && Controles.Texto("atacar") == "Mouse esq.", "Esc cancela a troca e fica nas opções");
 
         Pede("atacar", 0);
         Tecla(Key.J);
-        Confere(Controles.Texto("atacar") == "J" && ConteemTecla("atacar", Key.J) && !ConteemTecla("atacar", Key.Space), "a tecla nova vale no lugar da antiga");
+        Confere(Controles.Texto("atacar") == "J" && ConteemTecla("atacar", Key.J) && Controles.Texto("esquivar") == "Espaço", "a tecla nova vale no lugar da antiga");
         Pede("atacar", 1);
         GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = new Vector2(5, 5) });
         GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = new Vector2(5, 5) });
@@ -334,7 +335,7 @@ public partial class Jogo
         Preferencias.ControlesMudaram();
         Preferencias.Salva();
         Controles.RestauraPadrao();
-        Confere(Controles.Texto("interagir") == "E" && Controles.Texto("atacar") == "Espaço" && ConteemTecla("mover_cima", Key.Up), "restaurar devolve o padrão");
+        Confere(Controles.Texto("interagir") == "E" && Controles.Texto("atacar") == "Mouse esq." && ConteemTecla("mover_cima", Key.Up), "restaurar devolve o padrão");
         Preferencias.Carrega();
         Confere(Controles.Texto("interagir") == "G" && Controles.Texto("atacar") == "J" && Controles.Vaga("atacar", 1).Mouse && Controles.Vaga("mover_cima", 1).Vazia, "as teclas voltam na próxima sessão");
         AbreOpcoes();
@@ -342,7 +343,7 @@ public partial class Jogo
         Escolhe("Restaurar padrão");
         Confere(Controles.Texto("interagir") == "G", "restaurar pede um segundo toque");
         Escolhe("Restaurar mesmo?");
-        Confere(Controles.Texto("interagir") == "E" && Vaga("atacar", 0).Text == "Espaço", "e então restaura");
+        Confere(Controles.Texto("interagir") == "E" && Vaga("atacar", 0).Text == "Mouse esq.", "e então restaura");
         Tecla(Key.Escape);
     }
 

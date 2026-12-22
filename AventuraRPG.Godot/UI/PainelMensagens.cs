@@ -43,6 +43,23 @@ public partial class PainelMensagens : PanelContainer
         margem.AddChild(_texto);
     }
 
+    public int MaximoDeLinhas
+    {
+        get => _maximoDeLinhas;
+        set
+        {
+            if (_maximoDeLinhas == value)
+                return;
+            _maximoDeLinhas = value;
+            AjustaAltura();
+            Size = new Vector2(Size.X, 0); // encolhe até o mínimo
+        }
+    }
+    private int _maximoDeLinhas = 5;
+
+    private void AjustaAltura() =>
+        _texto.CustomMinimumSize = new Vector2(0, AlturaLinha * Mathf.Clamp(_texto.GetParagraphCount() - 1, 1, _maximoDeLinhas));
+
     // Outra partida: o histórico da anterior não vale mais
     public void Limpa()
     {
@@ -59,8 +76,8 @@ public partial class PainelMensagens : PanelContainer
         _texto.AppendText(mensagem);
         Visible = true;
         // O RichTextLabel não pede espaço para o próprio texto: o painel
-        // cresce com as mensagens, até 5 linhas
-        _texto.CustomMinimumSize = new Vector2(0, AlturaLinha * Mathf.Min(5, _texto.GetParagraphCount() - 1));
+        // cresce com as mensagens, até MaximoDeLinhas
+        AjustaAltura();
 
         // Em destaque ao chegar; sem novidades por alguns segundos, some e
         // devolve o espaço ao mundo (volta, com o histórico, na próxima)

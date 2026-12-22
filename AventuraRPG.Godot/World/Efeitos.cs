@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /* Efeitos visuais curtos de combate, desenhados acima de tudo e liberados
@@ -100,8 +102,8 @@ public static class Efeitos
         tween.TweenCallback(Callable.From(arco.QueueFree));
     }
 
-    // Número (dano, cura) ou palavra ("errou") que sobe e some
-    public static void Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
+    // Número (dano, cura) ou palavra ("esquivou") que sobe e some
+    public static Label Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
     {
         var rotulo = Estilo.RotuloMundo(texto, cor, zoom, 32);
         rotulo.Position += posicao + new Vector2(0, -50);
@@ -112,11 +114,121 @@ public static class Efeitos
         tween.TweenProperty(rotulo, "position:y", rotulo.Position.Y - 12f, 0.45).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
         tween.Parallel().TweenProperty(rotulo, "modulate:a", 0f, 0.2).SetDelay(0.3);
         tween.TweenCallback(Callable.From(rotulo.QueueFree));
+        return rotulo;
+    }
+
+    // ---- Em grupo: o que se repete se soma, em vez de se empilhar ----
+
+    private static Label _danoSofrido, _esquivou;
+    private static int _somaSofrida;
+
+    // Ainda na tela, nesta área, e legível
+    private static bool Vivo(Label rotulo, Node2D area) =>
+        GodotObject.IsInstanceValid(rotulo) && !rotulo.IsQueuedForDeletion() && rotulo.GetParent() == area && rotulo.Modulate.A > 0.9f;
+
+    // Dano no jogador: golpes quase juntos viram um número só; e um risco
+    // vermelho mostra de que lado veio
+    public static void DanoSofrido(Node2D area, Vector2 pes, Vector2 origem, int dano, float zoom)
+    {
+        if (Vivo(_danoSofrido, area))
+            _danoSofrido.Text = $"-{_somaSofrida += dano}";
+        else
+            _danoSofrido = Texto(area, pes, $"-{_somaSofrida = dano}", Estilo.Dano, zoom);
+
+        var lado = (origem - pes).Normalized();
+        if (lado == Vector2.Zero)
+            return;
+        var risco = new Line2D { Width = 3f, DefaultColor = Estilo.Dano, Position = pes + new Vector2(0, -12), Rotation = lado.Angle(), ZIndex = Camada };
+        for (int i = -4; i <= 4; i++)
+            risco.AddPoint(Vector2.FromAngle(i * 0.16f) * 24f);
+        area.AddChild(risco);
+        var tween = risco.CreateTween();
+        tween.TweenProperty(risco, "modulate:a", 0f, 0.4);
+        tween.TweenCallback(Callable.From(risco.QueueFree));
+    }
+
+    // Escapar de uma onda inteira se diz uma vez
+    public static void Esquivou(Node2D area, Vector2 pes, float zoom)
+    {
+        if (!Vivo(_esquivou, area))
+            _esquivou = Texto(area, pes + new Vector2(0, -14), "esquivou", Estilo.Pergaminho, zoom);
+    }
+
+    // Recompensas: o mesmo item, enquanto o texto está na tela, só aumenta a
+    // conta; itens diferentes ocupam linhas diferentes
+    private const string Saindo = "saindo"; // já se apaga: o próximo ganho pede outro rótulo
+    private static readonly Dictionary<string, (Label Rotulo, int Total, int Linha)> _recompensas = new();
+
+    public static void Recompensa(Node2D area, Vector2 posicao, string nome, int quantidade, float zoom, int itemId = 0)
+    {
+        foreach (string velha in _recompensas.Where(r => !GodotObject.IsInstanceValid(r.Value.Rotulo) || r.Value.Rotulo.IsQueuedForDeletion() || r.Value.Rotulo.GetParent() != area).Select(r => r.Key).ToList())
+            _recompensas.Remove(velha);
+
+        if (_recompensas.TryGetValue(nome, out var atual) && !atual.Rotulo.HasMeta(Saindo))
+        {
+            _recompensas[nome] = atual with { Total = atual.Total + quantidade };
+            atual.Rotulo.Text = $"+{atual.Total + quantidade} {nome}";
+            return;
+        }
+        int linha = Enumerable.Range(0, 20).First(l => _recompensas.Values.All(r => r.Linha != l));
+        _recompensas[nome] = (Ganho(area, posicao, $"+{quantidade} {nome}", zoom, linha, itemId), quantidade, linha);
+    }
+
+    // ---- Esquiva e projéteis ----
+
+    // O rastro do rolamento: cópias que somem
+    public static void Vulto(Node2D area, Sprite2D modelo, Vector2 pes)
+    {
+        var vulto = new Sprite2D
+        {
+            Texture = modelo.Texture,
+            Hframes = modelo.Hframes,
+            Frame = modelo.Frame,
+            Position = pes,
+            Offset = modelo.Position,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            Modulate = new Color(0.75f, 0.9f, 1f, 0.45f),
+        };
+        area.AddChild(vulto);
+        var tween = vulto.CreateTween();
+        tween.TweenProperty(vulto, "modulate:a", 0f, 0.22);
+        tween.TweenCallback(Callable.From(vulto.QueueFree));
+    }
+
+    public static void PoeiraDoChao(Node2D area, Vector2 pes, Vector2 direcao) =>
+        Particulas(area, pes, 7, 0.3, direcao, 35f, 25f, 50f, new Color("d8cbb0c0"));
+
+    // A gota que se desfaz
+    public static void Respingo(Node2D area, Vector2 posicao) =>
+        Particulas(area, posicao, 12, 0.35, Vector2.Up, 180f, 30f, 65f, new Color("ff7ad8"));
+
+    private static void Particulas(Node2D area, Vector2 posicao, int quantidade, double vida, Vector2 direcao, float abertura, float minima, float maxima, Color cor)
+    {
+        var particulas = new CpuParticles2D
+        {
+            Position = posicao,
+            ZIndex = Camada,
+            Emitting = true,
+            OneShot = true,
+            Amount = quantidade,
+            Lifetime = vida,
+            Explosiveness = 1f,
+            Direction = direcao,
+            Spread = abertura,
+            Gravity = new Vector2(0, 60),
+            InitialVelocityMin = minima,
+            InitialVelocityMax = maxima,
+            ScaleAmountMin = 1f,
+            ScaleAmountMax = 3f,
+            Color = cor,
+        };
+        area.AddChild(particulas);
+        particulas.Finished += particulas.QueueFree;
     }
 
     // O que o jogador ganhou (ouro, loot): sobe devagar de onde o inimigo
     // caiu, um rótulo por linha (ordem), e fica tempo suficiente para ler
-    public static void Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem, int itemId = 0)
+    public static Label Ganho(Node2D area, Vector2 posicao, string texto, float zoom, int ordem, int itemId = 0)
     {
         var rotulo = Estilo.RotuloMundo(texto, Estilo.Latao, zoom);
         rotulo.Position += posicao + new Vector2(0, -40 - 14 * ordem);
@@ -134,8 +246,10 @@ public static class Efeitos
         tween.TweenProperty(rotulo, "modulate:a", 1f, 0.15).SetDelay(0.25 + 0.15 * ordem);
         tween.Parallel().TweenProperty(rotulo, "position:y", rotulo.Position.Y - 16f, 1.4).SetDelay(0.25 + 0.15 * ordem)
             .SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        tween.TweenCallback(Callable.From(() => rotulo.SetMeta(Saindo, true)));
         tween.TweenProperty(rotulo, "modulate:a", 0f, 0.4);
         tween.TweenCallback(Callable.From(rotulo.QueueFree));
+        return rotulo;
     }
 
     // Nuvem de poeira quando um inimigo é derrotado

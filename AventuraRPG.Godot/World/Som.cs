@@ -34,6 +34,11 @@ public static class Som
         ["negado"] = 0.35f,  // passagem recusada
         ["selo"] = 0.45f,    // Passe de Aventureiro aceito
         ["toque"] = 0.06f,   // escolha num menu
+        ["esquiva"] = 0.24f, // o rolamento
+        ["coaxo"] = 0.4f,    // o Sapo percebeu o jogador
+        ["papo"] = 0.7f,     // enche o papo: vai cuspir
+        ["cuspe"] = 0.2f,    // o projétil sai
+        ["respingo"] = 0.22f, // e se desfaz
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -48,8 +53,20 @@ public static class Som
     };
 
     // Toca o som (variacao: desvio aleatório de altura, para não repetir igual)
+    // O mesmo som duas vezes no mesmo instante só soma volume: toca uma
+    private const ulong Intervalo = 35;
+
+    // As medições da arena correm mais rápido que o relógio: os sons, que não,
+    // se acumulariam
+    public static bool Desligado { get; set; }
+    private static readonly Dictionary<string, ulong> Tocados = new();
+
     public static void Toca(Node pai, string nome, float volumeDb = 0f, float variacao = 0f)
     {
+        ulong agora = Time.GetTicksMsec();
+        if (Desligado || Tocados.TryGetValue(nome, out ulong antes) && agora - antes < Intervalo)
+            return;
+        Tocados[nome] = agora;
         var tocador = new AudioStreamPlayer
         {
             Stream = Obtem(nome),
@@ -157,6 +174,28 @@ public static class Som
                     break;
                 case "toque": // nó do dedo na madeira
                     v = (Mathf.Sin(Mathf.Tau * 520f * t) + 0.5f * Mathf.Sin(Mathf.Tau * 1180f * t)) * 0.5f * Mathf.Exp(-t * 90f);
+                    break;
+                case "esquiva": // pano no ar e o rolar no chão
+                    filtrado += (branco - filtrado) * (0.08f + 0.22f * (1f - u));
+                    v = filtrado * Mathf.Sin(Mathf.Pi * Mathf.Sqrt(u)) * (0.8f + 0.4f * Mathf.Sin(Mathf.Tau * 16f * t));
+                    break;
+                case "coaxo": // garganta: pulsos graves que sobem e descem
+                    fase += Mathf.Tau * (150f + 60f * Mathf.Sin(Mathf.Pi * u)) / Taxa;
+                    v = Mathf.Sin(fase + 1.5f * Mathf.Sin(fase * 2f)) * (0.5f + 0.5f * Mathf.Sin(Mathf.Tau * 32f * t)) * Mathf.Sin(Mathf.Pi * u) * 0.7f;
+                    break;
+                case "papo": // borracha esticando: um tom que sobe
+                    fase += Mathf.Tau * Mathf.Lerp(120f, 330f, u * u) / Taxa;
+                    v = Mathf.Sin(fase + 0.8f * Mathf.Sin(fase * 0.5f)) * 0.5f * u * (0.8f + 0.2f * Mathf.Sin(Mathf.Tau * 24f * t));
+                    break;
+                case "cuspe": // estalo úmido e um sopro que desce
+                    filtrado += (branco - filtrado) * 0.3f;
+                    fase += Mathf.Tau * Mathf.Lerp(520f, 160f, Mathf.Sqrt(u)) / Taxa;
+                    v = (Mathf.Sin(fase) * 0.7f + filtrado * 0.5f) * (1f - u) * (1f - u);
+                    break;
+                case "respingo": // gotas
+                    filtrado += (branco - filtrado) * 0.2f;
+                    fase += Mathf.Tau * (300f + 500f * (t * 14f % 1f)) / Taxa;
+                    v = (filtrado * 0.9f + Mathf.Sin(fase) * 0.35f) * Mathf.Exp(-t * 16f);
                     break;
                 case "selo": // carimbo e um acorde claro
                     v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);

@@ -17,7 +17,7 @@ public static class Controles
     {
         ("mover_cima", "Mover para cima"), ("mover_baixo", "Mover para baixo"),
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
-        ("atacar", "Atacar"), ("interagir", "Interagir"), ("usar_pocao", "Usar poção"),
+        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Usar poção"),
         ("trocar_arma", "Trocar arma"), ("abrir_inventario", "Inventário"),
         ("abrir_personagem", "Personagem"), ("abrir_quests", "Diário"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
@@ -127,10 +127,15 @@ public static class Controles
         Entrada[] Livres(IEnumerable<Entrada> entradas) =>
             entradas.Select(e => e.Vazia || Reservada(e) || !usadas.Add(e) ? default : e).Concat(new Entrada[Vagas]).Take(Vagas).ToArray();
 
+        // Até a v0.2.0-alpha, Espaço atacava e não havia esquiva. Quem nunca
+        // mexeu no ataque passa para o padrão novo; quem mexeu fica com o seu
+        bool ataqueAntigo = !arquivo.HasSectionKey("controles", "esquivar")
+            && arquivo.GetValue("controles", "atacar", "").ToString() == $"tecla:{(long)Key.Space},";
+
         _atual.Clear();
         foreach (var (acao, _) in Acoes)
         {
-            var valor = arquivo.GetValue("controles", acao, "");
+            var valor = acao == "atacar" && ataqueAntigo ? "" : arquivo.GetValue("controles", acao, "");
             var lidas = Livres((valor.VariantType == Variant.Type.String ? valor.AsString() : "").Split(',').Take(Vagas).Select(Interpreta));
             if (lidas.Any(e => !e.Vazia))
                 _atual[acao] = lidas;
@@ -138,6 +143,12 @@ public static class Controles
         foreach (var (acao, _) in Acoes)
             if (!_atual.ContainsKey(acao))
                 _atual[acao] = Livres(padrao[acao]);
+        // Sem a esquiva o combate em grupo fica injusto: se os padrões dela já
+        // servem a outras ações, vale a primeira destas que estiver livre
+        if (_atual["esquivar"].All(e => e.Vazia))
+            foreach (var tecla in new[] { Key.Shift, Key.L, Key.K, Key.O })
+                if (_atual["esquivar"].All(e => e.Vazia))
+                    _atual["esquivar"] = Livres(new[] { new Entrada(false, (int)tecla) });
         Aplica();
     }
 
