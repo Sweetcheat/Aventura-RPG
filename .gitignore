@@ -36,3 +36,6 @@ AventuraRPG.Godot/mcp_interaction_server.gd*
 
 # Claude Code: preferências desta máquina
 .claude/settings.local.json
+
+# Build distribuível (exportar.ps1): local, nunca publicado
+exportado/
