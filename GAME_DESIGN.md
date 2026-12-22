@@ -135,7 +135,11 @@ Estrutura provisória **[E]**; o Prólogo existe.
   durante o aviso evita o dano; não há mais erro sorteado.
 - O golpe do jogador tem **intervalo**, dado pela arma e pela Agilidade.
   Segurar a tecla ataca no ritmo; apertar rápido não dá vantagem.
-- Com um painel aberto o jogo pausa: decidir a build não deve custar vida.
+- Com um painel ou menu aberto o jogo pausa por inteiro: decidir a build não deve
+  custar vida.
+- **Sair do alcance é defesa.** Um ataque inimigo falha se o jogador sai
+  naturalmente do alcance antes do golpe. O proprietário testou e aprovou esse
+  comportamento (Fase 16): preservar, mesmo depois da esquiva ativa.
 
 **[E]**
 
@@ -147,8 +151,47 @@ Estrutura provisória **[E]**; o Prólogo existe.
   experimento da Fase 16 confirmou: a máquina aguenta 100 inimigos, mas acima de
   uns 8 o jogador fica cercado sem saída e os rótulos se cobrem.
 
-**[F]** Esquiva ativa, habilidades, projéteis, efeitos de estado, inimigos
+**[F]** Esquiva ativa, escudos, habilidades, projéteis, efeitos de estado, inimigos
 especiais, chefes com fases.
+
+### Três modos de se defender
+
+**[D]** Complementares: nenhum torna os outros inúteis.
+
+| Modo | Situação |
+|---|---|
+| Movimento e posição | Existe e está aprovado |
+| Esquiva ativa | **[F]** |
+| Bloqueio com escudo | **[F]** |
+
+### Escudos e bloqueio direcional
+
+**[D]** como direção, **[F]** como implementação:
+
+- O bloqueio considera de onde vem o ataque em relação a para onde o personagem
+  está virado, com um ângulo de proteção coerente e previsível.
+- Ataques físicos são reduzidos conforme as propriedades físicas do escudo.
+  Ataques mágicos podem ser reduzidos em parte, conforme o equipamento.
+- Escudos diferentes podem variar em ângulo, resistências, mobilidade e
+  especialização.
+
+**[E]** A matemática, os custos e as penalidades: nada decidido.
+
+### Preparação para o que vem
+
+**[D]** O mundo apresenta equipamentos, ferramentas e mecânicas pensando nos
+desafios das próximas regiões, para o jogador entender o perigo e escolher com que
+enfrentá-lo. O Porrete antes da Aranha é o exemplo que já existe.
+
+**[F]** Possibilidades:
+
+- armas contundentes melhores contra certas criaturas, e cortantes em outros casos;
+- magia com vantagem contra certos inimigos;
+- escudos especialmente úteis onde há projéteis ou golpes físicos difíceis de evitar;
+- elementos, resistências e habilidades que ampliem as estratégias.
+
+**[D]** Vantagem situacional nunca vira exigência: nenhuma build inteira deve ficar
+inválida numa região.
 
 ## 7. Atributos e builds
 
@@ -173,6 +216,19 @@ especiais, chefes com fases.
 **[F]** Especializações, habilidades, Mente ou Vontade (quando houver magia).
 Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
 somam sozinhos, não.
+
+### Filosofia de progressão
+
+**[D]**
+
+- Complexidade introduzida aos poucos; o Prólogo é essa introdução.
+- Combate justo e legível.
+- Liberdade de builds.
+- Habilidade do jogador e poder do personagem contam juntos.
+- Farm opcional, mas que recompensa.
+- Equipamentos com diferenças mecânicas que importam.
+- Fantasia de poder: uma build bem construída pode ficar extremamente forte.
+- Os desafios evoluem em variedade, e não só em vida e dano.
 
 ## 8. Equipamentos e loot
 
@@ -271,7 +327,8 @@ quando ajudam.
 
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
-| **Fase 16** | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
+| **Fase 16** (aprovada) | Atributos, níveis, cadência, comércio, painel de personagem | O Prólogo é jogável com builds diferentes |
+| **16-B — Menus** | Título, pausa, opções, teclas configuráveis, gerência do save | Do abrir ao sair, a experiência é coerente |
 | **17 — Combate de grupo** | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** | Primeiras 2 ou 3 áreas do Ato I, primeiro lugar em Silêncio, armadura | Sair do povoado muda o tom e a build |
 | **19 — Primeira habilidade** | Uma habilidade por estilo de arma e o recurso que a limita | A mesma arma se joga de dois jeitos |

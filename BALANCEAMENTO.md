@@ -132,4 +132,5 @@ jogador uma saída (esquiva ativa ou empurrão) e esconder nomes em grupo.
   alvo só. É o contrapeso aos três alvos do Porrete, mas pode disparar em níveis
   altos.
 - Poções não têm limite de quantidade nem espera entre goles.
-- Nada disto foi jogado ainda por uma pessoa.
+- O proprietário jogou e aprovou estes números e a esquiva por movimento em
+  22/12/2026.

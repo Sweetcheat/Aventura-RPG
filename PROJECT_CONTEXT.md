@@ -20,7 +20,10 @@ o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 
-- `Jogo.cs`: raiz. Cria a Partida, troca de área, trata input e contém o AutoTeste.
+- `Jogo.cs`: raiz. Dona da Partida, troca de área, trata input e contém o AutoTeste.
+- `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
+  partida. `Jogo.MenusTeste.cs`: os AutoTests disso.
+- `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
 - `World/AreaLocal.cs`: base das áreas. Cada Local tem uma classe `Area*` que
   monta o cenário por código.
 - `World/Inimigo2D.cs`: corpo de um `Monstro` específico. Persegue e sinaliza o
@@ -56,14 +59,42 @@ poções e save/load.
 - **Comércio**: `Local.Loja`. Na Cabana, poções e redistribuição de pontos; na
   Praça, a Faca de Caça e a venda de lembranças (nunca as que uma quest aberta
   pede). O ponto de cada mercador é `AreaLocal.PontoLoja`.
-- **Pausa**: com um painel aberto, `GetTree().Paused`. O `Jogo` é
-  `Always` e a área, `Pausable`.
+- **Pausa**: uma regra só, `Jogo.EmPausa` (ver Menus). O `Jogo` é `Always` e a
+  área, `Pausable`. O que for de gameplay e viver no `Jogo` precisa perguntar
+  `EmPausa`; o que viver na área para sozinho. Projéteis: criar na área.
 - Painel novo: herda de `PainelJanela` e abre por `Jogo.AlternaPainel`.
+
+### Menus, preferências e teclas (Fase 16-B)
+
+- **Título**: `_partida` nula = tela de título (`UI/TelaTitulo.cs`). `ComecaPartida`
+  recebe uma partida pronta e limpa tudo da anterior; `MostraTitulo` faz o inverso.
+- **Pilha de menus** (`_menus`): só o do alto aparece; Esc fecha um de cada vez
+  (`Volta`) e, sem nada aberto, pausa. O jogo só corre sem menu, sem painel, fora
+  de uma transição e com partida. Menu novo: herda de `PainelJanela` e abre por
+  `AbreMenu`.
+- **Preferências**: `user://preferencias.cfg`, separado do save. Valem na hora e
+  são gravadas ao fechar as opções. Valor inválido vira o padrão, um a um.
+- **Áudio**: canais `Musica`, `Efeitos` e `Ambiente` (`default_bus_layout.tres`)
+  sob o `Master`. Todo tocador novo escolhe um canal. M é o mesmo "Calado" do menu.
+- **Teclas**: o padrão é o `project.godot`; `Controles` aplica as escolhas sobre o
+  Input Map. Ação nova: entrada no `project.godot` e uma linha em
+  `Controles.Acoes`. Texto que cita uma tecla usa `Controles.Texto(acao)`, nunca a
+  letra. As ações `ui_*` (setas, Enter, Esc) não são configuráveis, para os menus
+  nunca ficarem inacessíveis. Uma tecla serve a uma ação só, e o menu não deixa
+  uma ação perder a última. Exceção: uma ação criada depois, cuja tecla padrão o
+  jogador já deu a outra, começa vazia ("-") até ele escolher. Eventos de controle no `project.godot` são preservados.
+- **Tela**: janela ou tela cheia, tamanhos em que a arte fica uniforme (1280x720,
+  1920x1080, 2560x1440, 3840x2160), tremor da câmera e clarões reduzidos.
 
 ### Save/load
 
-Um slot em `user://save.json` (F5 salva, F9 carrega), sem carregamento
-automático. Guarda IDs e números; level, dados do Mundo e tudo que é visual são
+Um slot em `user://save.json` (F5, F9, pausa ou título), sem carregamento
+automático. `SalvarJogo` e `CarregarJogo` agem; `PedeSalvar` e `PedeCarregar`
+perguntam antes, se algo se perderia: progresso não salvo (o estado serializado
+difere do último salvo) ou o save de outra aventura. `Salvamento.Examinar`
+distingue save ausente, corrompido, de versão futura e sem acesso.
+
+ Guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita usa um
 temporário e só então substitui o save anterior.
 
@@ -81,10 +112,14 @@ jogador em vez de o save ser recusado.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (174 checks).
-- AutoTests: rodam sozinhos em modo headless (381 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (188 checks).
+- AutoTests: rodam sozinhos em modo headless (497 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
-- Os AutoTests usam um save temporário e conferem que o save real não mudou.
+- Os AutoTests usam save e preferências temporários e conferem que os reais não
+  mudaram. Em modo headless o jogo os roda sozinho, passando pela tela de título.
+- Roteiros com janela (`.claude/scripts/testar.ps1 -Cenario`) começam no título:
+  `process_mode = PROCESS_MODE_ALWAYS`, esperar 90 quadros, Enter (Nova aventura) e
+  mais 90 da transição. O modelo em `rpg-tester.md` é anterior a isso.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
 
 O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
@@ -148,7 +183,7 @@ os sons e a música são originais.
 | HUD e interface | Estilo próprio (madeira, latão, pergaminho): retrato que muda com a vida baixa, barras de vida e de experiência, cinta com a arma e as poções (`UI/CintaItens.cs`), vinheta vermelha com um terço da vida, avisos de cura e de nível |
 | Inventário e diário | Grade de ícones com a ficha do item em foco; diário com a contagem dos itens pedidos |
 | Fonte | Aventura, original: pixel de 16 px, cobre o português. Usar 16 px ou múltiplos |
-| Música | Seis temas sintetizados (`World/Musica.cs`): povoado, lar, campo, alquimia, vigia e mata; cruzam na troca de região; M liga e desliga |
+| Música | Sete temas sintetizados (`World/Musica.cs`): título, povoado, lar, campo, alquimia, vigia e mata; cruzam na troca de região; M liga e desliga |
 | Cabana dos Alquimistas | Pronta (15-C), toda em arte original: oficina com estantes, caldeirão, bancada, alquimista e círculo alquímico |
 | Jardim dos Alquimistas | Pronto (15-C), toda em arte original: horto murado ao anoitecer, canteiros, poço, tocas, cogumelos e vaga-lumes |
 | Casa de Fazenda | Pronta (15-D), toda em arte original: terreiro dourado, casa de palha com janelas acesas e fumaça, fazendeiro com fala conforme a quest, feno, carroça, horta, galinhas e trigal |
@@ -161,6 +196,17 @@ os sons e a música são originais.
 | Sons | Sintetizados por código: efeitos e passos por superfície (`World/Som.cs`), vozes dos inimigos e som ambiente contínuo em todas as áreas (`World/Ambiencia.cs`) |
 | Itens | Um ícone de 24 px por item do Motor (`itens.png`, na ordem dos IDs); aparecem também no loot |
 
+## Fase 16 — Atributos, combate e comércio (concluída e aprovada)
+
+O proprietário jogou a fase e aprovou o balanceamento e as mecânicas de combate em
+22/12/2026, inclusive a esquiva por movimento: o ataque falha se o jogador sai do
+alcance durante o aviso. Não alterar esses números sem pedido.
+
+## Fase 16-B — Menus e opções (implementada, à espera da aprovação do proprietário)
+
+Tela de título, pausa, opções, teclas configuráveis e gerência do save. A aprovação
+visual e de usabilidade é do proprietário.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -172,6 +218,10 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   convertida em PNG por `ferramentas/gerar-arte.ps1`, que grava em
   `assets/arte/` (versionado). Depois de gerar,
   importar (`verificar.ps1` ou o editor).
+- Tela de título: o contraste do jogo numa imagem. Povoado aceso à esquerda, mata
+  à direita e o herói de costas, olhando a cidade em ruínas sob a lua (o campanário
+  não tem sino). Usa a arte do jogo; céu, montanhas, cidade e lua são desenhados por
+  código, pixel a pixel. O tema `titulo` é o motivo do povoado em tom menor.
 - Atmosfera por código (`World/Ambiente.cs`): halo de luz somado, feixes,
   partículas, vaga-lumes e o círculo alquímico (símbolo da região dos
   Alquimistas); luz ambiente por área (`AreaLocal.Luz`); vinheta na tela.
@@ -238,8 +288,6 @@ Convenções em uso:
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- Os números da Fase 16 foram simulados e jogados por roteiro, não por uma
-  pessoa. O que observar está em BALANCEAMENTO.md.
 - Grupos com mais de uns 8 inimigos: cerco sem saída e rótulos ilegíveis (ver
   BALANCEAMENTO.md). As áreas atuais têm no máximo 3.
 - Depois de vender a presa e a seda da Aranha, o capitão do Posto esquece o
@@ -249,7 +297,11 @@ Convenções em uso:
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
 - O repositório não declara licença para o código e a arte do projeto, por decisão
   pendente do proprietário.
-- A escolha de música ligada ou desligada não é guardada entre sessões.
+- Um save só: começar outra aventura e salvar substitui a anterior (com pergunta).
+- Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
+  desiguais. A 1920x1080 a arte é uniforme, mas a fonte de 16 px fica a 1,5x.
+- Sem suporte a controle: as ações aceitam eventos de controle no `project.godot`,
+  mas o menu de teclas só mostra teclado e mouse.
 
 ## Princípios
 

@@ -13,12 +13,24 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 ## Como rodar
 
 Requisitos: .NET SDK 8 ou mais novo e Godot 4.7 na versão .NET (Mono).
-Abra `AventuraRPG.Godot/project.godot` no Godot e execute.
+Abra `AventuraRPG.Godot/project.godot` no Godot e execute (F5 no editor), ou, no
+PowerShell, a partir da raiz do repositório e com `GODOT_PATH` apontando para o
+executável do Godot:
+
+    dotnet build AventuraRPG.Godot/AventuraRPG.Godot.csproj
+    & $env:GODOT_PATH --path AventuraRPG.Godot
+
+Num clone novo, abra o projeto no editor uma vez (ou rode `verificar.ps1`) para o
+Godot importar os recursos.
 
 Toda a arte, a fonte, os sons e a música são originais e já vêm no repositório.
 Veja [ASSETS.md](ASSETS.md) para as fontes editáveis e as licenças.
 
 ## Controles
+
+Estes são os padrões. As teclas do jogo mudam em Opções > Controles, e cada ação
+aceita uma alternativa, inclusive botões do mouse. Setas, Enter e Esc sempre
+funcionam nos menus.
 
 | Tecla | Ação |
 |---|---|
@@ -27,7 +39,8 @@ Veja [ASSETS.md](ASSETS.md) para as fontes editáveis e as licenças.
 | Espaço | Atacar (segure para manter o ritmo) |
 | R / F | Usar poção / trocar arma |
 | C | Personagem: distribuir pontos de atributo |
-| I / Q / Esc | Inventário / quests / fechar |
+| I / Q | Inventário / diário de quests |
+| Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
 
