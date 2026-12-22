@@ -79,6 +79,10 @@ public static class Estilo
         var rotulo = Rotulo(texto, cor);
         rotulo.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
         rotulo.AddThemeConstantOverride("outline_size", 4);
+        var faixa = new StyleBoxFlat { BgColor = new Color("1a1010b0") };
+        faixa.SetCornerRadiusAll(2);
+        faixa.ContentMarginLeft = faixa.ContentMarginRight = 6;
+        rotulo.AddThemeStyleboxOverride("normal", faixa);
         return rotulo;
     }
 

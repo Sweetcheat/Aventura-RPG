@@ -204,6 +204,11 @@ Convenções em uso:
   dica "E  Ir para Praça".
 - Balanceamento: quase não se sobe de nível, o ouro não tem uso, há uma única
   poção, e a luta com a Aranha é curta e aleatória. Ver BALANCEAMENTO.md.
+- Painel aberto não segura o jogador depois de uma troca de área (morte, F9 ou
+  saída): `AtualizaInterface` bloqueia o movimento antes de `TrocaArea`, e o
+  jogador novo nasce livre. Anterior à 15-F.
+- Os monstros continuam atacando com o inventário ou o diário aberto.
+- Na Cabana, a dica da saída norte cobre parte do balão da alquimista.
 - As portas das casas da Praça são só decoração.
 - O executável ainda não foi gerado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
