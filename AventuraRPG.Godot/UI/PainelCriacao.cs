@@ -95,7 +95,7 @@ public partial class PainelCriacao : PainelJanela
     {
         Escolhida = aparencia;
         _tempo = _passo = 0;
-        _retrato.Texture = Estilo.Recorte("retrato", 48, Figurino.Retrato(aparencia));
+        _retrato.Texture = Figurino.Retrato(aparencia, System.Array.Empty<int>());
         foreach (var (qual, figura) in _figuras)
         {
             bool sim = qual == aparencia;
@@ -144,7 +144,7 @@ public partial class PainelCriacao : PainelJanela
             var sombra = Efeitos.Sombra(9f, 3f, 2f);
             sombra.Position += new Vector2(x, pes);
             cena.AddChild(sombra);
-            var corpo = new AnimatedSprite2D { SpriteFrames = Figurino.De(aparencia, 0).Corpo, Centered = false, Position = new Vector2(x - 16, pes - 32) };
+            var corpo = new AnimatedSprite2D { SpriteFrames = Figurino.De(aparencia).Corpo, Centered = false, Position = new Vector2(x - 16, pes - 32) };
             cena.AddChild(corpo);
 
             var cartao = new Button { Position = new Vector2(lado < 0 ? 0 : Palco.X / 2, 0), Size = new Vector2(Palco.X / 2, Palco.Y) };

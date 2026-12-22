@@ -178,7 +178,8 @@ public partial class Arena : Jogo
         jogador.Vigor += vigor * (nivel - 1);
         foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA })
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
-        jogador.AdicioneItemAoInventario(Mundo.ItemPorID(arma));
+        if (!jogador.Tem(Mundo.ItemPorID(arma)))
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(arma));
         _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
         if (armadura != 0)
         {

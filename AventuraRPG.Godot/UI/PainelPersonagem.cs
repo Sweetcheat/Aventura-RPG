@@ -95,7 +95,7 @@ public partial class PainelPersonagem : PainelJanela
         int inicio = Jogador.ExperienciaParaLevel(jogador.Level);
         int proximo = Jogador.ExperienciaParaLevel(jogador.Level + 1);
         _nome.Text = jogador.Nome;
-        _retrato.Texture = Estilo.Recorte("retrato", 48, Figurino.Retrato(jogador.Aparencia, Hud.VidaBaixa(jogador)));
+        _retrato.Texture = Figurino.Retrato(jogador, Hud.VidaBaixa(jogador));
         _nivel.Text = $"Nível {jogador.Level}     Experiência {jogador.PontosExperiencia - inicio}/{proximo - inicio}";
         _pontos.Text = jogador.PontosDisponiveis > 0 ? $"Pontos para distribuir: {jogador.PontosDisponiveis}" : "";
 
@@ -135,7 +135,7 @@ public partial class PainelPersonagem : PainelJanela
         Estatistica("Dano por segundo", $"{jogador.DanoPorSegundoCom(arma):0.0} num inimigo");
         Estatistica("Ouro", $"{jogador.Ouro}");
         Estatistica("Armadura", jogador.Armadura?.Nome ?? "nenhuma");
-        Estatistica("Proteção", $"-{jogador.Armadura?.Protecao ?? 0} por golpe");
+        Estatistica("Proteção", $"-{jogador.Protecao} por golpe");
         Estatistica("Refúgio", partida.Refugio.Nome);
         Estatistica("Descanso", jogador.Descanso > 0 ? $"+{Jogador.BonusDoDescanso}% de exp., rende mais {jogador.Descanso}" : "nenhum");
     }

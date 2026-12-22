@@ -8,7 +8,7 @@ using Motor;
    (Local, HP, XP...) é do Motor.
    Visual: o Figurino monta quem ele é e o que veste numa folha só: parado,
    andando, atacando e ferido, em 4 direções (a esquerda é o espelho da direita).
-   A arma em uso é outro sprite, que acompanha a mão. A origem do CharacterBody2D
+   O desenho, com a arma na mão, é o Boneco. A origem do CharacterBody2D
    fica nos pés e o sprite é deslocado para casar com ela. */
 public partial class Jogador2D : CharacterBody2D
 {
@@ -63,23 +63,13 @@ public partial class Jogador2D : CharacterBody2D
 	// Luz que o jogador carrega nas áreas escuras (0 = apagada)
 	public float Lanterna { get; set; }
 
-	private const string Arte = "res://assets/arte/";
-	private const int LadoArma = 36;
 	private static readonly Vector2 Repouso = new Vector2(-16, -32);
 
-	// Onde fica a mão e para onde aponta a arma (0 = leste, sentido horário,
-	// de 45 em 45 graus) em cada quadro do ataque. A esquerda espelha a direita
-	private static readonly (Vector2 Mao, int Orientacao)[] GolpeBaixo =
-		{ (new Vector2(25, 12), 7), (new Vector2(19, 26), 2), (new Vector2(12, 26), 3) };
-	private static readonly (Vector2 Mao, int Orientacao)[] GolpeCima =
-		{ (new Vector2(25, 13), 7), (new Vector2(20, 10), 6), (new Vector2(9, 14), 5) };
-	private static readonly (Vector2 Mao, int Orientacao)[] GolpeLado =
-		{ (new Vector2(8, 12), 5), (new Vector2(26, 19), 0), (new Vector2(24, 26), 1) };
+	private const double DuracaoTroca = 0.45; // a arma nova à vista
 
-	private Figurino.Roupa _roupa = Figurino.De(Aparencia.Masculina, 0);
-	private AnimatedSprite2D _sprite;
-	private Sprite2D _arma;            // só aparece durante o golpe
-	private int _folhaArma;            // primeiro quadro da arma em uso
+	private Figurino.Roupa _roupa = Figurino.De(Aparencia.Masculina);
+	private Boneco _sprite;            // a arma só aparece no golpe e na troca
+	private double _tempoTroca;
 	private PointLight2D _luz;
 	private Tween _avanco;
 	private double _tempoAcao;         // golpe ou dano em exibição
@@ -147,24 +137,9 @@ public partial class Jogador2D : CharacterBody2D
 			_base.AddPoint(new Vector2(0, 2) + Vector2.FromAngle(Mathf.Tau * i / 20) * new Vector2(14f, 6f));
 		AddChild(_base);
 
-		_sprite = new AnimatedSprite2D
-		{
-			SpriteFrames = _roupa.Corpo,
-			Centered = false,
-			Position = Repouso,
-			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-		};
+		_sprite = new Boneco { Position = Repouso };
+		_sprite.Veste(_roupa);
 		AddChild(_sprite);
-
-		_arma = new Sprite2D
-		{
-			Texture = GD.Load<Texture2D>(Arte + "armas.png"),
-			RegionEnabled = true,
-			Centered = false,
-			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-			Visible = false,
-		};
-		_sprite.AddChild(_arma);
 		_rolando = new Sprite2D
 		{
 			Texture = _roupa.Rolando,
@@ -174,8 +149,6 @@ public partial class Jogador2D : CharacterBody2D
 			Visible = false,
 		};
 		AddChild(_rolando);
-		_sprite.FrameChanged += PosicionaArma;
-		_sprite.Play(Animacao);
 
 		_luz = Ambiente.Luz(this, new Vector2(0, -12), 150f, new Color(1f, 0.78f, 0.5f), Lanterna);
 	}
@@ -189,10 +162,7 @@ public partial class Jogador2D : CharacterBody2D
 		_roupa = roupa;
 		if (_sprite == null)
 			return; // ainda fora da cena: _Ready a usa
-		var (animacao, quadro, andamento) = (_sprite.Animation, _sprite.Frame, _sprite.FrameProgress);
-		_sprite.SpriteFrames = roupa.Corpo;
-		_sprite.Play(animacao);
-		_sprite.SetFrameAndProgress(quadro, andamento);
+		_sprite.Veste(roupa);
 		_rolando.Texture = roupa.Rolando;
 	}
 
@@ -223,9 +193,10 @@ public partial class Jogador2D : CharacterBody2D
 	{
 		_tremor?.Kill();
 		_camera.Offset = Vector2.Zero;
-		_arma.Visible = _rolando.Visible = false;
+		_sprite.Empunha(0);
+		_rolando.Visible = false;
 		_sprite.Visible = true;
-		Mostra("ferido_" + Lado);
+		_sprite.Mostra("ferido_" + Lado);
 		// Gira em torno dos pés, para trás
 		_sprite.Position = Vector2.Zero;
 		_sprite.Offset = Repouso;
@@ -242,9 +213,8 @@ public partial class Jogador2D : CharacterBody2D
 		Animacao = "idle_" + (Mathf.Abs(direcao.X) >= Mathf.Abs(direcao.Y)
 			? direcao.X < 0 ? "left" : "right"
 			: direcao.Y < 0 ? "up" : "down");
-		_folhaArma = armaId switch { Mundo.ITEM_ID_PORRETE => 8, Mundo.ITEM_ID_FACA_DE_CACA => 16, Mundo.ITEM_ID_LANCA_DE_PESCA => 24, Mundo.ITEM_ID_MARTELO_DAS_HORAS => 32, _ => 0 };
 		Acao("ataque", 0.24);
-		PosicionaArma();
+		_sprite.Empunha(armaId);
 
 		_avanco?.Kill();
 		_sprite.Position = Repouso;
@@ -253,38 +223,24 @@ public partial class Jogador2D : CharacterBody2D
 		_avanco.TweenProperty(_sprite, "position", Repouso, 0.1);
 	}
 
+	// A troca de conjunto (só apresentação): a arma nova aparece na mão por um
+	// instante, sem interromper nada
+	public void MostraTroca(int armaId)
+	{
+		if (Esquivando || _tempoAcao > 0)
+			return;
+		_tempoTroca = DuracaoTroca;
+		_sprite.Empunha(armaId);
+	}
+
 	// Mostra um gesto (golpe, dano) por um instante; depois a animação de
 	// andar ou de parado continua
 	private void Acao(string gesto, double duracao)
 	{
 		_tempoAcao = duracao;
-		Mostra(gesto + "_" + Lado);
-		_arma.Visible = gesto == "ataque";
-	}
-
-	private void Mostra(string animacao)
-	{
-		_sprite.FlipH = animacao.EndsWith("left");
-		_sprite.Stop();
-		_sprite.Play(animacao.Replace("left", "right"));
-	}
-
-	// A arma acompanha a mão no quadro atual do golpe
-	private void PosicionaArma()
-	{
-		if (!_arma.Visible)
-			return;
-
-		string lado = Lado;
-		var golpe = lado == "up" ? GolpeCima : lado == "down" ? GolpeBaixo : GolpeLado;
-		var (mao, orientacao) = golpe[Math.Min(_sprite.Frame, golpe.Length - 1)];
-		bool espelho = lado == "left";
-		if (espelho)
-			mao.X = Figurino.Largura - 1 - mao.X;
-		_arma.FlipH = espelho;
-		_arma.Position = mao - new Vector2(LadoArma, LadoArma) / 2f;
-		_arma.RegionRect = new Rect2((_folhaArma + orientacao) * LadoArma, 0, LadoArma, LadoArma);
-		_arma.ShowBehindParent = lado == "up"; // de costas, o corpo cobre a arma
+		_tempoTroca = 0;
+		_sprite.Empunha(0);
+		_sprite.Mostra(gesto + "_" + Lado);
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -354,8 +310,8 @@ public partial class Jogador2D : CharacterBody2D
 		_esperaEsquiva = EsperaEsquiva;
 		_direcaoEsquiva = DirecaoPedida != Vector2.Zero ? DirecaoPedida : -Direcao;
 		CollisionMask = Camadas.Barreiras;
-		_tempoAcao = 0;
-		_arma.Visible = false;
+		_tempoAcao = _tempoTroca = 0;
+		_sprite.Empunha(0);
 		_sprite.Visible = false;
 		_rolando.Visible = true;
 		_proximoVulto = 0;
@@ -392,7 +348,7 @@ public partial class Jogador2D : CharacterBody2D
 				Animacao = "idle_" + (Mathf.Abs(_direcaoEsquiva.X) >= Mathf.Abs(_direcaoEsquiva.Y)
 					? _direcaoEsquiva.X < 0 ? "left" : "right"
 					: _direcaoEsquiva.Y < 0 ? "up" : "down");
-				Mostra(Animacao);
+				_sprite.Mostra(Animacao);
 			}
 			Velocity = DirecaoPedida * Velocidade * 0.4f;
 		}
@@ -422,12 +378,14 @@ public partial class Jogador2D : CharacterBody2D
 			_tempoAcao -= delta;
 			if (_tempoAcao > 0)
 				return; // vira-se para onde anda só depois do gesto
-			_arma.Visible = false;
+			_sprite.Empunha(0);
 		}
-		else if (alvo == Animacao)
+		else if (_tempoTroca > 0 && (_tempoTroca -= delta) <= 0)
+			_sprite.Empunha(0);
+		if (!emAcao && alvo == Animacao)
 			return;
 
 		Animacao = alvo;
-		Mostra(alvo);
+		_sprite.Mostra(alvo);
 	}
 }

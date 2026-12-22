@@ -18,7 +18,7 @@ public static class Controles
         ("mover_cima", "Mover para cima"), ("mover_baixo", "Mover para baixo"),
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
         ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Usar poção"),
-        ("trocar_arma", "Trocar arma"), ("abrir_inventario", "Inventário"),
+        ("trocar_arma", "Trocar conjunto de armas"), ("abrir_inventario", "Inventário"),
         ("abrir_personagem", "Personagem"), ("abrir_quests", "Diário"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
     };

@@ -5,7 +5,7 @@ using Motor;
 /* HUD: mostra o estado real do jogador (vem da Partida/Jogador do Motor);
    o Godot não guarda cópia independente de estado.
    Cartão compacto no canto superior esquerdo (Estilo): retrato (muda com a
-   vida baixa), Local, vida, nível e experiência até o próximo, e ouro. A arma e
+   vida baixa e com a armadura), Local, vida, nível e experiência até o próximo, e ouro. A arma e
    as poções ficam na CintaItens, com as teclas que as usam. */
 public partial class Hud : PanelContainer
 {
@@ -104,7 +104,7 @@ public partial class Hud : PanelContainer
 	{
 		var jogador = partida.Jogador;
 
-		_retrato.Texture = Estilo.Recorte("retrato", 48, Figurino.Retrato(jogador.Aparencia, VidaBaixa(jogador)));
+		_retrato.Texture = Figurino.Retrato(jogador, VidaBaixa(jogador));
 		_labelLocal.Text = jogador.LocalAtual.Nome;
 		_barraVida.MaxValue = jogador.VidaMaximaEfetiva;
 		_barraVida.Value = jogador.VidaAtual;

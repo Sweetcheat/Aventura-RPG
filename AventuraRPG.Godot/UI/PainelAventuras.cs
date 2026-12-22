@@ -78,7 +78,8 @@ public partial class PainelAventuras : PainelJanela
         dentro.AddThemeConstantOverride("separation", 14);
         dentro.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 10);
         botao.AddChild(dentro);
-        var retrato = Estilo.Icone("retrato", 48, Figurino.Retrato(espaco.Estado?.Aparencia ?? Aparencia.Masculina), 2);
+        var retrato = Estilo.Icone("retrato", 48, 0, 2);
+        retrato.Texture = Figurino.Retrato(espaco.Estado?.Aparencia ?? Aparencia.Masculina, espaco.Estado?.EmUso() ?? Enumerable.Empty<int>());
         retrato.Modulate = espaco.Abre ? Colors.White : new Color(1f, 1f, 1f, 0.1f); // o lugar de alguém
         dentro.AddChild(retrato);
 

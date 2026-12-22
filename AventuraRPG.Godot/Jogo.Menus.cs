@@ -264,7 +264,7 @@ public partial class Jogo
         var problema = todas.FirstOrDefault(e => e.Numero == ultima && !e.Vazio && !e.Abre) ?? (recente == null ? todas.FirstOrDefault(e => !e.Vazio) : null);
         _titulo.DefineSave(todas.Any(e => !e.Vazio), recente != null,
             string.Join("\n", new[] { problema, recente }.Where(e => e != null).Select(PainelAventuras.Descreve)), problema != null);
-        _titulo.MostraProtagonista(recente?.Estado.Aparencia ?? Aparencia.Masculina, recente?.Estado.ArmaduraId ?? 0);
+        _titulo.MostraProtagonista(recente?.Estado.Aparencia ?? Aparencia.Masculina, recente?.Estado.EmUso() ?? Enumerable.Empty<int>());
     }
 
     private void TrazSaveAntigo()

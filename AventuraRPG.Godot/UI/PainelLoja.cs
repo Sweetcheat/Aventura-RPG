@@ -42,9 +42,9 @@ public partial class PainelLoja : PainelJanela
         _lista = new VBoxContainer();
         _lista.AddThemeConstantOverride("separation", 6);
         conteudo.AddChild(_lista);
-        // O que faz o item em foco: três linhas, para a janela não mudar de tamanho
+        // O que faz o item em foco: cinco linhas, para a janela não mudar de tamanho
         _descricao = Estilo.Rotulo("", Estilo.TextoSuave);
-        _descricao.CustomMinimumSize = new Vector2(0, 66);
+        _descricao.CustomMinimumSize = new Vector2(0, 110);
         _descricao.AutowrapMode = TextServer.AutowrapMode.Word;
         conteudo.AddChild(_descricao);
         _resposta = Estilo.Rotulo("", Estilo.Cura);
@@ -64,12 +64,18 @@ public partial class PainelLoja : PainelJanela
         _titulo.Text = loja.Mercador;
         _ouro.Text = $"{jogador.Ouro}";
 
+        // Vestida, ou na mão no conjunto em uso
+        string Resumo(Equipamento peca)
+        {
+            var (antes, depois) = jogador.Compara(peca, partida.LugarPadrao(peca));
+            return Comparacao.Resumo(antes, depois);
+        }
         int Tem(Item item) => jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == item.ID)?.Quantidade ?? 0;
         foreach (var item in loja.Itens)
         {
             bool unico = Partida.EhEquipamento(item) && Tem(item) > 0;
             Linha(item, unico ? $"{item.Nome}: você já tem" : Partida.EhEquipamento(item) ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
-                !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item), () => Comprado?.Invoke(item));
+                !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item) + (item is Equipamento peca && !unico ? "\n" + Resumo(peca) : ""), () => Comprado?.Invoke(item));
         }
         if (loja.RedistribuiPontos)
             Linha(null, "Redistribuir os pontos de atributo", $"-{partida.PrecoRedistribuicao}",

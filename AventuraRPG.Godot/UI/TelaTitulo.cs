@@ -106,9 +106,9 @@ public partial class TelaTitulo : Control
     }
 
     // Quem olha a cidade é quem Continuar traz de volta
-    public void MostraProtagonista(Aparencia aparencia, int armaduraId)
+    public void MostraProtagonista(Aparencia aparencia, IEnumerable<int> itens)
     {
-        _heroi.SpriteFrames = Figurino.De(aparencia, armaduraId).Corpo;
+        _heroi.SpriteFrames = Figurino.De(aparencia, itens).Corpo;
         _heroi.Play("idle_up"); // como no jogo: respira devagar
     }
 
@@ -272,7 +272,7 @@ public partial class TelaTitulo : Control
         plano.AddChild(sombra);
         _heroi = new AnimatedSprite2D { Centered = false, Position = new Vector2(x - 16, Chao + 24 - 34), Modulate = new Color(0.95f, 0.88f, 0.86f) };
         plano.AddChild(_heroi);
-        MostraProtagonista(Aparencia.Masculina, 0);
+        MostraProtagonista(Aparencia.Masculina, Array.Empty<int>());
         Ambiente.Brilho(plano, new Vector2(x - 6, Chao + 8), 30f, new Color(1f, 0.6f, 0.3f, 0.2f), true);
     }
 

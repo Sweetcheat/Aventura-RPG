@@ -55,8 +55,8 @@ public partial class Jogo
             ["idle_up"] = "7c1489c214e5ab2a3483d109eb10b3ad5379dfdab420207059ec894f68610693",
             ["idle_right"] = "ca2143bee8e1d0cd28f3effb4696a9898b660f00e110c49a762d112566bd3216",
         };
-        var ele = Figurino.De(Aparencia.Masculina, 0);
-        var ela = Figurino.De(Aparencia.Feminina, 0);
+        var ele = Figurino.De(Aparencia.Masculina);
+        var ela = Figurino.De(Aparencia.Feminina);
         Confere(aprovadas.All(a => Convert.ToHexString(SHA256.HashData(Folha(ele, a.Key).GetData())).Equals(a.Value, StringComparison.OrdinalIgnoreCase)),
             "o protagonista montado em camadas é, pixel por pixel, o que foi aprovado");
 
@@ -99,10 +99,10 @@ public partial class Jogo
                 var folha = Folha(cota, vista);
                 return Enumerable.Range(0, 14).All(q => Enumerable.Range(0, 32 * 36).Count(i => malha.Contains(folha.GetPixel(q * 32 + i % 32, i / 32))) >= 20);
             }), $"a cota aparece nos 42 quadros ({quem})");
-            Confere(cota != limpa && cota == Figurino.De(quem, Mundo.ITEM_ID_COTA_REMENDADA) && Figurino.De(quem, Mundo.ITEM_ID_GIBAO_DE_COURO) == limpa,
-                $"cada combinação é montada uma vez, e armadura sem peça não muda nada ({quem})");
+            Confere(cota != limpa && cota == Figurino.De(quem, Mundo.ITEM_ID_COTA_REMENDADA),
+                $"cada combinação é montada uma vez ({quem})");
         }
-        Confere(Enum.GetValues<Aparencia>().All(a => GD.Load<Texture2D>("res://assets/arte/retrato.png").GetWidth() >= 48 * (Figurino.Retrato(a, true) + 1)), "há retrato, bem e ferido, para cada aparência");
+        Confere(GD.Load<Texture2D>("res://assets/arte/retrato.png").GetWidth() == 48 * 2 * Enum.GetValues<Aparencia>().Length, "há retrato, bem e ferido, para cada aparência");
     }
 
     // ---- A criação ----
@@ -240,7 +240,7 @@ public partial class Jogo
         SalvarJogo();
         NovaAventura(2, "Iara", Aparencia.Feminina);
         var corpo = _areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First();
-        Confere(corpo.SpriteFrames == Figurino.De(Aparencia.Feminina, 0).Corpo, "a protagonista está na Casa");
+        Confere(corpo.SpriteFrames == Figurino.De(Aparencia.Feminina).Corpo, "a protagonista está na Casa");
         float X(Node no) => no.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Select(t => t.Texture).OfType<AtlasTexture>().First(t => t.Atlas.ResourcePath.EndsWith("retrato.png")).Region.Position.X;
         Confere(X(_hud) == 96, "o retrato do HUD é o dela");
         _partida.Jogador.VidaAtual = 5;
@@ -283,7 +283,7 @@ public partial class Jogo
         corpo.SetFrameAndProgress(1, 0.5f);
         UsaItem(Mundo.ItemPorID(Mundo.ITEM_ID_COTA_REMENDADA));
         corpo = _areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First();
-        Confere(corpo.SpriteFrames == Figurino.De(jogador).Corpo && corpo.SpriteFrames != Figurino.De(Aparencia.Feminina, 0).Corpo && corpo.Animation == "ataque_right" && corpo.IsPlaying() && corpo.Frame == 1 && corpo.FrameProgress == 0.5f,
+        Confere(corpo.SpriteFrames == Figurino.De(jogador).Corpo && corpo.SpriteFrames != Figurino.De(Aparencia.Feminina).Corpo && corpo.Animation == "ataque_right" && corpo.IsPlaying() && corpo.Frame == 1 && corpo.FrameProgress == 0.5f,
             "vestir a cota aparece na hora, sem interromper o golpe");
         MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
         await Quadros(2);
@@ -291,21 +291,21 @@ public partial class Jogo
         Confere(corpo.SpriteFrames == Figurino.De(jogador).Corpo, "e acompanha a troca de área");
         Tecla(Key.F5);
         UsaItem(Mundo.ItemPorID(Mundo.ITEM_ID_COTA_REMENDADA));
-        Confere(corpo.SpriteFrames == Figurino.De(Aparencia.Feminina, 0).Corpo, "despir também aparece");
+        Confere(corpo.SpriteFrames == Figurino.De(Aparencia.Feminina).Corpo, "despir também aparece");
 
         // A queda e a volta
         jogador.VidaAtual = 1;
         AtingeJogador(Vector2.Zero, () => _partida.AtaqueDoMonstro(_partida.MonstrosAtuais[0]));
         Confere(_telaMorte.Texto.StartsWith("Jaci caiu"), "a tela da morte diz quem caiu");
         await EsperaTransicao();
-        Confere(_areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First().SpriteFrames == Figurino.De(Aparencia.Feminina, 0).Corpo, "e é ela quem acorda");
+        Confere(_areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First().SpriteFrames == Figurino.De(Aparencia.Feminina).Corpo, "e é ela quem acorda");
 
         // Alternar entre as duas
         _espaco = 2;
         Tecla(Key.F5);
         Abre(_aventuras.Examinar(1));
         await EsperaTransicao();
-        Confere(_partida.Jogador.Nome == "Bento" && X(_hud) == 0 && _areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First().SpriteFrames == Figurino.De(Aparencia.Masculina, 0).Corpo,
+        Confere(_partida.Jogador.Nome == "Bento" && X(_hud) == 0 && _areaAtiva.Jogador.GetChildren().OfType<AnimatedSprite2D>().First().SpriteFrames == Figurino.De(Aparencia.Masculina).Corpo,
             "abrir a outra aventura troca o protagonista, mesmo na mesma área");
         PedeTitulo();
         await EsperaTransicao();

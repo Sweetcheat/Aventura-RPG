@@ -4,161 +4,471 @@ using System.Linq;
 using Godot;
 using Motor;
 
-/* Inventário: overlay que apresenta o estado real do jogador
-   (Partida -> Jogador -> Inventario, tudo do Motor). O Godot não guarda
-   cópia do inventário: o conteúdo é relido do Motor a cada atualização.
-   Aberto/fechado com a tecla I (ação abrir_inventario do Input Map,
-   configurada no project.godot).
-   Uma grade de ícones; o item em foco (mouse ou setas) aparece ao lado com o
-   que ele faz, segundo o Motor. Enter ou clique usa o item (empunha a arma, bebe
-   a poção); as teclas de trocar arma e de beber valem também aqui. */
+/*  Inventário: o que o jogador tem, o que usa e o que muda se trocar. O Godot não guarda
+    cópia de nada: tudo é relido do Motor a cada atualização, e cada gesto é um pedido
+    ao Jogo.
+
+    Três colunas. À esquerda, o personagem como está no mundo (Boneco), com os lugares do
+    corpo em volta e os conjuntos de armas embaixo. No meio, a mochila, já em ordem. À
+    direita, a peça escolhida: o que ela é, o que muda no personagem e o que se pode fazer.
+    Os lugares vêm de Mundo.Lugares: um slot novo aparece sozinho.
+
+    O mouse por cima mostra a peça; um clique a fixa, para se chegar aos botões. Enter, o
+    clique duplo e o botão direito fazem a ação principal; 1 e 2 põem a arma num
+    conjunto; e as peças se arrastam. Aberto com a tecla I (abrir_inventario). */
 public partial class PainelInventario : PainelJanela
 {
-    private const int Colunas = 4;
-    private const int EspacosMinimos = 12;
+    private const int Colunas = 5;
+    private const int LinhasMinimas = 5;
+    private const int EscalaDoBoneco = 7;
+    private static readonly string[] Voltas = { "idle_down", "idle_right", "idle_up", "idle_left" };
 
-    // O jogador escolheu usar um item: quem decide é o Motor, pelo Jogo
-    public event Action<Item> ItemUsado;
+    // O que o jogador pediu: quem decide é o Motor, pelo Jogo
+    public event Action<InventarioItem, Lugar> Equipado;
+    public event Action<InventarioItem> Guardado;
+    public event Action<int> ConjuntoPedido;
+    public event Action PocaoPedida;
 
     private Partida _partida;
+    private VBoxContainer _ladoEsquerdo, _ladoDireito;
+    private Boneco _boneco;
+    private Button _vira;
+    private int _volta;
+    private HBoxContainer _conjuntos;
     private GridContainer _grade;
+    private Label _ouro;
     private VBoxContainer _detalhe;
-    private readonly List<string> _nomes = new List<string>();
-    private int _itemEmFoco;
-    private Control _focar;
+    private VBoxContainer _comparacao;
+    private HFlowContainer _acoes;
+    private readonly List<string> _nomes = new();
+    private readonly List<EspacoItem> _espacos = new();
 
-    // Itens na grade (usado apenas pela validação automática em modo headless)
+    // O que a ficha mostra: uma peça ou um lugar vazio. Fixo: o mouse por cima de outro
+    // espaço não o muda
+    private InventarioItem _item;
+    private Lugar? _lugar;
+    private bool _fixo;
+
+    // Os itens do jogador (usado apenas pela validação automática em modo headless)
     public string TextoConteudo => string.Join("\n", _nomes);
+    public Boneco Modelo => _boneco;
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", () => $"Setas ou mouse: ver item     Enter ou clique: usar     {Controles.Texto("abrir_inventario")} fechar", 680);
+        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2: pôr no conjunto     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
         var linha = new HBoxContainer();
-        linha.AddThemeConstantOverride("separation", 20);
+        linha.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(linha);
 
+        // O personagem
+        var corpo = new VBoxContainer { CustomMinimumSize = new Vector2(372, 0) };
+        corpo.AddThemeConstantOverride("separation", 10);
+        linha.AddChild(corpo);
+        var volta = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        volta.AddThemeConstantOverride("separation", 8);
+        corpo.AddChild(volta);
+        volta.AddChild(_ladoEsquerdo = Lateral());
+        volta.AddChild(CriaPalco());
+        volta.AddChild(_ladoDireito = Lateral());
+        _conjuntos = new HBoxContainer();
+        _conjuntos.AddThemeConstantOverride("separation", 8);
+        corpo.AddChild(_conjuntos);
+
+        // A mochila
+        var mochila = new VBoxContainer();
+        mochila.AddThemeConstantOverride("separation", 8);
+        linha.AddChild(mochila);
+        var topo = new HBoxContainer();
+        topo.AddThemeConstantOverride("separation", 6);
+        mochila.AddChild(topo);
+        var titulo = Estilo.Rotulo("Mochila", Estilo.Latao);
+        titulo.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        topo.AddChild(titulo);
+        topo.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
+        topo.AddChild(_ouro = Estilo.Rotulo("", Estilo.Latao));
+        var rolagem = new ScrollContainer
+        {
+            FollowFocus = true,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            CustomMinimumSize = new Vector2(Colunas * (EspacoItem.Lado + 6) + 8, LinhasMinimas * (EspacoItem.Lado + 6)),
+        };
+        mochila.AddChild(rolagem);
         _grade = new GridContainer { Columns = Colunas };
         _grade.AddThemeConstantOverride("h_separation", 6);
         _grade.AddThemeConstantOverride("v_separation", 6);
-        linha.AddChild(_grade);
+        rolagem.AddChild(_grade);
 
-        var ficha = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        // A ficha
+        var ficha = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 456) };
         var estilo = Estilo.Espaco(Estilo.LataoEscuro);
         estilo.SetContentMarginAll(14);
         ficha.AddThemeStyleboxOverride("panel", estilo);
         linha.AddChild(ficha);
-        _detalhe = new VBoxContainer();
+        var coluna = new VBoxContainer();
+        coluna.AddThemeConstantOverride("separation", 10);
+        ficha.AddChild(coluna);
+        coluna.AddChild(_detalhe = new VBoxContainer());
         _detalhe.AddThemeConstantOverride("separation", 8);
-        ficha.AddChild(_detalhe);
+        coluna.AddChild(_comparacao = new VBoxContainer());
+        _comparacao.AddThemeConstantOverride("separation", 4);
+        coluna.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        coluna.AddChild(_acoes = new HFlowContainer());
+        _acoes.AddThemeConstantOverride("h_separation", 8);
+        _acoes.AddThemeConstantOverride("v_separation", 8);
+
+        // Fechado, nem a escolha nem o arrasto ficam presos
+        VisibilityChanged += () =>
+        {
+            _fixo = false;
+            SoltaArrasto();
+        };
     }
 
-    // Relê o estado real do Motor (nenhuma cópia do inventário fica aqui).
-    // Só com o painel visível: o foco do teclado vai para o item
+    // O que se arrasta é um espaço da grade, que está para ser refeita
+    private void SoltaArrasto()
+    {
+        if (GetViewport().GuiIsDragging())
+            GetViewport().GuiCancelDrag();
+    }
+
+    private static VBoxContainer Lateral()
+    {
+        var lado = new VBoxContainer { CustomMinimumSize = new Vector2(EspacoItem.Lado, 0), Alignment = BoxContainer.AlignmentMode.Center };
+        lado.AddThemeConstantOverride("separation", 8);
+        return lado;
+    }
+
+    // O personagem de pé, num nicho escuro, com o botão que o vira
+    private Control CriaPalco()
+    {
+        var nicho = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        nicho.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
+        var palco = new Control { CustomMinimumSize = new Vector2(0, 260), MouseFilter = MouseFilterEnum.Ignore };
+        nicho.AddChild(palco);
+        var sombra = Efeitos.Sombra(9f, 3f, 2f);
+        sombra.ZIndex = 0;
+        palco.AddChild(sombra);
+        _boneco = new Boneco();
+        palco.AddChild(_boneco);
+        sombra.Scale = _boneco.Scale = Vector2.One * EscalaDoBoneco;
+        palco.Resized += () =>
+        {
+            var pes = new Vector2(Mathf.Round(palco.Size.X / 2f) - 14, palco.Size.Y - 52); // a arma pende à direita
+            sombra.Position = pes;
+            _boneco.Position = pes - new Vector2(16, 33) * EscalaDoBoneco;
+        };
+
+        _vira = Estilo.FocoComMouse(new Button { Text = "Virar", SizeFlagsHorizontal = SizeFlags.ShrinkEnd, SizeFlagsVertical = SizeFlags.ShrinkEnd });
+        _vira.Pressed += () => _boneco.Mostra(Voltas[_volta = (_volta + 1) % Voltas.Length]);
+        nicho.AddChild(_vira);
+        return nicho;
+    }
+
+    // Relê o estado real do Motor. Só com o painel visível: o foco do teclado vai para a
+    // peça que a ficha mostra, onde ela estiver agora
     public override void Atualizar(Partida partida)
     {
+        SoltaArrasto();
         _partida = partida;
-        Esvazia(_grade);
-        _nomes.Clear();
+        var jogador = partida.Jogador;
+        // Bebida a última, o Enter seguinte não pode cair numa arma e guardá-la
+        bool acabou = _item is { Quantidade: <= 0 } && jogador.Inventario.Contains(_item);
+        _boneco.Veste(Figurino.De(jogador));
+        _boneco.Empunha(partida.ArmaSelecionada.ID);
+        _ouro.Text = $"{jogador.Ouro}";
 
         // O Motor mantém na lista os itens que acabaram (quantidade 0)
-        var itens = partida.Jogador.Inventario.Where(ii => ii.Quantidade > 0).ToList();
-        if (itens.All(ii => ii.Detalhes.ID != _itemEmFoco))
-            _itemEmFoco = itens.FirstOrDefault()?.Detalhes.ID ?? 0;
+        var itens = jogador.Inventario.Where(ii => ii.Quantidade > 0).ToList();
+        _nomes.Clear();
+        _nomes.AddRange(itens.Select(ii => $"{ii.Detalhes.Nome} x{ii.Quantidade}"));
+        if (!itens.Contains(_item))
+            _item = null;
+        if (_item == null && _lugar is { } vago)
+            _item = jogador.Em(vago);
+        if (_item == null && _lugar == null)
+            _item = itens.OrderBy(Ordem).ThenBy(ii => ii.Lugar == null).FirstOrDefault();
 
-        for (int i = 0; i < Mathf.Max(EspacosMinimos, itens.Count); i++)
-            _grade.AddChild(i < itens.Count ? CriaEspaco(partida, itens[i]) : CriaVazio());
-        if (itens.Count > 0)
-            _focar.GrabFocus();
+        _espacos.Clear();
+        foreach (var pai in new Node[] { _ladoEsquerdo, _ladoDireito, _conjuntos, _grade })
+            Esvazia(pai);
+        foreach (var lugar in Mundo.Lugares.Where(l => !l.NaMao))
+            (lugar.Slot is Slot.Costas or Slot.Amuleto or Slot.Anel ? _ladoDireito : _ladoEsquerdo).AddChild(CriaLugar(lugar));
+        _ladoDireito.Visible = _ladoDireito.GetChildCount() > 0;
+        foreach (var conjunto in Mundo.Lugares.Where(l => l.NaMao).GroupBy(l => l.Conjunto).OrderBy(g => g.Key))
+            _conjuntos.AddChild(CriaConjunto(conjunto.Key, conjunto));
+
+        var guardados = itens.Where(ii => ii.Lugar == null).OrderBy(Ordem).ThenBy(ii => ii.Detalhes.ID).ToList();
+        int espacos = Mathf.Max(LinhasMinimas * Colunas, Mathf.CeilToInt(guardados.Count / (float)Colunas) * Colunas);
+        for (int i = 0; i < espacos; i++)
+            _grade.AddChild(Cria(i < guardados.Count ? guardados[i] : null, null, i < guardados.Count ? Estilo.LataoEscuro : new Color(Estilo.LataoEscuro, 0.45f)));
+
+        MostraFicha();
+        if (acabou)
+            _vira.GrabFocus();
+        else if (_espacos.Find(e => _item != null ? e.Item == _item : e.Lugar == _lugar) is { } foco)
+        {
+            foco.GrabFocus();
+            _fixo = false; // feito o que se queria, o mouse volta a mostrar
+        }
+    }
+
+    // A mochila se arruma sozinha: armas, o que se veste, o que se bebe, o que abre
+    // caminho e as lembranças
+    private static int Ordem(InventarioItem item) => item.Detalhes switch
+    {
+        Arma => 0,
+        Equipamento => 1,
+        PocaoCura => 2,
+        { Preco: 0 } => 3,
+        _ => 4,
+    };
+
+    private EspacoItem Cria(InventarioItem item, Lugar? lugar, Color borda)
+    {
+        // A silhueta: a primeira peça do Mundo que serve ali
+        int silhueta = item == null && lugar is { } vazio ? Mundo.Itens.OfType<Equipamento>().First(e => e.Cabe(vazio)).ID : 0;
+        var espaco = new EspacoItem(item, lugar, borda, silhueta);
+        void Mostra(bool fixa)
+        {
+            _fixo = fixa;
+            if (_item == item && _lugar == lugar)
+                return;
+            (_item, _lugar) = (item, lugar);
+            MostraFicha();
+        }
+        espaco.Recebido += de => Callable.From(() =>
+        {
+            if (lugar is { } aqui)
+                Equipa(de.Item, aqui);
+            else
+                Guardado?.Invoke(de.Item);
+        }).CallDeferred(); // depois do arrasto: a grade é refeita
+        if (item == null && lugar == null)
+            return espaco;
+
+        _espacos.Add(espaco);
+        espaco.FocusEntered += () => Mostra(_fixo);
+        espaco.Escolhido += () => Mostra(true);
+        espaco.Apontado += () =>
+        {
+            if (!_fixo && !GetViewport().GuiIsDragging())
+                espaco.GrabFocus();
+        };
+        espaco.Usado += () =>
+        {
+            if (Acoes(item).Select(a => a.Fazer).FirstOrDefault() is { } fazer)
+                fazer();
+        };
+        espaco.PedidoNoConjunto += conjunto =>
+        {
+            var destino = new Lugar(((Equipamento)item.Detalhes).Slot, conjunto);
+            if (((Equipamento)item.Detalhes).Cabe(destino) && item.Lugar != destino)
+                Equipa(item, destino);
+        };
+        return espaco;
+    }
+
+    private Control CriaLugar(Lugar lugar)
+    {
+        var coluna = new VBoxContainer();
+        coluna.AddThemeConstantOverride("separation", 2);
+        var nome = Estilo.Rotulo(Nome(lugar.Slot), Estilo.TextoSuave);
+        nome.HorizontalAlignment = HorizontalAlignment.Center;
+        coluna.AddChild(nome);
+        coluna.AddChild(Cria(_partida.Jogador.Em(lugar), lugar, Estilo.Latao));
+        return coluna;
+    }
+
+    public static string Nome(Slot slot) => slot switch
+    {
+        Slot.Cabeca => "Cabeça",
+        Slot.Torso => "Corpo",
+        Slot.Maos => "Mãos",
+        Slot.Pes => "Pés",
+        Slot.Costas => "Costas",
+        Slot.MaoPrincipal => "Arma",
+        Slot.MaoSecundaria => "Outra mão",
+        Slot.Amuleto => "Amuleto",
+        _ => "Anel",
+    };
+
+    // A placa de um conjunto: o que está em uso tem a moldura acesa; o outro, o botão que
+    // passa a usá-lo
+    private Control CriaConjunto(int numero, IEnumerable<Lugar> lugares)
+    {
+        bool ativo = numero == _partida.Jogador.ConjuntoAtivo;
+        var placa = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var estilo = Estilo.Espaco(ativo ? Estilo.Latao : Estilo.LataoEscuro);
+        if (ativo)
+            estilo.BgColor = new Color("3a2a17");
+        estilo.SetContentMarginAll(8);
+        placa.AddThemeStyleboxOverride("panel", estilo);
+        var coluna = new VBoxContainer();
+        coluna.AddThemeConstantOverride("separation", 6);
+        placa.AddChild(coluna);
+        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? "À distância" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
+        coluna.AddChild(titulo);
+        var linha = new HBoxContainer();
+        linha.AddThemeConstantOverride("separation", 8);
+        coluna.AddChild(linha);
+        foreach (var lugar in lugares)
+            linha.AddChild(Cria(_partida.Jogador.Em(lugar), lugar, ativo ? Estilo.Latao : Estilo.LataoEscuro));
+        if (ativo)
+        {
+            var emUso = Estilo.Rotulo("Em uso", Estilo.Latao);
+            emUso.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            linha.AddChild(emUso);
+        }
         else
         {
-            Esvazia(_detalhe);
-            _detalhe.AddChild(Estilo.Rotulo("Inventário vazio.", Estilo.TextoSuave));
+            var usar = Estilo.FocoComMouse(new Button { Text = $"Usar ({Controles.Texto("trocar_arma")})", SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            Estilo.Habilita(usar, _partida.Pronto(numero));
+            usar.Pressed += () => ConjuntoPedido?.Invoke(numero);
+            linha.AddChild(usar);
         }
+        return placa;
     }
 
-    private static PanelContainer CriaVazio()
+    // ---- A ficha ----
+
+    // Depois de equipar, a ficha segue a peça
+    private void Equipa(InventarioItem item, Lugar lugar)
     {
-        var espaco = new PanelContainer { CustomMinimumSize = new Vector2(64, 64) };
-        espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(new Color(Estilo.LataoEscuro, 0.45f)));
-        return espaco;
+        (_item, _lugar) = (item, null);
+        Equipado?.Invoke(item, lugar);
     }
 
-    private PanelContainer CriaEspaco(Partida partida, InventarioItem item)
+    // O que se pode fazer com a peça; a primeira é a ação principal. Onde: o lugar que a
+    // ação mudaria, para comparar
+    private List<(string Texto, Lugar? Onde, Action Fazer)> Acoes(InventarioItem item)
     {
-        _nomes.Add($"{item.Detalhes.Nome} x{item.Quantidade}");
-        bool emUso = ReferenceEquals(item.Detalhes, partida.ArmaSelecionada) || ReferenceEquals(item.Detalhes, partida.Jogador.Armadura);
+        var acoes = new List<(string, Lugar?, Action)>();
+        if (item?.Detalhes is PocaoCura)
+            acoes.Add(("Beber", null, () => PocaoPedida?.Invoke()));
+        if (item?.Detalhes is not Equipamento peca)
+            return acoes;
 
-        var espaco = CriaVazio();
-        espaco.FocusMode = FocusModeEnum.All;
-        espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
-        espaco.AddChild(Estilo.IconeItem(item.Detalhes.ID, 2));
-        if (item.Quantidade > 1 || emUso)
+        if (item.Lugar is { NaMao: true } mao && mao.Conjunto != _partida.Jogador.ConjuntoAtivo && _partida.Pronto(mao.Conjunto))
+            acoes.Add(("Usar agora", null, () => ConjuntoPedido?.Invoke(mao.Conjunto)));
+        var padrao = _partida.LugarPadrao(peca);
+        foreach (var lugar in Mundo.Lugares.Where(peca.Cabe).Where(l => l != item.Lugar).OrderBy(l => l != padrao))
+            acoes.Add((lugar.NaMao ? $"Pôr no conjunto {lugar.Conjunto}" : "Vestir", lugar, () => Equipa(item, lugar)));
+        if (item.Lugar != null)
         {
-            var canto = Estilo.Rotulo(emUso ? "em uso" : $"{item.Quantidade}", emUso ? Estilo.Latao : Estilo.Pergaminho);
-            canto.HorizontalAlignment = HorizontalAlignment.Right;
-            canto.SizeFlagsVertical = SizeFlags.ShrinkEnd;
-            espaco.AddChild(canto);
+            var guardar = (item.Lugar.Value.NaMao ? "Guardar" : "Tirar", (Lugar?)null, (Action)(() => Guardado?.Invoke(item)));
+            // Vestida ou na mão, o gesto que a pôs a tira
+            acoes.Insert(item.Lugar.Value is { NaMao: true } l && l.Conjunto != _partida.Jogador.ConjuntoAtivo ? acoes.Count : 0, guardar);
         }
-
-        espaco.GuiInput += evento =>
-        {
-            if (evento.IsActionPressed("ui_accept") || evento is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
-            {
-                espaco.AcceptEvent();
-                ItemUsado?.Invoke(item.Detalhes);
-            }
-        };
-        espaco.MouseEntered += () => espaco.GrabFocus();
-        espaco.FocusEntered += () =>
-        {
-            espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.Pergaminho));
-            _itemEmFoco = item.Detalhes.ID;
-            MostraDetalhe(item, emUso);
-        };
-        espaco.FocusExited += () => espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
-        if (item.Detalhes.ID == _itemEmFoco)
-        {
-            MostraDetalhe(item, emUso);
-            _focar = espaco;
-        }
-        return espaco;
+        return acoes;
     }
 
-    private void MostraDetalhe(InventarioItem item, bool emUso)
+    private void MostraFicha()
     {
         Esvazia(_detalhe);
-        _detalhe.AddChild(Estilo.IconeItem(item.Detalhes.ID, 4));
+        Esvazia(_acoes);
+        Esvazia(_comparacao);
+        if (_item == null)
+        {
+            if (_lugar is not { } vago)
+            {
+                _detalhe.AddChild(Estilo.Rotulo("Inventário vazio.", Estilo.TextoSuave));
+                return;
+            }
+            _detalhe.AddChild(Estilo.Rotulo(Nome(vago.Slot) + (vago.NaMao ? $", conjunto {vago.Conjunto}" : ""), Estilo.Latao));
+            Paragrafo(vago.Slot == Slot.MaoPrincipal && vago.Conjunto == _partida.Jogador.ConjuntoAtivo ? "Mãos vazias: ainda batem, mas pouco." : "Nada aqui.", Estilo.Pergaminho);
+            var servem = _partida.Jogador.Inventario.Where(ii => ii.Quantidade > 0 && ii.Detalhes is Equipamento e && e.Cabe(vago)).Select(ii => ii.Detalhes.Nome).Distinct().ToList();
+            Paragrafo(servem.Count > 0 ? "Você tem: " + string.Join(", ", servem) + "." : "Você não tem nada que sirva.", Estilo.TextoSuave);
+            return;
+        }
 
-        void Linha(string texto, Color cor)
+        var item = _item.Detalhes;
+        var topo = new HBoxContainer();
+        topo.AddThemeConstantOverride("separation", 12);
+        _detalhe.AddChild(topo);
+        topo.AddChild(Estilo.IconeItem(item.ID, 2));
+        var titulos = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        topo.AddChild(titulos);
+        titulos.AddChild(Estilo.Rotulo(item.Nome, Estilo.Latao));
+        titulos.AddChild(Estilo.Rotulo(Estado(_item), Estilo.TextoSuave));
+        Paragrafo(Descricao(_partida, item), Estilo.Pergaminho);
+
+        var acoes = Acoes(_item);
+        if (item is Equipamento)
+            Compara(acoes.Where(a => a.Onde != null).Select(a => a.Onde).FirstOrDefault());
+        foreach (var (texto, onde, fazer) in acoes)
+        {
+            var botao = Estilo.FocoComMouse(new Button { Text = texto });
+            if (onde != null)
+                botao.FocusEntered += () => Compara(onde);
+            botao.Pressed += fazer;
+            _acoes.AddChild(botao);
+        }
+
+        void Paragrafo(string texto, Color cor)
         {
             var rotulo = Estilo.Rotulo(texto, cor);
-            rotulo.HorizontalAlignment = HorizontalAlignment.Center;
             rotulo.AutowrapMode = TextServer.AutowrapMode.Word;
             _detalhe.AddChild(rotulo);
         }
-        Linha(item.Detalhes.Nome, Estilo.Latao);
-        Linha(Descricao(_partida, item.Detalhes), Estilo.Pergaminho);
-        Linha(emUso ? item.Detalhes is Armadura ? "Vestida" : "Arma em uso" : $"Quantidade: {item.Quantidade}", Estilo.TextoSuave);
     }
 
-    // O que o item faz, lido dos dados do Motor
+    private string Estado(InventarioItem item) => item.Lugar switch
+    {
+        null when item.Detalhes is Equipamento => "Na mochila",
+        null => $"Quantidade: {item.Quantidade}",
+        { NaMao: false } => "Em uso",
+        { } lugar => $"Conjunto {lugar.Conjunto}" + (lugar.Conjunto == _partida.Jogador.ConjuntoAtivo ? ", em uso" : ""),
+    };
+
+    // Como o personagem fica: com a peça no lugar dado ou, em uso, como está
+    private void Compara(Lugar? onde)
+    {
+        Esvazia(_comparacao);
+        var jogador = _partida.Jogador;
+        var peca = (Equipamento)_item.Detalhes;
+        if (_item.Lugar is { NaMao: true } mao && mao.Conjunto != jogador.ConjuntoAtivo)
+        {
+            Titulo($"Você: conjunto {jogador.ConjuntoAtivo} > conjunto {mao.Conjunto}");
+            _comparacao.AddChild(Comparacao.Tabela(jogador.Estatisticas, jogador.EstatisticasDo(mao.Conjunto)));
+        }
+        else if (_item.Lugar != null || onde is not { } lugar)
+        {
+            Titulo("Você, agora");
+            _comparacao.AddChild(Comparacao.Tabela(jogador.Estatisticas));
+        }
+        else
+        {
+            string troca = jogador.Em(lugar)?.Detalhes.Nome ?? (lugar.Slot == Slot.MaoPrincipal ? "mãos vazias" : "nada");
+            Titulo((lugar.NaMao ? $"Você, no conjunto {lugar.Conjunto}" : "Você") + $", em troca de: {troca}");
+            var (antes, depois) = jogador.Compara(peca, lugar);
+            _comparacao.AddChild(Comparacao.Tabela(antes, depois));
+        }
+
+        void Titulo(string texto)
+        {
+            var rotulo = Estilo.Rotulo(texto, Estilo.Latao);
+            rotulo.AutowrapMode = TextServer.AutowrapMode.Word;
+            _comparacao.AddChild(rotulo);
+        }
+    }
+
+    // O que o item é, lido dos dados do Motor. O que ele faz pelo personagem, com os
+    // atributos dele, é da Comparacao
     public static string Descricao(Partida partida, Item item)
     {
         if (item is Arma arma)
         {
-            var (minimo, maximo) = partida.Jogador.DanoCom(arma);
-            string alvos = arma.AlvosMaximos == 1 ? "Atinge um inimigo." : $"Atinge até {arma.AlvosMaximos} inimigos.";
-            if (arma.Alcance > 1)
-                alvos += " Alcança mais longe.";
             string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
-            return $"Dano de {minimo} a {maximo}, {1 / partida.Jogador.IntervaloCom(arma):0.0} golpes por segundo.\n{alvos}\nCada ponto conta: {escala}.";
+            return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}."
+                + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"\nCada ponto conta: {escala}.";
         }
         if (item is Armadura armadura)
             return $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
-                + (armadura.Ritmo != 0 ? $"\nRitmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
-                + (armadura.Critico != 0 ? $"\nChance de crítico: {armadura.Critico:+0;-0}%." : "")
-                + "\nNão apara cuspe nem som.";
+                + (armadura.Ritmo != 0 ? $" Ritmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
+                + (armadura.Critico != 0 ? $" Chance de crítico: {armadura.Critico:+0;-0}%." : "")
+                + " Não apara cuspe nem som.";
         if (item.Descricao != null)
             return item.Descricao;
         if (item is PocaoCura pocao)

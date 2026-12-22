@@ -29,6 +29,7 @@ public partial class Jogo : Node2D
     // corre o relógio. Uma tecla apertada um pouco antes da hora não se perde
     private const double MemoriaDoGolpe = 0.25;
     private double _recargaGolpe;
+    private double _recargaTotal = 1; // a do golpe dado, para mostrar quanto falta
     private double _golpePedido;
 
     private Hud _hud;
@@ -177,7 +178,10 @@ public partial class Jogo : Node2D
         // Overlays: inventário (I), diário (Q), personagem (C) e loja (E perto
         // do mercador) — começam ocultos e ficam sobre a interface principal
         _painelInventario = new PainelInventario { Visible = false };
-        _painelInventario.ItemUsado += UsaItem;
+        _painelInventario.PocaoPedida += UsarPocao;
+        _painelInventario.Equipado += (item, lugar) => Equipa(() => _partida.Equipar(item, lugar));
+        _painelInventario.Guardado += item => Equipa(() => _partida.Guardar(item));
+        _painelInventario.ConjuntoPedido += conjunto => Equipa(() => _partida.AtivarConjunto(conjunto));
         raiz.AddChild(_painelInventario);
         _painelQuests = new PainelQuests { Visible = false };
         raiz.AddChild(_painelQuests);
@@ -211,18 +215,21 @@ public partial class Jogo : Node2D
         Som.Toca(this, _partida.Jogador.Ouro != ouroAntes ? "moeda" : "negado", -8f);
     }
 
-    // Item escolhido no inventário: arma se empunha, armadura se veste, poção se bebe
-    private void UsaItem(Item item)
+    // Um pedido que muda o equipamento: o que mudou de fato é que se vê e se ouve. A
+    // recarga do golpe já dado continua a mesma: trocar não a encurta
+    private void Equipa(Func<List<string>> pedido)
     {
-        if (item is Arma arma)
-            Pede(() => _partida.SelecionarArma(arma));
-        else if (item is Armadura armadura)
+        var (arma, conjunto) = (_partida.ArmaSelecionada, _partida.Jogador.ConjuntoAtivo);
+        string Onde() => string.Join(' ', _partida.Jogador.Inventario.Select(ii => ii.Lugar));
+        string antes = Onde();
+        Pede(pedido);
+        if (_partida.ArmaSelecionada != arma || _partida.Jogador.ConjuntoAtivo != conjunto)
         {
-            Pede(() => _partida.Vestir(armadura));
-            Som.Toca(this, "vestir", -8f, 0.05f);
+            Som.Toca(this, "trocar", -8f, 0.05f);
+            _areaAtiva?.Jogador.MostraTroca(_partida.ArmaSelecionada.ID);
         }
-        else if (item is PocaoCura)
-            UsarPocao();
+        else
+            Som.Toca(this, Onde() != antes ? "vestir" : "negado", -8f, 0.05f);
     }
 
     private const string ShaderVinheta = @"
@@ -271,10 +278,10 @@ void fragment() {
         if (_recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
         {
             _golpePedido = 0;
-            _recargaGolpe = IntervaloGolpe;
+            _recargaGolpe = _recargaTotal = IntervaloGolpe;
             AtacarInimigo();
         }
-        _cinta.MostraRecarga((float)(_recargaGolpe / IntervaloGolpe));
+        _cinta.MostraRecarga((float)(_recargaGolpe / _recargaTotal));
     }
 
     private double IntervaloGolpe => _partida.Jogador.IntervaloCom(_partida.ArmaSelecionada);
@@ -454,7 +461,7 @@ void fragment() {
         else if (evento.IsActionPressed("usar_pocao"))
             UsarPocao();
         else if (evento.IsActionPressed("trocar_arma"))
-            TrocarArma();
+            TrocarConjunto();
         else if (evento.IsActionPressed("salvar_jogo"))
             PedeSalvar();
         else if (evento.IsActionPressed("carregar_jogo"))
@@ -668,7 +675,7 @@ void fragment() {
     private void AtacarInimigo()
     {
         var arma = _partida.ArmaSelecionada;
-        if (_areaAtiva == null || arma == null)
+        if (_areaAtiva == null)
             return;
 
         // Do mais próximo ao mais distante, começando por quem está para onde o
@@ -731,11 +738,11 @@ void fragment() {
             // inventário) sobe de onde o inimigo caiu
             if (_partida.Jogador.Ouro > ouroAntes)
                 Efeitos.Recompensa(_areaAtiva, derrotado.Position, "ouro", _partida.Jogador.Ouro - ouroAntes, zoom);
-            foreach (var item in _partida.Jogador.Inventario)
+            foreach (var item in _partida.Jogador.Inventario.GroupBy(ii => ii.Detalhes))
             {
-                int ganho = item.Quantidade - itensAntes.GetValueOrDefault(item.Detalhes.ID);
+                int ganho = item.Sum(ii => ii.Quantidade) - itensAntes.GetValueOrDefault(item.Key.ID);
                 if (ganho > 0)
-                    Efeitos.Recompensa(_areaAtiva, derrotado.Position, item.Detalhes.Nome, ganho, zoom, item.Detalhes.ID);
+                    Efeitos.Recompensa(_areaAtiva, derrotado.Position, item.Key.Nome, ganho, zoom, item.Key.ID);
             }
             if (_partida.Jogador.Ouro > ouroAntes)
                 Som.Toca(this, "moeda", -10f);
@@ -769,27 +776,8 @@ void fragment() {
         AtualizaInterface();
     }
 
-    // Troca a arma selecionada: cicla pelas armas do inventário do jogador.
-    // A validação (arma no inventário) e o estado da seleção são do Motor
-    // (Partida.SelecionarArma / Partida.ArmaSelecionada).
-    private void TrocarArma()
-    {
-        var armas = _partida.Jogador.Inventario
-            .Where(ii => ii.Detalhes is Arma && ii.Quantidade > 0)
-            .Select(ii => (Arma)ii.Detalhes)
-            .ToList();
-
-        if (armas.Count == 0)
-            return;
-
-        int indiceAtual = armas.IndexOf(_partida.ArmaSelecionada);
-        var proxima = armas[(indiceAtual + 1) % armas.Count];
-
-        foreach (var mensagem in _partida.SelecionarArma(proxima))
-            _mensagens.AdicionaMensagem(mensagem);
-
-        AtualizaInterface();
-    }
+    // Passa ao próximo conjunto de armas pronto (o Motor diz qual, ou que não há)
+    private void TrocarConjunto() => Equipa(_partida.TrocarConjunto);
 
     // O Jogo só reexibe o resultado do save/load: o conteúdo é todo estado do
     // Motor (Salvamento). Aqui não se pergunta nada: ver PedeSalvar e PedeCarregar
@@ -928,7 +916,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -1687,7 +1675,7 @@ void fragment() {
             "F12: mensagem do Motor para arma inválida");
 
         // Seleção: o Porrete veio da primeira quest; a tecla F (trocar_arma) o seleciona
-        TrocarArma();
+        TrocarConjunto();
         Verificar(_partida.ArmaSelecionada != null && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_PORRETE,
             "F12: trocar_arma seleciona o Porrete (Motor)");
         Verificar(_cinta.TextoArma.Contains("Porrete"), "F12: HUD reflete a nova arma selecionada");

@@ -14,18 +14,23 @@ using Motor;
     na pose de repouso, e levadas a cada quadro pela âncora dele (Vista.Ancoras).
 
     De baixo para cima, em cada quadro:
-      1. a cabeça;
-      2. o corpo, com as cores que as peças trocam;
-      3. as peças, por baixo dos braços e do lenço: a cor do pixel do corpo diz o que ele
+      1. o que a peça tem por trás do corpo (a queda de uma capa);
+      2. a cabeça;
+      3. o corpo, com as cores que as peças trocam;
+      4. as peças, por baixo dos braços e do lenço: a cor do pixel do corpo diz o que ele
          é (Firme), então ninguém precisa redesenhar uma peça para cada gesto;
-      4. o cabelo que passa por cima do corpo;
-      5. o que a peça tem por cima de tudo (ombreiras).
+      5. o cabelo que passa por cima do corpo;
+      6. o que a peça tem por cima de tudo (ombreiras).
 
     O resultado é uma folha comum, montada uma vez por combinação e guardada: o jogo anima
     um sprite só, e espelho, cor de dano, queda, vulto e luz valem sem saber de camadas.
-    A arma fica fora: gira com a mão (Jogador2D).
+    A arma fica fora: gira com a mão (Boneco).
 
-    Peça nova: um peca_*.txt e uma linha em Pecas (ver ASSETS.md). */
+    O retrato segue a mesma ideia: um rosto por protagonista e estado, e um traje por
+    armadura (retrato_trajes), que serve em todos os rostos.
+
+    Peça nova: um peca_*.txt, um quadro em retrato_trajes.txt e uma linha em Pecas (ver
+    ASSETS.md). */
 public static class Figurino
 {
     public const int Largura = 32;
@@ -47,19 +52,37 @@ public static class Figurino
 
     // O que as peças não cobrem: passa à frente do tronco
     private static readonly HashSet<uint> Firme = new(Pele.Concat(Camisa).Concat(Lenco));
+    // Nem uma capa, que desce sobre os braços
+    private static readonly HashSet<uint> SoLenco = new(Lenco);
 
     // ---- As peças ----
 
-    // Folha: 3 quadros (frente, costas, lado) ou 6 (e o que vai por cima de tudo).
+    // Folha: trios de frente, costas e lado, nesta ordem: por baixo dos braços e do lenço;
+    // por cima de tudo; por trás do corpo; por trás, em movimento; e o primeiro trio em
+    // movimento. Só o primeiro é obrigatório.
+    // Traje: o quadro de retrato_trajes (-1: não aparece no retrato).
     // Tintas: cores do corpo que a peça troca, nas mesmas posições
-    private record Peca(string Folha, params (uint[] De, uint[] Para)[] Tintas);
-
-    // A armadura vestida, pelo ID do item. Sem linha aqui, não aparece no corpo
-    private static readonly Dictionary<int, Peca> Pecas = new()
+    private record Peca(string Folha, int Traje, params (uint[] De, uint[] Para)[] Tintas)
     {
-        [Mundo.ITEM_ID_COTA_REMENDADA] = new("peca_cota",
-            (Colete, new uint[] { 0x4a5060, 0x77808f, 0xa9b2bf }), (Camisa, new uint[] { 0x77808f, 0xa9b2bf })),
+        public bool SobreOsBracos { get; init; }
+        // Só na esquiva, em que o corpo vai enrolado na peça
+        public (uint[] De, uint[] Para)[] Rolando { get; init; } = Array.Empty<(uint[], uint[])>();
+    }
+    private const int PorCima = 1, PorTras = 2, PorTrasSolto = 3, Solto = 4; // trios
+
+    // O que se veste, pelo ID do item, de baixo para cima. Sem linha aqui, não aparece
+    private static readonly (int ItemId, Peca Peca)[] Pecas =
+    {
+        (Mundo.ITEM_ID_GIBAO_DE_COURO, new("peca_gibao", 0, (Colete, new uint[] { 0x5e3a20, 0x8f5a2c, 0xb67a40 }))),
+        (Mundo.ITEM_ID_COTA_REMENDADA, new("peca_cota", 1,
+            (Colete, new uint[] { 0x4a5060, 0x77808f, 0xa9b2bf }), (Camisa, new uint[] { 0x77808f, 0xa9b2bf }))),
+        (Mundo.ITEM_ID_MANTO_DA_LOBA, new("peca_manto", 2)
+        {
+            SobreOsBracos = true,
+            Rolando = new[] { (Colete, new uint[] { 0x8f93ab, 0xdfe2f0, 0xf4fbf6 }), (Camisa, new uint[] { 0xb4b8d0, 0xf4fbf6 }) },
+        }),
     };
+    public static bool Desenha(int itemId) => Pecas.Any(p => p.ItemId == itemId);
 
     // Cabeca: os 7 quadros de cabeca_ele, e mais 6 se há cabelo por cima do corpo.
     // Traje: a roupa de baixo, que uma armadura cobre
@@ -68,7 +91,7 @@ public static class Figurino
     private static readonly Dictionary<Aparencia, Molde> Moldes = new()
     {
         [Aparencia.Masculina] = new("cabeca_ele", Cabelo, null),
-        [Aparencia.Feminina] = new("cabeca_ela", new uint[] { 0x48222a, 0x74382a, 0xa5583a }, new("peca_saiote")),
+        [Aparencia.Feminina] = new("cabeca_ela", new uint[] { 0x48222a, 0x74382a, 0xa5583a }, new("peca_saiote", -1)),
     };
 
     // ---- As vistas ----
@@ -92,42 +115,82 @@ public static class Figurino
 
     // ---- Montagem ----
 
-    private static readonly Dictionary<(Aparencia, Peca), Roupa> _prontas = new();
+    private static readonly Dictionary<(Aparencia, string), Roupa> _prontas = new();
+    private static readonly Dictionary<(Aparencia, bool, string), Texture2D> _retratos = new();
 
-    public static Roupa De(Aparencia aparencia, int armaduraId)
+    // Com os itens em uso (os que não se veem no corpo não mudam nada)
+    public static Roupa De(Aparencia aparencia, IEnumerable<int> itens)
     {
-        var peca = Pecas.GetValueOrDefault(armaduraId);
-        if (!_prontas.TryGetValue((aparencia, peca), out var roupa))
-            _prontas[(aparencia, peca)] = roupa = Monta(Moldes[aparencia], peca);
+        var pecas = Vestidas(itens);
+        var chave = (aparencia, string.Join(' ', pecas.Select(p => p.Folha)));
+        if (!_prontas.TryGetValue(chave, out var roupa))
+            _prontas[chave] = roupa = Monta(Moldes[aparencia], pecas);
         return roupa;
     }
 
+    public static Roupa De(Aparencia aparencia, params int[] itens) => De(aparencia, (IEnumerable<int>)itens);
+    public static Roupa De(Jogador jogador) => De(jogador.Aparencia, jogador.EmUso.Select(e => e.ID));
+
+    private static List<Peca> Vestidas(IEnumerable<int> itens) => Pecas.Where(p => itens.Contains(p.ItemId)).Select(p => p.Peca).ToList();
+
     // Ao encerrar: as folhas guardadas são do Godot, e ele vai primeiro
-    public static void Esquece() => _prontas.Clear();
-
-    public static Roupa De(Jogador jogador) => De(jogador.Aparencia, jogador.Armadura?.ID ?? 0);
-
-    // O quadro de retrato.png (48x48): dois por protagonista, bem e com a vida baixa
-    public static int Retrato(Aparencia aparencia, bool ferido = false) => (int)aparencia * 2 + (ferido ? 1 : 0);
-
-    private static Roupa Monta(Molde molde, Peca armadura)
+    public static void Esquece()
     {
-        var pecas = new[] { molde.Traje, armadura }.Where(p => p != null).ToList();
-        var tinta = Tinta(pecas);
+        _prontas.Clear();
+        _retratos.Clear();
+    }
+
+    // ---- O retrato (48x48) ----
+
+    private const int LadoRetrato = 48;
+    private const int Ombros = 33; // daqui para baixo o traje cobre; o lenço fica por cima
+    private static readonly HashSet<uint> LencoDoRetrato = new() { 0xcf5a45, 0xa8352e, 0x7e2426 };
+
+    // O rosto, bem ou com a vida baixa, com o que ele veste; o clássico (Opções) é
+    // sempre o da roupa de partida
+    public static Texture2D Retrato(Aparencia aparencia, IEnumerable<int> itens, bool ferido = false)
+    {
+        int quadro = (int)aparencia * 2 + (ferido ? 1 : 0);
+        var trajes = Preferencias.RetratoClassico ? new List<int>() : Vestidas(itens).Where(p => p.Traje >= 0).Select(p => p.Traje).ToList();
+        if (trajes.Count == 0)
+            return Estilo.Recorte("retrato", LadoRetrato, quadro);
+
+        var chave = (aparencia, ferido, string.Join(' ', trajes));
+        if (!_retratos.TryGetValue(chave, out var retrato))
+        {
+            var rosto = Folha.Le("retrato", LadoRetrato);
+            var pronto = new Folha(LadoRetrato, LadoRetrato, LadoRetrato);
+            pronto.Desenha(0, rosto, quadro, (0, 0));
+            foreach (int traje in trajes)
+                pronto.Desenha(0, Folha.Le("retrato_trajes", LadoRetrato), traje, (0, 0), (x, y) => y >= Ombros && !LencoDoRetrato.Contains(rosto.Cor(quadro, x, y)));
+            _retratos[chave] = retrato = pronto.Textura();
+        }
+        return retrato;
+    }
+
+    public static Texture2D Retrato(Jogador jogador, bool ferido) => Retrato(jogador.Aparencia, jogador.EmUso.Select(e => e.ID), ferido);
+
+    // ---- O corpo ----
+
+    private static Roupa Monta(Molde molde, List<Peca> vestidas)
+    {
+        var pecas = vestidas.Prepend(molde.Traje).Where(p => p != null).ToList();
+        var tinta = Tinta(pecas.SelectMany(p => p.Tintas));
         var frames = new SpriteFrames();
         foreach (var vista in Vistas)
             Anima(frames, vista.Lado, MontaVista(molde, vista, pecas, tinta).Textura());
 
+        tinta = Tinta(pecas.SelectMany(p => p.Tintas.Concat(p.Rolando)));
         for (int i = 0; i < Cabelo.Length; i++)
             tinta[Cabelo[i]] = molde.Cabelo[i];
         return new(frames, Folha.Le("heroi_rolando").Pinta(tinta).Textura());
     }
 
     // As trocas de cor de todas as peças; a de cima vence
-    private static Dictionary<uint, uint> Tinta(List<Peca> pecas)
+    private static Dictionary<uint, uint> Tinta(IEnumerable<(uint[] De, uint[] Para)> trocas)
     {
         var tinta = new Dictionary<uint, uint>();
-        foreach (var (de, para) in pecas.SelectMany(p => p.Tintas))
+        foreach (var (de, para) in trocas)
             for (int i = 0; i < de.Length; i++)
                 tinta[de[i]] = para[i];
         return tinta;
@@ -138,32 +201,41 @@ public static class Figurino
         var corpo = Folha.Le(vista.Corpo);
         var vestido = corpo.Pinta(tinta);
         var cabeca = Folha.Le(molde.Cabeca);
-        var roupas = pecas.Select(p => Folha.Le(p.Folha).Pinta(tinta)).ToList();
+        var roupas = pecas.Select(p => (Folha: Folha.Le(p.Folha).Pinta(tinta), Firme: p.SobreOsBracos ? SoLenco : Firme)).ToList();
         int lado = Array.IndexOf(Vistas, vista);
         var pronta = new Folha(corpo.Colunas, corpo.Linhas);
         for (int q = 0; q < QuadrosDoCorpo; q++)
         {
             int quadro = q;
             var ancora = vista.Ancoras[q];
+            bool voa = Voa(vista, q);
+            void Trio(Folha roupa, int trio, Func<int, int, bool> onde = null)
+            {
+                if (roupa.Quadros > trio * Vistas.Length)
+                    pronta.Desenha(quadro, roupa, trio * Vistas.Length + lado, ancora, onde);
+            }
+
+            foreach (var (roupa, _) in roupas)
+                Trio(roupa, voa ? PorTrasSolto : PorTras);
             pronta.Desenha(q, cabeca, q == QuadroPiscando ? vista.Piscando : q == QuadroFerido ? vista.Ferida : vista.Cabeca, ancora);
             pronta.Desenha(q, vestido, q, (0, 0));
-            foreach (var roupa in roupas)
-                pronta.Desenha(q, roupa, lado, ancora, (x, y) => !AFrente(corpo, quadro, x, y));
+            foreach (var (roupa, firme) in roupas)
+                Trio(roupa, voa && roupa.Quadros > Solto * Vistas.Length ? Solto : 0, (x, y) => !AFrente(corpo, firme, quadro, x, y));
             if (cabeca.Quadros > CabeloSolto)
-                pronta.Desenha(q, cabeca, CabeloSolto + lado * 2 + (Voa(vista, q) ? 1 : 0), ancora);
-            foreach (var roupa in roupas.Where(r => r.Quadros > Vistas.Length))
-                pronta.Desenha(q, roupa, Vistas.Length + lado, ancora);
+                pronta.Desenha(q, cabeca, CabeloSolto + lado * 2 + (voa ? 1 : 0), ancora);
+            foreach (var (roupa, _) in roupas)
+                Trio(roupa, PorCima);
         }
         return pronta;
     }
 
-    // Braço, mão ou lenço, ou o contorno de um deles
-    private static bool AFrente(Folha corpo, int quadro, int x, int y)
+    // Braço, mão ou lenço (o que é firme para a peça), ou o contorno de um deles
+    private static bool AFrente(Folha corpo, HashSet<uint> firme, int quadro, int x, int y)
     {
         uint cor = corpo.Cor(quadro, x, y);
-        return Firme.Contains(cor) || cor == Contorno
-            && (Firme.Contains(corpo.Cor(quadro, x + 1, y)) || Firme.Contains(corpo.Cor(quadro, x - 1, y))
-                || Firme.Contains(corpo.Cor(quadro, x, y + 1)) || Firme.Contains(corpo.Cor(quadro, x, y - 1)));
+        return firme.Contains(cor) || cor == Contorno
+            && (firme.Contains(corpo.Cor(quadro, x + 1, y)) || firme.Contains(corpo.Cor(quadro, x - 1, y))
+                || firme.Contains(corpo.Cor(quadro, x, y + 1)) || firme.Contains(corpo.Cor(quadro, x, y - 1)));
     }
 
     // Os 14 quadros de cada folha: 4 parado, 6 andando, 3 golpe, 1 ferido
@@ -190,22 +262,23 @@ public static class Figurino
     private class Folha
     {
         public readonly int Colunas, Linhas;
+        private readonly int _lado; // largura de um quadro
         private readonly uint[] _pixels;
 
-        public int Quadros => Colunas / Largura;
+        public int Quadros => Colunas / _lado;
 
-        public Folha(int colunas, int linhas)
+        public Folha(int colunas, int linhas, int lado = Largura)
         {
-            (Colunas, Linhas) = (colunas, linhas);
+            (Colunas, Linhas, _lado) = (colunas, linhas, lado);
             _pixels = new uint[colunas * linhas];
         }
 
-        public static Folha Le(string nome)
+        public static Folha Le(string nome, int lado = Largura)
         {
             var imagem = GD.Load<Texture2D>(Arte + nome + ".png").GetImage();
             imagem.Convert(Image.Format.Rgba8);
             var dados = imagem.GetData();
-            var folha = new Folha(imagem.GetWidth(), imagem.GetHeight());
+            var folha = new Folha(imagem.GetWidth(), imagem.GetHeight(), lado);
             for (int i = 0; i < folha._pixels.Length; i++)
                 if (dados[i * 4 + 3] != 0)
                     folha._pixels[i] = (uint)(dados[i * 4] << 16 | dados[i * 4 + 1] << 8 | dados[i * 4 + 2]);
@@ -213,11 +286,11 @@ public static class Figurino
         }
 
         public uint Cor(int quadro, int x, int y) =>
-            x < 0 || x >= Largura || y < 0 || y >= Linhas ? 0 : _pixels[y * Colunas + quadro * Largura + x];
+            x < 0 || x >= _lado || y < 0 || y >= Linhas ? 0 : _pixels[y * Colunas + quadro * _lado + x];
 
         public Folha Pinta(Dictionary<uint, uint> tinta)
         {
-            var nova = new Folha(Colunas, Linhas);
+            var nova = new Folha(Colunas, Linhas, _lado);
             for (int i = 0; i < _pixels.Length; i++)
                 nova._pixels[i] = tinta.GetValueOrDefault(_pixels[i], _pixels[i]);
             return nova;
@@ -227,9 +300,9 @@ public static class Figurino
         public void Desenha(int quadro, Folha de, int qual, (int X, int Y) desvio, Func<int, int, bool> onde = null)
         {
             for (int y = 0; y < Linhas; y++)
-                for (int x = 0; x < Largura; x++)
+                for (int x = 0; x < _lado; x++)
                     if (de.Cor(qual, x - desvio.X, y - desvio.Y) is var cor and not 0 && (onde == null || onde(x, y)))
-                        _pixels[y * Colunas + quadro * Largura + x] = cor;
+                        _pixels[y * Colunas + quadro * _lado + x] = cor;
         }
 
         public Texture2D Textura()

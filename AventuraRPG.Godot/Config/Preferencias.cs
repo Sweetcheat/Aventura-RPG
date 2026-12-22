@@ -72,6 +72,14 @@ public static class Preferencias
         set { _menosClaroes = value; _mudou = true; }
     }
 
+    // O retrato sempre com a roupa de partida, em vez da armadura em uso
+    private static bool _retratoClassico;
+    public static bool RetratoClassico
+    {
+        get => _retratoClassico;
+        set { _retratoClassico = value; _mudou = true; }
+    }
+
     private static bool _telaCheia;
     public static bool TelaCheia
     {
@@ -154,6 +162,7 @@ public static class Preferencias
         }
         _tremor = Numero("tela", "Tremor", 1f);
         _menosClaroes = Chave("tela", "MenosClaroes");
+        _retratoClassico = Chave("tela", "RetratoClassico");
         _telaCheia = Chave("tela", "TelaCheia");
         var largura = arquivo.GetValue("tela", "Largura", Tamanhos[0].X);
         _tamanho = largura.VariantType == Variant.Type.Int ? Math.Max(0, Array.FindIndex(TamanhosPossiveis(), t => t.X == largura.AsInt32())) : 0;
@@ -180,6 +189,7 @@ public static class Preferencias
         }
         arquivo.SetValue("tela", "Tremor", Tremor);
         arquivo.SetValue("tela", "MenosClaroes", MenosClaroes);
+        arquivo.SetValue("tela", "RetratoClassico", RetratoClassico);
         arquivo.SetValue("tela", "TelaCheia", TelaCheia);
         arquivo.SetValue("tela", "Largura", Tamanho.X);
         Controles.Grava(arquivo);

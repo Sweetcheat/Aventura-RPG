@@ -218,6 +218,8 @@ public partial class PainelOpcoes : PainelJanela
         Deslizante(Linha(pagina, "Tremor da câmera"), () => Preferencias.Tremor, v => Preferencias.Tremor = v);
         Chave(Linha(pagina, "Clarões", "Reduzidos: os golpes clareiam menos o inimigo e a borda vermelha de perigo não pulsa."),
             () => Preferencias.MenosClaroes ? "Reduzidos" : "Normais", () => Preferencias.MenosClaroes = !Preferencias.MenosClaroes);
+        Chave(Linha(pagina, "Retrato", "Dinâmico: veste a armadura em uso. Clássico: sempre a roupa de partida. O personagem no mundo não muda."),
+            () => Preferencias.RetratoClassico ? "Clássico" : "Dinâmico", () => Preferencias.RetratoClassico = !Preferencias.RetratoClassico);
     }
 
     // ---- Controles ----

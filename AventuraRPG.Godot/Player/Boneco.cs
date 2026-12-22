@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Motor;
+
+/*  Um personagem desenhado: o corpo vestido pelo Figurino e a arma na mão. É o mesmo no
+    mundo (Jogador2D) e no inventário, em outra escala: o que um mostra, o outro mostra.
+    A arma é outro sprite, porque gira com a mão. */
+public partial class Boneco : AnimatedSprite2D
+{
+    private const int LadoArma = 36;
+
+    // Arma nova: 8 quadros em armas.txt e uma linha aqui, com o primeiro deles
+    private static readonly Dictionary<int, int> Folhas = new()
+    {
+        [Mundo.ITEM_ID_ESPADA_ENFERRUJADA] = 0,
+        [Mundo.ITEM_ID_PORRETE] = 8,
+        [Mundo.ITEM_ID_FACA_DE_CACA] = 16,
+        [Mundo.ITEM_ID_LANCA_DE_PESCA] = 24,
+        [Mundo.ITEM_ID_MARTELO_DAS_HORAS] = 32,
+    };
+    public static bool Desenha(int armaId) => Folhas.ContainsKey(armaId);
+
+    // Onde fica a mão e para onde aponta a arma (0 = leste, sentido horário,
+    // de 45 em 45 graus) em cada quadro do ataque. A esquerda espelha a direita
+    private static readonly (Vector2 Mao, int Orientacao)[] GolpeBaixo =
+        { (new Vector2(25, 12), 7), (new Vector2(19, 26), 2), (new Vector2(12, 26), 3) };
+    private static readonly (Vector2 Mao, int Orientacao)[] GolpeCima =
+        { (new Vector2(25, 13), 7), (new Vector2(20, 10), 6), (new Vector2(9, 14), 5) };
+    private static readonly (Vector2 Mao, int Orientacao)[] GolpeLado =
+        { (new Vector2(8, 12), 5), (new Vector2(26, 19), 0), (new Vector2(24, 26), 1) };
+    private static (Vector2 Mao, int Orientacao)[] Golpe(string lado) => lado == "up" ? GolpeCima : lado == "down" ? GolpeBaixo : GolpeLado;
+    public static Vector2 Mao(string lado, int quadro) => Golpe(lado)[quadro].Mao;
+    // E fora dele, com o braço caído: erguida de frente; de lado, baixa, longe do rosto
+    private static readonly Vector2 MaoDeFrente = new(23, 23), MaoDeLado = new(16, 23);
+
+    private Sprite2D _arma;
+    private int _armaId;
+    private Figurino.Roupa _roupa;
+
+    // A animação em uso; as de "left" são o espelho das de "right"
+    public string Animacao { get; private set; } = "idle_down";
+    private string Lado => Animacao[(Animacao.IndexOf('_') + 1)..];
+
+    public Boneco()
+    {
+        Centered = false;
+        TextureFilter = TextureFilterEnum.Nearest;
+        _arma = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/arte/armas.png"),
+            RegionEnabled = true,
+            Centered = false,
+            TextureFilter = TextureFilterEnum.Nearest,
+            Visible = false,
+        };
+        AddChild(_arma);
+        FrameChanged += PosicionaArma;
+    }
+
+    // Muda a roupa sem interromper o gesto em curso
+    public void Veste(Figurino.Roupa roupa)
+    {
+        if (roupa == _roupa)
+            return;
+        _roupa = roupa;
+        var (animacao, quadro, andamento) = (Animation, Frame, FrameProgress);
+        bool primeira = SpriteFrames == null || !SpriteFrames.HasAnimation(animacao);
+        SpriteFrames = roupa.Corpo;
+        if (primeira)
+        {
+            Mostra(Animacao);
+            return;
+        }
+        Play(animacao);
+        SetFrameAndProgress(quadro, andamento);
+    }
+
+    public void Mostra(string animacao)
+    {
+        Animacao = animacao;
+        FlipH = animacao.EndsWith("left");
+        Stop();
+        Play(animacao.Replace("left", "right"));
+        PosicionaArma();
+    }
+
+    // A arma na mão, à vista (0, ou sem folha: nenhuma)
+    public void Empunha(int armaId)
+    {
+        _armaId = armaId;
+        _arma.Visible = Desenha(armaId);
+        PosicionaArma();
+    }
+
+    // A arma acompanha a mão no quadro atual
+    private void PosicionaArma()
+    {
+        if (!_arma.Visible)
+            return;
+
+        string lado = Lado;
+        bool costas = lado == "up", frente = lado == "down";
+        var golpe = Golpe(lado);
+        var (mao, orientacao) = Animacao.StartsWith("ataque") ? golpe[Math.Min(Frame, golpe.Length - 1)]
+            : ((costas || frente ? MaoDeFrente : MaoDeLado) + (Animacao.StartsWith("idle") && Frame >= 2 ? Vector2.Down : Vector2.Zero), costas || frente ? 7 : 1);
+        bool espelho = lado == "left";
+        if (espelho)
+            mao.X = Figurino.Largura - 1 - mao.X;
+        _arma.FlipH = espelho;
+        _arma.Position = mao - new Vector2(LadoArma, LadoArma) / 2f;
+        _arma.RegionRect = new Rect2((Folhas[_armaId] + orientacao) * LadoArma, 0, LadoArma, LadoArma);
+        _arma.ShowBehindParent = costas; // de costas, o corpo cobre a arma
+    }
+}

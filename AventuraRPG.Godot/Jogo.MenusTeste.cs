@@ -241,12 +241,12 @@ public partial class Jogo
         _opcoes.MostraAba(2);
         string Foco() => GetViewport().GuiGetFocusOwner() is Button b ? b.Text : GetViewport().GuiGetFocusOwner()?.GetType().Name;
         var passos = new System.Collections.Generic.List<string>();
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             Tecla(Key.Down);
             passos.Add(Foco());
         }
-        Confere(string.Join(" ", passos) == "Janela HSlider Normais Voltar", $"as setas passam por todas as opções de tela ({string.Join(" ", passos)})");
+        Confere(string.Join(" ", passos) == "Janela HSlider Normais Dinâmico Voltar", $"as setas passam por todas as opções de tela ({string.Join(" ", passos)})");
         Preferencias.Tremor = 0.25f;
         Preferencias.MenosClaroes = true;
         Tecla(Key.Escape);
