@@ -4,7 +4,8 @@ Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O códig
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
-- Arte, licenças e instalação dos packs: [ASSETS.md](ASSETS.md)
+- Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
+- Análise da progressão e do combate: [BALANCEAMENTO.md](BALANCEAMENTO.md)
 
 ## Arquitetura
 
@@ -51,13 +52,30 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (128 checks).
-- AutoTests: rodam sozinhos em modo headless (330 checks) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (356 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 2 s); em tempo real levam 25 s.
 - Os AutoTests usam um save temporário e conferem que o save real não mudou.
 - AutoTests não veem defeitos visuais: mudanças de arte exigem screenshot.
 
 O editor do Godot (inclusive `--import`) convertia a indentação dos scripts
 abertos. `[editor_overrides]` no `project.godot` impede isso: não remover.
+
+## Exportação (Windows)
+
+    .\exportar.ps1             # exportado/AventuraRPG.exe
+    .\exportar.ps1 -SoPacote   # só o .pck, sem precisar dos templates
+
+- Exige os templates de exportação da versão exata do Godot (.NET). O script
+  recusa com o caminho esperado se faltarem.
+- Exporta uma cópia temporária com os arquivos versionados: packs, MCP e
+  arquivos locais nem chegam ao Godot. O preset (`export_presets.cfg`) os exclui
+  de novo, para quem exportar pelo editor.
+- O exportador .NET exige uma solução com o nome do projeto na pasta dele; o
+  script a cria na cópia. Pelo editor, é preciso criá-la antes.
+- O save fica em `%APPDATA%\Godot\app_userdata\AventuraRPG.Godot`, o mesmo do
+  editor. A pasta vem de `config/name`: mudar esse nome perde os saves (o título
+  da janela é definido no `Jogo.cs`).
+- Em modo `--headless`, o jogo exportado também roda os AutoTests.
 
 ## Godot MCP (opcional, só desenvolvimento)
 
@@ -80,18 +98,21 @@ Desativar: `claude mcp remove godot -s local`.
 - `GODOT_MCP_ALLOWED_DIRS` só restringe `run_project`. As outras ferramentas
   aceitam qualquer caminho: mantenha a aprovação manual do Claude Code.
 
-## Fase 15 — Visual (em andamento)
+## Fase 15 — Visual e som (concluída na 15-F)
 
-Só apresentação: nenhuma mudança de gameplay. As 9 áreas têm arte (15-A a
-15-E); falta a consolidação final e a aprovação do proprietário.
+Só apresentação: nenhuma mudança de gameplay. As 9 áreas, a interface, a fonte,
+os sons e a música são originais; falta a aprovação do proprietário.
 
 | Item | Estado |
 |---|---|
 | Jogador | Pixel art original (15-E): parado, andando, golpe com a arma em uso e ferido, em 4 direções; não depende mais do pack do Mixel |
-| Casa | Pronta, com mobília original, fogo e luz; aguarda aprovação |
-| Praça | Pronta, com pólen e água cintilando; aguarda aprovação |
+| Casa | Pronta (15-F), toda em arte original: lareira, cantos de dormir, de leitura e da cozinha, tapete tecido, pôr do sol nas janelas e o gato perto do fogo |
+| Praça | Pronta (15-F), toda em arte original: calçamento, fonte com água correndo, três casas e a estalagem, feira com feirante, carvalhos (verdes e dourados), lampiões, placas com símbolo do destino e pombos que voam |
 | Rato | Pixel art original (andar em 2 quadros) |
-| HUD e interface | Estilo próprio (madeira, latão, pergaminho) |
+| HUD e interface | Estilo próprio (madeira, latão, pergaminho): retrato que muda com a vida baixa, barras de vida e de experiência, cinta com a arma e as poções (`UI/CintaItens.cs`), vinheta vermelha com um terço da vida, avisos de cura e de nível |
+| Inventário e diário | Grade de ícones com a ficha do item em foco; diário com a contagem dos itens pedidos |
+| Fonte | Aventura, original: pixel de 16 px, cobre o português. Usar 16 px ou múltiplos |
+| Música | Seis temas sintetizados (`World/Musica.cs`): povoado, lar, campo, alquimia, vigia e mata; cruzam na troca de região; M liga e desliga |
 | Cabana dos Alquimistas | Pronta (15-C), toda em arte original: oficina com estantes, caldeirão, bancada, alquimista e círculo alquímico |
 | Jardim dos Alquimistas | Pronto (15-C), toda em arte original: horto murado ao anoitecer, canteiros, poço, tocas, cogumelos e vaga-lumes |
 | Casa de Fazenda | Pronta (15-D), toda em arte original: terreiro dourado, casa de palha com janelas acesas e fumaça, fazendeiro com fala conforme a quest, feno, carroça, horta, galinhas e trigal |
@@ -102,7 +123,7 @@ Só apresentação: nenhuma mudança de gameplay. As 9 áreas têm arte (15-A a
 | Floresta | Pronta (15-E), toda em arte original: noite, lanterna, acampamento abandonado e o covil (teias, casulos, ovos) |
 | Aranha gigante | Pixel art original: andar, aviso (ergue-se), bote e corpo caído; olhos que brilham no escuro |
 | Sons | Sintetizados por código: efeitos e passos por superfície (`World/Som.cs`), vozes dos inimigos e som ambiente contínuo em todas as áreas (`World/Ambiencia.cs`) |
-| Itens | Sem ícones (só o Passe tem arte) |
+| Itens | Um ícone de 24 px por item do Motor (`itens.png`, na ordem dos IDs); aparecem também no loot |
 
 ## Direção de arte
 
@@ -113,7 +134,7 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 
 - Arte original: `ferramentas/arte/*.txt` (pixel art escrita como texto) é
   convertida em PNG por `ferramentas/gerar-arte.ps1`, que grava em
-  `assets/arte/` (versionado, presente mesmo sem os packs). Depois de gerar,
+  `assets/arte/` (versionado). Depois de gerar,
   importar (`verificar.ps1` ou o editor).
 - Atmosfera por código (`World/Ambiente.cs`): halo de luz somado, feixes,
   partículas, vaga-lumes e o círculo alquímico (símbolo da região dos
@@ -152,7 +173,7 @@ Convenções em uso:
 
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
 - Câmera com zoom 2 em todas as áreas (`AreaLocal.ZoomCamera`): escala inteira,
-  personagem de 64 px na tela (também sem os packs).
+  personagem de 64 px na tela.
 - Limites da câmera em todas as áreas (`AreaLocal.LimitesCamera`): a vista
   não passa do cenário desenhado; se o cenário é menor que a vista, fica
   centralizado.
@@ -172,19 +193,23 @@ Convenções em uso:
 - Câmera vista do sul: parede norte mostra a face interna, laterais só o topo,
   parede sul a fachada. A borda interna da parede coincide com a colisão.
 - A origem dos personagens fica nos pés; sprites em posições inteiras.
-- Quem usa um pack chama `AreaLocal.ArteDisponivel` e tem alternativa simples.
+- Calçamento da Praça: textura contínua de 64x64 (tile pela paridade da célula) e
+  uma camada de beira de grama escolhida pelos lados vizinhos (`CriaChao`).
+- Item novo no Motor: acrescentar o quadro em `itens.txt` (um AutoTest confere).
+- Música nova: um registro em `Musica.Temas`; a área escolhe em `AreaLocal.Musica`.
 
 ## Pendências conhecidas
 
 - A porta da Casa é vista pela fachada; de dentro, a saída é indicada pela
   dica "E  Ir para Praça".
-- A Aranha causa de 0 a 20 de dano e o jogador tem 15 de vida no nível 1: um
-  único bote pode matar. É regra do Motor, mantida; rever no balanceamento.
-- Casa e Praça ainda dependem do Summer Village (sem ele, formas simples).
+- Balanceamento: quase não se sobe de nível, o ouro não tem uso, há uma única
+  poção, e a luta com a Aranha é curta e aleatória. Ver BALANCEAMENTO.md.
 - As portas das casas da Praça são só decoração.
-- Sem o pack do Mixel, a interface usa a fonte padrão (menos personalidade).
-- Não há preset de exportação.
-- Sem música.
+- O executável ainda não foi gerado: faltam os templates de exportação na
+  máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
+- O repositório não declara licença para o código e a arte do projeto.
+- "Pocao de cura" e "Area dos Camponeses" estão sem acento nos dados do Motor.
+- A escolha de música ligada ou desligada não é guardada entre sessões.
 
 ## Princípios
 

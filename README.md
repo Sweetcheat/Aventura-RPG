@@ -15,9 +15,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 Requisitos: .NET SDK 8 ou mais novo e Godot 4.7 na versão .NET (Mono).
 Abra `AventuraRPG.Godot/project.godot` no Godot e execute.
 
-Um clone novo mostra formas simples no lugar da arte, porque os packs usados
-não podem ser redistribuídos. Veja [ASSETS.md](ASSETS.md) para instalá-los e
-para os créditos.
+Toda a arte, a fonte, os sons e a música são originais e já vêm no repositório.
+Veja [ASSETS.md](ASSETS.md) para as fontes editáveis e as licenças.
 
 ## Controles
 
@@ -29,6 +28,7 @@ para os créditos.
 | R / F | Usar poção / trocar arma |
 | I / Q / Esc | Inventário / quests / fechar |
 | F5 / F9 | Salvar / carregar |
+| M | Ligar / desligar a música |
 
 ## Verificação
 
@@ -36,6 +36,13 @@ para os créditos.
 
 Compila tudo, roda os testes do Motor e os AutoTests do Godot. O caminho também
 pode vir da variável de ambiente `GODOT_PATH`.
+
+## Exportação para Windows
+
+    .\exportar.ps1
+
+Exige os modelos de exportação do Godot (no editor: Editor > Gerenciar Modelos de
+Exportação). O jogo sai em `exportado/`, que o Git ignora.
 
 Para o estado do projeto e as regras de desenvolvimento, veja
 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).

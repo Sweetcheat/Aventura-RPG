@@ -1,67 +1,45 @@
-# Assets de terceiros
+# Assets e licenças
 
-Os packs de arte **não são versionados**: as licenças proíbem redistribuição e
-este repositório é público. Sem eles o jogo funciona normalmente, com formas
-simples no lugar da arte (o console mostra `[Arte] usando formas simples`).
+Toda a arte, a fonte, os sons e a música do jogo são originais do Aventura RPG e
+versionados. O jogo não usa nenhum asset de terceiros desde a Fase 15-F: a
+aparência é a mesma em qualquer clone.
 
-## Packs usados
+## Fontes editáveis
 
-| | Summer Village | Free Top-Down RPG 32x32 |
-|---|---|---|
-| Autor | schwarnhild | Mixel (MixelSlime) |
-| Versão | 1.0 | 1.7 (distribuição "Godot Ready") |
-| Origem | https://schwarnhild.itch.io/summer-village | https://mixelslime.itch.io/free-top-down-rpg-32x32-tile-set |
-| Uso no jogo | Casa: grama, piso, paredes, porta, janelas. Praça: grama, pedra cinza, água, balaustrada de mármore, cerca de corda, casas, árvores, arbustos, flores, bancos, placas e feira (`assets/houses.png`, `nature_assets.png`, `market_assets.png`) | Só a fonte Adventurer, na interface (o jogador é arte original desde a 15-E) |
-| Uso comercial | Permitido | Permitido |
-| Modificar | Permitido | Não publicar sob outro nome |
-| Redistribuir | **Proibido** | **Proibido**, com ou sem modificação (exceto dentro do jogo compilado) |
-| Crédito | Pedido pelo autor | Opcional |
-| Outras restrições | — | Proibido em NFT e treino de IA |
+| O quê | Fonte | Gerador | Resultado |
+|---|---|---|---|
+| Sprites, tiles, ícones e retrato | `ferramentas/arte/*.txt` (pixel art como texto) | `ferramentas/gerar-arte.ps1` | `AventuraRPG.Godot/assets/arte/*.png` |
+| Fonte Aventura | `ferramentas/fonte/aventura.txt` (alfabeto pixel como texto) | `ferramentas/gerar-fonte.ps1` | `AventuraRPG.Godot/assets/fonte/Aventura.ttf` |
+| Efeitos e som ambiente | `World/Som.cs` | o próprio jogo, ao tocar | — |
+| Música | `World/Musica.cs` (temas escritos como texto) | o próprio jogo, ao tocar | — |
 
-O texto completo está no `license.txt` / `LICENSE.txt` de cada pack.
+Edite sempre o `.txt` e gere de novo; depois importe (`verificar.ps1` ou o
+editor). Vários arquivos têm mais de um quadro, lado a lado; o comentário no
+topo de cada um diz o que são.
 
-A licença do Summer Village não menciona o jogo compilado. Ela permite usar os
-assets em projetos comerciais, o que pressupõe distribuí-los no jogo; na dúvida,
-confirmar com o autor antes de publicar um executável.
+## Componentes de terceiros no jogo distribuído
 
-O pack do Mixel inclui a fonte Adventurer, de Brian J Smith (CC BY 3.0, crédito
-obrigatório). O jogo a usa na interface quando o pack está instalado; sem ele,
-usa a fonte padrão do Godot.
+Godot Engine (MIT) e o runtime .NET 8 (MIT), com os componentes que trazem.
+`exportar.ps1` põe os avisos exigidos junto do jogo: `LICENCAS.txt` (versionado;
+atualizar ao mudar a versão do Godot) e `LICENCAS-DOTNET.txt` (copiado do .NET
+instalado).
 
-## Arte original do projeto
+O repositório não declara uma licença para o código e a arte do projeto: é uma
+decisão do proprietário, a tomar antes de distribuir.
 
-Rato, móveis da Casa (cama, baú, mesa, vela, lareira e fogo), toda a Cabana
-e o Jardim dos Alquimistas (piso, paredes, porta, janela, estantes, ervas,
-caldeirão, bancada, alquimista, vasos, barril, sacos, caixote, frascos, grama,
-muro, lajes, canteiros, poço, árvore, tocas, cogumelos, regador), a Cobra, a
-região Agrícola (casa de fazenda, fazendeiro, camponesa, galinha, grama,
-caminho, solo arado, plantas, trigo, espantalho, feno, cerca, carroça e
-utensílios), o protagonista e suas armas, o Posto de Guarda, a Ponte e a
-Floresta inteiros (guardas, passe, muralha, torre, rio, árvores, teias, covil),
-a Aranha gigante, os efeitos de luz e partículas e os sons (sintetizados por código
-em `World/Som.cs`, inclusive o som ambiente) foram feitos para o Aventura RPG e são versionados. Fonte em
-`ferramentas/arte/*.txt`, PNGs gerados em `AventuraRPG.Godot/assets/arte/` por
-`ferramentas/gerar-arte.ps1`.
+## Packs antigos
 
-## Instalação
+Até a Fase 15-E, a Casa e a Praça usavam o *Summer Village* (schwarnhild) e a
+interface usava a fonte *Adventurer* (Brian J Smith), do pack do Mixel. Nada
+disso é carregado mais. As pastas em `AventuraRPG.Godot/assets/packs/` podem
+continuar na máquina, mas:
 
-Extrair em `AventuraRPG.Godot/assets/packs/`, mantendo estes caminhos:
+- As licenças proíbem redistribuição: `assets/packs/` está no `.gitignore` e
+  nunca deve ser incluída (`git add -f`), nem recortes ou versões editadas.
+- `assets/tiles/floor_wood.png` existe só localmente, sem origem conhecida e sem
+  uso: não publicar.
+- As duas pastas também ficam fora da exportação (`export_presets.cfg`), e
+  `exportar.ps1` só copia arquivos versionados.
 
-    summer_village_v1.0/tiles/*.png
-    Godot 4.2.2 Ready Top-Down RPG 32x32 by Mixel v1.7/Top-Down RPG 32x32 by Mixel v1.7/MainCharacter v.1.0/*
-
-Depois, abrir o projeto no Godot (ou rodar `verificar.ps1`) para importar.
-
-## Regras
-
-- `assets/packs/` está no `.gitignore`. Nunca forçar a inclusão (`git add -f`).
-- Recortes e versões editadas dos packs também não podem ser versionados.
-- `assets/tiles/floor_wood.png` existe só localmente: origem desconhecida e sem
-  uso no jogo. Não publicar sem confirmar a autoria.
-- Ao adotar um pack novo, registrar aqui origem, versão, licença e créditos.
-
-## Créditos
-
-- *Summer Village*, por schwarnhild
-- *Free Top-Down RPG 32x32*, por Mixel
-- Fonte *Adventurer*, por Brian J Smith (CC BY 3.0)
+Ao adotar qualquer asset novo de terceiros, registrar aqui origem, versão,
+licença e créditos.
