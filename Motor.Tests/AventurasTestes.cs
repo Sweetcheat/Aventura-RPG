@@ -20,7 +20,7 @@ static partial class Program
     {
         var json = System.Text.Json.Nodes.JsonNode.Parse(save).AsObject();
         json["Versao"] = 3;
-        foreach (string campo in DaVersao4)
+        foreach (string campo in DaVersao4.Concat(DaVersao5))
             json.Remove(campo);
         return json.ToJsonString();
     }
@@ -80,7 +80,7 @@ static partial class Program
         aventuras.Salvar(a, 2);
         File.Delete(Path.Combine(raiz, "aventuras", "ultima.txt"));
         Verificar(Aventuras.MaisRecente(aventuras.Todas(), aventuras.Ultima).Numero == 2, "sem a anotação, vale a data do salvamento");
-        File.WriteAllText(aventuras.Caminho(3), arquivoA.Replace("\"Versao\": 4", "\"Versao\": 50"));
+        File.WriteAllText(aventuras.Caminho(3), arquivoA.Replace($"\"Versao\": {Salvamento.VersaoAtual}", "\"Versao\": 50"));
         Verificar(aventuras.Examinar(3).Situacao == Salvamento.Situacao.VersaoFutura, "uma aventura de versão futura é reconhecida");
         using (new FileStream(aventuras.Caminho(2), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {

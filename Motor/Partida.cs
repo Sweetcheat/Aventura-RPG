@@ -31,6 +31,23 @@ namespace Motor
             Refugio = Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
         }
 
+        // Uma aventura nova, com quem o jogador criou. O começo é o mesmo para todos
+        public Partida(string nome, Aparencia aparencia) : this()
+        {
+            Jogador.Aparencia = aparencia;
+            Jogador.Nome = Identidade.NomePadrao(aparencia);
+            Renomear(nome);
+        }
+
+        // Um nome que não serve é recusado, e fica o que havia
+        public bool Renomear(string nome)
+        {
+            if (Identidade.Problema(nome) != null)
+                return false;
+            Jogador.Nome = Identidade.Limpa(nome);
+            return true;
+        }
+
         // Segundos de jogo, somados pela apresentação (o relógio é dela)
         public double TempoDeJogo { get; set; }
 
@@ -362,7 +379,7 @@ namespace Motor
                 int extra = Math.Min(Jogador.Descanso, (alvo.PontosExperienciaRecompensa * Jogador.BonusDoDescanso + 99) / 100);
                 Jogador.Descanso -= extra;
                 GanhaExperiencia(alvo.PontosExperienciaRecompensa + extra, mensagens);
-                mensagens.Add($"Você recebe {alvo.PontosExperienciaRecompensa} pontos de experiência{(extra > 0 ? $", e mais {extra} por estar descansado" : "")}.{Environment.NewLine}");
+                mensagens.Add($"Você recebe {alvo.PontosExperienciaRecompensa} pontos de experiência{(extra > 0 ? $", e mais {extra} pelo descanso" : "")}.{Environment.NewLine}");
                 if (extra > 0 && Jogador.Descanso == 0)
                     mensagens.Add($"O efeito do descanso passou.{Environment.NewLine}");
 
@@ -725,6 +742,8 @@ namespace Motor
             UltimaMorte = null;
             TempoDeJogo = Math.Max(0, estado.TempoDeJogo);
             Refugio = Mundo.LocalPorID(estado.RefugioId) is { PodeSerRefugio: true } refugio ? refugio : Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
+            Jogador.Nome = estado.Nome;
+            Jogador.Aparencia = estado.Aparencia;
             Jogador.VidaAtual = estado.VidaAtual;
             Jogador.VidaMaxima = estado.VidaMaxima;
             Jogador.Ouro = estado.Ouro;

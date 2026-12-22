@@ -52,8 +52,9 @@ namespace Motor
 
         // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha.
         // 2: v0.2.0-alpha. 3: v0.3.0-alpha (feitos, armadura, locais além da
-        // Floresta). 4: Fase 18-B (refúgio, descanso, tempo de jogo, data)
-        public const int VersaoAtual = 4;
+        // Floresta). 4: v0.4.0-alpha (refúgio, descanso, tempo de jogo, data).
+        // 5: Fase 19-A (nome e aparência)
+        public const int VersaoAtual = 5;
 
         public class EstadoJogo
         {
@@ -62,6 +63,9 @@ namespace Motor
             // arquivo, e não ao progresso (ver ParaTexto)
             public DateTime? SalvoEm { get; set; }
             public double TempoDeJogo { get; set; }
+            // Ausentes até a versão 4: o protagonista de sempre, ainda sem nome
+            public string Nome { get; set; }
+            public Aparencia Aparencia { get; set; }
             public int LocalId { get; set; }
             public int VidaAtual { get; set; }
             public int VidaMaxima { get; set; }
@@ -98,6 +102,8 @@ namespace Motor
             {
                 Versao = VersaoAtual,
                 TempoDeJogo = Math.Round(partida.TempoDeJogo),
+                Nome = partida.Jogador.Nome,
+                Aparencia = partida.Jogador.Aparencia,
                 RefugioId = partida.Refugio.ID,
                 Descanso = partida.Jogador.Descanso,
                 LocalId = partida.Jogador.LocalAtual?.ID ?? 0,
@@ -144,7 +150,7 @@ namespace Motor
         // (disco, permissão, diretório inexistente). Escreve em um temporário e
         // só então substitui o arquivo: uma falha no meio da escrita não destrói
         // o save anterior. Um save de uma versão anterior ganha uma cópia (.v1,
-        // .v2, .v3) antes de ser substituído, para ainda abrir nela.
+        // .v2...) antes de ser substituído, para ainda abrir nela.
         public static bool EscreverArquivo(string caminho, EstadoJogo estado)
         {
             try
@@ -259,6 +265,11 @@ namespace Motor
                 MigraDaAlpha(lido);
             if (lido.Versao < 3)
                 MigraDaVersao2(lido);
+            // Um texto que não serve de nome ou um número sem aparência não tiram a
+            // aventura de ninguém (de outro tipo, o JSON já foi recusado acima)
+            if (!Enum.IsDefined(lido.Aparencia))
+                lido.Aparencia = Aparencia.Masculina;
+            lido.Nome = Identidade.Problema(lido.Nome) == null ? Identidade.Limpa(lido.Nome) : Identidade.NomePadrao(lido.Aparencia);
             lido.Versao = VersaoAtual;
 
             estado = lido;

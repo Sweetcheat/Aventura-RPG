@@ -90,6 +90,10 @@ namespace Motor
 
         public bool Tem(Item item) => Inventario.Any(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0);
 
+        // Quem ele é: nenhuma regra depende disto
+        public string Nome { get; set; } = Identidade.NomePadrao(Aparencia.Masculina);
+        public Aparencia Aparencia { get; set; }
+
         public Jogador(int vidaAtual, int vidaMaxima, int ouro, int pontosExperiencia)
             : base(vidaAtual, vidaMaxima)
         {
