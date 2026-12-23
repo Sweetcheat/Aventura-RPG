@@ -762,9 +762,10 @@ que já existe é uma peça com cura que peça Vigor para vestir, e não outra c
 
 Repetir: os comandos da seção anterior; a coluna "antes" é o commit `5fdecc1`.
 
-## Escudos (Fase 22-A.1)
+## Escudos (Fase 22-A.1, aprovada)
 
-**Experimental: por validar pelo proprietário.** Nenhum número de monstro, arma, armadura ou poção mudou. O piloto da Arena
+O proprietário jogou e aprovou os quatro escudos em 23/12/2026, incluídos o equilíbrio entre eles e a competitividade de quem joga
+sem escudo. Vale na v0.9.0-alpha. Nenhum número de monstro, arma, armadura ou poção mudou. O piloto da Arena
 serve para comparar: tem reflexos perfeitos ou sempre atrasados, não planeja, e não diz se bloquear é bom de jogar. A última
 palavra é de quem joga.
 

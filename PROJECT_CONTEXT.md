@@ -3,17 +3,16 @@
 Referência para sessões de desenvolvimento. Atualizado em 23/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.8.0-alpha**, o começo do Ato II: a Cidade Partida, as oficinas e a fabricação, e a cura das
-poções revista (Fases 21 e 21-B). Anteriores: `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
+Versão atual: **v0.9.0-alpha**, os escudos e a defesa ativa (Fase 22-A.1). Anteriores: `v0.8.0-alpha`, o começo do Ato II:
+a Cidade Partida, as oficinas e a fabricação, e a cura das poções revista (Fases 21 e 21-B); `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
 consumível (Fases 20 e 20-B); `v0.6.0-alpha`, as habilidades ativas e as
 especializações de combate (Fase 19-C); `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
 inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em curso: a Fase 22-A.1, escudos e defesa ativa,
-**implementada e à espera da validação do proprietário** (sem versão nova). Depois dela, a 22-A.2, arcos e combate à
-distância, não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima etapa: a Fase 22-A.2, arcos e combate à
+distância, **ainda não iniciada**, que poderá sair como v0.10.0-alpha; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -518,8 +517,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (846 checks).
-- AutoTests: rodam sozinhos em modo headless (1442 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (936 checks).
+- AutoTests: rodam sozinhos em modo headless (1512 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -767,12 +766,18 @@ O proprietário cumpriu os nove itens do último checklist, com todos aprovados,
 nas lojas e nas oficinas, a independência do Vigor, os bônus das joias, os chefes com e sem esquiva, a escolha automática
 e o gosto de jogar com Vigor. A tag `v0.8.0-alpha` marca as Fases 21 e 21-B e estes refinamentos.
 
-## Fase 22-A.1 — Escudos e defesa ativa (implementada, à espera de validação)
+## Fase 22-A.1 — Escudos e defesa ativa (concluída e aprovada)
 
 A Fase 22-A foi dividida em duas: esta, e a 22-A.2 (arcos, combate à distância e o terceiro conjunto), **não iniciada**.
 Quatro escudos, o bloqueio direcional com fôlego, a distinção entre dano físico e mágico e a tecla `bloquear`. Nenhum número
 de monstro, arma ou poção mudou, e sem escudo o combate é o mesmo. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito:
 arcos, terceiro conjunto, magia do jogador, resistências por elemento, raridades e habilidades de escudo.
+
+O proprietário cumpriu os 30 itens do checklist manual, com todos aprovados, em 23/12/2026: os quatro escudos e onde se obtêm, o
+bloqueio direcional, a mitigação física e mágica, o que não se bloqueia, o fôlego e a quebra de guarda, a abertura da guarda ao
+atacar, o passo de cada escudo, a incompatibilidade com armas de duas mãos, os conjuntos de armas, os controles configuráveis,
+menus, perda de foco e mudanças de área, a persistência, a arte e o som nos dois protagonistas, e a competitividade de quem joga
+sem escudo. A tag `v0.9.0-alpha` marca esta fase.
 
 ## Direção de arte
 
@@ -884,6 +889,10 @@ Convenções em uso:
 - Projéteis são aparados pelo Revide, mas quem atirou não recebe o troco.
 - Sair para o título durante a cena da Cidade encurta o texto dela: ao voltar, lê-se só o resumo.
 - Anéis e amuletos não aparecem no corpo nem no retrato (GAME_DESIGN, seção 8).
+- Erguido para cima, o escudo fica quase todo atrás da cabeça; em repouso, virado à direita, mal se vê; e o Pavês erguido
+  de frente cobre parte do rosto. O arco no chão mostra sempre a direção.
+- Um save com escudos (ou com qualquer item que a versão não conheça) aberto numa versão anterior do jogo aparece como
+  corrompido. O arquivo não é alterado: volta a abrir na versão atual.
 - O escudo não aparece no retrato, e some durante o rolamento da esquiva. Um elmo já funcionaria, mas o desenho no corpo está por testar.
 - O dano mágico de hoje é pouco (Eco, Acendedor, Sineira de longe): o Escudo de cacos rende menos do que renderá com a 22-B.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.

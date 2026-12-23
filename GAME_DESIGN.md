@@ -298,7 +298,7 @@ com os pés:
 |---|---|
 | Movimento e posição | Existe e está aprovado |
 | Esquiva ativa | Existe e está aprovada (Fase 17) |
-| Bloqueio com escudo | Existe (Fase 22-A.1), à espera de validação |
+| Bloqueio com escudo | Existe e está aprovado (Fase 22-A.1) |
 
 A esquiva cobre 88 px em 0,26 s, na direção do movimento (parado, para trás).
 Atravessa inimigos e projéteis, nunca o cenário. Não deixa golpear e pede 1,4 s
@@ -316,7 +316,7 @@ jeito melhor de andar.
 - Escudos diferentes podem variar em ângulo, resistências, mobilidade e
   especialização.
 
-**[E]** Implementado na Fase 22-A.1, **por validar pelo proprietário**:
+**[D]** Implementado na Fase 22-A.1 e aprovado pelo proprietário (v0.9.0-alpha):
 
 - **Três respostas a um golpe.** Andar não custa nada e pede espaço; esquivar atravessa tudo e pede 1,4 s; bloquear deixa ficar onde se
   está, ao alcance do troco, e custa fôlego e um pouco de vida. Quem reage na hora ainda sofre menos andando. O escudo
@@ -792,8 +792,8 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
 | **21 — A Cidade Partida** (aprovada, v0.8.0-alpha) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
-| **22-A.1 — Escudos e defesa ativa** (implementada, à espera de validação) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
-| **22-A.2 — Combate à distância** (não iniciada) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
+| **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
+| **22-A.2 — Combate à distância** (a próxima, não iniciada; poderá ser a v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
