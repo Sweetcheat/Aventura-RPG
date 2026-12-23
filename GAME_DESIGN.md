@@ -345,7 +345,7 @@ inválida numa região.
 |---|---|
 | **Força** | Dano, sobretudo com armas pesadas |
 | **Agilidade** | Ritmo do golpe, chance de crítico e dano com armas leves |
-| **Vigor** | Vida máxima e, por consequência, quanto cada poção cura |
+| **Vigor** | Vida máxima. Não muda quanto uma poção cura |
 
 **[E]**
 
@@ -478,9 +478,13 @@ tempo só corre com o jogo correndo; trocar de arma, mudar de lugar, salvar e ca
 Descansar, dormir, chegar em casa e cair o zeram, porque já devolvem a vida inteira. Limitar a
 quantidade ou encarecer ficam para quando houver motivo medido.
 
-**[D]** Cura menor (depois da 21-B, por aprovar): a comum recupera 30% da vida máxima (eram 40%) e a encorpada 45%
+**[D]** Cura menor (depois da 21-B, valores aprovados): 30% na comum (eram 40%) e 45% na encorpada
 (eram 70%). Pedido do proprietário: mesmo com a espera, e agora com poções fabricadas, ainda se avançava ignorando os
 golpes. A poção ajuda quem se defende; não substitui a defesa. Farmar e ficar forte continuam a valer.
+
+**[D]** A porcentagem é da **vida natural**, a base mais o que o nível dá, e não da vida máxima (por validar). Vigor e peças
+dão vida; só o que diz "cura das poções" dá cura. Antes o Vigor contava duas vezes: mais vida, e mais vida por gole.
+Assim, dois personagens do mesmo nível são curados no mesmo tanto, e cada propriedade faz só o que diz.
 
 **[D]** Vagas de consumível (Fase 20-B, aprovada): duas teclas, R e T, e em cada uma o jogador
 põe o que quiser beber, na mochila. A primeira começa **automática**, como a tecla R sempre foi: bebe a
@@ -772,6 +776,34 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |
+
+### Ideias aprovadas como conceito, sem data
+
+Pedidas pelo proprietário em 23/12/2026. Nada disto está no jogo, e nenhuma muda a ordem da tabela acima.
+
+**[F] Pesca.** Uma atividade opcional de exploração, descanso e economia. Nunca é obrigação para avançar na campanha.
+
+- Pontos de pesca pelas regiões, no que já existe de água: açude, brejo, ribeira, rio sob a ponte.
+- Varas, iscas e espécies; peixes de valor e raridade diferentes.
+- Um minigame simples e agradável.
+- Ligada ao resto: vendedores, quests, alquimia, fabricação e, talvez, culinária.
+
+*Posição sugerida:* a primeira das atividades secundárias e profissões, **depois da 24**. Aproveita o que vem antes dela:
+algo que se colhe no mapa e volta com o descanso (abaixo), as raridades da 23, e a alquimia e os elixires da 24, que
+dão destino ao peixe. Antes disso, seria só mais uma lembrança para vender. A decidir então: como o peixe
+conversa com as poções sem devolver a cura fácil, e quanto rende por minuto ao lado da caça.
+
+**[F] Modo de arena, à moda dos roguelites.** Um modo à parte da campanha, para se divertir, experimentar builds e jogar de novo.
+
+- Partidas independentes; ondas cada vez mais fortes, chefes e desafios especiais.
+- Escolhas de melhoria durante a partida; equipamentos e habilidades obtidos aos poucos.
+- Builds experimentais que podem chegar a um poder extremo, que a campanha não comportaria.
+- Talvez um modo infinito; recordes e dificuldades; talvez desbloqueios permanentes só dele.
+
+*Condições:* só quando combate, magia (22-B), itemização (23) e progressão estiverem maduros, portanto num futuro mais
+distante que o da pesca. **Nenhum poder ou recurso passa para a campanha** sem uma decisão de design própria. A
+arena de testes (`Experimentos/Arena.cs`) pode servir de referência técnica, e continua a ser só a ferramenta de medir;
+o limite de inimigos que se leem na tela (seção 14) vale aqui em dobro.
 
 ### O que a 21-B deixou para as próximas
 

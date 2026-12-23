@@ -16,7 +16,7 @@ do Git (commit `41cdf67`).
 | Força | dano: +3% (Espada), +7% (Porrete) por ponto |
 | Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
 | Crítico | 5% + Agilidade + bônus da arma; dano x2 |
-| Poção | 30% da vida máxima, 15 de ouro; encorpada, 45% e uma carga de fôlego, 40 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
+| Poção | 30% da vida natural (50, +5 por nível; sem Vigor nem peças), 15 de ouro; encorpada, 45% e uma carga de fôlego, 40 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
 | Redistribuir pontos | 10 de ouro por nível |
 | Subir de nível | enche a vida |
 
@@ -649,7 +649,8 @@ Repetir: `--medir=combate "--filtro=Vale misto+aberto+Garra+Mista" --sementes=6`
 
 **Por quê.** O proprietário aprovou a 21-B e notou que, mesmo com os 5 s de espera, as duas ainda curavam demais; e a
 fabricação dá mais poções. Quem desvia deve seguir como antes, e ignorar os golpes deve deixar de bastar. Espera,
-fôlego, preços, receitas, armas e inimigos não mudaram. Por jogar e aprovar.
+fôlego, preços, receitas, armas e inimigos não mudaram. O proprietário aprovou os dois valores; as medições desta seção
+são de quando a porcentagem era da vida máxima, conta que mudou logo depois (próxima seção).
 
 Três pilotos na Arena: a **Teimosa** só bate e bebe (abaixo de metade da vida; 10 comuns ou, na Ponte e na Rua das
 Candeias, 5 e 5). A **distraída** tenta sair, mas reage em 0,6 s, e a **atenta** em 0,25 s; as duas levam 3 comuns e bebem
@@ -699,7 +700,7 @@ porque quem reage não perde nada, e é quem só bebe que se quer desencorajar.
 **A escolha automática** compara a cura de cada poção, com o bônus das joias, com o que falta. Bebe a comum enquanto
 faltar até 30% (eram 40%), e a encorpada daí em diante: quem leva as duas gasta encorpadas um pouco mais cedo.
 
-**O que não resolve.** Com peças do vale, só bater e beber ainda vence o Alferes e o Mestre da Ronda; custa, em
+**O que não resolvia** (a seção seguinte muda isto). Com peças do vale, só bater e beber ainda vence o Alferes e o Mestre da Ronda; custa, em
 média, de 0,1 a 1 poção a mais. Os golpes deles são espaçados. Se incomodar, o caminho é o ritmo desses golpes, e não menos cura.
 
 A encorpada cura 1,5 vez a comum (era 1,75) por 2,7 vezes o preço: na loja, vale pelo fôlego e por curar mais em cada
@@ -707,6 +708,57 @@ espera. Se ninguém a comprar, é o preço dela o primeiro número a rever.
 
 Repetir: `--medir=campanha "--filtro=Campanário, torre+Teimosa" --cura=40,70 --gole=50 --pocoes=10 --sementes=6`, na Arena (sem
 `--cura`, a do jogo); o simulador recebe a espera e a cura: `dotnet run --project ferramentas/balanceamento -- 5 40`.
+
+## A cura e o Vigor: a vida natural (por validar)
+
+| | Conta |
+|---|---|
+| Antes | vida máxima x 30% ou 45% x (1 + cura das joias) |
+| Agora | **vida natural** x 30% ou 45% x (1 + cura das joias), para cima |
+
+Vida natural: 50, +5 por nível. A máxima soma a ela +5 por ponto de Vigor e o que as peças dão. O proprietário notou, com um
+personagem avançado de Vigor, que o atributo contava duas vezes: mais vida, e mais vida por gole. Os 30% e 45% ficam.
+
+| Nível | Pontos em Vigor | Vida máxima | Comum: antes → agora | Encorpada: antes → agora |
+|---|---|---|---|---|
+| 1 | 0 | 50 | 15 → 15 | 23 → 23 |
+| 4 | 0 | 65 | 20 → 20 | 30 → 30 |
+| 4 | 9 (todos) | 110 | 33 → **20** | 50 → **30** |
+| 7 | 6 | 110 | 33 → **24** | 50 → **36** |
+| 7 | 18 (todos) | 170 | 51 → **24** | 77 → **36** |
+| 12 | 0 | 105 | 32 → 32 | 48 → 48 |
+| 12 | 33 (todos) | 270 | 81 → **32** | 122 → **48** |
+| 12 | 33, com a Aliança (vida +10, cura +30%) | 280 | 110 → **41** | 164 → **62** |
+
+Os pilotos são os da seção anterior, com os mesmos golpes, sementes e poções. Vitórias, antes → agora:
+
+| Encontro | Teimosa | Distraída | Atenta |
+|---|---|---|---|
+| Aranha, nível 4 | 10 → **1** de 48 | 48 → 48 | 48 → 48 |
+| Estrada Velha: caravana e barreira | 39 → 37 de 48 | 37 → 36 | 47 → 47 |
+| Campanário, a festa | 22 → **14** de 30 | 30 → 30 | 30 → 30 |
+| Campanário, a torre (Sineira) | 12 → **6** de 30 | 30 → 29 | 30 → 30 |
+| Ponte, o portão (Alferes) | 48 → **36** de 60 | 54 → 54 | 51 → 51 |
+| Rua das Candeias, o largo (Mestre da Ronda) | 53 → **23** de 54 | 48 → 48 | 48 → 48 |
+
+De novo, o que falta à distraída e à atenta na torre, na Ponte e no largo é o tempo de 90 s, e não morte.
+
+- **Todas as builds sentem**, e não só a de Vigor: quase todas põem um ponto dele por nível. É o que muda o fim do ato, onde
+  só bater e beber vencia sempre o Mestre da Ronda.
+- **Vigor continua a valer.** É a build que mais aguenta antes do primeiro gole. No nível 12, com Maça e Brigandina,
+  vence o Alferes e o Mestre mesmo sem desviar (6 de 6 nos dois), com cerca de 5 poções em vez de 3. O que perde é a
+  torre só bebendo, no nível 7 (6 → 0 de 6); tentando sair, não morre nenhuma vez (a distraída estoura o tempo uma vez em 6).
+- **O iniciante**, no simulador, vencendo a Aranha na primeira tentativa (30 / 60% dos golpes evitados): Esmagador 47 / 95 →
+  41 / 91%; Lâmina 45 / 93 → 41 / 92%; **Resistente 72 / 99 → 39 / 93%**; Equilibrado 24 / 89 → 21 / 83%. Quem pôs tudo em Vigor
+  perde a folga que tinha e fica igual aos outros. No nível 5, evitando 30%, vence 91%.
+- **A escolha automática** compara vida com vida: a comum enquanto ela cobrir o que falta, senão a encorpada. Com muito
+  Vigor, a comum cobre uma parte menor da barra, e a encorpada sai mais cedo; quem quiser decidir fixa cada uma numa tecla.
+- **As joias de cura** (Aliança +30%, Vidro da janela +20%) passam a ser o único jeito de ser mais curado, além do nível.
+
+O prejuízo ao Vigor não é excessivo nestas medições, e não se propôs compensação. Se jogando ele parecer pouco, o caminho
+que já existe é uma peça com cura que peça Vigor para vestir, e não outra conta.
+
+Repetir: os comandos da seção anterior; a coluna "antes" é o commit `5fdecc1`.
 
 ## A observar
 
@@ -728,6 +780,7 @@ Repetir: `--medir=campanha "--filtro=Campanário, torre+Teimosa" --cura=40,70 --
 - A Agilidade soma ritmo, crítico e dano: a Lâmina veloz cresce mais rápido num
   alvo só. É o contrapeso aos três alvos do Porrete, mas pode disparar em níveis
   altos.
-- Poções não têm limite de quantidade. A espera entre goles é da Fase 20-B, e a cura foi reduzida depois da 21-B.
+- Poções não têm limite de quantidade. A espera entre goles é da Fase 20-B, e a cura foi reduzida depois da 21-B,
+  duas vezes: a porcentagem, e a vida de que ela é tirada.
 - O proprietário jogou e aprovou estes números e a esquiva por movimento em
   22/12/2026.

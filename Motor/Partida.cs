@@ -700,8 +700,8 @@ namespace Motor
             get
             {
                 var tem = Jogador.Inventario.Where(ii => ii.Quantidade > 0).Select(ii => ii.Detalhes).OfType<PocaoCura>().OrderBy(p => p.PorcentagemCura).ToList();
-                double falta = 100.0 * (Jogador.VidaMaximaEfetiva - Jogador.VidaAtual) / Jogador.VidaMaximaEfetiva;
-                return tem.Find(p => p.PorcentagemCura * (100 + Jogador.Cura) / 100.0 >= falta) ?? tem.LastOrDefault();
+                int falta = Jogador.VidaMaximaEfetiva - Jogador.VidaAtual;
+                return tem.Find(p => Jogador.CuraCom(p) >= falta) ?? tem.LastOrDefault();
             }
         }
 
@@ -741,8 +741,7 @@ namespace Motor
             }
 
             // Aplica cura sem exceder a vida máxima
-            int cura = (int)Math.Ceiling(Jogador.VidaMaximaEfetiva * pocao.PorcentagemCura * (100 + Jogador.Cura) / 10000.0);
-            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + cura, Jogador.VidaMaximaEfetiva);
+            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + Jogador.CuraCom(pocao), Jogador.VidaMaximaEfetiva);
 
             Folego += pocao.Folego;
 

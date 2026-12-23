@@ -270,7 +270,7 @@ static partial class Program
         // Poção com vida parcial: cura e consome, com teto na vida máxima
         p2.Jogador.VidaAtual = 5;
         p2.UsarPocao(pocao);
-        Verificar(p2.Jogador.VidaAtual == 20, "cura aplicada: 30% da vida máxima (5 + 15 = 20)");
+        Verificar(p2.Jogador.VidaAtual == 20, "cura aplicada: 30% da vida natural (5 + 15 = 20)");
         Verificar(!p2.Jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA && ii.Quantidade > 0), "poção consumida");
 
         p2.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
@@ -1351,6 +1351,7 @@ static partial class Program
         RequisitosDeEquipamento();
         Joias();
         PocaoEncorpada();
+        CuraENivel();
         RecargaDasPocoes();
         VagasDeConsumivel();
         MaosVaziasNoSave();

@@ -601,7 +601,7 @@ public partial class PainelInventario : PainelJanela
         if (item.Descricao != null)
             return item.Descricao;
         if (item is PocaoCura pocao)
-            return $"Recupera {pocao.PorcentagemCura}% da vida máxima{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}. Entre uma poção e outra, {partida.EsperaDaPocao:0.#} s.";
+            return $"Recupera {partida.Jogador.CuraCom(pocao)} de vida{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}. Cresce com o nível{(partida.Jogador.Cura != 0 ? $"; {partida.Jogador.Cura:+0;-0}% pelas joias" : "")}. Entre uma poção e outra, {partida.EsperaDaPocao:0.#} s.";
 
         var local = Mundo.Locais.FirstOrDefault(l => l.ItemNecessarioEntrar?.ID == item.ID);
         if (local != null)

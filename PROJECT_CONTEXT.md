@@ -12,7 +12,8 @@ primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. Em commits locais, sem tag: a Fase 21, o começo
 do Ato II, e a 21-B, oficinas e fabricação, **ambas aprovadas pelo proprietário**; e a redução da cura das
-poções (30% e 45%), **por aprovar**. Saem juntas, como v0.8.0-alpha; ver o roadmap em GAME_DESIGN.md.
+poções para 30% e 45%, com valores também aprovados. Saem juntas, como v0.8.0-alpha, **depois que o proprietário validar a
+nova conta da cura** (vida natural, sem Vigor nem peças); ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -75,7 +76,7 @@ poções e save/load.
 
 - **Atributos** (`Jogador`): Força, Agilidade e Vigor, 3 pontos por nível. Dano,
   ritmo, crítico e vida são derivados (`DanoCom`, `IntervaloCom`,
-  `CriticoCom`, `VidaMaximaEfetiva`); nível e pontos livres também, e não são
+  `CriticoCom`, `VidaNatural`, `VidaMaximaEfetiva`, `CuraCom`); nível e pontos livres também, e não são
   salvos. Cada `Arma` diz quanto aproveita cada atributo.
 - **Cadência**: o intervalo é do Motor; o relógio é do Godot
   (`Jogo._PhysicsProcess`). `AtacarInimigo` golpeia na hora, sem esperar: os
@@ -713,9 +714,12 @@ Corrigida a quest do sino pequeno, que contradizia a carta de Lina já entregue.
 em 23/12/2026: fabricação, interface, coleta, equipamentos, economia, persistência e a experiência.
 Fora, de propósito: raridades, afixos, melhoria, desmontagem, mineração, profissões, escudos, arcos e magia.
 
-**Refinamento final (por aprovar):** a poção de cura passa de 40% para 30% da vida máxima e a encorpada de 70% para 45%.
-Com a fabricação sobram poções, e bebê-las ainda dispensava desviar. Só mudam os dois números em `Mundo`; a escolha
-automática, a mochila e as oficinas os leem de lá. Nada muda no save.
+**Refinamento da cura:** a poção de cura passa de 40% para 30% e a encorpada de 70% para 45% (valores **aprovados**).
+Com a fabricação sobram poções, e bebê-las ainda dispensava desviar. Depois (**por validar**, e é o que falta para publicar), a
+porcentagem passa a ser da vida natural: `Jogador.VidaNatural` é a base mais o nível, sem Vigor nem peças, e
+`Jogador.CuraCom(pocao)` é a única conta da cura, com a `Cura` das joias. `UsarPocao`, a escolha automática
+(`PocaoIndicada`, em vida e não em porcentagem), a mochila, a loja, a oficina e a ficha leem dali. Descanso, cama e morte
+não mudam. Nada muda no save.
 
 ## Direção de arte
 

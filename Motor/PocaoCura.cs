@@ -2,7 +2,7 @@ namespace Motor
 {
     public class PocaoCura : Consumivel
     {
-        // Parte da vida máxima que a poção recupera (em %): acompanha o Vigor
+        // Parte da vida natural que a poção recupera (em %): a conta é de Jogador.CuraCom
         public int PorcentagemCura { get; set; }
         // Cargas de fôlego que devolve junto
         public int Folego { get; set; }

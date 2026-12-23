@@ -187,7 +187,7 @@ static partial class Program
         j.VidaAtual = 1;
         j.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         p.UsarPocao((PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
-        Verificar(j.VidaAtual == 1 + (int)Math.Ceiling(j.VidaMaximaEfetiva * 0.39), "com a aliança, a poção cura 30% a mais");
+        Verificar(j.VidaAtual == 1 + (int)Math.Ceiling(j.VidaNatural * 0.39), "com a aliança, a poção cura 30% a mais");
         Verificar(j.Inventario.Where(ii => ii.Detalhes is Armadura { Slot: Slot.Anel or Slot.Amuleto }).All(ii => j.QuantidadeVendavel(ii.Detalhes) == 0), "o mercador não leva joias");
         NumaPasta(pasta =>
         {
@@ -223,6 +223,73 @@ static partial class Program
         j.VidaAtual = 5;
         Verificar(p.PocaoIndicada == fraca, "acabada, volta a comum");
         Verificar(forte.Preco / (double)forte.PorcentagemCura > fraca.Preco / (double)fraca.PorcentagemCura, "por ponto de vida, a comum continua mais barata");
+    }
+
+    // A poção cura pelo nível e pela Cura das joias, e não pela vida a mais
+    static void CuraENivel()
+    {
+        Cabecalho("A cura das poções não cresce com o Vigor");
+        var (fraca, forte) = ((PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA), (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE));
+        static Partida Nova(int level, int vigor)
+        {
+            var q = NovaPartida();
+            q.Jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(level);
+            q.Jogador.Vigor += vigor;
+            return q;
+        }
+        // O que uma poção bebida quase sem vida devolve de verdade
+        static int Bebe(Partida q, PocaoCura pocao)
+        {
+            q.Jogador.AdicioneItemAoInventario(pocao);
+            q.Jogador.VidaAtual = 1;
+            q.PassaTempo(q.EsperaDaPocao);
+            q.UsarPocao(pocao);
+            return q.Jogador.VidaAtual - 1;
+        }
+        static void Usa(Partida q, int id)
+        {
+            q.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
+            q.Vestir((Armadura)Mundo.ItemPorID(id));
+        }
+
+        foreach (var (level, comum, encorpada) in new[] { (1, 15, 23), (4, 20, 30), (7, 24, 36), (12, 32, 48), (20, 44, 66) })
+        {
+            int pontos = (level - 1) * Jogador.PontosPorLevel;
+            var (sem, com) = (Nova(level, 0), Nova(level, pontos));
+            Verificar(Bebe(sem, fraca) == comum && Bebe(com, fraca) == comum && Bebe(sem, forte) == encorpada && Bebe(com, forte) == encorpada, $"nível {level}: {comum} e {encorpada}, com nenhum ou {pontos} pontos em Vigor");
+            Verificar(com.Jogador.VidaMaximaEfetiva == sem.Jogador.VidaMaximaEfetiva + pontos * Jogador.VidaPorVigor && com.Jogador.VidaNatural == sem.Jogador.VidaMaximaEfetiva, $"nível {level}: e o Vigor continua a dar {pontos * Jogador.VidaPorVigor} de vida");
+        }
+
+        var p = Nova(12, 10);
+        int vida = p.Jogador.VidaMaximaEfetiva;
+        Usa(p, Mundo.ITEM_ID_ANEL_DE_RAIZ);
+        Usa(p, Mundo.ITEM_ID_CASACAO_DE_PELES);
+        Usa(p, Mundo.ITEM_ID_COLAR_DE_CACOS);
+        Verificar(p.Jogador.VidaMaximaEfetiva == vida + 4 * Jogador.VidaPorVigor + 20 + 10 && Bebe(p, fraca) == 32 && Bebe(p, forte) == 48, "peças que dão Vigor ou vida aumentam a vida, e não a cura");
+        Usa(p, Mundo.ITEM_ID_ALIANCA_DA_CARAVANA);
+        Verificar(p.Jogador.Cura == 30 && Bebe(p, fraca) == 41 && Bebe(p, forte) == 62, "a aliança soma os seus 30% à cura do nível (105 x 30% e 45% x 1,3)");
+        Usa(p, Mundo.ITEM_ID_VIDRO_DA_JANELA);
+        Verificar(p.Jogador.Cura == 50 && Bebe(p, fraca) == 48 && Bebe(p, forte) == 71 && p.Jogador.CuraCom(forte) == 71, "e o vidro mais 20%; o que se mostra é o que se recebe");
+        p.Jogador.VidaAtual = p.Jogador.VidaMaximaEfetiva - 3;
+        p.Jogador.AdicioneItemAoInventario(forte);
+        p.PassaTempo(p.EsperaDaPocao);
+        p.UsarPocao(forte);
+        Verificar(p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "sem passar da vida máxima");
+
+        // A tecla automática conta em vida, e não em porcentagem
+        p = Nova(12, 33);
+        foreach (var pocao in new[] { fraca, forte })
+            p.Jogador.AdicioneItemAoInventario(pocao);
+        int cheia = p.Jogador.VidaMaximaEfetiva;
+        p.Jogador.VidaAtual = cheia - 32;
+        Verificar(p.PocaoIndicada == fraca, "com 270 de vida, faltando os 32 que a comum cura, é ela");
+        p.Jogador.VidaAtual = cheia - 33;
+        Verificar(cheia == 270 && p.PocaoIndicada == forte, "faltando 33 (12% da vida), a comum já não basta: a encorpada");
+        Usa(p, Mundo.ITEM_ID_ALIANCA_DA_CARAVANA);
+        p.Jogador.VidaAtual = p.Jogador.VidaMaximaEfetiva - 41;
+        Verificar(p.PocaoIndicada == fraca, "com a aliança, a comum basta até faltarem 41");
+        p.Jogador.VidaAtual--;
+        Verificar(p.PocaoIndicada == forte, "e não até 42");
     }
 
     static void VagasDeConsumivel()

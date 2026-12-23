@@ -228,7 +228,12 @@ public partial class Jogo
         jogador.VidaAtual = 2;
 
         Aciona("usar_pocao");
-        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && jogador.VidaAtual == 2 + (jogador.VidaMaximaEfetiva * 45 * (100 + jogador.Cura) + 9999) / 10000, "e a tecla a bebe: 45% da vida máxima");
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && jogador.VidaAtual == 2 + (jogador.VidaNatural * 45 * (100 + jogador.Cura) + 9999) / 10000, "e a tecla a bebe: 45% da vida natural");
+        int[] curas = new[] { Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE }.Select(id => jogador.CuraCom((PocaoCura)Mundo.ItemPorID(id))).ToArray();
+        Confere(PainelInventario.Descricao(_partida, Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE)).StartsWith($"Recupera {curas[1]} de vida e 1 de fôlego."), "a mochila, a loja e a oficina dizem quanta vida ela devolve a este jogador");
+        AlternaPainel(_painelPersonagem);
+        Confere(_painelPersonagem.Textos.Contains($"{curas[0]} e {curas[1]} de vida") && !_painelPersonagem.Textos.Contains("curam mais"), "a ficha também, e já não promete mais cura pelo Vigor");
+        FechaPainelAberto();
         Tem(Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva - 5;
         _partida.PassaTempo(_partida.EsperaDaPocao);

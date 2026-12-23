@@ -43,10 +43,15 @@ namespace Motor
         public int VigorTotal => Vigor + Pecas.Sum(p => p.Vigor);
         // Quanto as poções curam a mais (%)
         public int Cura => Pecas.Sum(p => p.Cura);
+        // Quanta vida a poção devolve a este jogador: só o level e a Cura a mudam, e não o Vigor
+        public int CuraCom(PocaoCura pocao) => (int)Math.Ceiling(VidaNatural * pocao.PorcentagemCura * (100L + Cura) / 10000.0);
 
-        // VidaMaxima é a base; o level, o Vigor e as joias somam
+        // A base e o que o level dá: a vida que todos do mesmo level têm. É a conta das poções
+        public int VidaNatural => VidaMaxima + (Level - 1) * VidaPorLevel;
+
+        // O Vigor e as peças somam por cima
         public int VidaMaximaEfetiva =>
-            VidaMaxima + (Level - 1) * VidaPorLevel + (VigorTotal - AtributoInicial) * VidaPorVigor + Pecas.Sum(p => p.Vida);
+            VidaNatural + (VigorTotal - AtributoInicial) * VidaPorVigor + Pecas.Sum(p => p.Vida);
 
         // Dano de um golpe, já com os atributos (antes do crítico)
         public (int Minimo, int Maximo) DanoCom(Arma arma)

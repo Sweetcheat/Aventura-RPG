@@ -83,9 +83,10 @@ public partial class Arena : Jogo
         // Todos os pontos em Vigor, com o que ele deixa vestir
         ("Vigor, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
         ("Vigor, Porrete e Casacão (10)", 10, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_CASACAO_DE_PELES, Nada),
+        ("Vigor, Maça e Brigandina (12)", 12, Mundo.ITEM_ID_MACA_DA_GUARDA, 1, 0, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
     };
 
-    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23, 25 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23, 25 };
+    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23, 25, 26 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23, 25, 26 };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;

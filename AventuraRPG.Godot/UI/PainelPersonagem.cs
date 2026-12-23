@@ -108,7 +108,7 @@ public partial class PainelPersonagem : PainelJanela
         Linha(Atributo.Forca, jogador.Forca, DanoPorPonto(arma.EscalaForca));
         Linha(Atributo.Agilidade, jogador.Agilidade,
             $"+{Jogador.RitmoPorAgilidade}% de ritmo, +{Jogador.CriticoPorAgilidade}% de crítico\n{DanoPorPonto(arma.EscalaAgilidade)}");
-        Linha(Atributo.Vigor, jogador.Vigor, $"+{Jogador.VidaPorVigor} de vida máxima; as poções curam mais");
+        Linha(Atributo.Vigor, jogador.Vigor, $"+{Jogador.VidaPorVigor} de vida máxima");
 
         void Linha(Atributo atributo, int valor, string efeito)
         {
@@ -143,5 +143,7 @@ public partial class PainelPersonagem : PainelJanela
         Estatistica("Proteção", $"-{jogador.Protecao} por golpe");
         Estatistica("Refúgio", partida.Refugio.Nome);
         Estatistica("Descanso", jogador.Descanso > 0 ? $"+{Jogador.BonusDoDescanso}% de exp., rende mais {jogador.Descanso}" : "nenhum");
+        int Cura(int id) => jogador.CuraCom((PocaoCura)Mundo.ItemPorID(id));
+        Estatistica("Cura das poções", $"{Cura(Mundo.ITEM_ID_POCAO_DE_CURA)} e {Cura(Mundo.ITEM_ID_POCAO_FORTE)} de vida");
     }
 }
