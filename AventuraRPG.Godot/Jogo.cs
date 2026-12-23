@@ -848,7 +848,7 @@ void fragment() {
     }
 
     // Usa uma poção de cura: as regras (cura, teto na vida máxima, consumo,
-    // vida cheia, sem poção) são todas do Motor (Partida.UsarPocao).
+    // vida cheia, sem poção, cedo demais) são todas do Motor (Partida.UsarPocao).
     // Usar a poção não consome turno: o monstro não contra-ataca. A tecla bebe a
     // indicada pelo Motor (sem nenhuma, ele diz que falta a comum); a mochila, a escolhida
     private void UsarPocao(PocaoCura pocao)
@@ -856,6 +856,7 @@ void fragment() {
         pocao ??= _partida.PocaoIndicada ?? (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
 
         int vidaAntes = _partida.Jogador.VidaAtual;
+        bool espera = _partida.RecargaDaPocao > 0 && _partida.PocaoIndicada != null && vidaAntes < _partida.Jogador.VidaMaximaEfetiva;
         foreach (var mensagem in _partida.UsarPocao(pocao))
             _mensagens.AdicionaMensagem(mensagem);
 
@@ -866,6 +867,8 @@ void fragment() {
             Som.Toca(this, "gole", -8f);
             Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
         }
+        else if (espera && _painelAberto == null) // na mochila, a ficha da poção já diz
+            Recusa($"poção em {Math.Ceiling(_partida.RecargaDaPocao)} s");
 
         AtualizaInterface();
     }
@@ -1857,6 +1860,7 @@ void fragment() {
 
         // Teto: a cura não excede a vida máxima
         _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva - 3;
+        _partida.PassaTempo(_partida.EsperaDaPocao);
         UsarPocao(null);
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: cura não excede a vida máxima");

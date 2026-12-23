@@ -275,6 +275,7 @@ static partial class Program
 
         p2.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         p2.Jogador.VidaAtual = 42;
+        p2.PassaTempo(p2.EsperaDaPocao);
         p2.UsarPocao(pocao);
         Verificar(p2.Jogador.VidaAtual == 50, "cura não excede a vida máxima (42 + 20 => 50)");
     }
@@ -1338,6 +1339,7 @@ static partial class Program
         RequisitosDeEquipamento();
         Joias();
         PocaoEncorpada();
+        RecargaDasPocoes();
         SocorroEntreMonstros();
         MapaEObjetivos();
         SaveDaVersao7();

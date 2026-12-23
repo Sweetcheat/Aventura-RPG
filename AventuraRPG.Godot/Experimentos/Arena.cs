@@ -17,7 +17,10 @@ using Motor;
              Um piloto joga cada encontro e sai uma tabela. Mesma semente, mesmo
              resultado. Opções: --filtro=<texto> (só as linhas com esse nome; + exige dois, ; aceita outro),
              --sementes=N, --reacao=<quadros> (15; 36 é um jogador distraído), --fotos=<pasta> (com janela), --sem-grupo (cada inimigo por si, como na v0.2.0-alpha),
-             --sem-habilidades. A tática Hábil é a Mista, com as duas habilidades da arma.
+             --sem-habilidades. A tática Hábil é a Mista, com as duas habilidades da arma; a Teimosa
+             não sai da frente de nada: só golpeia e bebe.
+             Poções: --pocoes=N[,encorpadas] (3), --espera=<segundos entre uma e outra> (a do jogo; 0: como
+             até a Fase 20), --gole=<% da vida abaixo da qual o piloto bebe> (um terço).
              Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
    O F5 daqui grava num arquivo temporário, longe do save do jogo. */
 public partial class Arena : Jogo
@@ -78,6 +81,9 @@ public partial class Arena : Jogo
     private Aparencia _aparencia;
     private bool _imortal, _coordena = true, _comHabilidades = true;
     private double _ritmo = 1;
+    private int[] _pocoes = { 3, 0 }; // comuns e encorpadas
+    private double? _espera;
+    private int? _gole;
     private string _fotos;
     private CanvasLayer _painel;
     private Label _placar;
@@ -98,6 +104,11 @@ public partial class Arena : Jogo
         if (OS.GetCmdlineUserArgs().Contains("--sem-grupo"))
             _coordena = false;
         _comHabilidades = !OS.GetCmdlineUserArgs().Contains("--sem-habilidades");
+        if (Opcao("--pocoes") is { } pocoes)
+            _pocoes = pocoes.Split(',').Select(int.Parse).Append(0).Take(2).ToArray();
+        if (Opcao("--espera") is { } espera)
+            _espera = double.Parse(espera, System.Globalization.CultureInfo.InvariantCulture);
+        _gole = Opcao("--gole") is { } gole ? int.Parse(gole) : null;
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
         Monta(_encontro, _mapa, _personagem, _semente);
@@ -223,8 +234,10 @@ public partial class Arena : Jogo
         jogador.Forca += forca * (nivel - 1);
         jogador.Agilidade += agilidade * (nivel - 1);
         jogador.Vigor += vigor * (nivel - 1);
-        foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_DE_CURA })
+        foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA }
+            .Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_DE_CURA, _pocoes[0])).Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_FORTE, _pocoes[1])))
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
+        _partida.EsperaDaPocao = _espera ?? _partida.EsperaDaPocao;
         if (!jogador.Tem(Mundo.ItemPorID(arma)))
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(arma));
         _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
@@ -350,7 +363,9 @@ public partial class Arena : Jogo
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
-    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil }
+    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil, Teimosa }
+
+    private int Bebidas => _pocoes.Sum() - _partida.Jogador.Inventario.Where(ii => ii.Detalhes is PocaoCura).Sum(ii => ii.Quantidade);
 
     private int _reacao; // em quadros
 
@@ -358,7 +373,7 @@ public partial class Arena : Jogo
     // versões, não um jogador: não planeja e não se cansa
     private async Task MedeCombate(string filtro, int sementes)
     {
-        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados");
+        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
                 foreach (int personagem in e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13 } : new[] { 0, 1, 2, 3, 5 })
@@ -368,10 +383,15 @@ public partial class Arena : Jogo
                         if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
                             continue;
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
+                        int bebidas = 0;
                         for (int s = 1; s <= sementes; s++)
-                            r.Add(await Joga(() => Monta(e, mapa, personagem, s), tatica, $"{Encontros[e].Nome} {Mapas[mapa]} {personagem} {s}"));
+                        {
+                            int semente = s;
+                            r.Add(await Joga(() => Monta(e, mapa, personagem, semente), tatica, $"{Encontros[e].Nome} {Mapas[mapa]} {personagem} {s}"));
+                            bebidas += Bebidas;
+                        }
                         double tempo = r.Sum(x => x.Tempo);
-                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}%");
+                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}% | {bebidas / (double)sementes:0.0}");
                     }
     }
 
@@ -383,7 +403,7 @@ public partial class Arena : Jogo
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
                 foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12 })
-                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil })
+                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
                         if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
@@ -395,7 +415,7 @@ public partial class Arena : Jogo
                             int semente = s;
                             r.Add(await Joga(() => VaiAoEncontro(local, encontro, personagem, semente), tatica, nome.Replace(" | ", " ") + s));
                             vida = _partida.Jogador.VidaMaximaEfetiva;
-                            pocoes += 3 - _partida.Jogador.Inventario.Where(ii => ii.Detalhes is PocaoCura).Sum(ii => ii.Quantidade);
+                            pocoes += Bebidas;
                         }
                         GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0}/{encontro.Quantidade} | {r.Average(x => x.Dano) / vida:0.00} | {pocoes / (double)sementes:0.0} | {Enumerable.Range(encontro.Inicio, encontro.Quantidade).Sum(v => local.MonstrosVivosAqui[v].PontosExperienciaRecompensa)}");
                     }
@@ -431,14 +451,14 @@ public partial class Arena : Jogo
         {
             var eu = _areaAtiva.Jogador;
             foreach (var inimigo in _areaAtiva.Inimigos)
-                if (!inimigo.Avisando)
+                if (!inimigo.Avisando || inimigo.Socorrendo) // acudir um aliado não ameaça
                     avisando.Remove(inimigo);
                 else if (avisando.Add(inimigo))
                 {
                     avisos++;
                     alarme.Enqueue((quadro + _reacao, inimigo));
                 }
-            if (jogador.VidaAtual * 3 < jogador.VidaMaximaEfetiva)
+            if ((_gole is { } gole ? jogador.VidaAtual * 100 < jogador.VidaMaximaEfetiva * gole : jogador.VidaAtual * 3 < jogador.VidaMaximaEfetiva) && _partida.RecargaDaPocao <= 0)
                 _UnhandledInput(new InputEventAction { Action = "usar_pocao", Pressed = true });
 
             // Perigos já percebidos: quem avisa e me alcança, e o que voa para cá
@@ -455,6 +475,8 @@ public partial class Arena : Jogo
             }
             if (gota != null)
                 fuga += (eu.Position - gota.Position).Normalized().Orthogonal() * 1.2f;
+            if (tatica == Tatica.Teimosa)
+                fuga = Vector2.Zero;
             var alvo = _areaAtiva.Inimigos.MinBy(i => i.Distancia);
             var rumo = fuga.Length() > 0.1f && tatica != Tatica.Parado ? fuga.Normalized()
                 : alvo != null && alvo.Distancia > 42f && tatica != Tatica.Parado ? passos.Direcao(eu.Position, alvo.Position) is { } passo && passo != Vector2.Zero && alvo.Distancia > 60f ? passo : (alvo.Position - eu.Position).Normalized() : Vector2.Zero;

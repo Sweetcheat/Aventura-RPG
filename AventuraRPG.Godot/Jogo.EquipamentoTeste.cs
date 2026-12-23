@@ -209,6 +209,7 @@ public partial class Jogo
         Confere(jogador.VidaAtual > vida && EmFoco()?.Item?.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA, "Enter bebe a poção, e o foco fica nela");
 
         jogador.VidaAtual = 10;
+        _partida.PassaTempo(_partida.EsperaDaPocao);
         Tecla(Key.Enter);
         Tecla(Key.Enter);
         await Quadros(2);

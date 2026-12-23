@@ -6,7 +6,7 @@ using Motor;
 
 /*  Simula o Prólogo com as regras reais do Motor (BALANCEAMENTO.md): personagem
     novo, as duas quests e a Aranha, sem recursos inflados.
-    Uso: dotnet run -c Release --project ferramentas/balanceamento
+    Uso: dotnet run -c Release --project ferramentas/balanceamento [-- segundos entre poções]
 
     O tempo imita o combate do jogo: o jogador golpeia no intervalo da arma, e
     cada inimigo ataca no seu, com aviso. "Esquiva" é a parte dos avisos a que o
@@ -16,6 +16,7 @@ using Motor;
 
 const int Jornadas = 2000;
 const double CustoDaEsquiva = 0.5;
+double? espera = args.Length > 0 ? double.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : null;
 
 var espada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
 var porrete = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE);
@@ -170,13 +171,20 @@ bool Luta(Partida partida, double esquiva, bool usaPocao, out double tempo)
 {
     var jogador = partida.Jogador;
     var local = jogador.LocalAtual;
-    double golpe = 0.3;
+    double golpe = 0.3, relogio = 0;
     tempo = 0;
+    partida.EsperaDaPocao = espera ?? partida.EsperaDaPocao;
+    partida.PassaTempo(60); // a caminhada até aqui
     var ataques = partida.MonstrosAtuais.Select((m, i) => (Monstro: m, Chega: i * 1.5)).ToDictionary(x => x.Monstro, x => x.Chega + x.Monstro.IntervaloAtaque * 0.5);
     var chegada = partida.MonstrosAtuais.Select((m, i) => (m, i * 1.5)).ToDictionary(x => x.m, x => x.Item2);
     while (partida.MonstrosAtuais.Count > 0)
     {
         var agressor = partida.MonstrosAtuais.MinBy(m => ataques[m]);
+        double agora = Math.Min(golpe, ataques[agressor]);
+        partida.PassaTempo(Math.Max(0, agora - relogio));
+        relogio = Math.Max(relogio, agora);
+        if (usaPocao && partida.EsperaDaPocao > 0 && jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva) // a que a espera adiou
+            partida.UsarPocao(pocao);
         if (golpe <= ataques[agressor])
         {
             tempo = golpe;

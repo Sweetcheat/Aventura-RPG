@@ -16,7 +16,7 @@ do Git (commit `41cdf67`).
 | Força | dano: +3% (Espada), +7% (Porrete) por ponto |
 | Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
 | Crítico | 5% + Agilidade + bônus da arma; dano x2 |
-| Poção | 40% da vida máxima, 15 de ouro |
+| Poção | 40% da vida máxima, 15 de ouro; 4 s entre uma e outra, de qualquer tipo (Fase 20-B) |
 | Redistribuir pontos | 10 de ouro por nível |
 | Subir de nível | enche a vida |
 
@@ -373,7 +373,7 @@ Repetir: `--medir=combate "--filtro=Loba Branca+Habil;Loba Branca+Mista" --semen
 
 ## O vale (Fase 20)
 
-Aguarda a validação do proprietário. Os personagens são os que chegam naturalmente: nível 8 ao sair
+Números aprovados pelo proprietário em 23/12/2026. Os personagens são os que chegam naturalmente: nível 8 ao sair
 de Campanário, com as armas antigas, e 10 na Ponte, com as peças achadas ou compradas no caminho e
 joias. Cada encontro no seu lugar, com 3 poções, 4 sementes, tática mista. "Vida" é o dano sofrido
 em barras cheias.
@@ -432,6 +432,87 @@ e 0,84 ms nas seis áreas. O pior quadro vai de 3,0 a 4,9 ms, e a 17,9 ms, uma v
 
 Repetir: `--medir=campanha "--filtro=Arcos+Mista+(10)" --sementes=4 [--reacao=36]`, na Arena.
 
+## A recarga das poções (Fase 20-B)
+
+Aguarda a validação do proprietário. **4 segundos entre uma poção e outra**, comum ou encorpada, pela
+tecla ou pela mochila. Antes não havia espera nenhuma: com a mochila aberta, e o jogo parado, bebiam-se
+várias seguidas. A cura (40% e 70%), o fôlego da encorpada e os preços (15 e 40 de ouro) não mudaram.
+
+Comparou-se nenhuma poção, o comportamento anterior (0 s) e esperas de 3, 4 e 5 s, com dois pilotos:
+
+- **Teimosa**: só bate e bebe, nunca sai da frente. É quem compra a vitória. 10 poções, bebe abaixo de
+  50% da vida.
+- **Mista**, reagindo em 0,6 s: o jogador distraído, mas que tenta sair.
+
+Vitórias da Teimosa (Prólogo: 12 sementes; os outros: 4), somando armas e encontros:
+
+| Onde | Sem poção | 0 s | 3 s | **4 s** | 5 s |
+|---|---|---|---|---|---|
+| Prólogo, Ratos e Cobras | 100% | 100% | 100% | **100%** | 100% |
+| Aranha, Espada | 0/12 | 12/12 | 12/12 | **4/12** | 1/12 |
+| Aranha, Porrete | 0/12 | 12/12 | 12/12 | **11/12** | 2/12 |
+| Aranha, Faca | 0/12 | 12/12 | 12/12 | **10/12** | 9/12 |
+| Estrada Velha | 56% | 100% | — | **85%** | 79% |
+| Campanário | 51% | 100% | 100% | **94%** | 82% |
+| Ladeira da Névoa | 57% | 100% | 100% | **100%** | 97% |
+| Ribeira dos Espelhos | 52% | 100% | 100% | **98%** | 80% |
+| Ponte dos Nove Arcos | 55% | 100% | 100% | **100%** | 100% |
+| Só o Alferes (12 sementes) | 0/36 | 36/36 | — | **36/36** | 36/36 |
+
+A Mista distraída, com 10 poções, vence tudo de Campanário à Ponte com 0 e com 4 s, e gasta quase o mesmo.
+Com só 3 poções, bebendo abaixo de um terço da vida:
+
+| Onde | 0 s | **4 s** |
+|---|---|---|
+| Estrada Velha | 94% | **85%** |
+| Campanário | 100% | **100%** |
+| Ladeira da Névoa | 100% | **97%** |
+| Ribeira e Ponte | 100% | **100%** |
+
+A diferença da Estrada está nos grupos que cercam. Com 12 sementes, bebendo abaixo de um terço / de
+metade da vida (nível 5, 3 poções):
+
+| Encontro | 0 s | 3 s | **4 s** | 5 s |
+|---|---|---|---|---|
+| Caravana, Porrete | 12 / 12 | 10 / 12 | **7 / 10** | 7 / 7 |
+| Caravana, Faca | 12 / 12 | 10 / 12 | **7 / 11** | 6 / 7 |
+| Praga, Faca | 12 / 12 | 12 / 12 | **6 / 12** | 2 / 6 |
+| Campo, barreira e Praga com Porrete | 12 / 12 | 12 / 12 | **12 / 12** | 12 / 12 |
+
+É o efeito procurado: beber cedo e sair continua a vencer, e deixar para a última hora passa a custar.
+
+**O iniciante.** No simulador, vencer a Aranha na primeira tentativa, no nível 3 ou 4, com 3 poções, sem
+esquivar / evitando 30% dos golpes:
+
+| Build | 0 s | 3 s | **4 s** | 5 s |
+|---|---|---|---|---|
+| Esmagador | 25 / 90% | 26 / 91% | **20 / 84%** | 1 / 75% |
+| Lâmina veloz | 28 / 80% | 27 / 78% | **20 / 77%** | 4 / 72% |
+| Resistente | 37 / 97% | 39 / 96% | **39 / 96%** | 30 / 92% |
+| Equilibrado | 1 / 61% | 1 / 62% | **0 / 58%** | 0 / 52% |
+
+Com 60% dos golpes evitados, 4 s dão de 89 a 100%.
+
+**Por que 4 s.** Com 3, quase nada muda: quem bebe em sequência ainda vence tudo. Com 5, a conta cai nas
+armas leves, que lutam coladas: na Praga, a Faca cai para 2 e 6 em 12, e em Campanário as derrotas da
+Teimosa triplicam. Com 4, parar de pensar deixa de bastar em alguns lugares, e quem aprendeu a sair da
+frente mal nota.
+
+**O que ela não resolve.** O Alferes ainda cede a quem só bate e bebe, com cerca de 3 poções, em qualquer
+das esperas medidas: os golpes dele são espaçados, e a espera cabe entre eles. No fim do ato, com peças
+novas, o mesmo vale para quase tudo. Se isso incomodar, o caminho é o ritmo dos golpes dele, ou
+quantas poções se carrega, e não uma espera maior.
+
+**Economia.** Gasta-se um pouco menos (a Teimosa, de 2,2 para 1,9 poções por encontro em Campanário; a
+Mista, o mesmo), e portanto sobra um pouco mais de ouro. Não há motivo medido para mexer nos preços. A
+encorpada ganha um lugar próprio: com espera, curar mais por gole vale mais do que antes.
+
+Os pilotos não aprendem nem planejam, bebem na hora exata, e 4 sementes dão só a ordem de grandeza.
+
+Repetir: `--medir=campanha "--filtro=Velha, caravana+(5)+Mista" --pocoes=3 --espera=0 --gole=50
+--reacao=36 --sementes=12`, na Arena (`--espera=0` é o comportamento anterior; sem ela, o do jogo); o
+simulador recebe a espera como argumento: `dotnet run --project ferramentas/balanceamento -- 4`.
+
 ## O que mudou em relação aos achados da 15-F
 
 | Achado | Situação |
@@ -469,11 +550,17 @@ bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase perma
   como está: o espaço acima dela é de outras facas e adagas, que podem se distinguir em alcance,
   velocidade, crítico e sinergias. As armas iniciais não precisam ser igualmente fortes em toda
   situação; o que se preserva é a liberdade de builds e a vantagem situacional.
+- **Martelo e armas ágeis** (retorno do proprietário na validação da Fase 20): as habilidades do Martelo
+  são bastante fortes, e isso combina com arma pesada, que deve transmitir potência. No futuro, as armas de
+  Agilidade devem chegar a uma eficiência semelhante pelas próprias especializações (dano, mobilidade,
+  controle de grupos), sem que as armas fiquem mecanicamente iguais. **Nenhum número muda agora**, nem os
+  do Martelo nem os da Faca de Caça: a revisão ampla vem quando houver mais equipamentos e estilos. As
+  ideias a considerar estão em GAME_DESIGN, seção 7.
 - Vigor é a escolha mais segura no Prólogo e não cresce em dano: rever quando
   houver inimigos que punam lutas longas.
 - A Agilidade soma ritmo, crítico e dano: a Lâmina veloz cresce mais rápido num
   alvo só. É o contrapeso aos três alvos do Porrete, mas pode disparar em níveis
   altos.
-- Poções não têm limite de quantidade nem espera entre goles.
+- Poções não têm limite de quantidade. A espera entre goles é da Fase 20-B.
 - O proprietário jogou e aprovou estes números e a esquiva por movimento em
   22/12/2026.

@@ -294,6 +294,7 @@ namespace Motor
         {
             Jogador.VidaAtual = Jogador.VidaMaximaEfetiva;
             Folego = FolegoMaximo;
+            RecargaDaPocao = 0;
             _sobreviventes.Clear();
         }
 
@@ -702,8 +703,13 @@ namespace Motor
             }
         }
 
+        // Segundos entre uma poção e outra, sejam quais forem (Fase 20-B). A espera é do
+        // jogador, e não da poção nem da arma. Só a arena a muda, para comparar
+        public double EsperaDaPocao { get; set; } = 4;
+        public double RecargaDaPocao { get; private set; }
+
         /*  Usa uma poção de cura: sem poção no inventário nada acontece e,
-            com a vida cheia, a poção não é consumida.
+            com a vida cheia ou logo depois de outra, a poção não é consumida.
             Usar a poção não consome o turno: o monstro não contra-ataca. */
         public List<string> UsarPocao(PocaoCura pocao)
         {
@@ -725,6 +731,13 @@ namespace Motor
                 return mensagens;
             }
 
+            // Cedo demais depois da última: nem gasta a poção nem recomeça a espera
+            if (RecargaDaPocao > 0)
+            {
+                mensagens.Add($"Ainda é cedo para outra poção: espere {Math.Ceiling(RecargaDaPocao)} s.{Environment.NewLine}");
+                return mensagens;
+            }
+
             // Aplica cura sem exceder a vida máxima
             int cura = (int)Math.Ceiling(Jogador.VidaMaximaEfetiva * pocao.PorcentagemCura * (100 + Jogador.Cura) / 10000.0);
             Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + cura, Jogador.VidaMaximaEfetiva);
@@ -733,6 +746,7 @@ namespace Motor
 
             // Remove a poção do inventário
             itemPocao.Quantidade--;
+            RecargaDaPocao = EsperaDaPocao;
 
             mensagens.Add($"Você bebeu uma {pocao.Nome}{Environment.NewLine}");
 
@@ -966,6 +980,7 @@ namespace Motor
             Firmeza = 0;
             _combate = Math.Clamp(estado.Combate, 0, TempoDeCombate); // carregar não é uma saída da luta
             Folego = estado.Folego;
+            RecargaDaPocao = Math.Clamp(estado.RecargaDaPocao, 0, EsperaDaPocao);
             _recargas.Clear();
             foreach (var recarga in estado.Recargas)
                 DefineRecarga(recarga.HabilidadeId, Math.Min(recarga.Segundos, Mundo.HabilidadePorID(recarga.HabilidadeId).Recarga));

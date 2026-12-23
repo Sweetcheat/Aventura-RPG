@@ -58,6 +58,7 @@ namespace Motor
             Folego += (EmCombate || perseguido ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
             foreach (int id in _recargas.Keys.ToList())
                 DefineRecarga(id, _recargas[id] - segundos);
+            RecargaDaPocao = Math.Max(0, RecargaDaPocao - segundos);
             Guarda = Math.Max(0, Guarda - segundos);
             Firmeza = Math.Max(0, Firmeza - segundos);
             _combate = Math.Max(0, _combate - segundos);

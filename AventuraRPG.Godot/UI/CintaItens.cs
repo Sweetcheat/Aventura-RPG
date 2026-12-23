@@ -21,6 +21,8 @@ public partial class CintaItens : HBoxContainer
     private Label _pocoes;
     private TextureRect _iconePocao;
     private PanelContainer _espacoPocao;
+    private ColorRect _recargaPocao;
+    private Label _segundosPocao;
 
     // Os atalhos de habilidade da arma em uso e, por cima, o fôlego que elas gastam
     private class Atalho
@@ -37,6 +39,7 @@ public partial class CintaItens : HBoxContainer
     // Textos na tela (usados apenas pela validação automática em modo headless)
     public string TextoArma => _nomeArma?.Text ?? "";
     public string TextoPocoes => _pocoes?.Text ?? "";
+    public string TextoRecargaPocao => _segundosPocao.Text;
     public string TextoTeclas => _teclaArma.Text + " " + _teclaPocao.Text;
     public bool MostrandoHabilidades => _habilidades.Visible;
     public string TextoHabilidades => string.Join(" ", _atalhos.Select(a => $"{a.Tecla.Text}:{(a.Icone.Visible ? a.Espaco.Modulate.A < 1f ? "apagada" : "pronta" : "vazia")}{a.Segundos.Text}"));
@@ -64,8 +67,14 @@ public partial class CintaItens : HBoxContainer
         _recargaEsquiva = CriaRecarga(espacoEsquiva);
         PoeAoFundo(espacoEsquiva, _iconeEsquiva = Estilo.Icone("heroi_rolando", 24, 0, 2));
         _espacoPocao = CriaEspaco(out _teclaPocao);
+        _recargaPocao = CriaRecarga(_espacoPocao);
         PoeAoFundo(_espacoPocao, _iconePocao = Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
+        _segundosPocao = Canto(_espacoPocao, "", Estilo.Pergaminho, HorizontalAlignment.Center, SizeFlags.ShrinkCenter);
+        _segundosPocao.AddThemeFontSizeOverride("font_size", 32); // lê-se no meio da luta
+        _segundosPocao.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
+        _segundosPocao.AddThemeConstantOverride("outline_size", 8);
+        _espacoPocao.MoveChild(_teclaPocao, -1); // a sombra não apaga a tecla
     }
 
     private void CriaHabilidades()
@@ -114,6 +123,16 @@ public partial class CintaItens : HBoxContainer
             _folego[i].AnchorRight = cheio;
             _folego[i].Color = cheio >= 1f ? Estilo.Cura : Estilo.LataoEscuro; // só a carga inteira serve
         }
+    }
+
+    // A cada passo: quanto falta para poder beber outra, de qualquer tipo
+    public void MostraPocao(Partida partida)
+    {
+        double falta = partida.RecargaDaPocao;
+        _recargaPocao.AnchorTop = falta > 0 ? 1f - (float)(falta / partida.EsperaDaPocao) : 1f;
+        string segundos = falta > 0 ? $"{Mathf.CeilToInt((float)falta)}" : "";
+        if (_segundosPocao.Text != segundos)
+            _segundosPocao.Text = segundos;
     }
 
     // O ícone fica sob a tecla, o número e a sombra da recarga
@@ -202,5 +221,6 @@ public partial class CintaItens : HBoxContainer
         _iconePocao.Texture = Estilo.Recorte("itens", 24, (pocao?.ID ?? Mundo.ITEM_ID_POCAO_DE_CURA) - 1);
         _pocoes.Text = $"{quantidade}";
         _espacoPocao.Modulate = new Color(1f, 1f, 1f, quantidade > 0 ? 1f : 0.5f);
+        MostraPocao(partida);
     }
 }

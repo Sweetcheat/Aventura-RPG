@@ -202,10 +202,36 @@ public partial class Jogo
         jogador.VidaAtual = 2;
         AtualizaInterface();
         Confere(_cinta.TextoPocoes == "1", "sem a comum, a cinta passa a mostrar a encorpada");
+
+        // A recarga (Fase 20-B): a mesma pela tecla e pela mochila, parada com o jogo parado
+        Confere(_cinta.TextoRecargaPocao == "4", "a cinta conta os segundos até a próxima");
+        Aciona("usar_pocao");
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && jogador.VidaAtual == 2 && _mensagens.Texto.Contains("Ainda é cedo para outra poção: espere 4 s"), "a outra poção espera a mesma recarga, e o Motor diz quanto");
+        await Quadros(50);
+        double falta = _partida.RecargaDaPocao;
+        Confere(falta is > 3 and < 3.4 && _cinta.TextoRecargaPocao == $"{Math.Ceiling(falta)}", "ela corre com o jogo, e a cinta acompanha");
+        AlternaPainel(_painelInventario);
+        await Quadros(2);
+        EspacoDe(Mundo.ITEM_ID_POCAO_FORTE).GrabFocus();
+        await Quadros(2);
+        Confere(_painelInventario.Textos.Contains("Ainda é cedo"), "a mochila avisa antes do gole");
+        Tecla(Key.Enter);
+        await Quadros(90);
+        Confere(_partida.RecargaDaPocao == falta && Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && jogador.VidaAtual == 2, "com a mochila aberta não se bebe outra, nem a espera anda");
+        FechaPainelAberto();
+        Tecla(Key.Escape);
+        await Quadros(30);
+        Confere(_menus.Count == 1 && _partida.RecargaDaPocao == falta, "na pausa também não");
+        Tecla(Key.Escape);
+        await Quadros(200);
+        Confere(_partida.RecargaDaPocao == 0 && _cinta.TextoRecargaPocao == "", "passados os segundos, a cinta limpa");
+        jogador.VidaAtual = 2;
+
         Aciona("usar_pocao");
         Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && jogador.VidaAtual > jogador.VidaMaximaEfetiva * 0.65, "e a tecla a bebe");
         Tem(Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva - 5;
+        _partida.PassaTempo(_partida.EsperaDaPocao);
         AlternaPainel(_painelInventario);
         await Quadros(2);
         EspacoDe(Mundo.ITEM_ID_POCAO_FORTE).GrabFocus();

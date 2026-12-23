@@ -398,6 +398,10 @@ public partial class PainelInventario : PainelJanela
         if (item is Equipamento && _partida.EquipamentoTravado)
             Paragrafo(Partida.AvisoDaTrava, Estilo.Latao);
 
+        bool espera = item is PocaoCura && _partida.RecargaDaPocao > 0;
+        if (espera)
+            Paragrafo($"Ainda é cedo: a próxima, só daqui a {Math.Ceiling(_partida.RecargaDaPocao)} s de jogo.", Estilo.Latao);
+
         var acoes = Acoes(_item);
         if (item is Equipamento)
             Compara(acoes.Where(a => a.Onde != null).Select(a => a.Onde).FirstOrDefault());
@@ -410,6 +414,8 @@ public partial class PainelInventario : PainelJanela
                 if (!_partida.Jogador.PodeUsar((Equipamento)item)) // apagado, mas com foco: quem recusa e explica é o Motor
                     botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
             }
+            if (espera) // o mesmo: apagado, e o Motor recusa
+                botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
             botao.Pressed += fazer;
             _acoes.AddChild(botao);
         }
@@ -494,7 +500,7 @@ public partial class PainelInventario : PainelJanela
         if (item.Descricao != null)
             return item.Descricao;
         if (item is PocaoCura pocao)
-            return $"Recupera {pocao.PorcentagemCura}% da vida máxima{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}.";
+            return $"Recupera {pocao.PorcentagemCura}% da vida máxima{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}. Entre uma poção e outra, {partida.EsperaDaPocao:0.#} s.";
 
         var local = Mundo.Locais.FirstOrDefault(l => l.ItemNecessarioEntrar?.ID == item.ID);
         if (local != null)

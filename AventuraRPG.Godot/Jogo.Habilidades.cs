@@ -46,12 +46,12 @@ public partial class Jogo
             (_vagaPedida, _habilidadePedida) = (vaga, MemoriaDoGolpe + (h.Imediata ? 0 : _recargaGolpe));
             return;
         }
+        _habilidadePedida = 0;
         Recusa(motivo);
     }
 
     private void Recusa(string motivo)
     {
-        _habilidadePedida = 0;
         Efeitos.Texto(_areaAtiva, _areaAtiva.Jogador.Position, motivo.TrimEnd('.').ToLowerInvariant(), Estilo.TextoSuave, _areaAtiva.Jogador.ZoomCamera);
         Som.Toca(this, "negado", -16f);
     }
@@ -72,6 +72,7 @@ public partial class Jogo
         eu.ArmaEmPunho = _partida.EmCombate ? _partida.ArmaSelecionada.ID : 0;
         eu.Firme = _partida.Firmeza > 0;
         _cinta.MostraHabilidades(_partida);
+        _cinta.MostraPocao(_partida);
     }
 
     private static float Pixels(double alcance) => ALCANCE_ATAQUE * (float)alcance;

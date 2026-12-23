@@ -220,6 +220,107 @@ static partial class Program
         Verificar(forte.Preco / (double)forte.PorcentagemCura > fraca.Preco / (double)fraca.PorcentagemCura, "por ponto de vida, a comum continua mais barata");
     }
 
+    static void RecargaDasPocoes()
+    {
+        Cabecalho("A recarga das poções (Fase 20-B)");
+        var (fraca, forte) = ((PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA), (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE));
+        Partida Bebeu(PocaoCura qual)
+        {
+            var nova = NovaPartida();
+            for (int i = 0; i < 5; i++)
+            {
+                nova.Jogador.AdicioneItemAoInventario(fraca);
+                nova.Jogador.AdicioneItemAoInventario(forte);
+            }
+            nova.Jogador.VidaAtual = 1;
+            nova.UsarPocao(qual);
+            nova.Jogador.VidaAtual = 1;
+            nova.Folego = 0;
+            return nova;
+        }
+        // Recusada: nada muda, nem o que falta esperar
+        bool Recusa(Partida q, PocaoCura qual)
+        {
+            int comuns = Da(q, fraca.ID).Quantidade, encorpadas = Da(q, forte.ID).Quantidade, vida = q.Jogador.VidaAtual;
+            double falta = q.RecargaDaPocao, folego = q.Folego;
+            return q.UsarPocao(qual).Single().Contains("Ainda é cedo") && Da(q, fraca.ID).Quantidade == comuns && Da(q, forte.ID).Quantidade == encorpadas
+                && q.Jogador.VidaAtual == vida && q.RecargaDaPocao == falta && q.Folego == folego;
+        }
+
+        var p = NovaPartida();
+        Verificar(p.RecargaDaPocao == 0 && p.EsperaDaPocao == 4, "4 s entre uma poção e outra, e a primeira não espera");
+        p.Jogador.AdicioneItemAoInventario(fraca);
+        p.UsarPocao(fraca);
+        Verificar(p.RecargaDaPocao == 0, "com a vida cheia, nada começa a recarregar");
+        p.Jogador.VidaAtual = 1;
+        p.UsarPocao(forte);
+        Verificar(p.RecargaDaPocao == 0, "nem pedindo a que não se tem");
+
+        foreach (var (primeira, nome) in new[] { (fraca, "a comum"), (forte, "a encorpada") })
+        {
+            p = Bebeu(primeira);
+            Verificar(p.RecargaDaPocao == 4 && Recusa(p, fraca) && Recusa(p, forte), $"depois de {nome}, nenhuma das duas; a recusa não gasta, não cura e não recomeça a espera");
+        }
+        p.PassaTempo(3.9);
+        Verificar(Recusa(p, fraca) && Recusa(p, forte), "faltando um instante, ainda não");
+        p.PassaTempo(0.2);
+        p.UsarPocao(fraca);
+        Verificar(p.Jogador.VidaAtual == 21 && p.RecargaDaPocao == 4, "passados os 4 s, cura como sempre e a espera recomeça");
+
+        // Tentativas de contorno
+        p.Jogador.VidaAtual = 1;
+        p.PassaTempo(1);
+        p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
+        p.SelecionarArma((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
+        p.Equipar(Da(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA), new Lugar(Slot.MaoPrincipal, 2));
+        p.TrocarConjunto();
+        Verificar(p.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA && p.RecargaDaPocao == 3 && Recusa(p, fraca), "trocar de arma não a reinicia");
+        Vai(p, Mundo.LOCAL_ID_PRACA);
+        Verificar(p.RecargaDaPocao == 3 && Recusa(p, forte), "nem mudar de lugar");
+        p.Jogador.Ouro = 100;
+        Vai(p, Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS);
+        p.Comprar(fraca);
+        Verificar(Recusa(p, fraca), "nem comprar outra");
+
+        string bebido = Salvamento.ParaTexto(p);
+        NumaPasta(pasta =>
+        {
+            string caminho = Path.Combine(pasta, "s.json");
+            p.Salvar(caminho);
+            var q = NovaPartida();
+            Verificar(q.Carregar(caminho) && q.RecargaDaPocao == 3 && Recusa(q, fraca) && Recusa(q, forte), "nem salvar e carregar, numa partida nova");
+            Verificar(p.Carregar(caminho) && p.RecargaDaPocao == 3, "ou na mesma");
+            p.PassaTempo(10);
+            Verificar(p.RecargaDaPocao == 0 && Salvamento.ParaTexto(p) == bebido, "o tempo que passa não é progresso por salvar");
+
+            string bom = File.ReadAllText(caminho);
+            double Lida(string valor)
+            {
+                var json = JsonNode.Parse(bom).AsObject();
+                json.Remove("RecargaDaPocao");
+                if (valor != null)
+                    json["RecargaDaPocao"] = JsonNode.Parse(valor);
+                File.WriteAllText(caminho, json.ToJsonString());
+                var r = NovaPartida();
+                return r.Carregar(caminho) ? r.RecargaDaPocao : -1;
+            }
+            Verificar(Lida(null) == 0, "um save anterior à recarga abre pronto para beber");
+            Verificar(Lida("9999") == 4 && Lida("-5") == 0, "e um valor impossível não prende ninguém");
+        });
+
+        // O que a zera: o descanso, a Casa e a morte, que já devolvem a vida inteira
+        p = Bebeu(fraca);
+        Vai(p, Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_CASA);
+        Verificar(p.RecargaDaPocao == 0 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva, "chegar em casa recupera de tudo");
+        p = Bebeu(fraca);
+        p.Dormir();
+        Verificar(p.RecargaDaPocao == 0, "dormir também");
+        p = Bebeu(fraca);
+        IrParaJardim(p);
+        p.AtaqueDoMonstro(p.MonstrosAtuais[0]);
+        Verificar(p.UltimaMorte != null && p.RecargaDaPocao == 0, "e quem cai acorda sem espera");
+    }
+
     static void SocorroEntreMonstros()
     {
         Cabecalho("O Acendedor socorre os seus");

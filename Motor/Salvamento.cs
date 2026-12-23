@@ -127,6 +127,7 @@ namespace Motor
             public double Folego { get; set; } = Partida.FolegoMaximo;
             public List<EstadoRecarga> Recargas { get; set; } = new List<EstadoRecarga>();
             public double Combate { get; set; } // segundos até a luta acabar
+            public double RecargaDaPocao { get; set; } // segundos até poder beber outra (ausente = 0)
 
             // Os itens que ele tem no corpo e nas mãos, para mostrar quem é sem abrir a aventura
             public IEnumerable<int> EmUso() => Inventario.Where(i => i.Lugar is { } l && (!l.NaMao || l.Conjunto == ConjuntoAtivo)).Select(i => i.ItemId);
@@ -168,6 +169,7 @@ namespace Motor
                 estado.Atalhos.Add(new EstadoAtalhos { Tipo = tipo, Habilidades = partida.Jogador.Atalhos(tipo).ToList() });
             estado.Folego = Math.Round(partida.Folego, 2);
             estado.Combate = Math.Round(partida.RestoDoCombate, 2);
+            estado.RecargaDaPocao = Math.Round(partida.RecargaDaPocao, 2);
             foreach (var (id, segundos) in partida.Recargas.OrderBy(r => r.Key))
                 estado.Recargas.Add(new EstadoRecarga { HabilidadeId = id, Segundos = Math.Round(segundos, 2) });
 
@@ -194,7 +196,7 @@ namespace Motor
         {
             var estado = ParaEstado(partida);
             estado.TempoDeJogo = 0;
-            estado.Folego = estado.Combate = 0;
+            estado.Folego = estado.Combate = estado.RecargaDaPocao = 0;
             estado.Recargas.Clear();
             return JsonSerializer.Serialize(estado, Opcoes);
         }
