@@ -548,7 +548,7 @@ bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase perma
 
 ## A Soleira (Fase 21)
 
-Por jogar e aprovar. Só a Rua das Candeias tem luta. Quem faz tudo no Ato I chega no nível 11, e sai da
+Jogada e aprovada pelo proprietário em 23/12/2026. Só a Rua das Candeias tem luta. Quem faz tudo no Ato I chega no nível 11, e sai da
 rua no 14 se limpar todos os encontros. Mesma régua do vale: 4 sementes, 3 poções, tática mista, dano
 sofrido em barras cheias, reagindo em 0,25 s / 0,6 s.
 
@@ -577,7 +577,70 @@ O pior quadro foi de 5,5 a 15 ms nas duas, e de 10,7 a 16,2 na Ribeira.
 Repetir: `--medir=campanha "--filtro=Candeias, largo+Mista" --sementes=4 [--reacao=36]` e
 `--medir=desempenho --filtro=Soleira`, na Arena.
 
+## Oficinas (Fase 21-B)
+
+Por jogar e aprovar. Nenhum número anterior mudou: nem preço, nem cura, nem a espera de 5 s das poções.
+
+### Receitas
+
+| Resultado | Ingredientes | Ouro | Materiais, se vendidos | Comprar seria |
+|---|---|---|---|---|
+| Garra da Mata | 2 presas de aranha, 8 presas de cobra, 2 peles de lobo | 160 | 96 | — (Espada da Patrulha 320, Cutelo 460) |
+| Casacão de peles | 8 peles de lobo, 4 peles de cobra, 3 fivelas | 180 | 122 | — |
+| Poção de cura x2 | 1 glândula, 2 caudas de rato | 8 | 12 | 30 |
+| Poção encorpada | 1 glândula, 2 pós de asa | 6 | 24 | 40 |
+| Anel de escamas | 3 peles de cobra, 6 pelos de rato | 90 | 36 | — |
+| Colar de cacos | 6 cacos, 1 seda | 100 | 118 | — |
+
+- **Poções**: contando o que o material renderia na loja, a comum sai a 10 (e não 15) e a encorpada a 30 (e não 40). É
+  desconto para quem já caçou, e não motivo para caçar: a glândula é a mesma nas duas, e só o sapo a tem. A loja
+  continua a resposta de quem está com pressa ou voltou de mãos vazias.
+- **Sem ciclo de ouro**: nada do que se fabrica se vende, e nenhum resultado é ingrediente. Um teste confere.
+- **Economia**: a venda em conjunto rende menos, porque poupa os materiais. Quem precisa de ouro os vende um a um pelo
+  mesmo preço de antes. O simulador do Prólogo faz isso, e dá os mesmos resultados.
+
+### Quantas idas
+
+Material médio por ida, com tudo de volta depois do descanso. Nada pede mais do que três idas a um lugar bem escolhido:
+
+| Material | Melhor lugar | Por ida |
+|---|---|---|
+| Presa de aranha / seda | Floresta | 1 / 0,35 (a seda pede umas 3 idas; é o item mais raro das receitas) |
+| Presa / pele de cobra | Brejo do Vau | 15 / 7,5 |
+| Pele de lobo, cauda e pelo de rato | Estrada Velha | 18, 18 e 9 |
+| Glândula de sapo | Brejo do Vau | 10 |
+| Pó de asa | Ladeira da Névoa | 19 |
+| Fivela de guarda / caco de espelho | Ponte dos Nove Arcos / Ribeira | 14 / 12 |
+
+Por estas contas, quem limpou a Estrada, o Brejo e o vale no caminho já juntou quase tudo, se não vendeu. Só a Garra
+(2 presas) e o Colar (seda) mandam de volta à Floresta. Todo lugar da tabela já foi vencido por quem chega ao Pátio.
+
+### No combate
+
+6 sementes, campo aberto, 3 poções, tática mista. Tempo em segundos; ninguém morreu.
+
+| Encontro | Punhal de vidro | Garra da Mata | Maça + Brigandina | Maça + Casacão |
+|---|---|---|---|---|
+| 5 Traças | 4,2 | 4,0 | 4,4 | 5,3 |
+| 3 Vigias | 6,1 | 7,5 | 9,2 | 8,6 |
+| 2 Reflexos | 3,4 | 3,1 | 4,4 | 4,2 |
+| Vale misto (8) | 13,9 | **11,2** | 14,1 | 13,2 |
+| Apagadores e Ocos (6) | 12,9 | 14,2 | 18,3 | 19,3 |
+| Alferes, sozinho | **18,2** | 22,1 | 25,7 | 24,9 |
+
+- **Garra** (4 a 6, 0,40 s, 2 alvos, crítico +8, alcance 1,15): no bando grande e misturado leva 20% menos tempo que o
+  Punhal; contra poucos inimigos de muita vida, de 10% a 23% mais. É a resposta das armas ágeis ao grupo pelo próprio
+  jeito (dois cortes rápidos), sem tocar no Punhal nem nas pesadas.
+- **Casacão** (proteção 4, vida +20, ritmo -4%): com o piloto que não desvia, sofre de 7% a 50% mais dano por segundo que a Brigandina
+  (proteção 7, ritmo -8%), conforme quanto do dano ela apara, e gasta as mesmas poções: a vida a mais paga a diferença.
+  Pede nível 10 e Vigor 12; a Brigandina, 8 e 10.
+- **O que o piloto não diz**: se segurar dois inimigos no alcance de uma faca é divertido ou só perigoso.
+
+Repetir: `--medir=combate "--filtro=Vale misto+aberto+Garra+Mista" --sementes=6`, na Arena.
+
 ## A observar
+
+- **Garra da Mata**: se virar a única arma ágil que se usa, é o alcance (1,15) o primeiro número a rever.
 
 - **Faca de Caça** (retorno do proprietário na validação da 19-C): um pouco fraca, pela proximidade
   que exige e pela efetividade das suas habilidades. É aceitável numa arma inicial, e ela fica

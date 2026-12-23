@@ -29,6 +29,7 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 | Armaduras | Fases 18 e 19-B, visíveis no corpo e no retrato |
 | Cadeias de quests | A quarta carta, da Floresta a Campanário |
 | Loot e recompensas de quests | Desde o começo; revistos na Fase 16 |
+| Crafting e componentes | Fase 21-B: receitas fixas nas oficinas do Pátio, com o que os monstros deixam |
 | Persistência dos monstros derrotados | Nos mapas grandes, até o descanso |
 | Reutilizar funções, reduzir duplicação | As regras vivem no Motor, uma vez só |
 
@@ -38,7 +39,7 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 |---|---|---|
 | Força, Destreza e Inteligência | As duas primeiras (Destreza virou Agilidade), e Vigor | Inteligência, com a magia |
 | Requisitos para acessar regiões | O Passe, a Aranha, as trancas | Usar mais a dificuldade natural e a narrativa |
-| Lojas, compra e venda | Poções, equipamento e lembranças de caça | Componentes e mais mercadores |
+| Lojas, compra e venda | Poções, equipamento, lembranças de caça e materiais; nove balcões | Preços por facção |
 | Poções de cura | Uma | Versões superiores |
 | Anéis e colares | O lugar no inventário e no save | Os itens |
 
@@ -51,7 +52,7 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 | Magias, seus requisitos e os equipamentos que as permitem | Fase 22-B |
 | Poções de mana (só se houver mana) | Fase 22-B |
 | Joalheria, com propriedades variadas | Fases 23 e 24 |
-| Crafting e componentes | Fase 21-B (receitas fixas); avançado na 24 |
+| Crafting avançado: aprimorar, encantar, desmontar | Fase 24 |
 | Pergaminhos | Fase 24 |
 | Poções que modificam atributos | Fase 24, como elixires |
 | Pets no combate | Fase 25 em diante |

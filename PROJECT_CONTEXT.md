@@ -10,8 +10,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em andamento: Fase 21, o começo do Ato II,
-implementada e **por aprovar pelo proprietário**. Depois dela, a 21-B; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em commits locais, sem tag: a Fase 21, o começo
+do Ato II, **aprovada pelo proprietário**, e a 21-B, oficinas e fabricação, implementada e **por aprovar**. As duas
+devem sair juntas; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -212,6 +213,39 @@ Dados em `Motor/Mundo.Cidade.cs`; áreas em `World/AreaSoleira`, `AreaEstalagem`
   um save futuro em vez de o dar por corrompido, e para guardar o original (`.v8`). Um save do fim do Ato I abre no Alto com a trilha.
 - **As áreas por código bastaram** para um distrito de 2200x1430: abre em 0,14 s e custa o mesmo por quadro
   que as do vale. O que cresceu foi o tamanho dos arquivos, e não a complexidade.
+
+### Oficinas e fabricação (Fase 21-B)
+
+Dados em `Motor/Mundo.Oficinas.cs`, regras em `Motor/Partida.Oficina.cs`, tela em `UI/PainelOficina.cs`.
+
+- **Receita** (`Motor/Receita.cs`): ID, oficina, resultado e quanto rende, ouro, ingredientes e, se for o caso, o
+  `FeitoExigido` com o `Aviso` de quem ainda não o tem. Determinística.
+- **Oficina**: nome, artesão, verbo e o achado da conversa que a abre. Está em `Loja.Oficina`: comprar e fabricar são
+  coisas separadas, na mesma pessoa. No Pátio, E junto à forja, ao caldeirão ou à bancada; ou pela loja.
+- **`Partida.Fabricar(receita, vezes)`** é tudo ou nada: `ImpedeFabricar` confere (receita do `Mundo`, oficina neste
+  Local, quantidade de 1 a 99, molde, material livre, ouro) e só então gasta e entrega por `Recebe`. A tela usa a
+  mesma `ImpedeFabricar` para explicar, e não decide nada. Equipamento: um por vez, e só quem não o tem.
+- **Livre** (`Jogador.QuantidadeLivre`) é o que não está em uso nem reservado por uma quest aberta. Vale para
+  fabricar e para vender.
+- **Categorias** (`Mundo.CategoriaDe`): equipamento, consumível, item de quest (sem preço), **material** (ingrediente
+  de alguma receita) e lembrança. Ninguém marca um material: basta entrar numa receita. "Vender lembranças" leva só
+  as lembranças; material se vende um a um (`Partida.Vender`), de propósito. A mochila diz para que cada um serve.
+- **De onde vem** (`Partida.OndeObter`): os monstros que o deixam, só nos lugares já visitados.
+- **Diário**: a aba Receitas (setas para os lados) aparece depois da primeira conversa com um artesão.
+- **Save**: nada novo. Uma receita é conhecida por causa de feitos que o save já guarda; a versão continua 9.
+
+#### Uma receita nova
+
+1. Um `RECEITA_ID_*` (nunca reaproveitar) e um `Receitas.Add(new Receita(...).Com(item, quantos))` em
+   `ColoqueReceitas`. Se o resultado já existe, **acabou**: a tela, o diário, a mochila, a proteção da venda e os
+   testes gerais a pegam sozinhos. Só a contagem de receitas em `ReceitasDoMundo` muda.
+2. Resultado novo: o item em `ColoqueItensDasOficinas` e a arte (ASSETS.md, "Um equipamento novo").
+3. Se depende de algo achado: `FeitoExigido` e `Aviso`, na voz do artesão (NARRATIVA.md, seção 11).
+4. Ingredientes: só do que volta. `ReceitasDoMundo` recusa item de quest, item sem fonte renovável, chance abaixo
+   de 30%, resultado que vira ingrediente e poção que saia mais cara que na loja.
+5. Meça e anote em BALANCEAMENTO.md.
+
+Oficina nova: um `static readonly Oficina`, o `Loja.Oficina` do mercador e um ponto na área (`AreaOficios.Oficinas`).
 
 ### Menus, preferências e teclas (Fase 16-B)
 
@@ -443,8 +477,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (711 checks).
-- AutoTests: rodam sozinhos em modo headless (1219 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (826 checks).
+- AutoTests: rodam sozinhos em modo headless (1440 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -662,13 +696,21 @@ o jogador guardara a arma da mão, com outra no segundo conjunto, abria com o se
 o socorro do Acendedor deixou de contar como aviso de ataque: os "avisos/s" dos encontros com ele,
 medidos na Fase 20, estão um pouco altos.
 
-## Fase 21 — A Cidade Partida (implementada, por aprovar)
+## Fase 21 — A Cidade Partida (concluída e aprovada)
 
 O primeiro distrito da Cidade: cinco lugares, quinze habitantes com história e um feirante, quatro quests, dois
 inimigos, duas armas, uma armadura, três joias, quatro temas de música. Nenhum número de antes mudou.
-Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). Falta a validação do proprietário: a história, a arte, o
-ritmo e a dificuldade não se medem por teste. Fora, de propósito: crafting, raridades, escudos, arcos,
-magia, reputação e os outros bairros.
+Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). O proprietário jogou a fase inteira, cumpriu todo o checklist
+manual e aprovou a experiência, a narrativa, o funcionamento e o ritmo em 23/12/2026. Fora, de propósito: crafting,
+raridades, escudos, arcos, magia, reputação e os outros bairros.
+
+## Fase 21-B — Oficinas e fabricação (implementada, por aprovar)
+
+As três oficinas do Pátio passam a fabricar: seis receitas, uma arma, uma armadura e duas joias novas, e as duas poções que
+já existiam. Os materiais de caça ganham destino e deixam de ser vendidos por engano. Nenhum número de antes mudou.
+Corrigida a quest do sino pequeno, que contradizia a carta de Lina já entregue. Medições em
+[BALANCEAMENTO.md](BALANCEAMENTO.md). Falta o proprietário jogar: se dá vontade de fabricar não se mede por teste.
+Fora, de propósito: raridades, afixos, melhoria, desmontagem, mineração, profissões, escudos, arcos e magia.
 
 ## Direção de arte
 
@@ -766,7 +808,8 @@ Convenções em uso:
 - Números de dano podem se cobrir quando um golpe acerta três alvos juntos, ou cobrir o "!" e
   o nome de um inimigo, e a
   interface ainda pode encobrir um inimigo na borda da tela.
-- Quem leva a carta de Lina antes de começar a quest do sino pequeno ainda lê nela que Anselmo "nunca soube" dos sete.
+- Retalho sem cor e pavio apagado ainda não entram em receita nenhuma: são lembranças, e a venda em conjunto os leva.
+- Das oficinas, só o que se fabrica tem som próprio: o trabalho em si não tem animação do artesão.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.

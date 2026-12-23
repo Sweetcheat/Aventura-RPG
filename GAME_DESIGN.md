@@ -149,7 +149,7 @@ fim levaram os outros três: ver a Fase 21.)
 
 ### O que a Soleira mostrou (Fase 21)
 
-**[E]** Por jogar e aprovar. A Cidade não está destruída nem normal: sobreviveu mudando. Come todo dia,
+**[D]** Jogada e aprovada pelo proprietário. A Cidade não está destruída nem normal: sobreviveu mudando. Come todo dia,
 apaga as luzes na hora, confere-se no espelho de manhã, e quase ninguém pergunta por quê.
 
 - O portão está aberto, e não se sai: só acha o caminho quem ouve um som de fora. O protagonista ouve o
@@ -458,12 +458,12 @@ chuva de itens. O jogador lê o que caiu.
 
 | Entra | Sai |
 |---|---|
-| Caça, venda de lembranças, quests | Poções, Faca de Caça, redistribuir pontos, 25% ao morrer |
+| Caça, venda de lembranças (e de materiais, um a um), quests | Equipamento, poções, lições, o trabalho das oficinas, redistribuir pontos, 25% ao morrer |
 
 **[E]** Três comerciantes com papéis diferentes: a alquimista cuida do corpo
 (poções e pontos), o feirante negocia coisas, e Tomé, o ferreiro do Pouso, vende
 armaduras. Na Soleira (Fase 21) o Pátio tem três balcões, um por ofício: Brites (armas), Olavo
-(poções e pontos) e Mirela (joias, e compra materiais); no largo, Custódio. Os de antes seguem úteis:
+(poções e pontos) e Mirela (joias, e compra materiais); no largo, Custódio. Desde a 21-B os três também fabricam (abaixo). Os de antes seguem úteis:
 as habilidades e as peças do povoado, do Pouso e do Farol só se acham lá. **[F]** Melhoria de
 armas, preços por facção.
 
@@ -489,14 +489,28 @@ segundos é das poções de cura: cada categoria nova pode ter a sua espera, div
 
 ### Fabricação: a filosofia
 
-**[D]** Pedida pelo proprietário na Fase 21; nada disto está no jogo ainda.
+**[D]** Pedida pelo proprietário na Fase 21. A primeira versão está no jogo (21-B), **por aprovar**.
+
+O ciclo: explorar, lutar, juntar, descobrir uma receita, caçar o que falta, fabricar, mudar a build, enfrentar outra coisa.
+O jogador decide o que caçar porque a oficina e o diário dizem o que falta e de quem se tira.
+
+**[E]** As seis primeiras receitas, cada uma por um motivo:
+
+| Fabrica-se | Com quem | Por que querer |
+|---|---|---|
+| Garra da Mata (faca, 2 alvos) | Brites | A primeira arma ágil que fere dois. Perde do Punhal num chefe, ganha num bando grande |
+| Casacão de peles (corpo) | Brites | Vida em vez de placa: ajuda contra o cuspe, o som e a luz, que nenhuma armadura apara |
+| Poção de cura x2 e Poção encorpada | Olavo | Mais baratas que na loja para quem voltou da caça; a loja serve a quem não voltou |
+| Anel de escamas | Mirela | Agilidade e crítico, para a build ágil |
+| Colar de cacos | Mirela | Proteção e vida. Só depois de ver o molde no cofre do vidreiro, na Ribeira: a exploração abre a receita |
+
+Um equipamento de cada, por aventura, e nada do que se fabrica se revende: não há ciclo que dê ouro.
 
 - **Primeira versão determinística** (21-B): receita conhecida e materiais certos dão sempre o mesmo item.
   Sem chance de falha, sem sorteio.
 - **Depois** (24): modificar propriedades, encantar, especializar-se num ofício.
-- **Material de monstro serve para algo.** Seda e presa de aranha, peles, glândulas, retalhos sem cor, cacos
-  de espelho, fivelas e pavios, que hoje só se vendem, passam a ter um segundo destino. Os do Silêncio
-  (retalho, caco, pavio) pedem receitas que só eles permitem. Também há o que se acha explorando.
+- **Material de monstro serve para algo.** Onze dos treze já servem. Faltam o retalho sem cor e o pavio: os do
+  Silêncio pedem receitas que só eles permitam, e por isso esperam. Também há o que se acha explorando.
 - **Voltar vale a pena.** As receitas misturam materiais do povoado, da Floresta, da Estrada, do Vale e da
   Cidade, para que nenhuma região morra ao ser vencida.
 - **Caçar compensa e nunca é obrigatório** na campanha principal: o que se fabrica é alternativa ao que se
@@ -747,31 +761,20 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | Fase | Conteúdo |
 |---|---|
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
-| **21 — A Cidade Partida** (implementada, por aprovar) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
-| **21-B — Oficinas e fabricação** | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
+| **21 — A Cidade Partida** (concluída e aprovada) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
+| **21-B — Oficinas e fabricação** (implementada, por aprovar) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A — Defesa e combate à distância** | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |
 
-### Preparação da 21-B: o que o jogo já oferece
+### O que a 21-B deixou para as próximas
 
-Levantado na Fase 21, sem escrever nada antes da hora.
-
-| Precisa de | Já existe | Falta |
-|---|---|---|
-| Resultado | Qualquer `Item` do `Mundo`, por ID; `Partida.Recebe` (privado, o caminho de compras e recompensas) o põe na mochila e, se for arma, no conjunto vazio que não está em uso, ou avisa do requisito | Armadura e joia só entram na mochila: basta assim |
-| Materiais | `Item` com preço, somados numa entrada só; `LootTable` dos monstros | O que se colhe no mapa: um `Achado` que volte com o descanso |
-| Receita | O molde de `Mundo.Habilidades.cs` (dados estáticos por ID) | Uma classe `Receita`: ID, resultado, materiais e quantidades, preço, ofício |
-| Fabricar | O molde de `Partida.Comprar`: confere, debita, entrega e devolve mensagens | `Partida.Fabricar`, tudo ou nada; um modo de gastar N de um item no `Jogador` |
-| Quem fabrica | `Local.Lojas` e `AreaLocal.LojaPerto`: o balcão mais próximo | `Loja.Fabrica`, como hoje `Loja.Ensina` |
-| Tela | `PainelLoja` já põe venda e lições na mesma janela | Uma seção com o que se tem e o que falta |
-| Save | Só IDs | Nada, se toda receita for visível no balcão. Receitas aprendidas pedem um campo opcional, como `Consumiveis` |
-| Propriedades próprias (23) | Cada equipamento possuído é uma entrada própria | Guardar as propriedades nela |
-
-**Um cuidado:** "Vender lembranças" vende todas de uma vez. Quando o material valer mais guardado, o botão
-precisa mudar antes: escolher o que vender, ou poupar o que alguma receita usa.
+- **O que se colhe no mapa**: um `Achado` que volte com o descanso. Hoje todo material vem de monstro.
+- **Receita aprendida** com alguém, e não derivada de um feito: pede um campo opcional no save, como `Consumiveis`.
+- **Propriedades próprias (23)**: cada equipamento possuído já é uma entrada própria; falta guardar nela as propriedades.
+- **Aprimorar (24)**: uma receita que gaste um equipamento precisa escolher qual, e nunca o que está em uso.
 
 ## Decisões que cabem ao proprietário
 

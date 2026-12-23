@@ -6,7 +6,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
 Versão atual: **v0.7.0-alpha**. Conclui o Ato I: o vale além de Campanário, até avistar a Cidade,
 com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
-escolha. Em desenvolvimento, já no repositório: o primeiro distrito da Cidade (Fase 21), que abre o Ato II.
+escolha. Em desenvolvimento, já no repositório: o primeiro distrito da Cidade (Fase 21), que abre o Ato II,
+e as suas oficinas (Fase 21-B), que fabricam armas, armaduras, joias e poções com o que os monstros deixam.
 Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
 que se aprendem com mestres e gastam fôlego; a criação do
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,
@@ -46,7 +47,7 @@ funcionam nos menus.
 | Tecla | Ação |
 |---|---|
 | WASD / setas | Mover |
-| E | Usar a saída / examinar / conversar / descansar / dormir / negociar |
+| E | Usar a saída / examinar / conversar / descansar / dormir / negociar / fabricar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | 1 / 2, ou K / L | Usar as habilidades da arma na mão |
@@ -69,6 +70,11 @@ retrato clássico, que não muda com a armadura.
 Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de
 graça. Elas gastam fôlego (as três cargas acima da cinta), que volta com o tempo e, na luta, mais
 depressa acertando golpes comuns.
+
+Na Cidade, os três artesãos do Pátio dos Ofícios fabricam. Depois da primeira conversa, E junto à forja, ao caldeirão
+ou à bancada abre as receitas: setas escolhem a receita e, nas poções, a quantidade; Enter fabrica. No diário (Q), a seta
+para o lado mostra as receitas conhecidas, o que falta e de quem se tira. "Vender lembranças de caça" poupa tudo o que
+serve às oficinas; um material se vende na linha dele, na quantidade escolhida.
 
 Nova aventura começa pela criação do personagem: o protagonista (só a aparência muda) e
 o nome. Nada é gravado até o primeiro salvamento.
