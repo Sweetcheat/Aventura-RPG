@@ -270,7 +270,7 @@ Dados em `Motor/Mundo.Escudos.cs`, a peça em `Motor/Escudo.cs`, regras em `Moto
   prestes a golpear, ou para o inimigo mais próximo; depois não persegue ninguém. Soltar uma tecla da diagonal 0,07 s antes da outra não o vira.
 - **De onde vem o golpe** (`Inimigo2D.RumoDoGolpe`): da posição do inimigo; numa investida, do lado de onde ele correu;
   num projétil, do rumo dele. `Bloqueavel` é falso no que surge debaixo dos pés (Reflexo) e no que cai do alto (campânula),
-  e um escudo riscado sobre a marca o diz a quem leva escudo. Uma investida segura de frente para ali.
+  e um escudo riscado sob a marca o diz a quem leva escudo. Uma investida segura de frente para ali.
 - **Nada disso vai para o save**: carregar, morrer e trocar de área começam de escudo baixo. O fôlego vai, e por isso
   carregar não o devolve. A versão continua 9. Uma versão anterior do jogo não abre um save que tenha estes itens: diz que está
   corrompido, sem estragar o arquivo.

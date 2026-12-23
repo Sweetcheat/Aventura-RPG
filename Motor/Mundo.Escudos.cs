@@ -35,7 +35,7 @@ namespace Motor
                 "O capitão fala sem tirar os olhos do portão.\n\n" +
                 "\"Leve o de tábuas. Aparou mais tombo de recruta do que dente, mas apara. Só não pensa por ninguém: segura o que vem pela frente, enquanto você tiver fôlego. Pelas costas, não segura nada. E do que cai do alto, saia de baixo.\n\n" +
                 "Acostume o braço aqui dentro. Aqui nada revida.\"")
-                { TextoDepois = "Lanças de treino, um elmo sem dono e o gancho vazio do escudo que você levou." }.Com(ITEM_ID_ESCUDO_DE_TABUAS));
+                { TextoDepois = "Lanças de treino e o escudo azul da Guarda, que ninguém empresta. O de tábuas foi com você." }.Com(ITEM_ID_ESCUDO_DE_TABUAS));
             Achados.Add(new Achado(ACHADO_ID_PAVES, LOCAL_ID_PONTE_DOS_ARCOS, "Um pavês encostado",
                 "Alto como uma porta, escorado no parapeito por quem pretendia voltar logo. No avesso, a carvão, uma coluna de nomes e outra de turnos. O último turno não tem nome.")
                 { TextoDepois = "A marca que o pavês deixou na pedra: um retângulo limpo, no meio do pó." }.Com(ITEM_ID_PAVES_DA_GUARDA));
