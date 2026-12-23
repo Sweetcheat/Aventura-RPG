@@ -37,6 +37,13 @@ public partial class Campanula2D : Node2D
             circulo[i] = Vector2.FromAngle(Mathf.Tau * i / circulo.Length) * Raio;
         AddChild(new Line2D { Points = circulo, Closed = true, Width = 2f, DefaultColor = new Color(Estilo.Dano, 0.8f), ZIndex = -1 });
         AddChild(_sombra = new Polygon2D { Polygon = circulo, Color = new Color(Estilo.Dano, 0.32f), Scale = Vector2.Zero, ZIndex = -1 });
+        if (_jogador.TemEscudo)
+        {
+            var semBloqueio = Efeitos.SemBloqueio();
+            semBloqueio.Visible = true;
+            semBloqueio.Position = Efeitos.AlturaDoSemBloqueio;
+            AddChild(semBloqueio);
+        }
         AddChild(_corpo = new Sprite2D
         {
             Texture = GD.Load<Texture2D>("res://assets/arte/campanula.png"),

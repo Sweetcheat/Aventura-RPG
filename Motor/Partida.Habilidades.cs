@@ -55,7 +55,9 @@ namespace Motor
         // perseguido: há quem venha atrás. Correr em círculos não é descansar
         public void PassaTempo(double segundos, bool perseguido = false)
         {
-            Folego += (EmCombate || perseguido ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
+            if (!EscudoErguido)
+                Folego += (EmCombate || perseguido ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
+            PassaTempoDoEscudo(segundos);
             foreach (int id in _recargas.Keys.ToList())
                 DefineRecarga(id, _recargas[id] - segundos);
             RecargaDaPocao = Math.Max(0, RecargaDaPocao - segundos);
@@ -140,6 +142,8 @@ namespace Motor
                 return;
             EmUso = null;
             Guarda = 0;
+            if (!uso.Habilidade.Imediata)
+                AbreGuarda();
         }
 
         /*  A guarda do Revide apara este golpe? De perto, o autor recebe o troco; de um

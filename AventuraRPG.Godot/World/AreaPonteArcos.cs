@@ -107,6 +107,8 @@ public partial class AreaPonteArcos : AreaAberta
             var estandarte = MovelAnimado(Arte + "estandarte.png", new Vector2(x, Norte + 6), 28, 5f);
             estandarte.Modulate = new Color(0.72f, 0.66f, 0.72f);
         }
+        var paves = Movel(Arte + "escudos.png", new Vector2(1120, Norte + 16), Vector2.Zero, 20, 6);
+        Ponto(Mundo.ACHADO_ID_PAVES, 1120, Norte + 30, "Olhar o parapeito", aoRefletir: levado => paves.Visible = !levado);
         Ponto(Mundo.ACHADO_ID_ORDENS, 1580, 276, "Ler as ordens pregadas");
         Poe("placa_estrada", 1580, 264, 8, 6, 38, 0);
     }

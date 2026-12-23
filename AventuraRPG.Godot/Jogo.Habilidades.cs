@@ -161,7 +161,7 @@ public partial class Jogo
                 eu.Avanca(_rumoDoUso, Pixels(e.Alcance), e.Duracao);
                 break; // corta no fim, tudo o que atravessou
             case Forma.Guarda:
-                eu.MostraPose(eu.Direcao, _uso.Arma.ID, 1, e.Duracao);
+                eu.MostraPose(eu.TemEscudo ? eu.Frente : eu.Direcao, _uso.Arma.ID, 1, e.Duracao);
                 _marcaDoUso = Efeitos.Guarda(eu, e.Duracao);
                 break;
             default:

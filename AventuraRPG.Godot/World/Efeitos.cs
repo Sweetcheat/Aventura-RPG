@@ -192,6 +192,19 @@ public static class Efeitos
     public static void Faiscas(Node2D area, Vector2 posicao, Vector2 direcao) =>
         Particulas(area, posicao, 14, 0.3, direcao, 70f, 60f, 130f, Estilo.Latao);
 
+    // Um escudo riscado, a quem tem escudo: o golpe vem de cima ou de baixo. Fica sob o círculo,
+    // longe dos nomes e dos números
+    public static readonly Vector2 AlturaDoSemBloqueio = new(0, 46);
+    public static Node2D SemBloqueio()
+    {
+        var sinal = new Node2D { ZIndex = Camada, Visible = false };
+        var forma = new[] { new Vector2(-6, -7), new Vector2(6, -7), new Vector2(6, 1), new Vector2(0, 7), new Vector2(-6, 1) };
+        sinal.AddChild(new Polygon2D { Polygon = forma, Color = new Color("2b1e24", 0.85f) });
+        sinal.AddChild(new Line2D { Points = forma, Closed = true, Width = 1.5f, DefaultColor = Estilo.Pergaminho });
+        sinal.AddChild(new Line2D { Points = new[] { new Vector2(-8, -8), new Vector2(8, 8) }, Width = 2.5f, DefaultColor = Estilo.Dano });
+        return sinal;
+    }
+
     // Número (dano, cura) ou palavra ("esquivou") que sobe e some
     public static Label Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
     {
@@ -209,8 +222,8 @@ public static class Efeitos
 
     // ---- Em grupo: o que se repete se soma, em vez de se empilhar ----
 
-    private static Label _danoSofrido, _esquivou;
-    private static int _somaSofrida;
+    private static Label _danoSofrido, _esquivou, _segurou, _defendeu;
+    private static int _somaSofrida, _somaSegura;
 
     // Ainda na tela, nesta área, e legível
     private static bool Vivo(Label rotulo, Node2D area) =>
@@ -235,6 +248,23 @@ public static class Efeitos
         var tween = risco.CreateTween();
         tween.TweenProperty(risco, "modulate:a", 0f, 0.4);
         tween.TweenCallback(Callable.From(risco.QueueFree));
+    }
+
+    // Quanto o escudo segurou, ao lado do que passou
+    public static void Segurou(Node2D area, Vector2 pes, int quanto, float zoom)
+    {
+        if (Vivo(_segurou, area))
+            _segurou.Text = $"bloqueou {_somaSegura += quanto}";
+        else
+            _segurou = Texto(area, pes + new Vector2(0, -16), $"bloqueou {_somaSegura = quanto}", Escudo, zoom);
+    }
+    public static readonly Color Escudo = new("a9cdf0");
+
+    // Por que o escudo não segurou, ou deixou de segurar
+    public static void Defendeu(Node2D area, Vector2 pes, string texto, Color cor, float zoom)
+    {
+        if (!Vivo(_defendeu, area) || _defendeu.Text != texto)
+            _defendeu = Texto(area, pes + new Vector2(0, -22), texto, cor, zoom);
     }
 
     // Escapar de uma onda inteira se diz uma vez

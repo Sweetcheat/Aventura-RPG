@@ -161,6 +161,8 @@ namespace Motor
 
         // A arma em uso; sem nenhuma, as mãos (nunca nula)
         public Arma Arma => EmUso.OfType<Arma>().FirstOrDefault() ?? Mundo.MaosVazias;
+        // O da outra mão (nulo = nenhum)
+        public Escudo Escudo => EmUso.OfType<Escudo>().FirstOrDefault();
         // Tudo que protege, somado
         private IEnumerable<Armadura> Pecas => EmUso.OfType<Armadura>();
         public int Protecao => Pecas.Sum(p => p.Protecao);
@@ -184,7 +186,7 @@ namespace Motor
                 outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
             var arma = outro.Arma;
             var (minimo, maximo) = outro.DanoCom(arma);
-            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo);
         }
 
         /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se
@@ -200,6 +202,10 @@ namespace Motor
         // Uma arma de duas mãos e o que iria na outra mão
         internal static bool Disputam(Equipamento a, Equipamento b) =>
             a is Arma { DuasMaos: true } && b.Slot == Slot.MaoSecundaria || b is Arma { DuasMaos: true } && a.Slot == Slot.MaoSecundaria;
+
+        // O que está nas mãos daquele conjunto e teria de sair para a peça entrar
+        public IEnumerable<InventarioItem> Disputados(Equipamento peca, Lugar lugar) => !lugar.NaMao ? Enumerable.Empty<InventarioItem>()
+            : Inventario.Where(ii => ii.Lugar is { NaMao: true } l && l.Conjunto == lugar.Conjunto && Disputam((Equipamento)ii.Detalhes, peca));
 
         public Local LocalAtual { get; set; }
         public List<InventarioItem> Inventario { get; set; }

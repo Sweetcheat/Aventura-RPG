@@ -17,6 +17,7 @@ public partial class Projetil2D : Node2D
 
     public Disparo Disparo { get; }
     public Vector2 Origem { get; }
+    public Vector2 Direcao => _direcao;
     // Folha com 2 quadros de 12x12, e a cor do rastro e do respingo
     public string Folha { get; init; } = "cuspe";
     public Color Cor { get; init; } = new Color("ff7ad8");

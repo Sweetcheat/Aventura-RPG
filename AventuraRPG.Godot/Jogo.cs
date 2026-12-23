@@ -261,7 +261,10 @@ public partial class Jogo : Node2D
         var (arma, conjunto) = (_partida.ArmaSelecionada, _partida.Jogador.ConjuntoAtivo);
         string Onde() => string.Join(' ', _partida.Jogador.Inventario.Select(ii => ii.Lugar));
         string antes = Onde();
+        var escudo = _partida.Jogador.Escudo;
         Pede(pedido);
+        if (escudo == null && _partida.Jogador.Escudo is { } novo && _partida.Jogador.ConjuntoAtivo == conjunto)
+            _mensagens.AdicionaMensagem($"Segure {Controles.Texto("bloquear")}: {novo.Nome} se ergue para o lado em que você anda. Cada golpe seguro gasta fôlego.\n");
         if (_uso?.Habilidade.Arma != null && _partida.ArmaSelecionada != _uso.Arma)
         {
             TerminaHabilidade();
@@ -328,7 +331,8 @@ void fragment() {
         _cinta.MostraEsquiva(_areaAtiva.Jogador.FracaoDaEspera);
         _mensagens.MaximoDeLinhas = _areaAtiva.Grupo.Numeroso ? 2 : 5; // em grupo, o chão importa mais
         CorreHabilidades(delta);
-        if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
+        CorreEscudo();
+        if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar") && !SegurandoEscudo))
         {
             _golpePedido = 0;
             _recargaGolpe = _recargaTotal = IntervaloGolpe;
@@ -436,7 +440,12 @@ void fragment() {
     // apresenta o resultado (a morte: ver Jogo.Refugio).
     private void AoInimigoAtacou(Inimigo2D inimigo)
     {
-        if (AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro)) && inimigo.Morde)
+        var defesaAntes = _partida.UltimaDefesa;
+        if (!AtingeJogador(inimigo.Position, () => _partida.AtaqueDoMonstro(inimigo.Monstro, Chega(inimigo.RumoDoGolpe, inimigo.Bloqueavel))))
+            return;
+        if (_partida?.UltimaDefesa is { Desfecho: Desfecho.Segurou } defesa && !ReferenceEquals(defesa, defesaAntes))
+            inimigo.Detem();
+        else if (inimigo.Morde && _areaAtiva != null)
             Efeitos.Mordida(_areaAtiva, _areaAtiva.Jogador.Position);
     }
 
@@ -462,7 +471,7 @@ void fragment() {
             {
                 AoFechar = c =>
                 {
-                    if (!AtingeJogador(c.Origem, () => _partida.AcertoDoDisparo(c.Disparo)))
+                    if (!AtingeJogador(c.Origem, () => _partida.AcertoDoDisparo(c.Disparo, Chega(Vector2.Up, false))))
                         _partida?.DisparoPerdido(c.Disparo);
                 },
                 AoSePerder = c => _partida?.DisparoPerdido(c.Disparo),
@@ -476,7 +485,7 @@ void fragment() {
             AoEncontrar = p =>
             {
                 int aparos = _partida.Aparos; // aparado, também acaba ali
-                return AtingeJogador(p.Origem, () => _partida.AcertoDoDisparo(p.Disparo)) || _partida?.Aparos > aparos;
+                return AtingeJogador(_areaAtiva.Jogador.Position - p.Direcao * 40f, () => _partida.AcertoDoDisparo(p.Disparo, Chega(-p.Direcao))) || _partida?.Aparos > aparos;
             },
             AoSePerder = p => _partida?.DisparoPerdido(p.Disparo),
         });
@@ -498,6 +507,7 @@ void fragment() {
         var morteAntes = _partida.UltimaMorte;
         int levelAntes = _partida.Jogador.Level, concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         int vidaAntes = _partida.Jogador.VidaAtual;
+        var defesaAntes = _partida.UltimaDefesa;
 
         // Em guarda, quem golpeia pode sair ferido, ou cair
         int aparosAntes = _partida.Aparos;
@@ -525,7 +535,8 @@ void fragment() {
 
         var jogador2d = _areaAtiva.Jogador;
         int dano = vidaAntes - _partida.Jogador.VidaAtual;
-        if (dano > 0)
+        bool segurou = _partida.UltimaDefesa is { } defesa && !ReferenceEquals(defesa, defesaAntes) && MostraDefesa(defesa, origem, dano);
+        if (dano > 0 && !segurou)
         {
             Som.Toca(this, "dano", -6f, 0.08f);
             jogador2d.MostraDano();
@@ -570,6 +581,11 @@ void fragment() {
             _golpePedido = MemoriaDoGolpe;
         else if (evento.IsActionPressed("esquivar") && _painelAberto == null)
             _areaAtiva.Jogador.PedeEsquiva();
+        else if (evento.IsActionPressed("bloquear") && _painelAberto == null)
+        {
+            if (_partida.Jogador.Escudo == null || _partida.Ruptura > 0)
+                Recusa(_partida.ImpedeEscudo);
+        }
         else if (evento.IsActionPressed(AcaoDoAtalho(0)) && _painelAberto == null)
             PedeHabilidade(0);
         else if (evento.IsActionPressed(AcaoDoAtalho(1)) && _painelAberto == null)
@@ -817,6 +833,7 @@ void fragment() {
         var arma = _partida.ArmaSelecionada;
         if (_areaAtiva == null)
             return;
+        _partida.AbreGuarda(); // também o golpe no vazio
 
         // Além do primeiro, só quem está do mesmo lado que ele
         var jogador2d = _areaAtiva.Jogador;
@@ -824,7 +841,7 @@ void fragment() {
 
         // O golpe aparece sempre (resposta imediata à tecla): na direção do
         // alvo ou, no vazio, para onde o personagem está virado
-        var direcaoGolpe = alvos.Count > 0 ? (alvos[0].Position - jogador2d.Position).Normalized() : jogador2d.Direcao;
+        var direcaoGolpe = alvos.Count > 0 ? (alvos[0].Position - jogador2d.Position).Normalized() : jogador2d.TemEscudo ? jogador2d.Frente : jogador2d.Direcao;
         Efeitos.Golpe(_areaAtiva, jogador2d.Position, direcaoGolpe, (float)arma.Alcance);
         jogador2d.MostraAtaque(direcaoGolpe, arma.ID);
         Som.Toca(this, "golpe", -8f, 0.1f);
@@ -999,7 +1016,7 @@ void fragment() {
     {
         if (_partida == null)
             return; // chamada adiada, já na tela de título
-        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {Controles.Texto("abrir_inventario")} inventário   " +
+        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {(_partida.Jogador.Escudo != null ? $"{Controles.Texto("bloquear")} bloquear   " : "")}{Controles.Texto("abrir_inventario")} inventário   " +
             $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   {Controles.Texto("abrir_mapa")} mapa   Esc menu";
         _vinheta.SetShaderParameter("ritmo", Preferencias.MenosClaroes ? 0f : 0.25f);
         var jogador = _partida.Jogador;
@@ -1075,7 +1092,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -2290,11 +2307,11 @@ void fragment() {
         _areaAtiva.Jogador.MostraDano();
         Verificar(corpoJogador.Animation.ToString().StartsWith("ferido"), "F15-E: o jogador reage ao dano");
         AtacarInimigo();
-        Verificar(corpoJogador.Animation == "ataque_right" && corpoJogador.FlipH && corpoJogador.GetChildren().OfType<Sprite2D>().Any(a => a.Visible),
+        Verificar(corpoJogador.Animation == "ataque_right" && corpoJogador.FlipH && corpoJogador.GetChildren().OfType<Sprite2D>().First().Visible,
             "F15-E: o jogador golpeia virado para o alvo, com a arma na mão");
         await Frames(20);
         Verificar(_areaAtiva.Jogador.Animacao == "idle_left" && corpoJogador.Animation == "idle_right"
-                && corpoJogador.GetChildren().OfType<Sprite2D>().All(a => a.Visible),
+                && corpoJogador.GetChildren().OfType<Sprite2D>().First().Visible,
             "F15-E: depois do golpe, volta a ficar parado, com a arma na mão enquanto há luta");
 
         // Save/load no meio do combate

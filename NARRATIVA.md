@@ -132,7 +132,7 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Protagonista** | Morador comum, com casa própria. Masculino ou feminino, nome escolhido. Lenço vermelho | Não tem falas | Nenhum texto concorda com o gênero nem depende da aparência |
 | **A alquimista** | Vende poções, devolve pontos, tem o círculo no chão. Sem nome no jogo | Agradece pelo jardim. Depois do sino: "Não ouvi sino algum. E se eu fosse você, também não" | Ela **nega o que o capitão confirma**. Por quê, não se diz. Não é vilã nem cúmplice de nada, por ora |
 | **O fazendeiro** | Entrega o Passe | "Os camponeses fugiram" das cobras; depois eles voltam | — |
-| **O capitão** (Posto) | Guarda o portão, ensina a primeira habilidade | "Além da ponte não há patrulha." Depois: "Ouvi um sino esta noite. Nós não temos sino" | Ver o mistério da tranca |
+| **O capitão** (Posto) | Guarda o portão, ensina a primeira habilidade, deixa levar o escudo de tábuas | "Além da ponte não há patrulha." Do escudo: "não pensa por ninguém". Depois: "Ouvi um sino esta noite. Nós não temos sino" | Ver o mistério da tranca |
 | **A sentinela** (Praça) e **o feirante** | Um confere o Passe, o outro compra e vende | — | — |
 
 ### Na estrada
@@ -172,7 +172,7 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Zito** | Mensageiro. Entrega na grade as cartas dos outros bairros, e elas somem | Tem uma resposta antiga para Campanário: "Já não recebemos cartas. Não por não querermos" | De quem, [?] |
 | **Serafim** | Estalajadeiro | Pôs o oitavo prato quando os sete pediram | Assinou no livro algo que não se lembra de ter escrito |
 | **Corvina** | Viajante. Chegou "ontem" | Vinha comprar vidro para vender na Ribeira | Não sabe que a Ribeira se alagou. Os textos não lho contam |
-| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401 |
+| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. O Escudo de cacos de Brites é só ofício: "o que vem de luz bate aí e se perde" [R], e não explica o que os espelhos fazem. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401 |
 | **Custódio** | Feirante | — | — |
 | **O último inquilino** | Um caderno, sem assinatura | Ver a cronologia | [?] Quem foi, e para onde foi |
 
@@ -242,6 +242,7 @@ lhe contou.
 | "Por que lá em cima ninguém disse que chegaram?" | Eulália | O Bairro Alto esconde algo | [I] |
 | Um hóspede que saiu "antes de chegar" | Livro de hóspedes | O tempo não anda direito ali | [?] |
 | A ordem de apagar e o sino, da mesma torre | Lina | Quem manda calar também respondeu | [R] |
+| O pavês escorado, com a escala a carvão: "o último turno não tem nome" | Ponte dos Nove Arcos | Mais um sinal de que ninguém foi render a Guarda | [V] o objeto; [?] de quem era o turno |
 | "Já não sei de que lado estou olhando" | Banco do vigia | A dúvida sobre quem está preso | [?] |
 
 ## 7. Verdades estabelecidas
@@ -361,3 +362,4 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 | Fase 21-B | **Textos mudados**: o fim da primeira conversa com Brites, Olavo e Mirela, e os balões de Brites e de Olavo. Diziam que a forja, o caldeirão e o desenho ainda esperavam; agora fabricam. Quem jogou a Fase 21 leu a versão anterior |
 | Fase 21-B | **Contradição corrigida**: a quest "O sino pequeno" dizia que Anselmo "nunca soube" dos sete mesmo depois de ele ler a carta de Lina. Com a carta entregue, o diário diz que ele já sabe dela, e que lhe falta o caminho dos sete. Vale nas duas ordens, e não muda a quest |
 | Fase 21-B | O cofre do vidreiro (Ribeira) passa a servir ao Colar de cacos: Mirela pede para ver um molde de vidreiro. O texto do cofre não mudou |
+| Fase 22-A.1 | Dois achados novos (o armeiro do Posto e o pavês da Ponte) e uma fala de receita de Brites. Nenhum texto antigo mudou, e nenhum mistério foi tocado |

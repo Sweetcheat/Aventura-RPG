@@ -41,6 +41,36 @@ public partial class Boneco : AnimatedSprite2D
     // E fora dele, com o braço caído: erguida de frente; de lado, baixa, longe do rosto
     private static readonly Vector2 MaoDeFrente = new(23, 23), MaoDeLado = new(16, 23);
 
+    // Escudo novo: três vistas em escudos.txt e uma linha aqui, com a primeira delas
+    private static readonly Dictionary<int, int> FolhasDosEscudos = new()
+    {
+        [Mundo.ITEM_ID_ESCUDO_DE_TABUAS] = 0,
+        [Mundo.ITEM_ID_BROQUEL] = 3,
+        [Mundo.ITEM_ID_PAVES_DA_GUARDA] = 6,
+        [Mundo.ITEM_ID_ESCUDO_DE_CACOS] = 9,
+    };
+    public static bool DesenhaEscudo(int escudoId) => FolhasDosEscudos.ContainsKey(escudoId);
+
+    // Onde fica o centro dele, qual das vistas (0 de frente, 1 de lado, 2 por dentro), se
+    // espelhada e se o corpo o cobre. No braço, pende do lado contrário ao da arma; erguido,
+    // vem para a frente do corpo
+    private static (Vector2 Centro, int Vista, bool Espelho, bool Atras) Braco(string lado, bool erguido) => (lado, erguido) switch
+    {
+        ("down", false) => (new Vector2(7, 23), 1, true, false),
+        ("down", true) => (new Vector2(13, 22), 0, false, false),
+        ("up", false) => (new Vector2(7, 22), 1, true, false),
+        ("up", true) => (new Vector2(11, 14), 2, false, true),
+        (_, false) => (new Vector2(21, 22), 1, false, true),
+        _ => (new Vector2(24, 21), 1, false, false),
+    };
+    private static readonly Vector2 QuadroDoEscudo = new(20, 26);
+
+    private Sprite2D _escudo;
+    private int _escudoId;
+    private bool _erguido;
+    public bool ComEscudoErguido => _escudo.Visible && _erguido;
+    public int EscudoNoBraco => _escudo.Visible ? _escudoId : 0;
+
     private Sprite2D _arma;
     private int _armaId;
     public int ArmaNaMao => _armaId;
@@ -63,6 +93,14 @@ public partial class Boneco : AnimatedSprite2D
             Visible = false,
         };
         AddChild(_arma);
+        _escudo = new Sprite2D
+        {
+            Texture = GD.Load<Texture2D>("res://assets/arte/escudos.png"),
+            RegionEnabled = true,
+            TextureFilter = TextureFilterEnum.Nearest,
+            Visible = false,
+        };
+        AddChild(_escudo);
         FrameChanged += PosicionaArma;
     }
 
@@ -101,9 +139,34 @@ public partial class Boneco : AnimatedSprite2D
         PosicionaArma();
     }
 
+    // O escudo no braço (0, ou sem folha: nenhum): pendendo, ou erguido à frente
+    public void Embraca(int escudoId, bool erguido)
+    {
+        (_escudoId, _erguido) = (escudoId, erguido);
+        _escudo.Visible = DesenhaEscudo(escudoId);
+        PosicionaEscudo();
+    }
+
+    private void PosicionaEscudo()
+    {
+        if (!_escudo.Visible)
+            return;
+        bool espelho = Lado == "left";
+        var (centro, vista, vira, atras) = Braco(espelho ? "right" : Lado, _erguido && !Animacao.StartsWith("ataque"));
+        if (Animacao.StartsWith("idle") && Frame >= 2)
+            centro.Y++;
+        if (espelho)
+            centro.X = Figurino.Largura - 1 - centro.X;
+        _escudo.Position = centro + Offset; // caído, o corpo gira em torno dos pés
+        _escudo.FlipH = espelho != vira;
+        _escudo.RegionRect = new Rect2(new Vector2((FolhasDosEscudos[_escudoId] + vista) * QuadroDoEscudo.X, 0), QuadroDoEscudo);
+        _escudo.ShowBehindParent = atras;
+    }
+
     // A arma acompanha a mão no quadro atual
     private void PosicionaArma()
     {
+        PosicionaEscudo();
         if (!_arma.Visible)
             return;
 

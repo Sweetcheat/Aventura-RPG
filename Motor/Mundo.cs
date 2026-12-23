@@ -60,6 +60,7 @@ namespace Motor
             ColoqueItensDoVale();
             ColoqueItensDaCidade();
             ColoqueItensDasOficinas();
+            ColoqueEscudos();
             ColoqueReceitas();
             ColoqueMonstros();
             ColoqueMonstrosDaEstrada();
@@ -76,6 +77,7 @@ namespace Motor
             ColoqueAchados();
             ColoqueAchadosDoVale();
             ColoqueAchadosDaCidade();
+            ColoqueAchadosDosEscudos();
             ColoqueMestres();
         }
 

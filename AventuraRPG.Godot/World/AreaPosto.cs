@@ -168,6 +168,7 @@ public partial class AreaPosto : AreaLocal
 
         // Canto de armas e de treino
         Movel(Arte + "armeiro.png", new Vector2(130, 44), new Vector2(42, 10));
+        CriaPonto(Mundo.ACHADO_ID_ARMEIRO_DO_POSTO, new Vector2(130, 60), "Ver o armeiro");
         Movel(Arte + "barril.png", new Vector2(84, 40), new Vector2(18, 8));
         Movel(Arte + "caixote.png", new Vector2(176, 340), new Vector2(18, 8));
         Movel(Arte + "sacos.png", new Vector2(204, 352), new Vector2(22, 8));

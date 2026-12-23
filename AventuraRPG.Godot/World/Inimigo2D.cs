@@ -72,6 +72,17 @@ public partial class Inimigo2D : CharacterBody2D
     // Sem defesa: parado depois do próprio golpe ou atordoado pelo do jogador
     public bool Aberto => Tonto || Monstro.EstaAtordoado;
     public bool Investindo => _investida > 0;
+    // De onde o golpe vem, para quem o recebe: a investida, do lado de onde ele correu, mesmo
+    // que já esteja em cima; o resto, de onde ele está
+    public Vector2 RumoDoGolpe => Investe || Position.DistanceTo(_jogador.Position) < 4f ? -_mira : Position - _jogador.Position;
+    // O Reflexo surge debaixo dos pés: não há lado para onde virar um escudo
+    public bool Bloqueavel => _arte is not { Surge: true };
+    // Um escudo no caminho acaba com a investida, salvo a de quem é grande demais
+    public void Detem()
+    {
+        if (Investindo && !Especial)
+            _investida = 0;
+    }
     public bool EmLinha => _reta;                          // o aviso é de uma estocada: sai-se de lado
     public Vector2 CentroDoGolpe => _arte is { Surge: true } && Avisando ? _surto : Position;
     public bool Socorrendo => _socorro != null && Avisando;
@@ -108,6 +119,7 @@ public partial class Inimigo2D : CharacterBody2D
     private Monstro _socorro;        // a quem o Acendedor acode
     private Line2D _fio;             // a luz entre os dois
     private Polygon2D _areaVisivel;  // onde a pancada vai cair
+    private Node2D _semBloqueio;     // o aviso, a quem tem escudo, de que este não se segura
     private Node2D _raiosVisiveis;   // para onde sai o leque
     // Longe do jogador, num encontro
     private Vector2 _posto;
@@ -267,6 +279,8 @@ public partial class Inimigo2D : CharacterBody2D
             };
             AddChild(_linhaVisivel);
         }
+        if (!Bloqueavel)
+            AddChild(_semBloqueio = Efeitos.SemBloqueio());
         if (_arte is { Socorre: true })
             AddChild(_fio = new Line2D { Width = 2f, DefaultColor = new Color("ffd97a"), ZIndex = 7, Visible = false, Points = new Vector2[2] });
 
@@ -888,6 +902,8 @@ public partial class Inimigo2D : CharacterBody2D
             _linhaVisivel.Visible = false;
         if (_fio != null)
             _fio.Visible = false;
+        if (_semBloqueio != null)
+            _semBloqueio.Visible = false;
         _socorro = null;
         _visual.SelfModulate = Colors.White;
     }
@@ -902,7 +918,11 @@ public partial class Inimigo2D : CharacterBody2D
             _linhaVisivel.Modulate = new Color(1f, 1f, 1f, 0.25f + 0.75f * andamento);
         }
         if (_arte is { Surge: true })
+        {
             _areaVisivel.Position = _alcanceVisivel.Position = _surto - Position;
+            _semBloqueio.Position = _areaVisivel.Position + Efeitos.AlturaDoSemBloqueio;
+            _semBloqueio.Visible = _jogador.TemEscudo;
+        }
         if (_areaVisivel != null) // enche até a hora da pancada
             _areaVisivel.Scale = Vector2.One * andamento;
         if (_raiosVisiveis != null)

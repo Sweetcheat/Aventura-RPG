@@ -478,6 +478,9 @@ public partial class Jogo
     // clique duplo: é preciso tempo para ler a pergunta
     public override void _Notification(int aviso)
     {
+        // Noutra janela, a tecla que se solta não chega aqui
+        if (aviso == NotificationApplicationFocusOut)
+            Input.ActionRelease("bloquear");
         if (aviso != NotificationWMCloseRequest)
             return;
         if (_emTransicao)

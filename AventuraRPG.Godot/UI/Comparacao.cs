@@ -11,7 +11,10 @@ using Motor;
 public static class Comparacao
 {
     // Valor: o que se compara (mais é sempre melhor). Texto: como se lê
-    private record Propriedade(string Nome, Func<Estatisticas, double> Valor, Func<Estatisticas, string> Texto, string Formato = "0.0");
+    private record Propriedade(string Nome, Func<Estatisticas, double> Valor, Func<Estatisticas, string> Texto, string Formato = "0.0")
+    {
+        public bool DoEscudo { get; init; } // só aparece quando há um
+    }
 
     private static readonly Propriedade[] Linhas =
     {
@@ -25,6 +28,9 @@ public static class Comparacao
         new("Proteção", e => e.Protecao, e => $"{e.Protecao}", "0"),
         new("Vida máxima", e => e.Vida, e => $"{e.Vida}", "0"),
         new("Cura das poções", e => e.Cura, e => $"{e.Cura:+0;-0;0}%", "0"),
+        new("Bloqueio físico", e => e.Escudo?.Fisico ?? 0, e => $"{e.Escudo?.Fisico ?? 0}%", "0") { DoEscudo = true },
+        new("Bloqueio de som e luz", e => e.Escudo?.Magico ?? 0, e => $"{e.Escudo?.Magico ?? 0}%", "0") { DoEscudo = true },
+        new("Dano seguro por fôlego", e => e.Escudo?.Sustento ?? 0, e => $"{e.Escudo?.Sustento ?? 0}", "0") { DoEscudo = true },
     };
 
     // A diferença como se lê ("" = nenhuma que apareça)
@@ -41,7 +47,7 @@ public static class Comparacao
         var tabela = new GridContainer { Columns = depois == null ? 2 : 5 };
         tabela.AddThemeConstantOverride("h_separation", 8);
         tabela.AddThemeConstantOverride("v_separation", 2);
-        foreach (var p in Linhas)
+        foreach (var p in Linhas.Where(p => !p.DoEscudo || antes.Escudo != null || depois?.Escudo != null))
         {
             string diferenca = depois == null ? "" : Diferenca(p, antes, depois);
             var cor = diferenca == "" ? Estilo.TextoSuave : diferenca[0] == '+' ? Estilo.Cura : Estilo.Dano;

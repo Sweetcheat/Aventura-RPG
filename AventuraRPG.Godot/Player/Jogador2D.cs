@@ -40,8 +40,7 @@ public partial class Jogador2D : CharacterBody2D
 	private Tween _tremor;
 
 	public bool Esquivando { get; private set; }
-	// Nada o atinge agora. É aqui que outras defesas (um bloqueio, pela direção
-	// de onde vem o ataque) se somariam: o Jogo pergunta antes de todo dano
+	// Nada o atinge agora: o Jogo pergunta antes de todo dano (o escudo, depois: Partida.Escudo)
 	public bool Intocavel => Esquivando && _esquiva < Intocabilidade;
 	// Não golpeia durante a esquiva nem na recuperação dela, nem avançando
 	public bool PodeGolpear => !Esquivando && !Avancando;
@@ -81,6 +80,89 @@ public partial class Jogador2D : CharacterBody2D
 				_sprite.Empunha(value);
 		}
 	}
+
+	// ---- Em guarda (Jogo.Escudo) ----
+
+	// Para onde ele está virado, em oito direções (ou direto a um alvo): é a frente do escudo.
+	// Animacao, com quatro, só o desenha
+	public Vector2 Frente { get; private set; } = Vector2.Down;
+	private double _soltando;
+	private Escudo _escudo;
+	public bool TemEscudo => _escudo != null;
+	public bool EmGuarda { get; private set; }
+	private float _passoDaGuarda = 1f;
+	private Node2D _arco;
+	private Line2D _borda;
+	private Polygon2D _setor;
+	private int _anguloDoArco;
+	private Tween _clarao;
+
+	// Soltar as duas teclas de uma diagonal nunca é no mesmo instante: a que sobra por um
+	// momento não vira o escudo
+	private void AtualizaFrente(double delta)
+	{
+		bool sobra = DirecaoPedida != Vector2.Zero && DirecaoPedida.X * DirecaoPedida.Y == 0 && Mathf.Abs(Frente.X * Frente.Y) > 0.1f && Frente.Dot(DirecaoPedida) > 0.6f;
+		_soltando = sobra ? _soltando + delta : 0;
+		if (DirecaoPedida != Vector2.Zero && (!sobra || _soltando > 0.07))
+			Frente = DirecaoPedida;
+	}
+
+	public void Encara(Vector2 rumo)
+	{
+		if (rumo != Vector2.Zero)
+			Vira(rumo.Normalized());
+	}
+
+	// Nulo: escudo baixo. folego: o da carga em uso (0 a 1), que o arco mostra ao acabar
+	public void MostraGuarda(Escudo escudo, float folego)
+	{
+		bool erguido = escudo != null;
+		_passoDaGuarda = (float)(escudo?.Passo ?? 1); // trocar de conjunto pode trocar de escudo sem o baixar
+		if (erguido != EmGuarda)
+		{
+			EmGuarda = erguido;
+			_sprite.SpeedScale = erguido ? 0.65f : 1f;
+			_arco.Visible = erguido;
+			if (erguido && _tempoAcao > 0) // o golpe acabou: a pose dele não esconde o escudo
+				_tempoAcao = 0;
+			_sprite.Embraca(_escudo?.ID ?? 0, erguido);
+			if (!Esquivando && _tempoAcao <= 0)
+				_sprite.Mostra(Animacao = Animacao[..(Animacao.IndexOf('_') + 1)] + LadoDe(Frente));
+		}
+		if (!erguido)
+			return;
+		if (_anguloDoArco != escudo.Angulo)
+		{
+			_anguloDoArco = escudo.Angulo;
+			float meio = Mathf.DegToRad(escudo.Angulo) / 2f;
+			var curva = new Vector2[17];
+			for (int i = 0; i < curva.Length; i++)
+				curva[i] = Vector2.FromAngle(Mathf.Lerp(-meio, meio, i / 16f)) * 27f;
+			_borda.Points = curva;
+			_setor.Polygon = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(curva, Vector2.Zero));
+		}
+		_arco.Rotation = Frente.Angle();
+		_borda.DefaultColor = Efeitos.Escudo.Lerp(Estilo.Dano, 1f - folego);
+	}
+
+	// O golpe empurra um passo e o arco clareia; rompida, ele se parte
+	public void SenteOBloqueio(Vector2 rumo, bool rompeu)
+	{
+		_avanco?.Kill();
+		_sprite.Position = Repouso;
+		_avanco = CreateTween();
+		_avanco.TweenProperty(_sprite, "position", Repouso - (rumo * (rompeu ? 6f : 3f)).Round(), 0.04);
+		_avanco.TweenProperty(_sprite, "position", Repouso, 0.12);
+		_clarao?.Kill();
+		_clarao = CreateTween();
+		_arco.Modulate = new Color(2f, 2f, 2f);
+		_clarao.TweenProperty(_arco, "modulate", Colors.White, 0.22);
+		Treme(rompeu ? 1.5f : 0.35f);
+	}
+
+	private static string LadoDe(Vector2 direcao) => Mathf.Abs(direcao.X) >= Mathf.Abs(direcao.Y)
+		? direcao.X < 0 ? "left" : "right"
+		: direcao.Y < 0 ? "up" : "down";
 
 	// O Brado: um anel verde nos pés enquanto se sofre menos dano
 	public bool Firme { get => _firme.Visible; set => _firme.Visible = value; }
@@ -174,8 +256,14 @@ public partial class Jogador2D : CharacterBody2D
 		_firme = new Line2D { Width = 2f, DefaultColor = new Color(Estilo.Cura, 0.8f), Closed = true, ZIndex = -1, Visible = false, Points = _base.Points, Scale = Vector2.One * 1.25f };
 		AddChild(_firme);
 
+		_arco = new Node2D { ZIndex = -1, Visible = false };
+		_arco.AddChild(_setor = new Polygon2D { Color = new Color(Efeitos.Escudo, 0.16f) });
+		_arco.AddChild(_borda = new Line2D { Width = 3f, DefaultColor = Efeitos.Escudo });
+		AddChild(_arco);
+
 		_sprite = new Boneco { Position = Repouso };
 		_sprite.Veste(_roupa);
+		_sprite.Embraca(_escudo?.ID ?? 0, false);
 		AddChild(_sprite);
 		_rolando = new Sprite2D
 		{
@@ -193,6 +281,11 @@ public partial class Jogador2D : CharacterBody2D
 	// Quem ele é e o que tem no corpo, conforme o Motor. O gesto em curso continua
 	public void Veste(Jogador jogador)
 	{
+		if (_escudo != jogador.Escudo)
+		{
+			_escudo = jogador.Escudo;
+			_sprite?.Embraca(_escudo?.ID ?? 0, EmGuarda && _escudo != null);
+		}
 		var roupa = Figurino.De(jogador);
 		if (roupa == _roupa)
 			return;
@@ -242,6 +335,8 @@ public partial class Jogador2D : CharacterBody2D
 		// Gira em torno dos pés, para trás
 		_sprite.Position = Vector2.Zero;
 		_sprite.Offset = Repouso;
+		_sprite.Embraca(_escudo?.ID ?? 0, false);
+		_arco.Visible = false;
 		float lado = Animacao.EndsWith("left") ? 1f : -1f;
 		var tween = animador.CreateTween().SetParallel();
 		tween.TweenProperty(_sprite, "rotation", lado * Mathf.Pi / 2f, 0.45).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
@@ -263,9 +358,11 @@ public partial class Jogador2D : CharacterBody2D
 		_avanco.TweenProperty(_sprite, "position", Repouso, 0.1);
 	}
 
-	private void Vira(Vector2 direcao) => Animacao = "idle_" + (Mathf.Abs(direcao.X) >= Mathf.Abs(direcao.Y)
-		? direcao.X < 0 ? "left" : "right"
-		: direcao.Y < 0 ? "up" : "down");
+	private void Vira(Vector2 direcao)
+	{
+		Frente = direcao;
+		Animacao = "idle_" + LadoDe(direcao);
+	}
 
 	// Parado num quadro do golpe: a arma erguida (0) ou à frente do corpo (1)
 	public void MostraPose(Vector2 direcao, int armaId, int quadro, double duracao)
@@ -319,6 +416,7 @@ public partial class Jogador2D : CharacterBody2D
 			direcao.X += 1f;
 
 		DirecaoPedida = direcao.Normalized();
+		AtualizaFrente(delta);
 
 		_esperaEsquiva = Math.Max(0, _esperaEsquiva - delta);
 		if (Avancando)
@@ -340,7 +438,7 @@ public partial class Jogador2D : CharacterBody2D
 			return;
 		}
 
-		Velocity = DirecaoPedida * Velocidade * Passo * (Contido() ? PesoDoContato : 1f);
+		Velocity = DirecaoPedida * Velocidade * Passo * _passoDaGuarda * (Contido() ? PesoDoContato : 1f);
 		MoveAndSlide();
 		AtualizaAnimacao(direcao, delta);
 		_luz.Energy = Lanterna;
@@ -417,9 +515,7 @@ public partial class Jogador2D : CharacterBody2D
 				_rolando.Visible = false;
 				_sprite.Visible = true;
 				CollisionMask = Camadas.Barreiras | Camadas.InimigoGrande;
-				Animacao = "idle_" + (Mathf.Abs(_direcaoEsquiva.X) >= Mathf.Abs(_direcaoEsquiva.Y)
-					? _direcaoEsquiva.X < 0 ? "left" : "right"
-					: _direcaoEsquiva.Y < 0 ? "up" : "down");
+				Vira(_direcaoEsquiva);
 				_sprite.Empunha(_armaEmPunho);
 				_sprite.Mostra(Animacao);
 			}
@@ -444,6 +540,8 @@ public partial class Jogador2D : CharacterBody2D
 			alvo = direcao.X > 0 ? "run_right" : "run_left";
 		else
 			alvo = direcao.Y > 0 ? "run_down" : "run_up";
+		if (EmGuarda)
+			alvo = alvo[..(alvo.IndexOf('_') + 1)] + LadoDe(Frente);
 
 		bool emAcao = _tempoAcao > 0;
 		if (emAcao)

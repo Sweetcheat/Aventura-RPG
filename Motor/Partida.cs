@@ -130,6 +130,7 @@ namespace Motor
                 MonstrosAtuais.Clear();
                 _disparos.Clear();
                 Encerrar(EmUso);
+                BaixaEscudo();
                 _combate = 0; // a luta ficou para trás
                 PovoaLocal(novoLocal);
 
@@ -350,6 +351,8 @@ namespace Motor
                 FeitoDaDerrota = modelo.FeitoDaDerrota,
                 Unico = modelo.Unico,
                 IgnoraArmadura = modelo.IgnoraArmadura,
+                Natureza = modelo.Natureza,
+                NaturezaDeLonge = modelo.NaturezaDeLonge,
                 Resistente = modelo.Resistente,
                 Socorro = modelo.Socorro,
                 Vaga = vaga,
@@ -370,6 +373,7 @@ namespace Motor
             quem está em combate (MonstrosAtuais); sem alvo válido, não faz nada. */
         public List<string> AtaqueDoJogador(Arma armaAtual, params Monstro[] alvos)
         {
+            AbreGuarda();
             var mensagens = new List<string>();
             var atingidos = alvos.Where(MonstrosAtuais.Contains).Distinct().Take(armaAtual.AlvosMaximos).ToList();
             foreach (var alvo in atingidos)
@@ -468,11 +472,11 @@ namespace Motor
             inimigo está em posição de atacar). Se o jogador morre, a regra de
             morte é aplicada (refúgio, ouro, respawn). Sem monstro em combate,
             não faz nada. */
-        public List<string> AtaqueDoMonstro(Monstro monstro)
+        public List<string> AtaqueDoMonstro(Monstro monstro, Chegada? chegada = null)
         {
             var mensagens = new List<string>();
             if (monstro != null && MonstrosAtuais.Contains(monstro))
-                FereJogador(monstro, true, mensagens);
+                FereJogador(monstro, true, chegada, mensagens);
             return mensagens;
         }
 
@@ -508,29 +512,36 @@ namespace Motor
 
         /*  O projétil atingiu o jogador: o dano do autor, uma vez só. Um disparo
             de uma luta que já acabou não faz nada. */
-        public List<string> AcertoDoDisparo(Disparo disparo)
+        public List<string> AcertoDoDisparo(Disparo disparo, Chegada? chegada = null)
         {
             var mensagens = new List<string>();
             if (_disparos.Remove(disparo))
-                FereJogador(disparo.Autor, false, mensagens);
+                FereJogador(disparo.Autor, false, chegada, mensagens);
             return mensagens;
         }
 
         /*  O projétil se perdeu (parede, alcance) sem ferir ninguém. */
         public void DisparoPerdido(Disparo disparo) => _disparos.Remove(disparo);
 
-        // Todo dano ao jogador passa por aqui
-        private void FereJogador(Monstro monstro, bool dePerto, List<string> mensagens)
+        // Todo dano ao jogador passa por aqui: o Revide, a armadura, o escudo e o Brado, nesta
+        // ordem. Sem chegada, o golpe não vem de lado nenhum, e o escudo não o encontra
+        private void FereJogador(Monstro monstro, bool dePerto, Chegada? chegada, List<string> mensagens)
         {
             _combate = TempoDeCombate;
             if (Apara(monstro, dePerto, mensagens))
                 return;
             int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
             int aparado = danoAoJogador - Jogador.DanoRecebido(danoAoJogador, monstro.IgnoraArmadura);
+            int sorteado = danoAoJogador;
             danoAoJogador -= aparado;
+            int seguro = SeguraNoEscudo(danoAoJogador, dePerto ? monstro.Natureza : monstro.NaturezaDeLonge ?? monstro.Natureza, chegada);
+            danoAoJogador -= seguro;
             if (Firmeza > 0)
                 danoAoJogador -= danoAoJogador * _aparaDaFirmeza / 100;
-            mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano{(aparado > 0 ? $" (a armadura aparou {aparado})" : "")}.{Environment.NewLine}");
+            if (seguro > 0)
+                danoAoJogador = Math.Max(danoAoJogador, (sorteado * PassaPeloEscudo + 99) / 100);
+            string defesas = string.Join(", ", new[] { aparado > 0 ? $"a armadura aparou {aparado}" : null, seguro > 0 ? $"o escudo segurou {seguro}" : null }.Where(d => d != null));
+            mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano{(defesas != "" ? $" ({defesas})" : "")}.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
 
@@ -564,9 +575,12 @@ namespace Motor
             }
         }
 
-        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele)
+        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele); o
+        // escudo, também, salvo se lá a arma pede as duas mãos e no outro não
         public Lugar LugarPadrao(Equipamento peca) =>
-            new[] { new Lugar(peca.Slot), new Lugar(peca.Slot, Jogador.ConjuntoAtivo), new Lugar(peca.Slot, 1), new Lugar(peca.Slot, Conjuntos.ADistancia) }.First(peca.Cabe);
+            peca.Slot == Slot.MaoSecundaria && new Lugar(peca.Slot, 3 - Jogador.ConjuntoAtivo) is var outro && peca.Cabe(outro)
+                && Jogador.Disputados(peca, new Lugar(peca.Slot, Jogador.ConjuntoAtivo)).Any() && Pronto(outro.Conjunto) && !Jogador.Disputados(peca, outro).Any() ? outro
+            : new[] { new Lugar(peca.Slot), new Lugar(peca.Slot, Jogador.ConjuntoAtivo), new Lugar(peca.Slot, 1), new Lugar(peca.Slot, Conjuntos.ADistancia) }.First(peca.Cabe);
 
         /*  Põe a peça no lugar. A que estava ali vai para onde esta estava, se servir, ou
             para a mochila: nada some e nada se duplica. */
@@ -586,25 +600,26 @@ namespace Motor
                 item.Lugar = lugar;
                 if (ocupante != null)
                     ocupante.Lugar = antes; // o mesmo slot: serve nos dois sentidos
-                SoltaOutraMao(item);
+                var soltos = SoltaOutraMao(item);
                 if (ocupante != null)
-                    SoltaOutraMao(ocupante);
+                    soltos.AddRange(SoltaOutraMao(ocupante));
                 LimitaVida();
                 mensagens.Add((!lugar.NaMao ? $"Você vestiu: {peca.Nome}."
                     : lugar.Conjunto == Jogador.ConjuntoAtivo ? $"Você equipou o(a) {peca.Nome}."
                     : $"{peca.Nome}: no conjunto {lugar.Conjunto}.") + Environment.NewLine);
+                foreach (var solto in soltos)
+                    mensagens.Add($"Não cabem nas mesmas mãos: {solto.Detalhes.Nome} voltou para a mochila.{Environment.NewLine}");
             }
             return mensagens;
         }
 
         // Uma arma de duas mãos não divide o conjunto: o que estava na outra mão é guardado
-        private void SoltaOutraMao(InventarioItem item)
+        private List<InventarioItem> SoltaOutraMao(InventarioItem item)
         {
-            if (item.Lugar is not { NaMao: true } lugar)
-                return;
-            foreach (var outro in Jogador.Inventario.Where(ii => ii != item && ii.Lugar is { NaMao: true } l && l.Conjunto == lugar.Conjunto
-                && Jogador.Disputam((Equipamento)ii.Detalhes, (Equipamento)item.Detalhes)))
+            var soltos = item.Lugar is { } lugar ? Jogador.Disputados((Equipamento)item.Detalhes, lugar).ToList() : new List<InventarioItem>();
+            foreach (var outro in soltos)
                 outro.Lugar = null;
+            return soltos;
         }
 
         /*  Tira a peça de onde está. Ela continua do jogador, na mochila. */
@@ -777,6 +792,7 @@ namespace Motor
 
             _recargas.Clear();
             Firmeza = 0;
+            BaixaEscudo();
             // Não é uma viagem: nenhuma passagem ou porta o detém
             _sobreviventes.Clear();
             Jogador.LocalAtual = null;
@@ -998,6 +1014,7 @@ namespace Motor
             estado.Consumiveis.CopyTo(Jogador.Consumiveis);
             Encerrar(EmUso);
             Firmeza = 0;
+            BaixaEscudo();
             _combate = Math.Clamp(estado.Combate, 0, TempoDeCombate); // carregar não é uma saída da luta
             Folego = estado.Folego;
             RecargaDaPocao = Math.Clamp(estado.RecargaDaPocao, 0, EsperaDaPocao);

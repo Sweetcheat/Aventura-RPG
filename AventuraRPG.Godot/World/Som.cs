@@ -20,6 +20,12 @@ public static class Som
         ["estocada"] = 0.22f, // a lança que sai reta
         ["impacto"] = 0.3f,  // madeira num corpo
         ["aparo"] = 0.45f,   // aço que apara aço
+        ["erguer"] = 0.12f,  // escudos (Fase 22-A.1): a correia que estica
+        ["bloqueio_madeira"] = 0.26f,
+        ["bloqueio_metal"] = 0.34f,
+        ["bloqueio_vidro"] = 0.36f,
+        ["bloqueio_magico"] = 0.4f, // luz ou som que se abre em volta dele
+        ["guarda_rompida"] = 0.55f,
         ["badalada"] = 0.9f, // o martelo no chão, e o bronze que responde
         ["brado"] = 0.6f,    // um grito, sem palavra
         ["acerto"] = 0.14f,  // o golpe acertou
@@ -233,6 +239,32 @@ public static class Som
                     foreach (var (tom, forca) in new[] { (1480f, 0.4f), (2210f, 0.3f), (3370f, 0.18f) })
                         v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * tom / 220f);
                     v = (v0 + branco * 0.4f * Mathf.Exp(-t * 110f)) * 0.6f;
+                    break;
+                case "erguer": // um roçar curto
+                    filtrado += (branco - filtrado) * 0.3f;
+                    v = filtrado * 0.8f * Mathf.Sin(Mathf.Pi * u);
+                    break;
+                case "bloqueio_madeira": // pancada em tábua grossa, com o aro
+                    filtrado += (branco - filtrado) * 0.25f;
+                    v = Mathf.Sin(Mathf.Tau * (196f - 160f * t) * t) * 0.6f * Mathf.Exp(-t * 26f) + Mathf.Sin(Mathf.Tau * 412f * t) * 0.25f * Mathf.Exp(-t * 34f) + filtrado * 0.7f * Mathf.Exp(-t * 60f);
+                    break;
+                case "bloqueio_metal": // chapa, mais surda que uma lâmina
+                    foreach (var (tom, forca) in new[] { (640f, 0.4f), (1090f, 0.25f), (1730f, 0.14f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * tom / 70f);
+                    v = v0 * 0.65f + (Mathf.Sin(Mathf.Tau * 130f * t) * 0.35f + branco * 0.25f) * Mathf.Exp(-t * 55f);
+                    break;
+                case "bloqueio_vidro": // cacos que tinem no couro
+                    foreach (var (tom, forca) in new[] { (2350f, 0.22f), (3120f, 0.16f), (4180f, 0.1f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * 13f);
+                    v = v0 + Mathf.Sin(Mathf.Tau * 170f * t) * 0.55f * Mathf.Exp(-t * 32f);
+                    break;
+                case "bloqueio_magico": // um tom que se abre e some
+                    fase += Mathf.Tau * Mathf.Lerp(880f, 420f, u) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.4f * Mathf.Sin(fase * 1.5f)) * 0.3f * Mathf.Sin(Mathf.Pi * Mathf.Sqrt(u)) * (1f - u);
+                    break;
+                case "guarda_rompida": // o baque, e a madeira que cede
+                    filtrado += (branco - filtrado) * 0.15f;
+                    v = Mathf.Sin(Mathf.Tau * (120f - 70f * t) * t) * 0.7f * Mathf.Exp(-t * 11f) + filtrado * 1.3f * Mathf.Exp(-(t * 9f % 1f) * 6f) * Mathf.Exp(-t * 6f);
                     break;
                 case "campanula": // sino sem badalo, abafado pelo próprio chão
                     foreach (var (tom, forca, morre) in new[] { (523f, 0.4f, 6f), (1190f, 0.25f, 9f), (1874f, 0.16f, 14f) })

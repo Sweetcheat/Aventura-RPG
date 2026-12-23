@@ -19,6 +19,9 @@ namespace Motor
         public bool Unico { get; set; }
         // O que ele causa não é um golpe físico: a armadura não ajuda
         public bool IgnoraArmadura { get; set; }
+        // De que é feito o que ele causa (importa ao escudo); de longe, se for outra coisa
+        public Natureza Natureza { get; set; }
+        public Natureza? NaturezaDeLonge { get; set; }
         // Vida que devolve a um companheiro ferido (0 = não socorre)
         public int Socorro { get; set; }
         // Grande demais para ficar muito tempo atordoado

@@ -1327,6 +1327,13 @@ static partial class Program
         NomesPossiveis();
         IdentidadeNoSave();
         MesmasRegras();
+        EscudosDoMundo();
+        BloqueioDirecional();
+        MitigacaoDoEscudo();
+        FolegoDoEscudo();
+        EscudoEOsGolpes();
+        EscudoNasMaos();
+        EscudoNoSave();
         RegrasDosLugares();
         RegrasDosConjuntos();
         RegrasDaComparacao();

@@ -19,7 +19,7 @@ public static class Controles
     {
         ("mover_cima", "Mover para cima"), ("mover_baixo", "Mover para baixo"),
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
-        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Consumível 1"), ("usar_consumivel_2", "Consumível 2"),
+        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("bloquear", "Bloquear (escudo)"), ("interagir", "Interagir"), ("usar_pocao", "Consumível 1"), ("usar_consumivel_2", "Consumível 2"),
         ("trocar_arma", "Trocar conjunto de armas"), ("habilidade_1", "Habilidade 1"), ("habilidade_2", "Habilidade 2"),
         ("abrir_inventario", "Inventário"), ("abrir_personagem", "Personagem"), ("abrir_habilidades", "Habilidades"), ("abrir_quests", "Diário"), ("abrir_mapa", "Mapa"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
@@ -148,6 +148,7 @@ public static class Controles
         // Sem a esquiva o combate em grupo fica injusto, e sem a tecla o segundo consumível não
         // serve: se os padrões já são de outras ações, vale a primeira destas que estiver livre
         Reserva("esquivar", Key.Shift, Key.L, Key.K, Key.O);
+        Reserva("bloquear", Key.V, Key.X, Key.Z, Key.Alt, Key.B, Key.G);
         Reserva("usar_consumivel_2", Key.G, Key.V, Key.X, Key.Z, Key.B);
         Aplica();
 

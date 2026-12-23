@@ -103,10 +103,10 @@ namespace Motor
             var oco = new Monstro(MONSTRO_ID_OCO, "Oco", 16, 22, 3.0, 30, 12, 85, 85);
             oco.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_RETALHO_SEM_COR), 60, true));
 
-            var eco = new Monstro(MONSTRO_ID_ECO, "Eco", 7, 10, 3.2, 22, 10, 34, 34) { IgnoraArmadura = true };
+            var eco = new Monstro(MONSTRO_ID_ECO, "Eco", 7, 10, 3.2, 22, 10, 34, 34) { IgnoraArmadura = true, Natureza = Natureza.Magico };
             eco.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_RETALHO_SEM_COR), 60, true));
 
-            var sineira = new Monstro(MONSTRO_ID_SINEIRA, "Sineira", 22, 30, 2.8, 200, 100, 520, 520) { FeitoDaDerrota = FEITO_ID_SINEIRA, Unico = true, Resistente = true };
+            var sineira = new Monstro(MONSTRO_ID_SINEIRA, "Sineira", 22, 30, 2.8, 200, 100, 520, 520) { FeitoDaDerrota = FEITO_ID_SINEIRA, Unico = true, Resistente = true, NaturezaDeLonge = Natureza.Magico };
             sineira.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_BADALO), 100, true));
 
             Monstros.AddRange(new[] { lobo, loba, oco, eco, sineira });
@@ -152,7 +152,7 @@ namespace Motor
                 TemCama = true,
                 PodeSerRefugio = true,
                 FeitoDaChegada = FEITO_ID_CHEGOU_AO_POUSO,
-                Loja = new Loja("Tomé, ferreiro", new List<Item> { ItemPorID(ITEM_ID_GIBAO_DE_COURO), ItemPorID(ITEM_ID_COTA_REMENDADA), ItemPorID(ITEM_ID_POCAO_DE_CURA) }, true, false),
+                Loja = new Loja("Tomé, ferreiro", new List<Item> { ItemPorID(ITEM_ID_GIBAO_DE_COURO), ItemPorID(ITEM_ID_COTA_REMENDADA), ItemPorID(ITEM_ID_BROQUEL), ItemPorID(ITEM_ID_POCAO_DE_CURA) }, true, false),
             };
 
             var brejo = new Local(LOCAL_ID_BREJO_DO_VAU, "Brejo do Vau", "A água subiu sobre a estrada do sul.", null, null, null) { RepovoaNoDescanso = true };

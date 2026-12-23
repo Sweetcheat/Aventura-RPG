@@ -39,6 +39,7 @@ public partial class CintaItens : HBoxContainer
     private VBoxContainer _habilidades;
     private readonly Atalho[] _atalhos = new Atalho[Jogador.AtalhosPorArma];
     private readonly ColorRect[] _folego = new ColorRect[Partida.FolegoMaximo];
+    private readonly Atalho _escudo = new(); // só com um no conjunto em uso
 
     // Textos na tela (usados apenas pela validação automática em modo headless)
     public string TextoArma => _nomeArma?.Text ?? "";
@@ -46,7 +47,9 @@ public partial class CintaItens : HBoxContainer
     public string TextoRecargaPocao => _vagas[0].Segundos.Text;
     public string TextoVagas => string.Join(" ", _vagas.Where(v => v.Espaco.Visible).Select(v => $"{v.Tecla.Text}:{(v.Icone.Visible ? v.Auto.Text + v.Quantidade.Text : "vazia")}{(v.Segundos.Text != "" ? $"({v.Segundos.Text})" : "")}"));
     public string TextoTeclas => _teclaArma.Text + " " + _vagas[0].Tecla.Text;
-    public bool MostrandoHabilidades => _habilidades.Visible;
+    public bool MostrandoHabilidades => _habilidades.Visible && _atalhos[0].Espaco.Visible;
+    public bool MostrandoFolego => _habilidades.Visible;
+    public string TextoEscudo => !_escudo.Espaco.Visible ? "" : _escudo.Tecla.Text + ":" + (_escudo.Recarga.AnchorTop < 1f ? "rompida" : _escudo.Espaco.Modulate.A < 1f ? "baixo" : "erguido");
     public string TextoHabilidades => string.Join(" ", _atalhos.Select(a => $"{a.Tecla.Text}:{(a.Icone.Visible ? a.Espaco.Modulate.A < 1f ? "apagada" : "pronta" : "vazia")}{a.Segundos.Text}"));
     public float RecargaEsquiva => 1f - _recargaEsquiva.AnchorTop;
 
@@ -109,6 +112,9 @@ public partial class CintaItens : HBoxContainer
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 8);
         _habilidades.AddChild(linha);
+        _escudo.Espaco = CriaEspaco(out _escudo.Tecla, linha);
+        _escudo.Recarga = CriaRecarga(_escudo.Espaco);
+        PoeAoFundo(_escudo.Espaco, _escudo.Icone = Estilo.IconeItem(Mundo.ITEM_ID_ESCUDO_DE_TABUAS, 2));
         for (int i = 0; i < _atalhos.Length; i++)
         {
             var atalho = _atalhos[i] = new Atalho();
@@ -117,6 +123,13 @@ public partial class CintaItens : HBoxContainer
             PoeAoFundo(atalho.Espaco, atalho.Icone = Estilo.Icone("habilidades", 24, 0, 2));
             atalho.Segundos = Canto(atalho.Espaco, "", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
         }
+    }
+
+    // A cada passo: aceso, está erguido; a sombra é o que falta para a guarda rompida voltar
+    public void MostraEscudo(Partida partida)
+    {
+        _escudo.Recarga.AnchorTop = 1f - (float)(partida.Ruptura / Partida.DuracaoDaRuptura);
+        _escudo.Espaco.Modulate = new Color(1f, 1f, 1f, partida.EscudoErguido ? 1f : 0.7f);
     }
 
     // A cada passo: o que mudou desde o último é só a sombra, os segundos e o fôlego
@@ -211,13 +224,22 @@ public partial class CintaItens : HBoxContainer
             if (arma.ID != 0) // mãos vazias: o espaço também
                 PoeAoFundo(_espacoArma, _iconeArma = Estilo.IconeItem(arma.ID, 2));
         }
-        // Quem nunca aprendeu uma habilidade não vê espaços para elas
-        _habilidades.Visible = partida.Jogador.Habilidades.Count > 0;
+        // Quem nunca aprendeu uma habilidade não vê espaços para elas; o fôlego, quem o gasta
+        var escudo = partida.Jogador.Escudo;
+        _habilidades.Visible = partida.Jogador.Habilidades.Count > 0 || escudo != null;
+        _escudo.Espaco.Visible = escudo != null;
+        if (escudo != null)
+        {
+            _escudo.Tecla.Text = Controles.Texto("bloquear");
+            _escudo.Icone.Texture = Estilo.Recorte("itens", 24, escudo.ID - 1);
+        }
+        MostraEscudo(partida);
         for (int i = 0; i < _atalhos.Length; i++)
         {
             var h = partida.NoAtalho(i);
             var atalho = _atalhos[i];
             atalho.Tecla.Text = Controles.Texto($"habilidade_{i + 1}");
+            atalho.Espaco.Visible = partida.Jogador.Habilidades.Count > 0;
             atalho.Icone.Visible = h != null;
             if (h != null)
                 ((AtlasTexture)atalho.Icone.Texture).Region = new Rect2((h.ID - 1) * 24, 0, 24, 24);

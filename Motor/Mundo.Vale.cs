@@ -124,10 +124,10 @@ namespace Motor
             var vigia = new Monstro(MONSTRO_ID_VIGIA, "Vigia oco", 19, 26, 2.6, 38, 15, 90, 90);
             vigia.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_FIVELA_DE_GUARDA), 60, true));
 
-            var reflexo = new Monstro(MONSTRO_ID_REFLEXO, "Reflexo", 14, 19, 3.2, 36, 14, 62, 62) { IgnoraArmadura = true };
+            var reflexo = new Monstro(MONSTRO_ID_REFLEXO, "Reflexo", 14, 19, 3.2, 36, 14, 62, 62) { IgnoraArmadura = true, Natureza = Natureza.Magico };
             reflexo.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_CACO_DE_ESPELHO), 60, true));
 
-            var acendedor = new Monstro(MONSTRO_ID_ACENDEDOR, "Acendedor", 9, 12, 3.4, 34, 16, 56, 56) { IgnoraArmadura = true, Socorro = 35 };
+            var acendedor = new Monstro(MONSTRO_ID_ACENDEDOR, "Acendedor", 9, 12, 3.4, 34, 16, 56, 56) { IgnoraArmadura = true, Natureza = Natureza.Magico, Socorro = 35 };
             acendedor.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_CACO_DE_ESPELHO), 60, true));
 
             var alferes = new Monstro(MONSTRO_ID_ALFERES, "Alferes da Ponte", 26, 34, 2.7, 300, 150, 640, 640) { FeitoDaDerrota = FEITO_ID_ALFERES, Unico = true, Resistente = true };

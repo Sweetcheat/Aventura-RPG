@@ -25,7 +25,7 @@ public partial class Jogo
     }
 
     private Boneco CorpoNoMundo => _areaAtiva.Jogador.GetChildren().OfType<Boneco>().Single();
-    private static bool ArmaAVista(Boneco boneco) => boneco.GetChildren().OfType<Sprite2D>().Single().Visible;
+    private static bool ArmaAVista(Boneco boneco) => boneco.GetChildren().OfType<Sprite2D>().First().Visible;
     private static string Impressao(Texture2D textura) => Convert.ToHexString(SHA256.HashData(textura.GetImage().GetData()));
     private static TextureRect RetratoDe(Node no) => no.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().First(t => t.Texture?.GetSize() == new Vector2(48, 48));
 
@@ -48,7 +48,9 @@ public partial class Jogo
         // Uma peça sem desenho é uma exceção a declarar aqui e em GAME_DESIGN.md: anéis e
         // amuletos não chegam a um pixel no corpo
         var joias = Mundo.Itens.OfType<Armadura>().Where(a => a.Slot is Slot.Anel or Slot.Amuleto).ToList();
-        var armaduras = Mundo.Itens.OfType<Armadura>().Except(joias).ToList();
+        var escudos = Mundo.Itens.OfType<Escudo>().ToList();
+        var armaduras = Mundo.Itens.OfType<Armadura>().Except(joias).Except(escudos).ToList();
+        Confere(escudos.Count > 0 && escudos.All(e => Boneco.DesenhaEscudo(e.ID) && !Figurino.Desenha(e.ID)), "todo escudo tem as suas vistas, no braço");
         Confere(armaduras.All(a => Figurino.Desenha(a.ID)), "toda armadura tem peça de figurino");
         Confere(joias.Count == 12 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
         Confere(Mundo.Itens.OfType<Arma>().All(a => Boneco.Desenha(a.ID)), "toda arma tem folha de golpe");

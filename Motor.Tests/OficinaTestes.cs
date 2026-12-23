@@ -42,7 +42,7 @@ static partial class Program
     static void ReceitasDoMundo()
     {
         Cabecalho("As receitas");
-        Verificar(Mundo.Receitas.Count == 6 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 6 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "seis receitas, cada uma com o seu ID");
+        Verificar(Mundo.Receitas.Count == 7 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 7 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "sete receitas, cada uma com o seu ID");
         Verificar(Mundo.Receitas.All(r => r.Resultado != null && r.Rende >= 1 && r.Preco > 0 && r.Ingredientes.Count is >= 1 and <= 4 && !string.IsNullOrEmpty(r.Descricao)), "todas têm resultado, preço, ingredientes e o que o artesão diz");
         Verificar(Mundo.Receitas.All(r => r.Ingredientes.All(i => i.Detalhes != null && i.Quantidade > 0) && r.Ingredientes.Select(i => i.Detalhes.ID).Distinct().Count() == r.Ingredientes.Count), "ingredientes existem, em quantidade, sem repetição");
         Verificar(Mundo.Receitas.All(r => !Partida.EhEquipamento(r.Resultado) || r.Rende == 1), "equipamento sai um de cada vez");

@@ -182,6 +182,7 @@ public partial class PainelInventario : PainelJanela
         bool acabou = _item is { Quantidade: <= 0 } && jogador.Inventario.Contains(_item);
         _boneco.Veste(Figurino.De(jogador));
         _boneco.Empunha(partida.ArmaSelecionada.ID);
+        _boneco.Embraca(jogador.Escudo?.ID ?? 0, false);
         _ouro.Text = $"{jogador.Ouro}";
 
         // O Motor mantém na lista os itens que acabaram (quantidade 0)
@@ -554,7 +555,10 @@ public partial class PainelInventario : PainelJanela
         }
         else
         {
-            string troca = jogador.Em(lugar)?.Detalhes.Nome ?? (lugar.Slot == Slot.MaoPrincipal ? "mãos vazias" : "nada");
+            var sai = jogador.Disputados(peca, lugar).Select(ii => ii.Detalhes.Nome).ToList();
+            if (jogador.Em(lugar) is { } ocupante)
+                sai.Insert(0, ocupante.Detalhes.Nome);
+            string troca = sai.Count > 0 ? string.Join(" e ", sai) : lugar.Slot == Slot.MaoPrincipal ? "mãos vazias" : "nada";
             Titulo((lugar.NaMao ? $"Você, no conjunto {lugar.Conjunto}" : "Você") + $", em troca de: {troca}");
             var (antes, depois) = jogador.Compara(peca, lugar);
             _comparacao.AddChild(Comparacao.Tabela(antes, depois));
@@ -586,6 +590,10 @@ public partial class PainelInventario : PainelJanela
             return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}, até {arma.AlvosMaximos} {(arma.AlvosMaximos == 1 ? "inimigo" : "inimigos")} por golpe."
                 + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"\nCada ponto conta: {escala}.";
         }
+        if (item is Escudo escudo)
+            return $"Erguido (segure {Controles.Texto("bloquear")}), segura {escudo.Fisico}% do golpe físico e {escudo.Magico}% de som e luz, só pela frente: {escudo.Angulo} graus. Cada carga de fôlego segura {escudo.Sustento} de dano; sem fôlego, a guarda se rompe."
+                + $"\nCom ele erguido, anda-se a {escudo.Passo * 100:0}% do passo; depois de um golpe seu, volta em {escudo.Abertura:0.0#} s."
+                + (escudo.Ritmo != 0 ? $" Ritmo dos golpes: {escudo.Ritmo:+0;-0}%." : "") + " Pede uma arma de uma mão.";
         if (item is Armadura { Slot: Slot.Anel or Slot.Amuleto } joia)
         {
             string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"),
