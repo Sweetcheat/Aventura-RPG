@@ -4,11 +4,10 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.4.0-alpha**. Traz seis aventuras salvas e independentes, refúgios
-(onde se acorda ao cair em combate), camas com bônus de descanso e uma apresentação
-para a morte. Em desenvolvimento, depois dela: a criação do personagem, com dois
-protagonistas e nome à escolha, e o inventário novo, com conjuntos de armas, comparação
-e armaduras que aparecem no corpo e no retrato. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
+Versão atual: **v0.5.0-alpha**. Traz a criação do personagem, com dois protagonistas e
+nome à escolha, e o inventário novo, com conjuntos de armas, comparação e armaduras que
+aparecem no corpo e no retrato. Das versões anteriores vêm seis aventuras salvas e
+independentes, refúgios (onde se acorda ao cair em combate) e camas com bônus de descanso. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
 do Vau e a Campanário, com combate em grupo e esquiva ativa. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 

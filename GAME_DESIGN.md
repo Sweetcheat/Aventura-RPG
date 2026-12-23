@@ -320,7 +320,7 @@ todos os gestos e nos dois protagonistas, e para o retrato, se aparece nele. Uma
 não se vê (um anel, um amuleto sob a roupa) é uma exceção, e fica declarada aqui e no
 AutoTest que confere a regra. **Exceções hoje: nenhuma.**
 
-**[E]** Lugares e conjuntos (Fase 19-B):
+**[D]** Lugares e conjuntos (Fase 19-B, aprovada):
 
 - Uma peça ocupa um lugar do corpo e está em um só lugar. Vestir outra devolve a primeira
   à mochila; nada se perde nem vale duas vezes.
@@ -460,8 +460,8 @@ quando ajudam.
 | **17 — Combate de grupo** (aprovada, v0.3.0-alpha) | Esquiva ativa, um inimigo à distância, limite de ataques simultâneos, papéis e rótulos em grupo | Oito inimigos mistos são justos e legíveis |
 | **18 — A Estrada** (aprovada, v0.3.0-alpha) | Quatro áreas do Ato I, primeiro lugar em Silêncio, armadura, descanso, atalho para casa | Sair do povoado muda o tom e a build |
 | **18-B — Descanso, sobrevivência e aventuras** (aprovada, v0.4.0-alpha) | Seis aventuras independentes, refúgios, morte apresentada, camas e bônus de descanso, atalho à vista | Cada aventura está segura, e cair ou descansar tem sentido claro |
-| **19-A — Identidade do personagem** (aprovada) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
-| **19-B — Inventário e equipamentos** (implementada, à espera de validação) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
+| **19-A — Identidade do personagem** (aprovada, v0.5.0-alpha) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
+| **19-B — Inventário e equipamentos** (aprovada, v0.5.0-alpha) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -497,8 +497,9 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 
 ### Próximas fases
 
-**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. A
-19-A foi aprovada e a 19-B espera validação; implementação e balanceamento se definem na missão de cada fase.
+**[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. As
+Fases 19-A e 19-B foram entregues e aprovadas, e a próxima é a 19-C; implementação e
+balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
 
@@ -529,12 +530,28 @@ Entregue assim, e o que ainda falta para cada um:
 | Habilidades | O conjunto em uso diz com o que se luta | Tudo: recurso, teclas, efeitos |
 | Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
-**Fase 19-C — Habilidades e especialização**
+**Fase 19-C — Habilidades e especializações** (próxima, não iniciada)
 
 - Primeiras habilidades ativas.
 - Sinergias entre atributos, equipamentos e habilidades; estilos de combate
   diferentes.
 - Novas possibilidades ofensivas e defensivas, introduzidas aos poucos.
+
+Parte dos fundamentos aprovados, que continuam valendo: liberdade de builds (seção 7),
+preparação para o que vem e vantagem situacional que nunca vira exigência (seção 6), e
+combate espacial, em que a posição conta.
+
+**[E]** Propostas a avaliar na 19-C. Nenhuma está decidida nem implementada:
+
+- Restringir a substituição de armaduras durante o combate. Hoje ela é livre, com o jogo
+  pausado no inventário.
+- Manter permitida, mesmo com essa restrição, a troca rápida entre conjuntos de armas
+  preparados antes.
+- Classificar a Lança e o Martelo atuais como armas de duas mãos.
+- Tratar a quantidade de mãos como propriedade de cada equipamento, e não como restrição de
+  toda a categoria: pode haver lança de uma mão e martelo de duas.
+- Mostrar a arma no personagem também fora do ataque.
+- Habilidades associadas ao conjunto de armas ativo.
 
 **Fase 20 — Conclusão do Ato I**
 

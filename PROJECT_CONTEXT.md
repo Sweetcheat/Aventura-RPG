@@ -3,14 +3,13 @@
 Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.4.0-alpha**, o gerenciamento de aventuras, o descanso, os refúgios
-e a sobrevivência (Fase 18-B). Anteriores: `v0.3.0-alpha`, a evolução do combate e a
+Versão atual: **v0.5.0-alpha**, a identidade dos protagonistas e os fundamentos de
+inventário, equipamentos e itemização (Fases 19-A e 19-B). Anteriores: `v0.4.0-alpha`, o
+gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. A Fase 19-A (identidade do
-personagem) está aprovada, e a 19-B (inventário e equipamentos) está implementada, à
-espera da validação do proprietário; nenhuma das duas tem versão. Próxima: Fase 19-C,
-não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima: Fase 19-C
+(habilidades e especializações), não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -477,14 +476,23 @@ tem vida para o golpe não o matar, e as asserções continuam as mesmas.
 ## Fase 19-A — Identidade e criação do personagem (concluída e aprovada)
 
 O proprietário cumpriu todo o roteiro de validação manual, fez testes além dele e
-aprovou em 22/12/2026, inclusive a identidade artística dos dois protagonistas.
+aprovou em 22/12/2026: a criação do personagem, os protagonistas masculino e feminino, os
+nomes, a igualdade mecânica, a identidade visual, as animações, os retratos, a aparência
+modular, a integração às aventuras salvas e a migração dos saves.
 
 Protagonista masculino ou feminino, com nome, criado em Nova aventura; save 5; aparência
 em camadas, pronta para os equipamentos da 19-B; a protagonista, original, com retrato
 bem e ferido. A tira de parede solta da Casa em ultrawide foi corrigida: a fachada tinha
 21 ladrilhos inteiros, 8 px além da sala.
 
-## Fase 19-B — Inventário e equipamentos (implementada, à espera de validação)
+## Fase 19-B — Inventário e equipamentos (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação manual, fez testes além dele e
+aprovou em 22/12/2026: o inventário novo, por teclado e mouse; equipar, desequipar e
+arrastar; a comparação; o personagem no inventário; todas as armaduras e armas atuais
+visíveis; os dois conjuntos de armas e a troca rápida; os retratos dinâmico e clássico; o
+comércio; a persistência e a migração para o save 6; e a fundação técnica para novos
+equipamentos. A tag `v0.5.0-alpha` marca as Fases 19-A e 19-B.
 
 Lugares do corpo e conjuntos de armas no Motor; troca rápida; inventário refeito, com o
 personagem, a comparação e o arrastar; Gibão, Cota e Manto visíveis nos dois protagonistas;
