@@ -1159,6 +1159,7 @@ static partial class Program
             return pior;
         }
         Verificar(Pior(Mundo.MONSTRO_ID_LOBO) == 7 && Pior(Mundo.MONSTRO_ID_SAPO_CUSPIDOR) == 9, "a cota apara a mordida do Lobo (12 vira 7), não o cuspe do Sapo (9)");
+        p.PassaTempo(Partida.TempoDeCombate); // em combate, não se troca de roupa
         p.Vestir(cota);
         Verificar(j.Armadura == null && Pior(Mundo.MONSTRO_ID_LOBO) == 12, "vestir de novo tira");
 
@@ -1166,6 +1167,7 @@ static partial class Program
         Derrota(p, m => m.ID == Mundo.MONSTRO_ID_LOBA_BRANCA);
         Verificar(j.Fez(Mundo.FEITO_ID_LOBA_BRANCA) && TemItem(p, manto.ID, 1), "a Loba Branca deixa o manto");
         int critico = j.CriticoCom(p.ArmaSelecionada);
+        p.PassaTempo(Partida.TempoDeCombate);
         p.Vestir(manto);
         Verificar(j.CriticoCom(p.ArmaSelecionada) == critico + 8, "o manto aumenta a chance de crítico");
         Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
@@ -1324,6 +1326,14 @@ static partial class Program
         RegrasDaComparacao();
         EquipamentosFuturos();
         SaveDaVersao5();
+        CatalogoDeHabilidades();
+        AprenderHabilidades();
+        UsarHabilidades();
+        AcertarComHabilidades();
+        AtordoamentoEGuarda();
+        HabilidadesETroca();
+        TravaDoEquipamento();
+        HabilidadesNoSave();
 
         Console.WriteLine();
         Console.WriteLine(_falhas == 0 ? "TODOS OS TESTES PASSARAM" : _falhas + " TESTE(S) FALHARAM");

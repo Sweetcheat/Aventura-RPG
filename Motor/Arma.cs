@@ -17,6 +17,8 @@ namespace Motor
         public int BonusCritico { get; set; }
         // Até onde chega, em relação a uma espada (a distância é da apresentação)
         public double Alcance { get; set; } = 1;
+        // Que habilidades servem nela
+        public TipoDeArma Tipo { get; set; }
         // Ocupa também a outra mão do conjunto
         public bool DuasMaos { get; set; }
 

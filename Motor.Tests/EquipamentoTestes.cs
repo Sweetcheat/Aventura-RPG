@@ -22,7 +22,8 @@ static partial class Program
             item.AsObject().Remove("Slot");
             item.AsObject().Remove("Conjunto");
         }
-        json.Remove("ConjuntoAtivo");
+        foreach (string novo in new[] { "ConjuntoAtivo", "Habilidades", "Atalhos", "Folego", "Recargas" })
+            json.Remove(novo);
         json["Versao"] = 5;
     }
 
@@ -148,6 +149,7 @@ static partial class Program
         int vida = rato.VidaAtual;
         p.AtaqueDoJogador(p.ArmaSelecionada, rato);
         Verificar(rato.VidaAtual < vida, "que ainda batem");
+        p.PassaTempo(Partida.TempoDeCombate); // em combate, não se rearrumam os conjuntos
         Verificar(Mundo.Itens.OfType<Arma>().All(a => new[] { 5, 20, 80 }.All(f => { j.Forca = j.Agilidade = f; return j.DanoPorSegundoCom(a) > j.DanoPorSegundoCom(Mundo.MaosVazias); })), "e nunca são melhores que uma arma");
         j.Forca = j.Agilidade = Jogador.AtributoInicial;
         p.TrocarConjunto();

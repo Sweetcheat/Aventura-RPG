@@ -8,7 +8,7 @@ namespace Motor
         regras de movimentação, combate, poção e morte/respawn.
         A camada de apresentação (o projeto Godot) chama os métodos e exibe
         as mensagens retornadas. */
-    public class Partida
+    public partial class Partida
     {
         public Jogador Jogador { get; private set; }
 
@@ -128,6 +128,8 @@ namespace Motor
             {
                 MonstrosAtuais.Clear();
                 _disparos.Clear();
+                Encerrar(EmUso);
+                _combate = 0; // a luta ficou para trás
                 PovoaLocal(novoLocal);
 
                 // Num mapa grande, quem está longe não se vê da entrada
@@ -275,6 +277,7 @@ namespace Motor
         private void Descansa()
         {
             Jogador.VidaAtual = Jogador.VidaMaximaEfetiva;
+            Folego = FolegoMaximo;
             _sobreviventes.Clear();
         }
 
@@ -330,6 +333,7 @@ namespace Motor
                 FeitoDaDerrota = modelo.FeitoDaDerrota,
                 Unico = modelo.Unico,
                 IgnoraArmadura = modelo.IgnoraArmadura,
+                Resistente = modelo.Resistente,
                 Vaga = vaga,
                 Encontro = local.EncontroDaVaga(vaga)?.Nome,
             };
@@ -349,13 +353,18 @@ namespace Motor
         public List<string> AtaqueDoJogador(Arma armaAtual, params Monstro[] alvos)
         {
             var mensagens = new List<string>();
-            foreach (var alvo in alvos.Where(MonstrosAtuais.Contains).Distinct().Take(armaAtual.AlvosMaximos).ToList())
+            var atingidos = alvos.Where(MonstrosAtuais.Contains).Distinct().Take(armaAtual.AlvosMaximos).ToList();
+            foreach (var alvo in atingidos)
                 GolpeiaMonstro(armaAtual, alvo, mensagens);
+            if (atingidos.Count > 0) // lutar devolve o fôlego
+                Folego += FolegoPorSegundoGolpeando * Jogador.IntervaloCom(armaAtual);
             return mensagens;
         }
 
-        private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens)
+        // percentual: quanto do golpe da arma (as habilidades)
+        private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens, int percentual = 100)
         {
+            _combate = TempoDeCombate;
             var (minimo, maximo) = Jogador.DanoCom(armaAtual);
             int danoAoMonstro = GeradorNumeroAleatorio.NumeroEntre(minimo, maximo);
 
@@ -363,6 +372,8 @@ namespace Motor
             bool critico = GeradorNumeroAleatorio.NumeroEntre(1, 100) <= Jogador.CriticoCom(armaAtual);
             if (critico)
                 danoAoMonstro *= 2;
+            if (percentual != 100)
+                danoAoMonstro = Jogador.Parte(danoAoMonstro, percentual);
 
             alvo.VidaAtual -= danoAoMonstro;
             mensagens.Add($"Você acertou o(a) {alvo.Nome} e causou {danoAoMonstro} ponto(s) de dano{(critico ? " (CRÍTICO!)" : "")}.{Environment.NewLine}");
@@ -443,7 +454,7 @@ namespace Motor
         {
             var mensagens = new List<string>();
             if (monstro != null && MonstrosAtuais.Contains(monstro))
-                FereJogador(monstro, mensagens);
+                FereJogador(monstro, true, mensagens);
             return mensagens;
         }
 
@@ -467,7 +478,7 @@ namespace Motor
         {
             var mensagens = new List<string>();
             if (_disparos.Remove(disparo))
-                FereJogador(disparo.Autor, mensagens);
+                FereJogador(disparo.Autor, false, mensagens);
             return mensagens;
         }
 
@@ -475,11 +486,16 @@ namespace Motor
         public void DisparoPerdido(Disparo disparo) => _disparos.Remove(disparo);
 
         // Todo dano ao jogador passa por aqui
-        private void FereJogador(Monstro monstro, List<string> mensagens)
+        private void FereJogador(Monstro monstro, bool dePerto, List<string> mensagens)
         {
+            _combate = TempoDeCombate;
+            if (Apara(monstro, dePerto, mensagens))
+                return;
             int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
             int aparado = danoAoJogador - Jogador.DanoRecebido(danoAoJogador, monstro.IgnoraArmadura);
             danoAoJogador -= aparado;
+            if (Firmeza > 0)
+                danoAoJogador -= danoAoJogador * _aparaDaFirmeza / 100;
             mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano{(aparado > 0 ? $" (a armadura aparou {aparado})" : "")}.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
@@ -522,7 +538,7 @@ namespace Motor
                 mensagens.Add($"Você não tem {item.Detalhes.Nome} no inventário.{Environment.NewLine}");
             else if (item.Detalhes is not Equipamento peca || !peca.Cabe(lugar))
                 mensagens.Add($"{item.Detalhes.Nome} não serve aí.{Environment.NewLine}");
-            else if (item.Lugar != lugar)
+            else if (item.Lugar != lugar && !Travado(mensagens))
             {
                 var antes = item.Lugar;
                 var ocupante = Jogador.Em(lugar);
@@ -553,7 +569,7 @@ namespace Motor
         public List<string> Guardar(InventarioItem item)
         {
             var mensagens = new List<string>();
-            if (item.Lugar == null || !Jogador.Inventario.Contains(item))
+            if (item.Lugar == null || !Jogador.Inventario.Contains(item) || Travado(mensagens))
                 return mensagens;
             mensagens.Add($"{(item.Lugar.Value.NaMao ? "Você guardou" : "Você tirou")}: {item.Detalhes.Nome}.{Environment.NewLine}");
             item.Lugar = null;
@@ -671,6 +687,8 @@ namespace Motor
             MonstrosAtuais.Clear();
             UltimaMorte = new Morte(monstro.Nome, ouroPerdido, Refugio, Voltariam);
 
+            _recargas.Clear();
+            Firmeza = 0;
             // Não é uma viagem: nenhuma passagem ou porta o detém
             _sobreviventes.Clear();
             Jogador.LocalAtual = null;
@@ -860,6 +878,19 @@ namespace Motor
             _sobreviventes.Clear();
             foreach (var regiao in estado.Regioes)
                 _sobreviventes[regiao.LocalId] = regiao.Vagas;
+
+            Jogador.EsqueceHabilidades();
+            foreach (int id in estado.Habilidades)
+                Jogador.Aprende(Mundo.HabilidadePorID(id));
+            foreach (var atalho in estado.Atalhos)
+                atalho.Habilidades.CopyTo(Jogador.Atalhos(atalho.Tipo));
+            Encerrar(EmUso);
+            Firmeza = 0;
+            _combate = Math.Clamp(estado.Combate, 0, TempoDeCombate); // carregar não é uma saída da luta
+            Folego = estado.Folego;
+            _recargas.Clear();
+            foreach (var recarga in estado.Recargas)
+                DefineRecarga(recarga.HabilidadeId, Math.Min(recarga.Segundos, Mundo.HabilidadePorID(recarga.HabilidadeId).Recarga));
 
             _disparos.Clear();
             MonstrosAtuais = new List<Monstro>();

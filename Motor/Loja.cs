@@ -13,6 +13,8 @@ namespace Motor
         public bool CompraLembrancas { get; set; }
         // Devolve os pontos de atributo, por um preço que cresce com o nível
         public bool RedistribuiPontos { get; set; }
+        // As habilidades que se aprendem aqui (Partida.Aprender)
+        public List<Habilidade> Ensina { get; set; } = new List<Habilidade>();
 
         public Loja(string mercador, List<Item> itens, bool compraLembrancas, bool redistribuiPontos)
         {

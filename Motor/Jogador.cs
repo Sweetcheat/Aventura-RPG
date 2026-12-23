@@ -61,6 +61,53 @@ namespace Motor
             return (minimo + maximo) / 2.0 * (1 + CriticoCom(arma) / 100.0) / IntervaloCom(arma);
         }
 
+        // ---- Habilidades: quem ensina e usa é a Partida ----
+
+        public const int AtalhosPorArma = 2;
+        private readonly SortedSet<int> _habilidades = new SortedSet<int>();
+        public IReadOnlyCollection<int> Habilidades => _habilidades;
+        public bool Sabe(Habilidade h) => _habilidades.Contains(h.ID);
+
+        // Os atalhos são de cada tipo de arma, onde quer que ela esteja: trocar a arma de
+        // conjunto não os desarruma. 0 = vazio
+        private readonly Dictionary<TipoDeArma, int[]> _atalhos = new Dictionary<TipoDeArma, int[]>();
+        internal int[] Atalhos(TipoDeArma tipo) => _atalhos.TryGetValue(tipo, out var vagas) ? vagas : _atalhos[tipo] = new int[AtalhosPorArma];
+        public Habilidade NoAtalho(TipoDeArma tipo, int vaga) => Mundo.HabilidadePorID(Atalhos(tipo)[vaga]);
+
+        public void Aprende(Habilidade h)
+        {
+            if (!_habilidades.Add(h.ID))
+                return;
+            foreach (var tipo in Enum.GetValues<TipoDeArma>().Where(h.Serve))
+                if (Array.IndexOf(Atalhos(tipo), 0) is var livre and >= 0)
+                    Atalhos(tipo)[livre] = h.ID;
+        }
+
+        internal void EsqueceHabilidades()
+        {
+            _habilidades.Clear();
+            _atalhos.Clear();
+        }
+
+        // Uma porcentagem de um golpe: nunca menos de 1, salvo se não fere
+        internal static int Parte(int dano, int percentual) =>
+            percentual <= 0 ? 0 : Math.Max(1, (int)Math.Round(dano * percentual / 100.0));
+
+        // O que uma habilidade faz nas mãos deste personagem, com esta arma. É a única
+        // conta: a que se mostra e a que se usa
+        public Execucao Com(Habilidade h, Arma arma)
+        {
+            var (minimo, maximo) = DanoCom(arma);
+            int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => Forca, Atributo.Agilidade => Agilidade, _ => Vigor }) - AtributoInicial);
+            double ritmo = arma.Intervalo / IntervaloCom(arma);
+            return new Execucao(Parte(minimo, h.Dano), Parte(maximo, h.Dano),
+                h.Cortes + (h.PontosPorCorte > 0 ? Math.Min(h.Cortes, pontos / h.PontosPorCorte) : 0), h.Alvos,
+                h.Alcance * (h.Arma != null ? arma.Alcance : 1) * (1 + Math.Min(60, pontos * h.AlcancePorPonto) / 100.0), h.Largura,
+                h.Preparo / ritmo, h.Duracao, h.Recuperacao / ritmo,
+                h.Atordoa > 0 ? h.Atordoa + Math.Min(1.2, pontos * h.AtordoaPorPonto) : 0,
+                h.Apara > 0 ? Math.Min(60, h.Apara + pontos * h.AparaPorPonto) : 0);
+        }
+
         // ---- Descansado: o que uma noite de sono ainda rende ----
 
         // Cada inimigo derrotado dá este tanto a mais de experiência, até a reserva

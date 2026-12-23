@@ -64,22 +64,23 @@ namespace Motor
             ColoqueLocais();
             ColoqueLocaisDaEstrada();
             ColoqueAchados();
+            ColoqueMestres();
         }
 
         private static void ColoqueItems()
         {
             // Armas: dano, intervalo, alvos por golpe, escala de Força e de Agilidade (% por ponto)
-            Itens.Add(new Arma(ITEM_ID_ESPADA_ENFERRUJADA, "Espada Enferrujada", "Espadas Enferrujadas", 4, 8, 0.6, 2, 3, 2));
+            Itens.Add(new Arma(ITEM_ID_ESPADA_ENFERRUJADA, "Espada Enferrujada", "Espadas Enferrujadas", 4, 8, 0.6, 2, 3, 2) { Tipo = TipoDeArma.Espada });
             Itens.Add(new Item(ITEM_ID_CAUDA_DE_RATO,      "Cauda de rato",      "Caudas de rato", 2));
             Itens.Add(new Item(ITEM_ID_PELO_DE_RATO,       "Pelo de rato",       "Pelos de rato", 3));
             Itens.Add(new Item(ITEM_ID_PRESA_DE_COBRA,     "Presa de cobra",     "Presas de cobra", 4));
             Itens.Add(new Item(ITEM_ID_PELE_DE_COBRA,      "Pele de cobra",      "Peles de cobra", 6));
-            Itens.Add(new Arma(ITEM_ID_PORRETE,            "Porrete",            "Porretes", 9, 13, 1.1, 3, 7, 0));
+            Itens.Add(new Arma(ITEM_ID_PORRETE,            "Porrete",            "Porretes", 9, 13, 1.1, 3, 7, 0) { Tipo = TipoDeArma.Porrete });
             Itens.Add(new PocaoCura(ITEM_ID_POCAO_DE_CURA, "Poção de cura",      "Poções de cura", 40, 15));
             Itens.Add(new Item(ITEM_ID_PRESA_DE_ARANHA,    "Presa de aranha",    "Presas de aranha", 25));
             Itens.Add(new Item(ITEM_ID_SEDA_DE_ARANHA,     "Seda de aranha",     "Sedas de aranha", 40));
             Itens.Add(new Item(ITEM_ID_PASSE_AVENTUREIRO,  "Passe de Aventureiro","Passes de Aventureiro"));
-            Itens.Add(new Arma(ITEM_ID_FACA_DE_CACA,       "Faca de Caça",       "Facas de Caça", 4, 6, 0.42, 1, 0, 3, 10, 80));
+            Itens.Add(new Arma(ITEM_ID_FACA_DE_CACA,       "Faca de Caça",       "Facas de Caça", 4, 6, 0.42, 1, 0, 3, 10, 80) { Tipo = TipoDeArma.Faca });
         }
 
         private static void ColoqueMonstros()
@@ -94,7 +95,7 @@ namespace Motor
             cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_COBRA), 100, true));
             cobra.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_COBRA),  50, false));
 
-            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300) { FeitoDaDerrota = FEITO_ID_ARANHA };
+            var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300) { FeitoDaDerrota = FEITO_ID_ARANHA, Resistente = true };
             aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_ARANHA), 100, true));
             aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  35, false));
 

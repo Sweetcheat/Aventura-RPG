@@ -19,6 +19,29 @@ namespace Motor
         public bool Unico { get; set; }
         // O que ele causa não é um golpe físico: a armadura não ajuda
         public bool IgnoraArmadura { get; set; }
+        // Grande demais para ficar muito tempo atordoado
+        public bool Resistente { get; set; }
+
+        // ---- Atordoamento: parado e aberto. Não vai para o save ----
+
+        private double _atordoado;
+        private double _refeito; // até poder ser atordoado de novo: ninguém fica preso nisso
+        public bool EstaAtordoado => _atordoado > 0;
+
+        internal void Atordoa(double segundos)
+        {
+            if (segundos <= 0 || _refeito > 0)
+                return;
+            _atordoado = Resistente ? segundos / 3 : segundos;
+            _refeito = _atordoado + (Resistente ? 8 : 3);
+        }
+
+        internal void PassaTempo(double segundos)
+        {
+            _atordoado -= segundos;
+            _refeito -= segundos;
+        }
+
         // Qual dos monstros do Local ele é (posição em Local.MonstrosVivosAqui)
         // e o encontro de que faz parte; só nas instâncias vivas
         public int Vaga { get; set; } = -1;

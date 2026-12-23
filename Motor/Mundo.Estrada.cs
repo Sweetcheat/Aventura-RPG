@@ -80,8 +80,8 @@ namespace Motor
             Itens.Add(new Armadura(ITEM_ID_COTA_REMENDADA, "Cota remendada",  "Cotas remendadas", 5, -12, 0, 240));
             Itens.Add(new Armadura(ITEM_ID_MANTO_DA_LOBA,  "Manto da Loba",   "Mantos da Loba", 3, 0, 8));
 
-            Itens.Add(new Arma(ITEM_ID_LANCA_DE_PESCA,    "Lança de pesca",    "Lanças de pesca", 7, 10, 0.8, 2, 3, 3) { Alcance = 1.5 });
-            Itens.Add(new Arma(ITEM_ID_MARTELO_DAS_HORAS, "Martelo das Horas", "Martelos das Horas", 15, 21, 1.45, 4, 8, 0));
+            Itens.Add(new Arma(ITEM_ID_LANCA_DE_PESCA,    "Lança de pesca",    "Lanças de pesca", 7, 10, 0.8, 2, 3, 3) { Alcance = 1.5, Tipo = TipoDeArma.Lanca, DuasMaos = true });
+            Itens.Add(new Arma(ITEM_ID_MARTELO_DAS_HORAS, "Martelo das Horas", "Martelos das Horas", 15, 21, 1.45, 4, 8, 0) { Tipo = TipoDeArma.Martelo, DuasMaos = true });
 
             Itens.Add(new Item(ITEM_ID_BADALO,       "Badalo do sino", "Badalos do sino") { Descricao = "Ferro frio, pesado demais para o tamanho. Alguém o arrancou do sino de Campanário." });
             Itens.Add(new Item(ITEM_ID_QUARTA_CARTA, "Quarta carta",   "Quartas cartas")  { Descricao = "De Irene, sineira de Campanário, ao povoado além da mata. Nunca foi entregue." });
@@ -96,7 +96,7 @@ namespace Motor
             var lobo = new Monstro(MONSTRO_ID_LOBO, "Lobo magro", 8, 12, 2.4, 15, 7, 40, 40);
             lobo.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_LOBO), 60, true));
 
-            var loba = new Monstro(MONSTRO_ID_LOBA_BRANCA, "Loba Branca", 15, 21, 2.2, 110, 70, 280, 280) { FeitoDaDerrota = FEITO_ID_LOBA_BRANCA };
+            var loba = new Monstro(MONSTRO_ID_LOBA_BRANCA, "Loba Branca", 15, 21, 2.2, 110, 70, 280, 280) { FeitoDaDerrota = FEITO_ID_LOBA_BRANCA, Resistente = true };
             loba.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_MANTO_DA_LOBA), 100, false));
             loba.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PELE_DE_LOBO), 100, true));
 
@@ -106,7 +106,7 @@ namespace Motor
             var eco = new Monstro(MONSTRO_ID_ECO, "Eco", 7, 10, 3.2, 22, 10, 34, 34) { IgnoraArmadura = true };
             eco.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_RETALHO_SEM_COR), 60, true));
 
-            var sineira = new Monstro(MONSTRO_ID_SINEIRA, "Sineira", 22, 30, 2.8, 200, 100, 520, 520) { FeitoDaDerrota = FEITO_ID_SINEIRA, Unico = true };
+            var sineira = new Monstro(MONSTRO_ID_SINEIRA, "Sineira", 22, 30, 2.8, 200, 100, 520, 520) { FeitoDaDerrota = FEITO_ID_SINEIRA, Unico = true, Resistente = true };
             sineira.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_BADALO), 100, true));
 
             Monstros.AddRange(new[] { lobo, loba, oco, eco, sineira });

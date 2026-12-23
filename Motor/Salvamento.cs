@@ -62,12 +62,26 @@ namespace Motor
             public List<int> Vagas { get; set; } = new List<int>();
         }
 
+        // Os atalhos de um tipo de arma (0 = vazio) e uma recarga em andamento
+        public class EstadoAtalhos
+        {
+            public TipoDeArma Tipo { get; set; }
+            public List<int> Habilidades { get; set; } = new List<int>();
+        }
+
+        public class EstadoRecarga
+        {
+            public int HabilidadeId { get; set; }
+            public double Segundos { get; set; }
+        }
+
         // Versão do formato e das regras. Sem o campo (0): v0.1.0-alpha.
         // 2: v0.2.0-alpha. 3: v0.3.0-alpha (feitos, armadura, locais além da
         // Floresta). 4: v0.4.0-alpha (refúgio, descanso, tempo de jogo, data).
         // 5: Fase 19-A (nome e aparência). 6: Fase 19-B (cada peça diz onde está
-        // equipada, e o conjunto de armas em uso)
-        public const int VersaoAtual = 6;
+        // equipada, e o conjunto de armas em uso). 7: Fase 19-C (habilidades, atalhos,
+        // fôlego e recargas)
+        public const int VersaoAtual = 7;
 
         public class EstadoJogo
         {
@@ -104,6 +118,13 @@ namespace Motor
             public List<EstadoQuest> Quests { get; set; } = new List<EstadoQuest>();
             public List<EstadoMonstro> Monstros { get; set; } = new List<EstadoMonstro>();
             public List<EstadoRegiao> Regioes { get; set; } = new List<EstadoRegiao>();
+            // Ausentes até a versão 6: nada aprendido, fôlego cheio
+            public List<int> Habilidades { get; set; } = new List<int>();
+            public List<EstadoAtalhos> Atalhos { get; set; } = new List<EstadoAtalhos>();
+            // Guardados para que salvar e carregar não os devolva cheios
+            public double Folego { get; set; } = Partida.FolegoMaximo;
+            public List<EstadoRecarga> Recargas { get; set; } = new List<EstadoRecarga>();
+            public double Combate { get; set; } // segundos até a luta acabar
 
             // Os itens que ele tem no corpo e nas mãos, para mostrar quem é sem abrir a aventura
             public IEnumerable<int> EmUso() => Inventario.Where(i => i.Lugar is { } l && (!l.NaMao || l.Conjunto == ConjuntoAtivo)).Select(i => i.ItemId);
@@ -139,6 +160,14 @@ namespace Motor
                 Vigor = partida.Jogador.Vigor,
             };
 
+            estado.Habilidades = partida.Jogador.Habilidades.ToList();
+            foreach (var tipo in Enum.GetValues<TipoDeArma>().Where(t => partida.Jogador.Atalhos(t).Any(id => id != 0)))
+                estado.Atalhos.Add(new EstadoAtalhos { Tipo = tipo, Habilidades = partida.Jogador.Atalhos(tipo).ToList() });
+            estado.Folego = Math.Round(partida.Folego, 2);
+            estado.Combate = Math.Round(partida.RestoDoCombate, 2);
+            foreach (var (id, segundos) in partida.Recargas.OrderBy(r => r.Key))
+                estado.Recargas.Add(new EstadoRecarga { HabilidadeId = id, Segundos = Math.Round(segundos, 2) });
+
             foreach (var item in partida.Jogador.Inventario)
                 estado.Inventario.Add(new EstadoInventarioItem { ItemId = item.Detalhes.ID, Quantidade = item.Quantidade, Lugar = item.Lugar });
 
@@ -157,11 +186,13 @@ namespace Motor
         }
 
         // O progresso como texto: dois textos iguais = nada mudou entre eles. O tempo
-        // passar não é progresso
+        // passar não é progresso, nem o fôlego que ele devolve
         public static string ParaTexto(Partida partida)
         {
             var estado = ParaEstado(partida);
             estado.TempoDeJogo = 0;
+            estado.Folego = estado.Combate = 0;
+            estado.Recargas.Clear();
             return JsonSerializer.Serialize(estado, Opcoes);
         }
 
@@ -289,6 +320,24 @@ namespace Motor
                 estado.ConjuntoAtivo = 1;
         }
 
+        // Uma habilidade que não existe (ou não se sabe), um atalho repetido ou em que ela não
+        // serve: some só isso, e a aventura abre
+        private static void ArrumaHabilidades(EstadoJogo estado)
+        {
+            estado.Habilidades = (estado.Habilidades ?? new List<int>()).Where(id => Mundo.HabilidadePorID(id) != null).Distinct().ToList();
+            var arrumados = new List<EstadoAtalhos>();
+            foreach (var atalho in (estado.Atalhos ?? new List<EstadoAtalhos>()).Where(a => a?.Habilidades != null && Enum.IsDefined(a.Tipo)).DistinctBy(a => a.Tipo))
+            {
+                var vagas = new int[Jogador.AtalhosPorArma];
+                for (int i = 0; i < Math.Min(vagas.Length, atalho.Habilidades.Count); i++)
+                    if (estado.Habilidades.Contains(atalho.Habilidades[i]) && !vagas.Contains(atalho.Habilidades[i]) && Mundo.HabilidadePorID(atalho.Habilidades[i]).Serve(atalho.Tipo))
+                        vagas[i] = atalho.Habilidades[i];
+                arrumados.Add(new EstadoAtalhos { Tipo = atalho.Tipo, Habilidades = vagas.ToList() });
+            }
+            estado.Atalhos = arrumados;
+            estado.Recargas = (estado.Recargas ?? new List<EstadoRecarga>()).Where(r => r != null && Mundo.HabilidadePorID(r.HabilidadeId) != null).ToList();
+        }
+
         private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
             Math.Clamp((int)Math.Round((double)vida * maximaNova / maximaAntiga), 1, maximaNova);
 
@@ -339,6 +388,7 @@ namespace Motor
             if (lido.Versao < 6)
                 MigraDaVersao5(lido);
             ArrumaEquipamento(lido);
+            ArrumaHabilidades(lido);
             // Um texto que não serve de nome ou um número sem aparência não tiram a
             // aventura de ninguém (de outro tipo, o JSON já foi recusado acima)
             if (!Enum.IsDefined(lido.Aparencia))
