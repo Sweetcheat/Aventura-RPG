@@ -762,7 +762,93 @@ que já existe é uma peça com cura que peça Vigor para vestir, e não outra c
 
 Repetir: os comandos da seção anterior; a coluna "antes" é o commit `5fdecc1`.
 
+## Escudos (Fase 22-A.1)
+
+**Experimental: por validar pelo proprietário.** Nenhum número de monstro, arma, armadura ou poção mudou. O piloto da Arena
+serve para comparar: tem reflexos perfeitos ou sempre atrasados, não planeja, e não diz se bloquear é bom de jogar. A última
+palavra é de quem joga.
+
+| Escudo | Físico | Mágico | Arco | Dano por fôlego | Passo | Volta do golpe | Mais |
+|---|---|---|---|---|---|---|---|
+| de tábuas | 60% | 15% | 120° | 12 | 55% | 0,35 s | — |
+| Broquel | 50% | 10% | 100° | 13 | 80% | 0,20 s | 170 de ouro |
+| Pavês da Guarda | 78% | 25% | 150° | 20 | 40% | 0,50 s | ritmo -10%; nível 8, Vigor 12 |
+| de cacos | 52% | 40% | 120° | 15 | 55% | 0,35 s | nível 10; 190 de ouro, 8 cacos, 3 peles de lobo, 4 fivelas |
+
+A porcentagem é do que passa pela armadura; 15% do dano sorteado sempre passa pelo escudo. Guarda rompida: 2 s. São três cargas de fôlego, que em
+combate voltam a 0,07 por segundo mais 0,13 por segundo de golpes, e nada com o escudo erguido.
+
+### Seis jeitos de lutar
+
+Campo aberto, 3 poções, 6 sementes, piloto que reage em 0,25 s. **Dano sofrido na luta inteira** (e vitórias, se não
+foram todas). *Sem defesa* só golpeia, com escudo no braço ou sem ele: dá o mesmo. *Muralha* nunca o baixa, e golpeia por toques. *Escuda* ergue-o a cada aviso, sem
+sair do lugar. *Alterna* ergue-o para o que vem de frente e sai do resto.
+
+| Encontro (Espada, escudo de tábuas) | Sem defesa | Muralha | Escuda | Alterna | Anda e esquiva | Só esquiva |
+|---|---|---|---|---|---|---|
+| 3 Cobras (nível 4) | 54 | 58 | 22 | 20 | 0 | 0 |
+| 8 Ratos (4) | 71 | 57 | 66 | 27 | 8 | 10 |
+| Misto 8 (4) | 84 | 86 | 60 | 42 | 13 | 13 |
+| 6 Sapos (4) | 24 | 100 (0/6) | 39 | 39 | 29 | 15 |
+| Aranha (4) | 106 (0/6) | 113 (0/6) | 117 (0/6) | 49 | 0 | 0 |
+| 3 Lobos (7) | 41 | 37 | 26 | 20 | 18 | 27 |
+| 2 Ocos (7) | 65 | 35 | 31 | 31 | 0 | 0 |
+| Ocos e Ecos (7) | 112 | 124 | 127 | 81 | 59 | 11 |
+| Loba Branca (7) | 166 (0/6) | 142 | 137 | 91 | 40 | 110 |
+| Sineira (7) | 177 (0/6) | 172 (3/6) | 164 (5/6) | 89 | 0 | 0 |
+
+- **Só bloquear não basta**: contra grupos, a Muralha sofre quase o mesmo que quem não se defende; contra os Sapos, que a mantêm longe, perde. O
+  escudo vale quando se escolhe o golpe.
+- **Alternar corta o dano para perto de metade** de quem só fica atrás dele, e vence tudo.
+- **Mover-se continua a sofrer menos** para quem reage na hora. O bloqueio ganha em tempo: 6,5 s contra 10,7 s nas Cobras, porque não larga o alvo.
+- **Com reação de 0,6 s**, bloquear chega a valer mais que sair: na Loba Branca, 120 de dano e 6/6 contra 158 e 4/6 (Mista). Nos Ratos, cujo aviso é mais
+  curto que isso, nenhuma defesa ativa chega a tempo.
+- **Guardas rompidas** por luta (Muralha, Escuda, Alterna): Misto 8, 1,3, 0,8 e 0; Aranha, 2,7, 2,8 e 1,5; Sineira, 7,3, 7,2 e 4,3. Contra um chefe pesado, o escudo é
+  um recurso que se gasta, e não uma posição em que se fica.
+- **Fôlego**: de 1 a 3 cargas num grupo, de 5 a 8 num chefe, onde golpear é o que o devolve.
+- **Pelas costas**: 2 a 3 golpes por luta passam por fora da Muralha nos grupos, e quase nenhum de quem alterna.
+
+### Os quatro, no vale e na Cidade
+
+Espada da Patrulha e Brigandina (10) ou, nos três últimos, Cutelo e Sobretudo (11); 4 sementes, reação de 0,25 s, dano na luta, Escuda / Alterna.
+
+| Encontro | Sem defesa | Tábuas | Broquel | Pavês | Cacos |
+|---|---|---|---|---|---|
+| 3 Vigias | 92 | 70 / 30 | 72 / 46 | 49 / 46 | 63 / 58 |
+| Vigias e Acendedor | 126 | 78 / 42 | 77 / 70 | 62 / 51 | 69 / 69 |
+| 2 Reflexos | 33 | 33 / 0 | 33 / 0 | 34 / 13 | 33 / 0 |
+| Vale misto | 177 | 158 / 75 | 170 / 101 | 132 / 75 | 157 / 80 |
+| Alferes | 171 | 154 / 76 | 144 / 85 | 94 / 40 | 131 / 82 |
+| 2 Apagadores | 5 | 5 / 0 | 5 / 0 | 8 / 0 | 5 / 0 |
+| Apagadores e Ocos | 119 | 111 / 44 | 115 / 52 | 112 / 36 | 115 / 50 |
+| Mestre da Ronda | 166 | 117 / 56 | 110 / 78 | 67 / 34 | 97 / 76 |
+
+- **O Pavês é o mais forte de frente**, e paga em tempo: o Vale misto leva 16,5 s, contra 14,6 s com o de tábuas.
+- **O Reflexo ignora todos**, como deve ser.
+- **O de cacos segura o dobro do dano mágico**, mas há pouco dele no jogo de hoje (8 pontos contra 3, com o Acendedor). O seu lugar é ficar
+  entre os outros dois até a 22-B. É o número mais fraco desta fase.
+- **O Broquel perde na régua do piloto**, que não aproveita o passo nem a volta rápida: cabe ao jogador dizer se compensa.
+- **Builds**, contra o Alferes, sem defesa e alternando com o Pavês: Maça, 136 e 37; Punhal, 106 e 26; Espada, 171 e 40. No nível 4, o Misto 8 matava sempre a Lâmina que não se
+  defendia, e ela o vence com 48 de dano alternando. Vigor rende mais tempo atrás do escudo; Força e Agilidade acabam antes a luta.
+
+### Alternativas
+
+Com o escudo de tábuas, 4 sementes, antes do último ajuste de para onde ele se vira (que mudou pouco as outras tabelas).
+
+| Ideia | Resultado |
+|---|---|
+| Arco de 90°, 180° ou 360° | Quase nada muda contra um só; contra grupos, 360° tira a única razão para se virar. Ficou 120°, de 100° a 150° conforme o escudo |
+| 8 de dano por fôlego | Guarda rompida cedo demais: o Misto 8 rompe a Muralha 3,3 vezes |
+| 20 no primeiro escudo | A Aranha passa a cair a quem só bloqueia (4/4). Ficou para o Pavês |
+| 80% no primeiro escudo | Com 16 por fôlego, alternar na Aranha custa 23 de vida em vez de 49: fácil demais para a primeira grande luta |
+| Fôlego que volta com o escudo erguido | Pouca diferença na luta, mas ficar parado atrás dele sairia de graça |
+| Uma barra só do escudo | Não se experimentou: outra barra na tela, e bloquear deixaria de competir com as habilidades |
+
+Repetir: `--medir=combate "--filtro=Aranha | Campo+Espada (4)+Alterna" --sementes=6 --escudo=53 [--reacao=36] [--variante=60,15,120,12]`, na Arena.
+
 ## A observar
+
+- **Escudos**: se só bloquear bastar contra algum chefe, o primeiro número a rever é o sustento; se ninguém o usar, o passo e a volta do golpe.
 
 - **Garra da Mata**: se virar a única arma ágil que se usa, é o alcance (1,15) o primeiro número a rever.
 
