@@ -267,6 +267,110 @@ inimigos da área atentos ao mesmo tempo (pior que o jogo permite):
 Repetir: `--medir=campanha "--filtro=Velha, capela" --sementes=4` e
 `--medir=desempenho` (com janela e `--disable-vsync`), na Arena.
 
+## Habilidades (Fase 19-C)
+
+Nenhum número anterior mudou. À espera da validação do proprietário.
+
+| Habilidade | Dano | Atordoa | Preparo + golpe + recuperação | Fôlego | Recarga | Lição |
+|---|---|---|---|---|---|---|
+| Corte giratório | 130%, todos em volta | — | 0,10 + 0,25 + 0,45 s | 1 | 4 s | 30 |
+| Revide | 200% em quem golpeou | 1,0 s | guarda de 0,5 s | 1, devolvido ao aparar | 4 s | 60 |
+| Pancada atordoante | 170%, um só | 1,8 s | 0,25 + 0 + 0,90 s | 1 | 5 s | 30 |
+| Sequência de cortes | 4 x 65%, +60% em aberto | — | 0,05 + 0,50 + 0,35 s | 1 | 5 s | 30 |
+| Passo cortante | 120%, no caminho | — | 0,05 + 0,18 + 0,30 s | 1, meio de volta por queda | 3 s | 60 |
+| Estocada perfurante | 130%, +20% por alvo além do primeiro | — | 0,25 + 0 + 0,65 s | 1 | 4 s | 60 |
+| Badalada | 100%, até 14 em volta | 0,8 s | 0,60 + 0 + 0,90 s | 2 | 7 s | 60 |
+| Brado | não fere; -25% de dano sofrido por 4 s | 0,5 s | 0,15 s | 1 | 10 s | 30 |
+
+O dano é uma porcentagem do golpe da arma. A primeira lição é de graça. A Agilidade encurta o
+preparo e a recuperação, como faz com os golpes.
+
+| Fôlego (3 cargas) | Por segundo |
+|---|---|
+| Em combate, ou perseguido | 0,07 |
+| A mais, enquanto se acertam golpes comuns | 0,13, igual para todas as armas |
+| Em paz | 0,6 |
+
+Golpeando sem parar, duas cargas voltam em cerca de 10 s com qualquer arma.
+
+**Atordoamento**: depois dele, o inimigo fica imune por um tempo, e os grandes se recuperam em um
+terço. Nem com fôlego infinito se prende alguém: o Lobo passa 25% do tempo atordoado, e a Aranha, 2%.
+
+### Medições
+
+O mesmo piloto na Arena, campo aberto, 6 sementes: sem habilidades (Mista) e com as da arma na
+mão (Hábil). Tempo até vencer e dano sofrido por segundo. Venceram todas, menos onde se diz.
+
+| Encontro | Personagem | Sem | Com |
+|---|---|---|---|
+| Ratos 8 | Espada (4) | 11,1 s; 0,7 | 7,4 s; 0,7 |
+| | Porrete (4) | 10,1 s; 0,3 | 11,2 s; 0,1 |
+| | Faca (4) | 12,7 s; 0,3 | 11,7 s; 0,7 |
+| 3 Cobras | Espada (4) | 10,7 s; 0 | 7,9 s; 0 |
+| | Faca (4) | 7,5 s; 0 | 8,5 s; 0,3 |
+| Misto 8 | Espada (4) | 16,0 s; 0,8 | 14,4 s; 0,6 |
+| | Porrete (4) | 17,0 s; 1,9 | 13,9 s; 1,3 |
+| | Faca (4) | 17,0 s; 1,1 | 16,5 s; 0,5 |
+| | Porrete (12) | 12,6 s; 1,6 | 18,8 s; 1,2 |
+| Misto 25 | Espada (4) | 48,1 s; 1,4 (4 de 6) | 36,4 s; 1,3 |
+| | Porrete (4) | 41,1 s; 2,1 | 43,6 s; 1,1 |
+| | Faca (4) | 56,9 s; 1,7 | 50,6 s; 1,4 |
+| Aranha | Espada (4) | 21,4 s; 0 | 21,0 s; 0 |
+| | Porrete (4) | 18,7 s; 0 | 16,2 s; 0 |
+| | Faca (4) | 17,6 s; 0 | 14,7 s; 2,7 |
+| Lobos 3 | Lança (7) | 5,5 s; 3,0 | 5,9 s; 1,8 |
+| | Martelo (9) | 6,0 s; 0 | 2,2 s; 0 |
+| Ocos e Ecos | Lança (7) | 14,5 s; 1,0 | 12,7 s; 2,2 |
+| | Porrete (7) | 24,6 s; 2,3 | 15,4 s; 3,0 |
+| | Faca (7) | 18,4 s; 2,3 | 25,4 s; 2,0 |
+| | Martelo (9) | 13,1 s; 1,9 | 18,4 s; 1,6 |
+| Loba Branca | Espada (7) | 23,6 s; 1,7 | 15,1 s; 0,5 |
+| | Porrete (7) | 19,3 s; 1,3 | 14,3 s; 1,8 |
+| | Faca (7) | 15,2 s; 2,2 | 15,1 s; 2,1 |
+| | Lança (7) | 17,1 s; 1,8 | 12,9 s; 2,4 |
+| Sineira | Espada (7) | 37,4 s; 0 | 37,3 s; 0 |
+| | Porrete (7) | 28,7 s; 0 | 27,1 s; 0 |
+| | Faca (7) | 24,9 s; 0 | 21,0 s; 1,2 |
+
+Nos lugares de verdade, média dos encontros de cada área, 3 sementes ("vida" em barras cheias):
+
+| Área | Personagem | Sem | Com |
+|---|---|---|---|
+| Estrada Velha (7 encontros) | Porrete (5) | 15,1 s; 0,38 | 14,4 s; 0,51 |
+| | Faca (5) | 17,1 s; 0,59 | 16,5 s; 0,55 (20 de 21) |
+| | Lança (7) | 10,4 s; 0,20 | 8,5 s; 0,09 |
+| Brejo do Vau (4) | Porrete (7) | 16,7 s; 0,23 | 16,3 s; 0,28 |
+| | Faca (7) | 14,2 s; 0,22 | 14,7 s; 0,33 |
+| | Lança (7) | 9,0 s; 0,20 | 7,4 s; 0,07 |
+| | Martelo (9) | 11,5 s; 0,14 | 5,9 s; 0,07 |
+| Campanário (6) | Porrete (7) | 27,9 s; 0,56 | 23,2 s; 0,32 |
+| | Faca (7) | 31,4 s; 0,58 (17 de 18) | 26,4 s; 0,44 |
+| | Lança (7) | 17,2 s; 0,25 | 15,1 s; 0,26 |
+| | Martelo (9) | 22,8 s; 0,40 | 14,9 s; 0,24 |
+
+- **O ganho é real e desigual.** A Espada é a que mais ganha, sobretudo em grupo. Há perdas: a Faca
+  com Ocos e Ecos e com Cobras, o Porrete de nível 12 e o Martelo em alguns grupos demoram mais.
+- O piloto usa a habilidade assim que a condição serve, e não planeja: mede o uso razoável, não o
+  bom. As perdas podem ser dele (parar para um preparo que o golpe comum dispensava) ou da
+  habilidade. Só jogar diz.
+- O Martelo de nível 9 vence três Lobos em 2,2 s: o caso mais forte medido. Contra a Sineira, o
+  tempo dele não muda (19,8 e 19,7 s).
+- Diversão, clareza e som não se medem assim.
+
+### Alternativas
+
+| Tentada | O que se viu |
+|---|---|
+| Recargas de 4 a 9 s, com o fôlego voltando a 0,1 + 0,15 por segundo | O fôlego não decidia nada: infinito, os resultados eram quase idênticos. As recargas encurtaram e o fôlego ficou mais lento, para a escolha ser qual usar |
+| Fôlego igual na luta e em paz | Pelas contas, cada luta começaria sem ele, ou se esperaria parado. Em paz volta em 5 s |
+| Badalada a 180% e a 120% do golpe | Três Lobos caem em 2,2 s com qualquer dos valores. Ficou em 100%: já soma atordoamento e área |
+| Fôlego em paz mesmo com inimigos no encalço | Correr em círculos rendia mais que lutar (achado da revisão) |
+
+Pensadas e não construídas: mana ou barra própria de cada arma (mais uma conta, sem decisão nova);
+exigir atributo mínimo para aprender (um personagem já feito poderia não ter como usar nenhuma).
+
+Repetir: `--medir=combate "--filtro=Loba Branca+Habil;Loba Branca+Mista" --sementes=6`, na Arena.
+
 ## O que mudou em relação aos achados da 15-F
 
 | Achado | Situação |

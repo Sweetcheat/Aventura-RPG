@@ -17,6 +17,10 @@ Edite sempre o `.txt` e gere de novo (`gerar-arte.ps1 lobo*` gera só alguns); d
 editor). Vários arquivos têm mais de um quadro, lado a lado; o comentário no
 topo de cada um diz o que são.
 
+Os ícones das habilidades estão em `habilidades.txt`, um quadro por habilidade, na ordem dos IDs. As
+marcas no chão, os riscos e os anéis são desenhados pelo jogo (`World/Efeitos.cs`), do tamanho da área
+verdadeira.
+
 ## Os protagonistas e o que eles vestem
 
 `Player/Figurino.cs` monta o personagem ao abrir o jogo, a partir destas folhas de

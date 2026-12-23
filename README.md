@@ -45,9 +45,11 @@ funcionam nos menus.
 | E | Usar a saída / examinar / conversar / descansar / dormir / negociar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
+| 1 / 2, ou K / L | Usar as habilidades da arma na mão |
 | R / F | Usar poção / trocar de conjunto de armas |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
+| H | Habilidades: o que cada uma faz e em que tecla fica |
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
 | M | Ligar / desligar a música |
@@ -56,6 +58,10 @@ No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda e
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
 também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2. Opções > Tela tem o
 retrato clássico, que não muda com a armadura.
+
+Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de
+graça. Elas gastam fôlego (as três cargas acima da cinta), que volta com o tempo e, na luta, mais
+depressa acertando golpes comuns.
 
 Nova aventura começa pela criação do personagem: o protagonista (só a aparência muda) e
 o nome. Nada é gravado até o primeiro salvamento.
@@ -78,7 +84,8 @@ ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário):
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
 
-Com `--ela` a mais no fim, é a protagonista. A
+Com `--ela` a mais no fim, é a protagonista. Na arena todas as habilidades já estão aprendidas; o
+painel, ou `--sem-habilidades`, as desliga para comparar. A
 arena não toca no save e não vai na exportação.
 
 ## Verificação

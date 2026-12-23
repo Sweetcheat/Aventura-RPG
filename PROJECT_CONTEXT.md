@@ -8,8 +8,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B). Anteriores: `v0.4.
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima: Fase 19-C
-(habilidades e especializações), não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em validação pelo proprietário: Fase
+19-C (habilidades e especializações), ainda sem tag. Próxima: Fase 20; ver o roadmap em
+GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -32,7 +33,8 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
-  `Jogo.EquipamentoTeste.cs`: os da 19-B.
+  `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C.
+- `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
 - `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
 - `Player/Boneco.cs`: o corpo com a arma na mão, no mundo e no inventário.
 - `Config/`: `Preferencias` (áudio, tela) e `Controles` (teclas).
@@ -315,6 +317,50 @@ lugar impossível ou repetido manda a peça para a mochila, sem recusar a aventu
 
 **Equipamento novo**, do começo ao fim: [ASSETS.md](ASSETS.md).
 
+### Habilidades (Fase 19-C)
+
+- **Definição** (`Motor/Habilidade.cs`): só dados. O catálogo é `Mundo.Habilidades.cs`. O dano é
+  uma porcentagem do golpe da arma, e por isso atributos, armadura e crítico já contam.
+  `Jogador.Com(habilidade, arma)` dá os números de verdade; a tela e o combate usam os mesmos.
+- **Regras** (`Partida.Habilidades.cs`): `Impedimento` (por que não dá), `Usar` (cobra o fôlego e
+  a recarga), `Acertar` (um corte), `Encerrar`. Só há um uso de cada vez, e um uso só fere
+  tantas vezes quantos são os seus cortes.
+- **Relógio**: o Godot chama `Partida.PassaTempo` a cada passo de física. Em pausa nada corre.
+- **Espaço** (`Jogo.Habilidades.cs`): o Godot diz quem está ao alcance, sem parede no meio. A
+  recuperação de uma habilidade é a própria `_recargaGolpe`: nenhuma apressa o golpe comum. As
+  imediatas (Revide, Brado) não esperam essa recarga nem a encurtam.
+- **Fôlego**: 3 cargas, comuns a todas as habilidades e conjuntos. Volta depressa em paz, e devagar
+  em combate ou com alguém no encalço (o Godot diz se há). **Recarga**: de cada
+  habilidade. Trocar de conjunto não mexe em nenhum dos dois; interrompe a habilidade em curso,
+  sem devolver o que ela custou.
+- **Atalhos**: dois por `TipoDeArma`. A cinta mostra os da arma em uso.
+- **Atordoar** (`Monstro.Atordoa`): depois de um atordoamento o inimigo fica imune por um tempo, e os
+  grandes (`Resistente`) se recuperam antes. Ninguém fica preso para sempre.
+- **Mestres**: `Loja.Ensina`. O capitão, no Posto, e Tomé, no Pouso; a primeira lição é de graça.
+  Quem já passou por lá aprende voltando. Não há requisito de nível nem de atributo.
+- **Save 7**: habilidades, atalhos, fôlego, recargas e o que resta da luta (carregar não destrava
+  o equipamento). Um save anterior abre sem habilidades, com o fôlego cheio. O que só passa com o
+  tempo não conta como mudança não salva.
+- **EXPERIMENTAL, trava do equipamento** (`Partida.TravaEmCombate`): até 5 s depois de ferir ou ser
+  ferido, com inimigos vivos no Local, não se troca armadura nem se rearrumam os conjuntos.
+  Passar de um conjunto pronto a outro continua livre. `false` desliga a regra.
+- **Lança e Martelo** são de duas mãos (`DuasMaos`). Hoje nada muda: não há o que levar na outra.
+- **A arma na mão**: aparece enquanto há combate, e não só no golpe.
+
+**Habilidade nova, do começo ao fim:**
+
+1. `Mundo.Habilidades.cs`: um ID novo (nunca reaproveitado: vai para o save) e uma entrada na
+   lista, com `Quando` (a situação que a justifica) e `Sinergia` (o atributo, em palavras).
+2. `ColoqueMestres`: quem a ensina.
+3. `ferramentas/arte/habilidades.txt`: o ícone, na posição do ID; `gerar-arte.ps1 habilidades`.
+4. `SonsDasHabilidades`, em `Jogo.Habilidades.cs`: o som (opcional; sem ele, o do golpe).
+5. Medir na Arena, com e sem ela, e anotar em BALANCEAMENTO.md.
+
+Tela, atalhos, cinta, lições, save e desenho da área saem dos dados. Só um jeito de agir que
+ainda não existe pede código: um valor em `Forma`, tratado em `Corta` e `AlvosDoUso`, ou uma
+propriedade em `Habilidade` e quem a lê. Um tipo de arma novo é um valor em `TipoDeArma` e o seu
+nome em `Partida.NomeDoTipo`.
+
 ## Build e testes
 
     .\verificar.ps1        # usa GODOT_PATH ou -Godot <caminho>
@@ -322,8 +368,8 @@ lugar impossível ou repetido manda a peça para a mochila, sem recusar a aventu
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (455 checks).
-- AutoTests: rodam sozinhos em modo headless (923 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (594 checks).
+- AutoTests: rodam sozinhos em modo headless (1008 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -500,6 +546,13 @@ retrato dinâmico, com o clássico como opção; save 6. Nenhum equipamento novo
 de combate mudou: dano, ritmo, crítico, dano sofrido e golpes semeados são idênticos aos da 19-A nas
 180 combinações de arma, armadura e atributos comparadas.
 
+## Fase 19-C — Habilidades e especializações (em validação)
+
+Oito habilidades ativas ligadas às cinco armas, fôlego e recargas, dois atalhos por arma, mestres,
+tela de habilidades, atordoamento, save 7. Nenhum número anterior mudou: vida, dano e ritmo de
+inimigos e armas são os da 19-B, e quem não aprende nada joga o mesmo jogo. Medições e
+alternativas: [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -600,8 +653,10 @@ Convenções em uso:
   pendente do proprietário.
 - Aventuras excluídas ou substituídas só se recuperam à mão, pelo arquivo
   `.excluida`, e só a última de cada espaço.
-- Armadura e armas se trocam também com o jogo pausado, no inventário, mesmo em combate.
-- A arma só aparece na mão ao golpear e ao trocar; no inventário, sempre.
+- A trava do equipamento em combate, a arma na mão durante a luta e as duas mãos da Lança e do
+  Martelo são experimentais: esperam a opinião do proprietário.
+- Fora de combate, a arma só aparece na mão ao golpear e ao trocar; no inventário, sempre.
+- Projéteis são aparados pelo Revide, mas quem atirou não recebe o troco.
 - Um escudo ou um elmo já funcionariam, mas o desenho deles no corpo está por testar: a mão que
   segura um escudo ainda não tem âncora no `Boneco`.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.

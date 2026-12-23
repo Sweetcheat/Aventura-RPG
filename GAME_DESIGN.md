@@ -173,8 +173,36 @@ Estrutura provisória **[E]**; existem o Prólogo e a primeira metade do Ato I.
   experimento da Fase 16 confirmou: a máquina aguenta 100 inimigos, mas acima de
   uns 8 o jogador ficava cercado sem saída e os rótulos se cobriam.
 
-**[F]** Escudos, habilidades, efeitos de estado, inimigos especiais, chefes com
-fases.
+**[F]** Escudos, outros efeitos de estado, inimigos especiais, chefes com fases.
+
+### Habilidades (Fase 19-C)
+
+**[E]** Implementadas, à espera da validação do proprietário:
+
+- **Uma habilidade responde a uma situação**; nenhuma é só um golpe mais forte. Contra um inimigo
+  comum e sozinho, o golpe comum basta.
+- **A arma é a especialização.** Sem classes: cada tipo de arma tem as suas, e cada habilidade
+  cresce com um atributo. Uma arma nova do mesmo tipo já as aproveita.
+- **Fôlego**: três cargas para tudo, que voltam devagar na luta e mais depressa acertando golpes
+  comuns. É o que obriga a escolher; a recarga só impede repetir.
+- **O golpe comum continua sendo a base.** As habilidades cobram recuperação, e nenhuma o apressa.
+- **Trocar de conjunto troca de habilidades**, sem renovar fôlego nem recarga: levar duas armas é
+  levar mais respostas, e não mais usos.
+- **Aprende-se com gente**: o capitão antes da mata, Tomé na Estrada. A primeira lição é de graça.
+
+| Habilidade | Arma | Para quê | Cresce com |
+|---|---|---|---|
+| Corte giratório | Espada | Cercado | Agilidade: alcance |
+| Revide | Espada | Ler o aviso e aparar | Força: atordoamento |
+| Pancada atordoante | Porrete | Interromper um inimigo perigoso | Força: atordoamento |
+| Sequência de cortes | Faca | Aproveitar uma abertura | Agilidade: mais cortes |
+| Passo cortante | Faca | Sair do cerco, alcançar quem atira | Agilidade: distância |
+| Estocada perfurante | Lança | Inimigos alinhados | Força: alcance |
+| Badalada | Martelo | O meio de um grupo | Força: área |
+| Brado | Qualquer | Vários avisos ao mesmo tempo | Vigor: menos dano sofrido |
+
+O Revide é da Espada, e não um bloqueio: vale meio segundo e pede a hora certa. O bloqueio
+direcional continua reservado ao escudo.
 
 ### Combate em grupo (Fase 17)
 
@@ -283,7 +311,7 @@ inválida numa região.
 - Builds do Prólogo: **Esmagador** (Força e Porrete), **Lâmina veloz**
   (Agilidade e Faca de Caça), **Resistente** (Vigor e poções), e misturas.
 
-**[F]** Especializações, habilidades, Mente ou Vontade (quando houver magia).
+**[F]** Mente ou Vontade (quando houver magia).
 Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
 somam sozinhos, não.
 
@@ -405,10 +433,10 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 | Primeiro nível | Pontos (o HUD avisa enquanto houver algum) |
 | Primeira quest entregue | Porrete: a primeira troca real de estilo |
 | Lavoura | Cobras alcançam mais longe: recuar no tempo certo |
-| Posto e Ponte | Calma. O mundo escurece |
+| Posto e Ponte | Calma. O mundo escurece. O capitão ensina a primeira habilidade |
 | Floresta | A Aranha: tudo junto, com preparo |
 | Estrada Velha | Lobos: sair da linha. Desvios que recompensam |
-| Pouso da Légua | Descanso, armadura, gente. O atalho para casa |
+| Pouso da Légua | Descanso, armadura, gente. Tomé ensina outras habilidades. O atalho para casa |
 | Brejo do Vau | Inimigos à distância e água entre você e eles |
 | Campanário | Sem som, os avisos são só para os olhos. Círculos e vãos |
 
@@ -446,7 +474,7 @@ quando ajudam.
 | Mistério × jogador que esquece a história | Pistas no cenário, revistas no Diário **[F]** |
 | Builds livres × iniciante perdido | Três atributos, efeito escrito, redistribuição barata |
 | Povoado acolhedor × dark fantasy | O contraste é o tom: escurecer com a distância, não o povoado |
-| Hordas × controle atual (um golpe) | Com esquiva e ondas, até uns 25 se lê e se joga na arena; acima disso, esperar uma habilidade de área |
+| Hordas × controle atual (um golpe) | Com esquiva e ondas, até uns 25 se lê e se joga na arena; acima disso, nem as habilidades de área (19-C) bastam para ler a tela |
 | Ambição × um desenvolvedor | Uma região jogável por vez |
 | Áreas montadas em C# × mundo grande | Serviu às quatro áreas da Estrada, com formas de terreno e semeadura; reavaliar antes da Cidade |
 | Descanso que cura de graça × poções | Curar exige voltar e repovoa o caminho. Observar |
@@ -498,7 +526,7 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 ### Próximas fases
 
 **[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. As
-Fases 19-A e 19-B foram entregues e aprovadas, e a próxima é a 19-C; implementação e
+Fases 19-A e 19-B foram entregues e aprovadas, e a 19-C está em validação; implementação e
 balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
@@ -525,12 +553,11 @@ Entregue assim, e o que ainda falta para cada um:
 |---|---|---|
 | Elmo, luvas, botas, capa, anel, amuleto | Lugar, soma de proteção, ritmo e crítico, save, tela, comparação | O item, o ícone e o desenho no corpo |
 | Escudo | Lugar da outra mão em cada conjunto, proteção só no conjunto em uso | O bloqueio direcional (seção 6) e o escudo na mão, no desenho |
-| Arma de duas mãos | `DuasMaos`: guarda o que estava na outra mão | Decidir quais são |
+| Arma de duas mãos | `DuasMaos`: guarda o que estava na outra mão. A Lança e o Martelo (19-C) | Algo para a outra mão |
 | Arco, cajado | O terceiro conjunto, a troca e o save | O ataque à distância, a mira e a munição ou custo |
-| Habilidades | O conjunto em uso diz com o que se luta | Tudo: recurso, teclas, efeitos |
 | Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
-**Fase 19-C — Habilidades e especializações** (próxima, não iniciada)
+**Fase 19-C — Habilidades e especializações** (implementada, em validação)
 
 - Primeiras habilidades ativas.
 - Sinergias entre atributos, equipamentos e habilidades; estilos de combate
@@ -541,17 +568,15 @@ Parte dos fundamentos aprovados, que continuam valendo: liberdade de builds (se�
 preparação para o que vem e vantagem situacional que nunca vira exigência (seção 6), e
 combate espacial, em que a posição conta.
 
-**[E]** Propostas a avaliar na 19-C. Nenhuma está decidida nem implementada:
+**[E]** Propostas avaliadas na 19-C, todas em caráter experimental até a validação:
 
-- Restringir a substituição de armaduras durante o combate. Hoje ela é livre, com o jogo
-  pausado no inventário.
-- Manter permitida, mesmo com essa restrição, a troca rápida entre conjuntos de armas
-  preparados antes.
-- Classificar a Lança e o Martelo atuais como armas de duas mãos.
+- Em combate (até 5 s depois de ferir ou ser ferido), não se troca armadura nem se rearrumam
+  os conjuntos. A troca rápida entre conjuntos prontos continua livre.
+- A Lança e o Martelo atuais são armas de duas mãos.
 - Tratar a quantidade de mãos como propriedade de cada equipamento, e não como restrição de
   toda a categoria: pode haver lança de uma mão e martelo de duas.
-- Mostrar a arma no personagem também fora do ataque.
-- Habilidades associadas ao conjunto de armas ativo.
+- A arma aparece na mão durante toda a luta; em paz, não.
+- As habilidades acompanham o conjunto de armas em uso.
 
 **Fase 20 — Conclusão do Ato I**
 
