@@ -3,15 +3,15 @@
 Referência para sessões de desenvolvimento. Atualizado em 23/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.6.0-alpha**, as habilidades ativas e as especializações de combate (Fase
-19-C). Anteriores: `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
+Versão atual: **v0.7.0-alpha**, a conclusão do Ato I, a recarga das poções e as vagas de
+consumível (Fases 20 e 20-B). Anteriores: `v0.6.0-alpha`, as habilidades ativas e as
+especializações de combate (Fase 19-C); `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
 inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. A Fase 20 (conclusão do Ato I) está
-aprovada, ainda sem tag; da 20-B, a recarga das poções está aprovada, e as vagas de consumível aguardam a
-validação do proprietário antes da `v0.7.0-alpha`. Ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima: Fase 21, não iniciada; ver o
+roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -625,12 +625,13 @@ requisitos de equipamento, mapa, seis temas de música e a primeira visão da Ci
 número anterior de arma, inimigo ou região mudou. No livro da caravana, o sino pequeno já não está
 na carroça: os sete o levaram. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
-## Fase 20-B — Refinamento do Ato I (implementada; as vagas aguardam validação do proprietário)
+## Fase 20-B — Refinamento do Ato I (concluída e aprovada)
 
 A recarga compartilhada das poções e a referência narrativa, com o checklist cumprido e aprovado pelo
 proprietário em 23/12/2026. Depois dele, dois refinamentos: a espera passou de 4 para 5 segundos, a
-pedido dele (mais desafio: posicionamento, esquiva e defesa), e as duas vagas de consumível. Nenhum texto, mapa, arma, inimigo, preço ou
-cura mudou. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+pedido dele (mais desafio: posicionamento, esquiva e defesa), e as duas vagas de consumível. O
+proprietário cumpriu o roteiro dos dois, com todos os itens aprovados, na mesma data. Nenhum texto,
+mapa, arma, inimigo, preço ou cura mudou. A tag `v0.7.0-alpha` marca as Fases 20 e 20-B. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
 A revisão independente das correções da Fase 20 achou um defeito, já corrigido: carregar um save em que
 o jogador guardara a arma da mão, com outra no segundo conjunto, abria com o segundo em uso. Na Arena,

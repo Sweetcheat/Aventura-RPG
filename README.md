@@ -4,14 +4,14 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.6.0-alpha**. Traz oito habilidades ativas, ligadas às armas e aos atributos,
-que se aprendem com mestres e gastam fôlego. Das versões anteriores vêm a criação do
+Versão atual: **v0.7.0-alpha**. Conclui o Ato I: o vale além de Campanário, até avistar a Cidade,
+com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
+escolha. Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
+que se aprendem com mestres e gastam fôlego; a criação do
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,
 comparação e armaduras que aparecem no corpo e no retrato; seis aventuras salvas e
 independentes, refúgios (onde se acorda ao cair em combate) e camas com bônus de descanso. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
-do Vau e a Campanário, com combate em grupo e esquiva ativa. Em validação, ainda sem versão: a
-conclusão do Ato I, pelo vale além de Campanário até avistar a Cidade, com requisitos de
-equipamento, joias e mapa. É uma versão alfa, sem
+do Vau e a Campanário, com combate em grupo e esquiva ativa, e dali ao vale. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Estrutura

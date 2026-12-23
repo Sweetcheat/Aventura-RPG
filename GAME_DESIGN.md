@@ -454,7 +454,7 @@ tempo só corre com o jogo correndo; trocar de arma, mudar de lugar, salvar e ca
 Descansar, dormir, chegar em casa e cair o zeram, porque já devolvem a vida inteira. Limitar a
 quantidade ou encarecer ficam para quando houver motivo medido.
 
-**[E]** Vagas de consumível (Fase 20-B, aguarda aprovação): duas teclas, R e T, e em cada uma o jogador
+**[D]** Vagas de consumível (Fase 20-B, aprovada): duas teclas, R e T, e em cada uma o jogador
 põe o que quiser beber, na mochila. A primeira começa **automática**, como a tecla R sempre foi: bebe a
 poção mais fraca que baste. Uma vaga fixa obedece: acabada a poção, a tecla não gasta outra no lugar.
 A segunda só aparece na tela quando há o que escolher. As escolhas são da aventura; as teclas, do
@@ -574,10 +574,10 @@ quando ajudam.
 | **19-A — Identidade do personagem** (aprovada, v0.5.0-alpha) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
 | **19-B — Inventário e equipamentos** (aprovada, v0.5.0-alpha) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
 | **19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha) | Oito habilidades ativas, mestres, fôlego e recargas, atalhos por arma, atordoamento | Armas e atributos mudam o jeito de lutar, e uma habilidade nova não pede reescrita |
-| **20 — Conclusão do Ato I** (aprovada) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
+| **20 — Conclusão do Ato I** (aprovada, v0.7.0-alpha) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
 
-A Fase 20-B (refinamento antes da v0.7.0-alpha) acrescenta a recarga das poções e a referência
-narrativa, aprovadas, e as duas vagas de consumível, que aguardam aprovação.
+A Fase 20-B (aprovada, v0.7.0-alpha) acrescenta a recarga das poções, a referência narrativa e as
+duas vagas de consumível.
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -666,7 +666,7 @@ combate espacial, em que a posição conta.
 - A arma aparece na mão durante toda a luta; em paz, não.
 - As habilidades acompanham o conjunto de armas em uso.
 
-**Fase 20 — Conclusão do Ato I** (aprovada)
+**Fase 20 — Conclusão do Ato I** (aprovada, v0.7.0-alpha)
 
 - A campanha continua além de Campanário, com novas regiões e desafios.
 - Descida ao vale.
@@ -715,7 +715,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 
 ## Decisões que cabem ao proprietário
 
-- Fase 20-B: as duas vagas de consumível.
+
 - Qual hipótese para o povoado poupado (recomendo A).
 - "O Silêncio" como nome e natureza da devastação.
 - Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?
