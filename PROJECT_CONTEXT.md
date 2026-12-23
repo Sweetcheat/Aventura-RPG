@@ -9,8 +9,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima: Fase 20
-(conclusão do Ato I), não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. A Fase 20 (conclusão do Ato I) está
+implementada, sem tag, e aguarda a validação do proprietário; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -34,7 +34,8 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 - `Jogo.Menus.cs`: tela de título, pausa, confirmações e o começo e o fim da
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
-  `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C.
+  `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
+  `Jogo.ValeTeste.cs`: os da 20.
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
 - `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
 - `Player/Boneco.cs`: o corpo com a arma na mão, no mundo e no inventário.
@@ -53,14 +54,16 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
 Mapa:
 
     Jardim ⇄ Cabana ⇄ Praça ⇄ Casa
-                        ├─ Posto ⇄ Ponte ⇄ Floresta ⇄ Estrada Velha ⇄ Pouso ⇄ Campanário
+                        ├─ Posto ⇄ Ponte ⇄ Floresta ⇄ Estrada Velha ⇄ Pouso ⇄ Campanário ⇄ Ladeira ⇄ Farol
                         │    └───────── atalho ──────────────────────┘
                         └─ Fazenda ⇄ Área dos Camponeses
     Estrada Velha ⇄ Brejo do Vau (ao sul)
+    Farol ⇄ Ribeira dos Espelhos ⇄ Ponte dos Nove Arcos ⇄ Alto da Vigia
+    Farol ⇄ Pouso (atalho: o canal, aberto pela comporta)
 
 ## Funcionalidades
 
-13 locais, 4 quests, combate com vários inimigos por área (HP, ataque e cadência
+18 locais, 7 quests, combate com vários inimigos por área (HP, ataque e cadência
 próprios), armaduras, achados, loot, XP e nível, atributos, comércio, inventário, troca de arma,
 poções e save/load.
 
@@ -139,6 +142,35 @@ Os dados da região estão todos em `Motor/Mundo.Estrada.cs`.
 
 Lugar novo: `Local` e encontros no Motor, uma classe `AreaAberta`, uma linha em
 `Jogo.CriaArea`. Os AutoTests conferem que se chega a pé a tudo.
+
+### O vale e a Cidade (Fase 20)
+
+Os dados estão todos em `Motor/Mundo.Vale.cs`. De Campanário (sino tocado) desce-se à Ladeira da
+Névoa e ao Farol da Baixada, segundo refúgio do Ato I: cama, fogo, loja e três sobreviventes. A
+Ribeira abre a Ponte quando Téo vira o espelho; o Alferes guarda o portão da Ponte; no Alto da
+Vigia, o último espelho mostra a Cidade.
+
+- **Quests**: "A luz no fundo do vale" (principal, do Campanário ao Alto), "Quem levou o sino
+  pequeno" (Ladeira, Ribeira, Ponte, e de volta ao Farol) e "Um recado que se vê" (do Farol ao
+  Pouso, pelo canal). `Quest.ConcluiSozinha` encerra no último feito, sem entrega.
+- **Inimigos** (`Inimigo2D.Folhas`): Traça (`Foge`: morde e se afasta, cruza a água), Vigia
+  (`Linha`: estocada reta, que o cenário detém), Reflexo (`Surge`: some e reaparece na marca),
+  Acendedor (`Socorre`: atira, ou devolve vida a um aliado; um golpe interrompe) e Alferes
+  (`Linha` e `Area`; abaixo da metade da vida, emenda duas estocadas).
+- **Socorro**: `Partida.QuemSocorrer` escolhe e `Partida.Socorrer` cura quem foi escolhido, só no
+  mesmo encontro.
+- **Requisitos**: `Equipamento.NivelExigido`, `ForcaExigida`, `AgilidadeExigida`,
+  `VigorExigido`, comparados com os atributos sem joias. Valem ao equipar, ao redistribuir e ao
+  carregar: a peça que deixa de caber volta à mochila.
+- **Joias**: `Armadura` com `Slot` de anel ou amuleto. Somam atributo, vida, ritmo, crítico ou cura
+  das poções; não têm desenho no corpo.
+- **Poções**: `PocaoIndicada` escolhe a da tecla R pelo que falta de vida; no inventário escolhe-se
+  qualquer uma.
+- **Mapa** (tecla N, `UI/PainelMapa`): lugares visitados pelo nome, vizinhos como "?", passagens
+  fechadas tracejadas, refúgio e destino das aventuras. Um lugar novo pede uma posição em `Lugares`.
+- **A cena da Cidade**: `AreaAlto.Revela` move a câmera e `VistaDaCidade`, toda desenhada por código,
+  acende e apaga. O jogo não para. O feito é registrado no começo dela.
+- `Jogo.VendoAntes`: enquanto algo acontece antes do texto, E e as saídas esperam, só naquela área.
 
 ### Menus, preferências e teclas (Fase 16-B)
 
@@ -235,7 +267,8 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 6). A 6 trouxe o
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 8). A 8 trouxe os
+lugares visitados, para o mapa, e as joias; a 7, as habilidades; a 6, o
 lugar de cada peça e o conjunto em uso; a 5, nome e aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
 quest e o encontro de cada monstro. Todas as anteriores são lidas sem perda. Saves da
@@ -369,8 +402,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (594 checks).
-- AutoTests: rodam sozinhos em modo headless (1008 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (672 checks).
+- AutoTests: rodam sozinhos em modo headless (1202 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -563,6 +596,13 @@ tela de habilidades, atordoamento, save 7. Nenhum número anterior mudou: vida, 
 inimigos e armas são os da 19-B, e quem não aprende nada joga o mesmo jogo. Medições e
 alternativas: [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
+## Fase 20 — Conclusão do Ato I (implementada, aguarda validação do proprietário)
+
+Cinco lugares, cinco inimigos, três quests, quatro armas, duas armaduras, sete joias, uma poção,
+requisitos de equipamento, mapa, seis temas de música e a primeira visão da Cidade. Save 8. Nenhum
+número anterior de arma, inimigo ou região mudou. No livro da caravana, o sino pequeno já não está
+na carroça: os sete o levaram. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -667,6 +707,8 @@ Convenções em uso:
 - Fora de combate, a arma só aparece na mão ao golpear e ao trocar; no inventário, sempre. Ela
   some no quadro de ferido, e de frente e de costas fica do mesmo lado da tela.
 - Projéteis são aparados pelo Revide, mas quem atirou não recebe o troco.
+- Sair para o título durante a cena da Cidade encurta o texto dela: ao voltar, lê-se só o resumo.
+- Anéis e amuletos não aparecem no corpo nem no retrato (GAME_DESIGN, seção 8).
 - Um escudo ou um elmo já funcionariam, mas o desenho deles no corpo está por testar: a mão que
   segura um escudo ainda não tem âncora no `Boneco`.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.

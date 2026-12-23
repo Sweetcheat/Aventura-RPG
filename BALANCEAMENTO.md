@@ -371,6 +371,67 @@ exigir atributo mínimo para aprender (um personagem já feito poderia não ter 
 
 Repetir: `--medir=combate "--filtro=Loba Branca+Habil;Loba Branca+Mista" --sementes=6`, na Arena.
 
+## O vale (Fase 20)
+
+Aguarda a validação do proprietário. Os personagens são os que chegam naturalmente: nível 8 ao sair
+de Campanário, com as armas antigas, e 10 na Ponte, com as peças achadas ou compradas no caminho e
+joias. Cada encontro no seu lugar, com 3 poções, 4 sementes, tática mista. "Vida" é o dano sofrido
+em barras cheias.
+
+O piloto antigo recuava de uma estocada, em linha reta, e apanhava de todas; agora sai de lado,
+como já fazia com as investidas. Um segundo, que reage em 0,6 s (`--reacao=36`), serve de jogador
+distraído. Em cada casa, 0,25 s / 0,6 s:
+
+| Encontro | Lança e Gibão (8) | Porrete e Cota (8) | Faca e Gibão (8) |
+|---|---|---|---|
+| Ladeira, curva: 4 Traças | 0,00 / 0,30 | 0,00 / 0,31 | 0,00 / 0,44 |
+| Ladeira, terraço: 2 Vigias, 3 Traças | 0,21 / 0,26 | 0,10 / 0,23 | 0,13 / 0,43 |
+| Ladeira, acampamento: 4 Lobos, 3 Traças | 0,61 / 0,64 | 0,31 / 0,58 | 0,55 / 0,99 |
+| Ladeira, pedreira: 3 Vigias, 2 Ecos | 0,26 / 0,48 | 0,48 / 0,61 | 0,53 / 0,57 |
+| Ladeira, ermida: 9 Traças | 0,13 / 1,01 | 0,00 / 0,74 | 0,42 / 1,37 |
+| Ladeira, pedágio: 3 Vigias, Acendedor | 0,00 / 0,29 | 0,16 / 0,00 | 0,04 / 0,00 |
+| Ribeira, cais: 2 Reflexos, 2 Sapos | 0,10 / 0,00 | 0,14 / 0,27 | 0,36 / 0,07 |
+| Ribeira, oficinas: 4 Reflexos | 0,56 / 0,21 | 0,46 / 0,47 | 0,21 / 0,31 |
+| Ribeira, moinho: 3 Sapos, 5 Traças | 0,08 / 0,35 | 0,10 / 0,44 | 0,25 / 0,47 |
+| Ribeira, largo: 3 Vigias, 2 Reflexos, Acendedor | 0,34 / 0,03 | 0,99 / 0,63 | 1,17 / 0,41 |
+| Ribeira, torre: 2 Reflexos, 4 Traças, Acendedor | 0,34 / 0,70 | 0,50 / 1,01 | 0,55 / 1,11 |
+
+| Encontro | Espada da Patrulha (10) | Maça da Guarda (10) | Punhal de vidro (10) |
+|---|---|---|---|
+| Ponte, cabeceira: 4 Vigias | 0,00 / 0,00 | 0,29 / 0,00 | 0,00 / 0,00 |
+| Ponte, fila: 5 Vigias, Acendedor | 0,03 / 0,10 | 0,03 / 0,11 | 0,00 / 0,22 |
+| Ponte, vão: 8 Traças, 2 Reflexos | 0,07 / 0,72 | 0,00 / 0,09 | 0,03 / 0,93 |
+| Ponte, guarita: 3 Vigias, 2 Acendedores, 2 Reflexos | 0,58 / 0,10 | 0,51 / 0,11 | 0,44 / 0,00 |
+| Ponte, portão: Alferes, 2 Vigias, Acendedor | 0,04 / 0,58 | 0,00 / 0,75 | 0,26 / 0,59 |
+
+- Todas vencidas em 4 de 4, menos a pedreira com o Porrete (2 de 4): o piloto não chega aos últimos
+  60 px da borda, e um Eco foi parar lá. O jogador chega.
+- Com poucas sementes, diferenças de 0,3 são ruído: é por isso que o distraído às vezes sai melhor.
+- O Alferes leva de 21 a 50 s, conforme a arma e o piloto.
+- Com as habilidades, a perda é igual ou menor na maioria dos encontros. Nenhuma é exigida.
+
+O que as medições mudaram: os Vigias passaram de 110 para 90 de vida e o Alferes de 780 para 640; o
+pedágio perdeu um Vigia; a torre, obrigatória, tinha 3 Reflexos e matava em 5 s quem levava a Faca
+e reagia devagar. Vigia e Alferes ficaram fáceis demais com o piloto corrigido, e ganharam tempo em
+vez de vida: aviso mais curto (0,75 e 0,9 s), mira travada mais tarde, e o Vigia ataca a cada 2,6 s.
+
+**O que o piloto não diz**: os encontros só de Vigias continuam quase sem dano, porque sair de lado
+sempre funciona para quem nunca se confunde. Só jogando se sabe se são fáceis demais.
+
+Desempenho com janela, sem sincronia vertical, num PC potente, todos os inimigos da área atentos:
+
+| Área | Inimigos | Média por quadro | Pior quadro | Abrir a área |
+|---|---|---|---|---|
+| Ladeira da Névoa | 34 | 0,77 ms | 2,0 ms | 113 ms |
+| Ribeira dos Espelhos | 29 | 0,65 ms | 2,0 ms | 140 ms |
+| Ponte dos Nove Arcos | 31 | 0,66 ms | 1,9 ms | 165 ms |
+
+Com as duas habilidades pedidas sem parar (o que faltava medir na 19-C), a média não muda: entre 0,64
+e 0,84 ms nas seis áreas. O pior quadro vai de 3,0 a 4,9 ms, e a 17,9 ms, uma vez, na Estrada Velha.
+É um computador só, e potente: não diz como corre num modesto.
+
+Repetir: `--medir=campanha "--filtro=Arcos+Mista+(10)" --sementes=4 [--reacao=36]`, na Arena.
+
 ## O que mudou em relação aos achados da 15-F
 
 | Achado | Situação |

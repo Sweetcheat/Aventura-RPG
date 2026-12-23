@@ -9,7 +9,9 @@ que se aprendem com mestres e gastam fôlego. Das versões anteriores vêm a cri
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,
 comparação e armaduras que aparecem no corpo e no retrato; seis aventuras salvas e
 independentes, refúgios (onde se acorda ao cair em combate) e camas com bônus de descanso. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
-do Vau e a Campanário, com combate em grupo e esquiva ativa. É uma versão alfa, sem
+do Vau e a Campanário, com combate em grupo e esquiva ativa. Em validação, ainda sem versão: a
+conclusão do Ato I, pelo vale além de Campanário até avistar a Cidade, com requisitos de
+equipamento, joias e mapa. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Estrutura
@@ -50,6 +52,7 @@ funcionam nos menus.
 | R / F | Usar poção / trocar de conjunto de armas |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
+| N | Mapa dos lugares conhecidos |
 | H | Habilidades: o que cada uma faz e em que tecla fica |
 | Esc | Fechar a janela aberta; sem nenhuma, menu de pausa |
 | F5 / F9 | Salvar / carregar |
@@ -71,7 +74,7 @@ O jogo guarda até seis aventuras, em Aventuras salvas, no menu principal. F5 e 
 valem só para a que está em jogo. Um save de versão anterior entra sozinho num dos
 espaços na primeira abertura, e o arquivo original não é alterado.
 
-Numa cama (em casa ou no Pouso da Légua), E permite dormir, salvar e escolher onde
+Numa cama (em casa, no Pouso da Légua ou no Farol da Baixada), E permite dormir, salvar e escolher onde
 acordar se cair em combate.
 
 ## Arena experimental
@@ -81,7 +84,7 @@ Para montar encontros à parte da aventura:
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn
 
 Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete. Para
-ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário):
+ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário, 14 a 18 são o vale):
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
 

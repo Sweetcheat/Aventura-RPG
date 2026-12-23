@@ -19,7 +19,8 @@ topo de cada um diz o que são.
 
 Os ícones das habilidades estão em `habilidades.txt`, um quadro por habilidade, na ordem dos IDs. As
 marcas no chão, os riscos e os anéis são desenhados pelo jogo (`World/Efeitos.cs`), do tamanho da área
-verdadeira.
+verdadeira. A Cidade ao longe (`World/VistaDaCidade.cs`) e o mapa (`UI/PainelMapa.cs`) também são
+desenhados por código, sem imagem.
 
 ## Os protagonistas e o que eles vestem
 
@@ -33,7 +34,7 @@ quadros de 32x36:
 | `peca_*` | Trios de frente, costas e lado, nesta ordem; só o primeiro é obrigatório: 1. por baixo dos braços e do lenço; 2. por cima de tudo (ombreiras); 3. por trás do corpo (a queda de uma capa); 4. por trás, em movimento; 5. o primeiro trio em movimento |
 | `heroi_rolando` | A esquiva: as cores mudam com o personagem e a roupa |
 | `retrato` (48x48) | 4: ele bem e ferido, ela bem e ferida |
-| `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto |
+| `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto, brigandina, casaco de asas |
 | `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
 
 ### Um equipamento novo, do começo ao fim

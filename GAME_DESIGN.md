@@ -121,6 +121,27 @@ rosto.
 **Em aberto de propósito:** a causa; quem respondeu; se tocar foi certo; o que a
 alquimista sabe; o que são as outras três cartas. Irene pode estar errada.
 
+### O que o vale mostrou (Fase 20)
+
+**[E]** Mais fatos do cenário, e nenhuma resposta:
+
+- A luz que pisca é o Farol da Baixada. Quitéria, a faroleira, diz há nove anos uma coisa só,
+  curto, curto, comprido: "estou aqui". Os espelhos que a levavam até a Cidade foram virados.
+- No primeiro inverno a Cidade respondeu "apague".
+- A Cidade encomendou quatrocentos espelhos do tamanho de um rosto, para as muralhas, voltados
+  para dentro. Na ponte, as ameias foram refeitas para o lado dela.
+- Um dia saíram 212 pessoas sem bagagem; no seguinte, ninguém. As trancas ficam do lado de cá.
+- A caravana da Estrada tinha oito pessoas. Sete seguiram o sino pequeno, atravessaram a ponte e
+  entraram, "porque lá dentro havia luz". Anselmo, o oitavo, ficou.
+- Do Alto da Vigia a Cidade responde com milhares de janelas, que se apagam depressa demais. Uma
+  fica, e repete o sinal do Farol.
+
+Os sobreviventes têm teorias que se contradizem (um bicho com fome; um castigo; uma conta de que
+sobrou o resto), e o texto diz que nenhum deles sabe.
+
+**Em aberto de propósito:** quem apagou as luzes; quem ficou na janela; se a Cidade se protege de
+algo ou protege os outros dela; o que são os Reflexos; o que foi feito dos sete.
+
 ### Regras do mistério
 
 **[D]** Não revelar a causa antes do Ato III. Personagens podem mentir, errar ou
@@ -128,7 +149,7 @@ se calar, mas o jogo não trapaceia: o que o cenário mostra é verdade.
 
 ## 5. Mundo e capítulos
 
-Estrutura provisória **[E]**; existem o Prólogo e a primeira metade do Ato I.
+Estrutura provisória **[E]**; existem o Prólogo e o Ato I.
 
 | Capítulo | Lugar | Pergunta que abre | Mecânica que apresenta |
 |---|---|---|---|
@@ -139,8 +160,10 @@ Estrutura provisória **[E]**; existem o Prólogo e a primeira metade do Ato I.
 | **Depois** | Novas terras | Desfazer o Círculo? | Desafios repetíveis para builds prontas |
 
 - **Ato I**, primeira parte (Fase 18): Estrada Velha, Pouso da Légua, Brejo do Vau e
-  Campanário, a vila sem som. A cancela a leste de Campanário é o limite atual.
-  O fim do ato não é um chefe, e sim avistar a Cidade.
+  Campanário, a vila sem som.
+- **Ato I**, segunda parte (Fase 20, aguarda aprovação): Ladeira da Névoa, Farol da Baixada (o
+  refúgio do vale), Ribeira dos Espelhos, Ponte dos Nove Arcos e Alto da Vigia. O fim do ato não é
+  um chefe, e sim avistar a Cidade. O Alferes guarda a ponte, e não o desfecho.
 - **Cidade**: três forças em tensão. Os *Sineiros* (querem devolver o som, custe
   o que custar), a *Partilha* (raciona e decide quem come) e os *Mudos* (dizem
   que o Silêncio é paz). Nenhuma está certa.
@@ -340,20 +363,31 @@ Lembranças de caça têm preço, então nenhum saque é lixo.
 sempre passa. Protege muito de ratos e pouco de um Oco; não apara o Sapo nem o Eco. Cada uma é
 uma escolha: o Gibão não cobra nada, a Cota protege mais e atrasa os golpes, o Manto
 da Loba dá crítico. A Lança alcança mais longe e o Martelo acerta quatro, devagar.
-Nenhuma peça é exigida: o Ato I até aqui se vence sem armadura.
+Nenhuma peça é exigida.
 
 **[D]** Todo equipamento visualmente representável deve possuir integração com a
 aparência do personagem como parte de sua implementação. Vale para o corpo no mundo, em
 todos os gestos e nos dois protagonistas, e para o retrato, se aparece nele. Uma peça que
 não se vê (um anel, um amuleto sob a roupa) é uma exceção, e fica declarada aqui e no
-AutoTest que confere a regra. **Exceções hoje: nenhuma.**
+AutoTest que confere a regra. **Exceções hoje: os quatro anéis e os três amuletos da Fase 20.**
+Um anel teria menos de um pixel na mão de 32 px, e o amuleto fica sob o lenço, que é a marca do
+protagonista. Os dois aparecem nos seus lugares do inventário.
+
+**[E]** Requisitos (Fase 20, aguarda aprovação): só o equipamento do vale os tem, e cada um pede o
+que a sua build já tem. Contam os atributos do personagem, sem as joias: um anel não abre a porta
+de outra peça. Comprar ou achar antes da hora é permitido, e a peça espera na mochila; o que falta
+aparece em vermelho na mochila, na comparação e na loja. Se a redistribuição tira o requisito, a
+peça volta à mochila, nunca se perde. Nada que já existia ganhou requisito.
+
+**[E]** Joias (Fase 20, aguarda aprovação): um anel e um amuleto de cada vez, cada um com um efeito
+que se lê numa linha. Sem raridade nem sorteio.
 
 **[D]** Lugares e conjuntos (Fase 19-B, aprovada):
 
 - Uma peça ocupa um lugar do corpo e está em um só lugar. Vestir outra devolve a primeira
   à mochila; nada se perde nem vale duas vezes.
 - Lugares previstos: cabeça, corpo, mãos, pés, costas, amuleto, anel, arma e outra mão. Na
-  tela só existem os que alguma peça do jogo ocupa; hoje, corpo e arma.
+  tela só existem os que alguma peça do jogo ocupa; hoje, corpo, arma, anel e amuleto.
 - Dois conjuntos de armas corpo a corpo, um em uso de cada vez, e um terceiro, à distância,
   que passa a existir com o primeiro arco ou cajado. O que está num conjunto parado não vale nada.
 - Uma tecla (F) troca de conjunto, na hora e a qualquer momento, até no meio da luta. Trocar
@@ -439,6 +473,11 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 | Pouso da Légua | Descanso, armadura, gente. Tomé ensina outras habilidades. O atalho para casa |
 | Brejo do Vau | Inimigos à distância e água entre você e eles |
 | Campanário | Sem som, os avisos são só para os olhos. Círculos e vãos |
+| Ladeira da Névoa | A faixa do Vigia: sai-se de lado, não para trás. Quem cura vem primeiro |
+| Farol da Baixada | Calma. Requisitos, joias e a poção encorpada, na mesma loja |
+| Ribeira dos Espelhos | O inimigo some: vale a marca no chão, não o corpo |
+| Ponte dos Nove Arcos | Tudo junto, num lugar estreito. O Alferes soma faixa e círculo |
+| Alto da Vigia | Nada a vencer. Olhar |
 
 ## 12. Identidade visual e sonora
 
@@ -491,6 +530,7 @@ quando ajudam.
 | **19-A — Identidade do personagem** (aprovada, v0.5.0-alpha) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
 | **19-B — Inventário e equipamentos** (aprovada, v0.5.0-alpha) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
 | **19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha) | Oito habilidades ativas, mestres, fôlego e recargas, atalhos por arma, atordoamento | Armas e atributos mudam o jeito de lutar, e uma habilidade nova não pede reescrita |
+| **20 — Conclusão do Ato I** (implementada, aguarda aprovação) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -527,7 +567,7 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 ### Próximas fases
 
 **[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. As
-Fases 19-A, 19-B e 19-C foram entregues e aprovadas, e a próxima é a Fase 20; implementação e
+Fases 19-A, 19-B e 19-C foram entregues e aprovadas, e a 20 aguarda a aprovação dele; implementação e
 balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
@@ -579,7 +619,7 @@ combate espacial, em que a posição conta.
 - A arma aparece na mão durante toda a luta; em paz, não.
 - As habilidades acompanham o conjunto de armas em uso.
 
-**Fase 20 — Conclusão do Ato I** (próxima, não iniciada)
+**Fase 20 — Conclusão do Ato I** (implementada, aguarda aprovação)
 
 - A campanha continua além de Campanário, com novas regiões e desafios.
 - Descida ao vale.
@@ -587,8 +627,8 @@ combate espacial, em que a posição conta.
 - Encontros que aproveitem habilidades, equipamentos e combate coletivo.
 - Primeira visão da Cidade.
 
-A infraestrutura de equipamentos (19-B) e de habilidades (19-C) de que ela precisa está
-implementada e aprovada.
+Entregue assim: a jornada em PROJECT_CONTEXT.md, os números em BALANCEAMENTO.md. Ficaram de fora,
+de propósito: contratos, magia, escudos, arcos, crafting, raridades e a própria Cidade.
 
 ### Direção aprovada para os próximos sistemas (2026)
 
@@ -628,6 +668,8 @@ dos Atos II e III (seção 5) continuam os mesmos.
 
 ## Decisões que cabem ao proprietário
 
+- Fase 20: os requisitos (quanto pedem, e que joias não contam), a dificuldade do vale, os textos
+  novos do mistério e a cena da Cidade.
 - Qual hipótese para o povoado poupado (recomendo A).
 - "O Silêncio" como nome e natureza da devastação.
 - Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?
