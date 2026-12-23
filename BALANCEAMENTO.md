@@ -16,7 +16,7 @@ do Git (commit `41cdf67`).
 | Força | dano: +3% (Espada), +7% (Porrete) por ponto |
 | Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
 | Crítico | 5% + Agilidade + bônus da arma; dano x2 |
-| Poção | 40% da vida máxima, 15 de ouro; 4 s entre uma e outra, de qualquer tipo (Fase 20-B) |
+| Poção | 40% da vida máxima, 15 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
 | Redistribuir pontos | 10 de ouro por nível |
 | Subir de nível | enche a vida |
 
@@ -434,8 +434,11 @@ Repetir: `--medir=campanha "--filtro=Arcos+Mista+(10)" --sementes=4 [--reacao=36
 
 ## A recarga das poções (Fase 20-B)
 
-Aguarda a validação do proprietário. **4 segundos entre uma poção e outra**, comum ou encorpada, pela
-tecla ou pela mochila. Antes não havia espera nenhuma: com a mochila aberta, e o jogo parado, bebiam-se
+**5 segundos entre uma poção e outra**, comum ou encorpada, por qualquer das duas teclas ou pela
+mochila. As medições abaixo recomendavam 4 s, e foi com 4 que o proprietário validou o sistema. Aprovado
+o funcionamento, ele escolheu 5, em 23/12/2026: prefere uma experiência mais desafiadora, que valorize
+posicionamento, esquiva e decisões defensivas. Armas, inimigos e preços não mudaram com isso; o custo
+previsto para as armas leves e para quem não esquiva está na coluna de 5 s. Antes não havia espera nenhuma: com a mochila aberta, e o jogo parado, bebiam-se
 várias seguidas. A cura (40% e 70%), o fôlego da encorpada e os preços (15 e 40 de ouro) não mudaram.
 
 Comparou-se nenhuma poção, o comportamento anterior (0 s) e esperas de 3, 4 e 5 s, com dois pilotos:
@@ -493,7 +496,7 @@ esquivar / evitando 30% dos golpes:
 
 Com 60% dos golpes evitados, 4 s dão de 89 a 100%.
 
-**Por que 4 s.** Com 3, quase nada muda: quem bebe em sequência ainda vence tudo. Com 5, a conta cai nas
+**O que pesou a favor de 4 s** (a escolha final foi 5, ver acima). Com 3, quase nada muda: quem bebe em sequência ainda vence tudo. Com 5, a conta cai nas
 armas leves, que lutam coladas: na Praga, a Faca cai para 2 e 6 em 12, e em Campanário as derrotas da
 Teimosa triplicam. Com 4, parar de pensar deixa de bastar em alguns lugares, e quem aprendeu a sair da
 frente mal nota.

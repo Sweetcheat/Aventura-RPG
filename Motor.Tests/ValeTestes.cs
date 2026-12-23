@@ -266,7 +266,7 @@ static partial class Program
         }
 
         var p = NovaPartida();
-        Verificar(p.RecargaDaPocao == 0 && p.EsperaDaPocao == 4, "4 s entre uma poção e outra, e a primeira não espera");
+        Verificar(p.RecargaDaPocao == 0 && p.EsperaDaPocao == 5, "5 s entre uma poção e outra, e a primeira não espera");
         p.Jogador.AdicioneItemAoInventario(fraca);
         p.UsarPocao(fraca);
         Verificar(p.RecargaDaPocao == 0, "com a vida cheia, nada começa a recarregar");
@@ -277,13 +277,13 @@ static partial class Program
         foreach (var (primeira, nome) in new[] { (fraca, "a comum"), (forte, "a encorpada") })
         {
             p = Bebeu(primeira);
-            Verificar(p.RecargaDaPocao == 4 && Recusa(p, fraca) && Recusa(p, forte), $"depois de {nome}, nenhuma das duas; a recusa não gasta, não cura e não recomeça a espera");
+            Verificar(p.RecargaDaPocao == 5 && Recusa(p, fraca) && Recusa(p, forte), $"depois de {nome}, nenhuma das duas; a recusa não gasta, não cura e não recomeça a espera");
         }
-        p.PassaTempo(3.9);
+        p.PassaTempo(4.9);
         Verificar(Recusa(p, fraca) && Recusa(p, forte), "faltando um instante, ainda não");
         p.PassaTempo(0.2);
         p.UsarPocao(fraca);
-        Verificar(p.Jogador.VidaAtual == 21 && p.RecargaDaPocao == 4, "passados os 4 s, cura como sempre e a espera recomeça");
+        Verificar(p.Jogador.VidaAtual == 21 && p.RecargaDaPocao == 5, "passados os 5 s, cura como sempre e a espera recomeça");
 
         // Tentativas de contorno
         p.Jogador.VidaAtual = 1;
@@ -292,9 +292,9 @@ static partial class Program
         p.SelecionarArma((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
         p.Equipar(Da(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA), new Lugar(Slot.MaoPrincipal, 2));
         p.TrocarConjunto();
-        Verificar(p.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA && p.RecargaDaPocao == 3 && Recusa(p, fraca), "trocar de arma não a reinicia");
+        Verificar(p.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA && p.RecargaDaPocao == 4 && Recusa(p, fraca), "trocar de arma não a reinicia");
         Vai(p, Mundo.LOCAL_ID_PRACA);
-        Verificar(p.RecargaDaPocao == 3 && Recusa(p, forte), "nem mudar de lugar");
+        Verificar(p.RecargaDaPocao == 4 && Recusa(p, forte), "nem mudar de lugar");
         p.Jogador.Ouro = 100;
         Vai(p, Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS);
         p.Comprar(fraca);
@@ -306,8 +306,8 @@ static partial class Program
             string caminho = Path.Combine(pasta, "s.json");
             p.Salvar(caminho);
             var q = NovaPartida();
-            Verificar(q.Carregar(caminho) && q.RecargaDaPocao == 3 && Recusa(q, fraca) && Recusa(q, forte), "nem salvar e carregar, numa partida nova");
-            Verificar(p.Carregar(caminho) && p.RecargaDaPocao == 3, "ou na mesma");
+            Verificar(q.Carregar(caminho) && q.RecargaDaPocao == 4 && Recusa(q, fraca) && Recusa(q, forte), "nem salvar e carregar, numa partida nova");
+            Verificar(p.Carregar(caminho) && p.RecargaDaPocao == 4, "ou na mesma");
             p.PassaTempo(10);
             Verificar(p.RecargaDaPocao == 0 && Salvamento.ParaTexto(p) == bebido, "o tempo que passa não é progresso por salvar");
 
@@ -323,7 +323,7 @@ static partial class Program
                 return r.Carregar(caminho) ? r.RecargaDaPocao : -1;
             }
             Verificar(Lida(null) == 0, "um save anterior à recarga abre pronto para beber");
-            Verificar(Lida("9999") == 4 && Lida("-5") == 0, "e um valor impossível não prende ninguém");
+            Verificar(Lida("9999") == 5 && Lida("-5") == 0, "e um valor impossível não prende ninguém");
         });
 
         // O que a zera: o descanso, a Casa e a morte, que já devolvem a vida inteira

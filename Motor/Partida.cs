@@ -707,7 +707,7 @@ namespace Motor
 
         // Segundos entre uma poção e outra, sejam quais forem (Fase 20-B). A espera é do
         // jogador, e não da poção nem da arma. Só a arena a muda, para comparar
-        public double EsperaDaPocao { get; set; } = 4;
+        public double EsperaDaPocao { get; set; } = 5;
         public double RecargaDaPocao { get; private set; }
 
         /*  Usa uma poção de cura: sem poção no inventário nada acontece e,
