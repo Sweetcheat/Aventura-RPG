@@ -204,7 +204,7 @@ public partial class Jogo
         Confere(_cinta.TextoPocoes == "1", "sem a comum, a cinta passa a mostrar a encorpada");
 
         // A recarga (Fase 20-B): a mesma pela tecla e pela mochila, parada com o jogo parado
-        Confere(_cinta.TextoRecargaPocao == "5", "a cinta conta os segundos até a próxima");
+        Confere(_cinta.TextoRecargaPocao == "5" && _cinta.TextoVagas == "R:auto1(5) T:vazia", "a cinta conta os segundos até a próxima");
         Aciona("usar_pocao");
         Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && jogador.VidaAtual == 2 && _mensagens.Texto.Contains("Ainda é cedo para outra poção: espere 5 s"), "a outra poção espera a mesma recarga, e o Motor diz quanto");
         await Quadros(50);
@@ -240,6 +240,78 @@ public partial class Jogo
         await Quadros(2);
         Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 1, "na mochila, bebe-se a escolhida");
         FechaPainelAberto();
+
+        // As duas vagas: escolher na mochila, pelo teclado, e beber pelas teclas
+        Tem(Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE, Mundo.ITEM_ID_POCAO_FORTE);
+        _partida.PassaTempo(_partida.EsperaDaPocao);
+        AlternaPainel(_painelInventario);
+        await Quadros(2);
+        EspacoDe(Mundo.ITEM_ID_POCAO_FORTE).GrabFocus();
+        await Quadros(2);
+        Confere(_painelInventario.Textos.Contains("Pôr na tecla R") && _painelInventario.Textos.Contains("Pôr na tecla T"), "a ficha da poção oferece as duas teclas");
+        Tecla(Key.Key2);
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:auto2 T:2" && _painelInventario.Textos.Contains("Tirar da tecla T"), $"2 a põe na segunda ({_cinta.TextoVagas})");
+        EspacoDe(Mundo.ITEM_ID_POCAO_DE_CURA).GrabFocus();
+        await Quadros(2);
+        Tecla(Key.Key1);
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:2 T:2", $"1 põe a comum na primeira ({_cinta.TextoVagas})");
+        FechaPainelAberto();
+
+        jogador.VidaAtual = 2;
+        AtualizaInterface();
+        Tecla(Key.T);
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 2 && _cinta.TextoVagas == "R:2(5) T:1(5)", $"T bebe a encorpada, e as duas vagas esperam ({_cinta.TextoVagas})");
+        jogador.VidaAtual = 2;
+        Tecla(Key.R);
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 2 && jogador.VidaAtual == 2, "R não contorna a espera");
+        _partida.PassaTempo(_partida.EsperaDaPocao);
+        Tecla(Key.R);
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 1 && _cinta.TextoVagas == "R:1(5) T:1(5)", "passada, R bebe a comum, mesmo faltando muita vida");
+        _partida.PassaTempo(_partida.EsperaDaPocao);
+        jogador.VidaAtual = 2;
+        Tecla(Key.T);
+        _partida.PassaTempo(_partida.EsperaDaPocao);
+        jogador.VidaAtual = 2;
+        Tecla(Key.T);
+        Confere(_cinta.TextoVagas == "R:1 T:0" && jogador.VidaAtual == 2 && Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 1, "acabada a encorpada, T não gasta a comum");
+        Tem(Mundo.ITEM_ID_POCAO_FORTE);
+        AtualizaInterface();
+        Confere(_cinta.TextoVagas == "R:1 T:1", "achada outra, a vaga a conta");
+
+        // Mexer numa vaga pela própria vaga
+        AlternaPainel(_painelInventario);
+        await Quadros(2);
+        EspacoItem Vaga(int v) => _painelInventario.FindChildren("*", "PanelContainer", true, false).OfType<EspacoItem>().First(e => e.Vaga == v);
+        Vaga(1).GrabFocus();
+        await Quadros(2);
+        void Aperta(string texto) => _painelInventario.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == texto).EmitSignal(BaseButton.SignalName.Pressed);
+        Aperta("Esvaziar");
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:1 T:vazia" && Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && Vaga(1).HasFocus(), "o botão esvazia a vaga, sem gastar nada");
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:1 T:1", $"Enter na vaga vazia põe a que falta, sem tirar a da outra ({_cinta.TextoVagas})");
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:1(5) T:0(5)" && jogador.VidaAtual > 2, $"e na cheia bebe, como a tecla ({_cinta.TextoVagas})");
+        jogador.VidaAtual = 2;
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:1(5) T:0(5)" && jogador.VidaAtual == 2, "acabada, mais um Enter não gasta nada");
+        _partida.PassaTempo(_partida.EsperaDaPocao);
+        Tem(Mundo.ITEM_ID_POCAO_FORTE);
+        Aperta("Deixar automática");
+        await Quadros(2);
+        Confere(_cinta.TextoVagas == "R:1 T:auto1", $"e o botão a deixa automática ({_cinta.TextoVagas})");
+        FechaPainelAberto();
+        _partida.DefinirConsumivel(1, 0);
+        AtualizaInterface();
+        Tecla(Key.T);
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 1 && Quantas(Mundo.ITEM_ID_POCAO_DE_CURA) == 1, "a tecla de uma vaga vazia não faz nada");
+        _partida.DefinirConsumivel(0, Jogador.MelhorCura);
+        AtualizaInterface();
     }
 
     // ---- A jornada ----

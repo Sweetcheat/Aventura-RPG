@@ -1,6 +1,6 @@
 namespace Motor
 {
-    public class PocaoCura : Item
+    public class PocaoCura : Consumivel
     {
         // Parte da vida máxima que a poção recupera (em %): acompanha o Vigor
         public int PorcentagemCura { get; set; }

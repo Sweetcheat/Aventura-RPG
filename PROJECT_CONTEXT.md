@@ -10,8 +10,8 @@ gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. A Fase 20 (conclusão do Ato I) está
-aprovada, ainda sem tag; a 20-B (recarga das poções) aguarda a validação do proprietário antes da
-`v0.7.0-alpha`. Ver o roadmap em GAME_DESIGN.md.
+aprovada, ainda sem tag; da 20-B, a recarga das poções está aprovada, e as vagas de consumível aguardam a
+validação do proprietário antes da `v0.7.0-alpha`. Ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -167,13 +167,22 @@ Vigia, o último espelho mostra a Cidade.
   carregar: a peça que deixa de caber volta à mochila.
 - **Joias**: `Armadura` com `Slot` de anel ou amuleto. Somam atributo, vida, ritmo, crítico ou cura
   das poções; não têm desenho no corpo.
-- **Poções**: `PocaoIndicada` escolhe a da tecla R pelo que falta de vida; no inventário escolhe-se
-  qualquer uma.
-- **Recarga das poções** (Fase 20-B): `Partida.EsperaDaPocao` (4 s) e `RecargaDaPocao`, uma só para
+- **Vagas de consumível** (Fase 20-B, `Partida.Consumiveis`): duas (`Jogador.VagasDeConsumivel`), cada uma
+  com 0 (vazia), `Jogador.MelhorCura` (automática: `PocaoIndicada` escolhe pelo que falta de vida) ou o
+  ID de um `Consumivel`. A vaga guarda a escolha, nunca o item: mexer nela não gasta nem cria nada, e
+  acabado o item ela continua. Uma escolha nunca se repete nas duas: elas trocam. Vão para o save
+  (`Consumiveis`, campo novo do save 8; ausente = automática e vazia, o jogo de sempre). As teclas são
+  globais (`Controles.Consumiveis`): a primeira continua sendo a ação `usar_pocao`, para respeitar quem
+  já a trocou; a segunda, `usar_consumivel_2`, é T ou, se ocupada, a primeira livre de uma lista. Na
+  tela, `CintaItens`; escolhe-se em `PainelInventario` (arrastar, 1 e 2 sobre o item, ou os botões).
+- **Consumível novo** (mana, elixir, pergaminho): uma classe que herda de `Consumivel` e um caso em
+  `UsarConsumivel`, `RecargaDe` e `EsperaDe`. Teclas, cinta, mochila e save já o aceitam; recarga
+  própria que precise sobreviver ao save pede um campo, como `RecargaDaPocao`.
+- **Recarga das poções** (Fase 20-B): `Partida.EsperaDaPocao` (5 s) e `RecargaDaPocao`, uma só para
   todas, conferida em `UsarPocao`. Corre em `PassaTempo`, como as das habilidades: em pausa, não. Vai
   para o save (campo novo do save 8; ausente vale 0) e não conta como mudança não salva. `Descansa`
   a zera, e por isso a Casa, a cama, o fogo e a morte também; mudar de lugar, não. A cinta mostra a
-  sombra e os segundos (`CintaItens.MostraPocao`). Poção nova: nada a fazer.
+  sombra e os segundos (`CintaItens.MostraEsperas`). Poção de cura nova: nada a fazer.
 - **Mapa** (tecla N, `UI/PainelMapa`): lugares visitados pelo nome, vizinhos como "?", passagens
   fechadas tracejadas, refúgio e destino das aventuras. Um lugar novo pede uma posição em `Lugares`.
 - **A cena da Cidade**: `AreaAlto.Revela` move a câmera e `VistaDaCidade`, toda desenhada por código,
@@ -410,8 +419,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (692 checks).
-- AutoTests: rodam sozinhos em modo headless (1200 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (711 checks).
+- AutoTests: rodam sozinhos em modo headless (1219 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -616,9 +625,11 @@ requisitos de equipamento, mapa, seis temas de música e a primeira visão da Ci
 número anterior de arma, inimigo ou região mudou. No livro da caravana, o sino pequeno já não está
 na carroça: os sete o levaram. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
-## Fase 20-B — Refinamento do Ato I (implementada, aguarda validação do proprietário)
+## Fase 20-B — Refinamento do Ato I (implementada; as vagas aguardam validação do proprietário)
 
-A recarga compartilhada das poções e a referência narrativa. Nenhum texto, mapa, arma, inimigo, preço ou
+A recarga compartilhada das poções e a referência narrativa, com o checklist cumprido e aprovado pelo
+proprietário em 23/12/2026. Depois dele, dois refinamentos: a espera passou de 4 para 5 segundos, a
+pedido dele (mais desafio: posicionamento, esquiva e defesa), e as duas vagas de consumível. Nenhum texto, mapa, arma, inimigo, preço ou
 cura mudou. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
 A revisão independente das correções da Fase 20 achou um defeito, já corrigido: carregar um save em que

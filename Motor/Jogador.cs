@@ -96,6 +96,13 @@ namespace Motor
             _atalhos.Clear();
         }
 
+        // ---- As vagas de consumível: o que cada uma quer dizer é da Partida ----
+
+        public const int VagasDeConsumivel = 2;
+        // A poção de cura que melhor servir na hora (Partida.PocaoIndicada)
+        public const int MelhorCura = -1;
+        internal int[] Consumiveis { get; } = { MelhorCura, 0 };
+
         // Uma porcentagem de um golpe: nunca menos de 1, salvo se não fere
         internal static int Parte(int dano, int percentual) =>
             percentual <= 0 ? 0 : Math.Max(1, (int)Math.Round(dano * percentual / 100.0));

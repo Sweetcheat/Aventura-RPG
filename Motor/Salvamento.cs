@@ -80,7 +80,7 @@ namespace Motor
         // Floresta). 4: v0.4.0-alpha (refúgio, descanso, tempo de jogo, data).
         // 5: Fase 19-A (nome e aparência). 6: Fase 19-B (cada peça diz onde está
         // equipada, e o conjunto de armas em uso). 7: Fase 19-C (habilidades, atalhos,
-        // fôlego e recargas). 8: Fase 20 (lugares visitados; itens e lugares do vale, que uma
+        // fôlego e recargas). 8: Fase 20 (lugares visitados, vagas de consumível; itens e lugares do vale, que uma
         // versão anterior não conhece)
         public const int VersaoAtual = 8;
 
@@ -128,6 +128,7 @@ namespace Motor
             public List<EstadoRecarga> Recargas { get; set; } = new List<EstadoRecarga>();
             public double Combate { get; set; } // segundos até a luta acabar
             public double RecargaDaPocao { get; set; } // segundos até poder beber outra (ausente = 0)
+            public List<int> Consumiveis { get; set; } // as vagas (ausente = a cura automática na primeira, como sempre foi)
 
             // Os itens que ele tem no corpo e nas mãos, para mostrar quem é sem abrir a aventura
             public IEnumerable<int> EmUso() => Inventario.Where(i => i.Lugar is { } l && (!l.NaMao || l.Conjunto == ConjuntoAtivo)).Select(i => i.ItemId);
@@ -170,6 +171,7 @@ namespace Motor
             estado.Folego = Math.Round(partida.Folego, 2);
             estado.Combate = Math.Round(partida.RestoDoCombate, 2);
             estado.RecargaDaPocao = Math.Round(partida.RecargaDaPocao, 2);
+            estado.Consumiveis = partida.Jogador.Consumiveis.ToList();
             foreach (var (id, segundos) in partida.Recargas.OrderBy(r => r.Key))
                 estado.Recargas.Add(new EstadoRecarga { HabilidadeId = id, Segundos = Math.Round(segundos, 2) });
 
@@ -360,6 +362,17 @@ namespace Motor
             estado.Recargas = (estado.Recargas ?? new List<EstadoRecarga>()).Where(r => r != null && Mundo.HabilidadePorID(r.HabilidadeId) != null).ToList();
         }
 
+        // Uma escolha que não existe, não é consumível ou se repete deixa a vaga vazia
+        private static void ArrumaConsumiveis(EstadoJogo estado)
+        {
+            var lidas = estado.Consumiveis ?? new List<int> { Jogador.MelhorCura };
+            var vagas = new int[Jogador.VagasDeConsumivel];
+            for (int i = 0; i < Math.Min(vagas.Length, lidas.Count); i++)
+                if ((lidas[i] == Jogador.MelhorCura || Mundo.ItemPorID(lidas[i]) is Consumivel) && !vagas.Contains(lidas[i]))
+                    vagas[i] = lidas[i];
+            estado.Consumiveis = vagas.ToList();
+        }
+
         private static int Proporcao(int vida, int maximaAntiga, int maximaNova) =>
             Math.Clamp((int)Math.Round((double)vida * maximaNova / maximaAntiga), 1, maximaNova);
 
@@ -413,6 +426,7 @@ namespace Motor
                 MigraDaVersao7(lido);
             ArrumaEquipamento(lido);
             ArrumaHabilidades(lido);
+            ArrumaConsumiveis(lido);
             // Um texto que não serve de nome ou um número sem aparência não tiram a
             // aventura de ninguém (de outro tipo, o JSON já foi recusado acima)
             if (!Enum.IsDefined(lido.Aparencia))

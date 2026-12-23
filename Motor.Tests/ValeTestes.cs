@@ -220,6 +220,87 @@ static partial class Program
         Verificar(forte.Preco / (double)forte.PorcentagemCura > fraca.Preco / (double)fraca.PorcentagemCura, "por ponto de vida, a comum continua mais barata");
     }
 
+    static void VagasDeConsumivel()
+    {
+        Cabecalho("As vagas de consumível (Fase 20-B)");
+        const int Auto = Jogador.MelhorCura;
+        var (fraca, forte) = ((PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA), (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE));
+        static string Vagas(Partida q) => $"{q.EscolhaDaVaga(0)},{q.EscolhaDaVaga(1)}";
+        static string Bolsa(Partida q) => string.Join(" ", q.Jogador.Inventario.Select(ii => $"{ii.Detalhes.ID}x{ii.Quantidade}"));
+
+        var p = NovaPartida();
+        Verificar(Vagas(p) == $"{Auto},0" && p.ConsumivelDaVaga(0) == fraca && p.ConsumivelDaVaga(1) == null, "de início, a primeira escolhe sozinha e a segunda está vazia");
+        Verificar(!p.DefinirConsumivel(1, fraca.ID) && !p.DefinirConsumivel(1, Mundo.ITEM_ID_ESPADA_ENFERRUJADA) && !p.DefinirConsumivel(1, 9999) && !p.DefinirConsumivel(1, -7)
+            && !p.DefinirConsumivel(2, Auto) && !p.DefinirConsumivel(-1, 0) && Vagas(p) == $"{Auto},0", "o que ele não tem, o que não se consome e o que não existe não entram");
+
+        for (int i = 0; i < 3; i++)
+        {
+            p.Jogador.AdicioneItemAoInventario(fraca);
+            p.Jogador.AdicioneItemAoInventario(forte);
+        }
+        string bolsa = Bolsa(p);
+        Verificar(p.DefinirConsumivel(1, forte.ID) && Vagas(p) == $"{Auto},{forte.ID}", "a encorpada na segunda");
+        Verificar(p.DefinirConsumivel(0, forte.ID) && Vagas(p) == $"{forte.ID},{Auto}", "pedida na outra, as duas trocam: nunca se repete");
+        Verificar(p.DefinirConsumivel(0, forte.ID) && Vagas(p) == $"{forte.ID},{Auto}", "na mesma, nada muda");
+        Verificar(p.DefinirConsumivel(1, fraca.ID) && p.DefinirConsumivel(0, 0) && Vagas(p) == $"0,{fraca.ID}", "substitui-se e esvazia-se");
+        Verificar(p.DefinirConsumivel(0, forte.ID) && Bolsa(p) == bolsa, "e nada disso gasta nem cria itens");
+
+        // Usar: cada tecla a sua, e uma recarga só
+        p.Jogador.VidaAtual = 49; // a automática pouparia a encorpada; a vaga fixa obedece
+        p.UsarConsumivel(p.ConsumivelDaVaga(0));
+        Verificar(p.Quantidade(forte) == 2 && p.Quantidade(fraca) == 3 && p.RecargaDe(forte) == 5 && p.RecargaDe(fraca) == 5 && p.EsperaDe(fraca) == 5, "a vaga fixa bebe a escolhida, e as duas esperam 5 s");
+        p.Jogador.VidaAtual = 1;
+        Verificar(p.UsarConsumivel(p.ConsumivelDaVaga(1)).Single().Contains("Ainda é cedo") && p.Quantidade(fraca) == 3, "a outra tecla não contorna a espera");
+        p.DefinirConsumivel(0, fraca.ID);
+        Verificar(p.UsarConsumivel(p.ConsumivelDaVaga(0)).Single().Contains("Ainda é cedo") && p.RecargaDaPocao == 5 && Vagas(p) == $"{fraca.ID},{forte.ID}", "nem trocar as vagas entre si");
+
+        for (int i = 0; i < 2; i++)
+        {
+            p.PassaTempo(5);
+            p.Jogador.VidaAtual = 1;
+            p.UsarConsumivel(p.ConsumivelDaVaga(1));
+        }
+        p.PassaTempo(5);
+        p.Jogador.VidaAtual = 1;
+        Verificar(p.Quantidade(forte) == 0 && p.ConsumivelDaVaga(1) == forte, "acabada, a escolha fica");
+        Verificar(p.UsarConsumivel(p.ConsumivelDaVaga(1)).Single().Contains("não tem") && p.Jogador.VidaAtual == 1 && p.Quantidade(fraca) == 3 && p.RecargaDaPocao == 0, "e a tecla não gasta outra no lugar dela");
+        p.Jogador.AdicioneItemAoInventario(forte);
+        p.UsarConsumivel(p.ConsumivelDaVaga(1));
+        Verificar(p.Quantidade(forte) == 0 && p.Jogador.VidaAtual > 1, "chegando outra, volta a servir");
+
+        // Cada aventura tem as suas
+        NumaPasta(pasta =>
+        {
+            string caminho = Path.Combine(pasta, "s.json"), outro = Path.Combine(pasta, "t.json");
+            var q = NovaPartida();
+            string antes = Salvamento.ParaTexto(q);
+            q.DefinirConsumivel(0, 0);
+            Verificar(Salvamento.ParaTexto(q) != antes, "mudar uma vaga é algo por salvar");
+            p.Salvar(caminho);
+            q.Salvar(outro);
+            var r = NovaPartida();
+            Verificar(r.Carregar(caminho) && Vagas(r) == $"{fraca.ID},{forte.ID}" && r.Quantidade(forte) == 0, "o save guarda as vagas, mesmo a do que acabou");
+            Verificar(r.Carregar(outro) && Vagas(r) == "0,0", "outra aventura tem as suas, e carregá-la não mistura");
+            Verificar(Vagas(NovaPartida()) == $"{Auto},0", "e uma nova começa do início");
+
+            string bom = File.ReadAllText(caminho);
+            string Lidas(string valor, int? versao = null)
+            {
+                var json = JsonNode.Parse(bom).AsObject();
+                json.Remove("Consumiveis");
+                if (valor != null)
+                    json["Consumiveis"] = JsonNode.Parse(valor);
+                if (versao is { } v)
+                    json["Versao"] = v;
+                File.WriteAllText(caminho, json.ToJsonString());
+                var s = NovaPartida();
+                return s.Carregar(caminho) ? Vagas(s) : "recusado";
+            }
+            Verificar(Lidas(null) == $"{Auto},0" && Lidas(null, 7) == $"{Auto},0", "um save sem vagas joga como sempre: a tecla escolhe sozinha");
+            Verificar(Lidas("[9999,1]") == "0,0" && Lidas($"[{fraca.ID},{fraca.ID},{forte.ID}]") == $"{fraca.ID},0" && Lidas("[]") == "0,0", "o que não serve sai da vaga, e a aventura abre");
+        });
+    }
+
     // Achado da revisão da Fase 20: carregar trocava o conjunto de quem guardou a própria arma
     static void MaosVaziasNoSave()
     {

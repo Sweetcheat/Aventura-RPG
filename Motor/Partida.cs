@@ -978,6 +978,7 @@ namespace Motor
                 Jogador.Aprende(Mundo.HabilidadePorID(id));
             foreach (var atalho in estado.Atalhos)
                 atalho.Habilidades.CopyTo(Jogador.Atalhos(atalho.Tipo));
+            estado.Consumiveis.CopyTo(Jogador.Consumiveis);
             Encerrar(EmUso);
             Firmeza = 0;
             _combate = Math.Clamp(estado.Combate, 0, TempoDeCombate); // carregar não é uma saída da luta

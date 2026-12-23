@@ -265,6 +265,26 @@ public partial class Jogo
         Confere(jogador.Armadura == null, "arrastar para a mochila guarda");
         Confere(jogador.Inventario.Count(ii => ii.Detalhes is Equipamento) == 7, "e, no fim, as peças são as mesmas");
 
+        // As vagas de consumível, arrastando
+        EspacoItem Vaga(int v) => _painelInventario.FindChildren("*", "PanelContainer", true, false).OfType<EspacoItem>().First(e => e.Vaga == v);
+        jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE));
+        _painelInventario.Atualizar(_partida);
+        await Quadros(2);
+        await Arrasta(De(Mundo.ITEM_ID_POCAO_FORTE), Vaga(1));
+        Confere(_partida.EscolhaDaVaga(1) == Mundo.ITEM_ID_POCAO_FORTE && _partida.EscolhaDaVaga(0) == Jogador.MelhorCura, "a poção arrastada até a vaga fica nela");
+        await Arrasta(Vaga(1), Vaga(0));
+        Confere(_partida.EscolhaDaVaga(0) == Mundo.ITEM_ID_POCAO_FORTE && _partida.EscolhaDaVaga(1) == Jogador.MelhorCura, "entre vagas, trocam");
+        await Arrasta(De(Mundo.ITEM_ID_FACA_DE_CACA), Vaga(1));
+        await Arrasta(De(Mundo.ITEM_ID_POCAO_FORTE), No(torso));
+        Confere(_partida.EscolhaDaVaga(1) == Jogador.MelhorCura && jogador.Armadura == null, "arma não entra em vaga, nem poção no corpo");
+        await Arrasta(Vaga(0), De(Mundo.ITEM_ID_FACA_DE_CACA));
+        Confere(_partida.EscolhaDaVaga(0) == 0 && _partida.Quantidade(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_FORTE)) == 1, "arrastada para a mochila, a vaga se esvazia e a poção continua lá");
+        _partida.DefinirConsumivel(1, 0);
+        _partida.DefinirConsumivel(0, Jogador.MelhorCura);
+        jogador.Inventario.RemoveAll(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_FORTE);
+        _painelInventario.Atualizar(_partida);
+        await Quadros(2);
+
         // Trocar ou fechar no meio de um arrasto
         async Task Interrompe(Key tecla)
         {

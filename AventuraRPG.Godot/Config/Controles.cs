@@ -12,12 +12,14 @@ using Godot;
 public static class Controles
 {
     public const int Vagas = 2;
+    // As ações das vagas de consumível, na ordem delas (a primeira guarda o nome antigo: quem a trocou continua com a sua tecla)
+    public static readonly string[] Consumiveis = { "usar_pocao", "usar_consumivel_2" };
 
     public static readonly (string Id, string Nome)[] Acoes =
     {
         ("mover_cima", "Mover para cima"), ("mover_baixo", "Mover para baixo"),
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
-        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Usar poção"),
+        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Consumível 1"), ("usar_consumivel_2", "Consumível 2"),
         ("trocar_arma", "Trocar conjunto de armas"), ("habilidade_1", "Habilidade 1"), ("habilidade_2", "Habilidade 2"),
         ("abrir_inventario", "Inventário"), ("abrir_personagem", "Personagem"), ("abrir_habilidades", "Habilidades"), ("abrir_quests", "Diário"), ("abrir_mapa", "Mapa"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
@@ -143,13 +145,18 @@ public static class Controles
         foreach (var (acao, _) in Acoes)
             if (!_atual.ContainsKey(acao))
                 _atual[acao] = Livres(padrao[acao]);
-        // Sem a esquiva o combate em grupo fica injusto: se os padrões dela já
-        // servem a outras ações, vale a primeira destas que estiver livre
-        if (_atual["esquivar"].All(e => e.Vazia))
-            foreach (var tecla in new[] { Key.Shift, Key.L, Key.K, Key.O })
-                if (_atual["esquivar"].All(e => e.Vazia))
-                    _atual["esquivar"] = Livres(new[] { new Entrada(false, (int)tecla) });
+        // Sem a esquiva o combate em grupo fica injusto, e sem a tecla o segundo consumível não
+        // serve: se os padrões já são de outras ações, vale a primeira destas que estiver livre
+        Reserva("esquivar", Key.Shift, Key.L, Key.K, Key.O);
+        Reserva("usar_consumivel_2", Key.G, Key.V, Key.X, Key.Z, Key.B);
         Aplica();
+
+        void Reserva(string acao, params Key[] teclas)
+        {
+            foreach (var tecla in teclas)
+                if (_atual[acao].All(e => e.Vazia))
+                    _atual[acao] = Livres(new[] { new Entrada(false, (int)tecla) });
+        }
     }
 
     private static Entrada Interpreta(string texto)

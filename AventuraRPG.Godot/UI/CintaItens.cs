@@ -2,8 +2,8 @@ using System.Linq;
 using Godot;
 using Motor;
 
-/* Cinta: a arma em uso (e, menor, a do outro conjunto) e as poções, no canto inferior direito, cada uma com a
-   tecla que a usa (trocar a arma, beber). Só exibe o estado do Motor. */
+/* Cinta: a arma em uso (e, menor, a do outro conjunto) e as vagas de consumível, no canto inferior direito, cada
+   uma com a tecla que a usa. Só exibe o estado do Motor. */
 public partial class CintaItens : HBoxContainer
 {
     private Control _iconeArma;
@@ -16,13 +16,17 @@ public partial class CintaItens : HBoxContainer
     private ColorRect _recargaEsquiva;
     private Label _teclaArma;
     private Label _teclaEsquiva;
-    private Label _teclaPocao;
     private Label _nomeArma;
-    private Label _pocoes;
-    private TextureRect _iconePocao;
-    private PanelContainer _espacoPocao;
-    private ColorRect _recargaPocao;
-    private Label _segundosPocao;
+
+    // As vagas de consumível
+    private class Vaga
+    {
+        public PanelContainer Espaco;
+        public TextureRect Icone;
+        public ColorRect Recarga;
+        public Label Tecla, Quantidade, Segundos, Auto;
+    }
+    private readonly Vaga[] _vagas = new Vaga[Jogador.VagasDeConsumivel];
 
     // Os atalhos de habilidade da arma em uso e, por cima, o fôlego que elas gastam
     private class Atalho
@@ -38,9 +42,10 @@ public partial class CintaItens : HBoxContainer
 
     // Textos na tela (usados apenas pela validação automática em modo headless)
     public string TextoArma => _nomeArma?.Text ?? "";
-    public string TextoPocoes => _pocoes?.Text ?? "";
-    public string TextoRecargaPocao => _segundosPocao.Text;
-    public string TextoTeclas => _teclaArma.Text + " " + _teclaPocao.Text;
+    public string TextoPocoes => _vagas[0].Quantidade.Text;
+    public string TextoRecargaPocao => _vagas[0].Segundos.Text;
+    public string TextoVagas => string.Join(" ", _vagas.Where(v => v.Espaco.Visible).Select(v => $"{v.Tecla.Text}:{(v.Icone.Visible ? v.Auto.Text + v.Quantidade.Text : "vazia")}{(v.Segundos.Text != "" ? $"({v.Segundos.Text})" : "")}"));
+    public string TextoTeclas => _teclaArma.Text + " " + _vagas[0].Tecla.Text;
     public bool MostrandoHabilidades => _habilidades.Visible;
     public string TextoHabilidades => string.Join(" ", _atalhos.Select(a => $"{a.Tecla.Text}:{(a.Icone.Visible ? a.Espaco.Modulate.A < 1f ? "apagada" : "pronta" : "vazia")}{a.Segundos.Text}"));
     public float RecargaEsquiva => 1f - _recargaEsquiva.AnchorTop;
@@ -66,15 +71,26 @@ public partial class CintaItens : HBoxContainer
         var espacoEsquiva = CriaEspaco(out _teclaEsquiva);
         _recargaEsquiva = CriaRecarga(espacoEsquiva);
         PoeAoFundo(espacoEsquiva, _iconeEsquiva = Estilo.Icone("heroi_rolando", 24, 0, 2));
-        _espacoPocao = CriaEspaco(out _teclaPocao);
-        _recargaPocao = CriaRecarga(_espacoPocao);
-        PoeAoFundo(_espacoPocao, _iconePocao = Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
-        _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
-        _segundosPocao = Canto(_espacoPocao, "", Estilo.Pergaminho, HorizontalAlignment.Center, SizeFlags.ShrinkCenter);
-        _segundosPocao.AddThemeFontSizeOverride("font_size", 32); // lê-se no meio da luta
-        _segundosPocao.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
-        _segundosPocao.AddThemeConstantOverride("outline_size", 8);
-        _espacoPocao.MoveChild(_teclaPocao, -1); // a sombra não apaga a tecla
+        for (int i = 0; i < _vagas.Length; i++)
+            _vagas[i] = CriaVaga();
+    }
+
+    private Vaga CriaVaga()
+    {
+        var vaga = new Vaga();
+        vaga.Espaco = CriaEspaco(out vaga.Tecla);
+        vaga.Recarga = CriaRecarga(vaga.Espaco);
+        PoeAoFundo(vaga.Espaco, vaga.Icone = Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
+        vaga.Auto = Canto(vaga.Espaco, "", Estilo.Latao, HorizontalAlignment.Left, SizeFlags.ShrinkEnd);
+        vaga.Auto.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
+        vaga.Auto.AddThemeConstantOverride("outline_size", 6);
+        vaga.Quantidade = Canto(vaga.Espaco, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
+        vaga.Segundos = Canto(vaga.Espaco, "", Estilo.Pergaminho, HorizontalAlignment.Center, SizeFlags.ShrinkCenter);
+        vaga.Segundos.AddThemeFontSizeOverride("font_size", 32); // lê-se no meio da luta
+        vaga.Segundos.AddThemeColorOverride("font_outline_color", new Color("1a1010"));
+        vaga.Segundos.AddThemeConstantOverride("outline_size", 8);
+        vaga.Espaco.MoveChild(vaga.Tecla, -1); // a sombra não apaga a tecla
+        return vaga;
     }
 
     private void CriaHabilidades()
@@ -125,14 +141,18 @@ public partial class CintaItens : HBoxContainer
         }
     }
 
-    // A cada passo: quanto falta para poder beber outra, de qualquer tipo
-    public void MostraPocao(Partida partida)
+    // A cada passo: quanto falta para poder usar o que está em cada vaga
+    public void MostraEsperas(Partida partida)
     {
-        double falta = partida.RecargaDaPocao;
-        _recargaPocao.AnchorTop = falta > 0 ? 1f - (float)(falta / partida.EsperaDaPocao) : 1f;
-        string segundos = falta > 0 ? $"{Mathf.CeilToInt((float)falta)}" : "";
-        if (_segundosPocao.Text != segundos)
-            _segundosPocao.Text = segundos;
+        for (int i = 0; i < _vagas.Length; i++)
+        {
+            var item = partida.ConsumivelDaVaga(i);
+            double falta = item == null ? 0 : partida.RecargaDe(item);
+            _vagas[i].Recarga.AnchorTop = falta > 0 ? 1f - (float)(falta / partida.EsperaDe(item)) : 1f;
+            string segundos = falta > 0 ? $"{Mathf.CeilToInt((float)falta)}" : "";
+            if (_vagas[i].Segundos.Text != segundos)
+                _vagas[i].Segundos.Text = segundos;
+        }
     }
 
     // O ícone fica sob a tecla, o número e a sombra da recarga
@@ -180,7 +200,7 @@ public partial class CintaItens : HBoxContainer
     {
         _teclaEsquiva.Text = Controles.Texto("esquivar");
         _teclaArma.Text = Controles.Texto("trocar_arma");
-        _teclaPocao.Text = Controles.Texto("usar_pocao");
+
         ((AtlasTexture)_iconeEsquiva.Texture).Atlas = Figurino.De(partida.Jogador).Rolando;
         var arma = partida.ArmaSelecionada;
         if (_nomeArma.Text != arma.Nome)
@@ -215,12 +235,21 @@ public partial class CintaItens : HBoxContainer
         if (proximo != 0)
             _iconeReserva.Texture = Estilo.Recorte("itens", 24, partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, proximo)).Detalhes.ID - 1);
 
-        // A que a tecla beberia agora, e quantas há dela
-        var pocao = partida.PocaoIndicada;
-        int quantidade = partida.Jogador.Inventario.FirstOrDefault(ii => ii.Detalhes == pocao)?.Quantidade ?? 0;
-        _iconePocao.Texture = Estilo.Recorte("itens", 24, (pocao?.ID ?? Mundo.ITEM_ID_POCAO_DE_CURA) - 1);
-        _pocoes.Text = $"{quantidade}";
-        _espacoPocao.Modulate = new Color(1f, 1f, 1f, quantidade > 0 ? 1f : 0.5f);
-        MostraPocao(partida);
+        // O que cada tecla usaria agora, e quantos há
+        for (int i = 0; i < _vagas.Length; i++)
+        {
+            var (vaga, item) = (_vagas[i], partida.ConsumivelDaVaga(i));
+            int quantidade = item == null ? 0 : partida.Quantidade(item);
+            vaga.Tecla.Text = Controles.Texto(Controles.Consumiveis[i]);
+            vaga.Icone.Visible = item != null;
+            if (item != null)
+                vaga.Icone.Texture = Estilo.Recorte("itens", 24, item.ID - 1);
+            vaga.Auto.Text = partida.EscolhaDaVaga(i) == Jogador.MelhorCura ? "auto" : "";
+            vaga.Quantidade.Text = item != null ? $"{quantidade}" : "";
+            vaga.Espaco.Modulate = new Color(1f, 1f, 1f, quantidade > 0 ? 1f : 0.5f);
+            // A segunda só aparece quando serve: escolhida, ou com dois tipos entre os quais escolher
+            vaga.Espaco.Visible = i == 0 || item != null || partida.Jogador.Inventario.Where(ii => ii.Detalhes is Consumivel).Select(ii => ii.Detalhes.ID).Distinct().Count() > 1;
+        }
+        MostraEsperas(partida);
     }
 }

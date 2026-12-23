@@ -446,12 +446,22 @@ armas, preços por facção.
 Risco: poções compráveis sem limite podem comprar a vitória. Aconteceu: o proprietário notou, na
 validação da Fase 20, que bebê-las em sequência leva pelos combates com facilidade demais.
 
-**[E]** Recarga das poções (Fase 20-B, aguarda aprovação): 4 segundos entre uma e outra, comum ou
-encorpada, pela tecla ou pela mochila. A poção cobre um erro, e não uma sequência deles: entre um
+**[D]** Recarga das poções (Fase 20-B): 5 segundos entre uma e outra, comum ou encorpada, pelas teclas
+ou pela mochila. O proprietário aprovou o funcionamento com 4 e escolheu 5: prefere uma experiência mais
+desafiadora, que valorize posicionamento, esquiva e decisões defensivas. A poção cobre um erro, e não uma sequência deles: entre um
 gole e outro é preciso sair da frente. A cura, o fôlego da encorpada e os preços não mudaram. O
 tempo só corre com o jogo correndo; trocar de arma, mudar de lugar, salvar e carregar não o encurtam.
 Descansar, dormir, chegar em casa e cair o zeram, porque já devolvem a vida inteira. Limitar a
 quantidade ou encarecer ficam para quando houver motivo medido.
+
+**[E]** Vagas de consumível (Fase 20-B, aguarda aprovação): duas teclas, R e T, e em cada uma o jogador
+põe o que quiser beber, na mochila. A primeira começa **automática**, como a tecla R sempre foi: bebe a
+poção mais fraca que baste. Uma vaga fixa obedece: acabada a poção, a tecla não gasta outra no lugar.
+A segunda só aparece na tela quando há o que escolher. As escolhas são da aventura; as teclas, do
+jogador.
+
+**[F]** Mana, poções de mana, elixires e pergaminhos entram pelas mesmas vagas. A recarga de cinco
+segundos é das poções de cura: cada categoria nova pode ter a sua espera, dividir uma ou não ter nenhuma.
 
 ## 10. Dificuldade, morte, respawn e farm
 
@@ -566,8 +576,8 @@ quando ajudam.
 | **19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha) | Oito habilidades ativas, mestres, fôlego e recargas, atalhos por arma, atordoamento | Armas e atributos mudam o jeito de lutar, e uma habilidade nova não pede reescrita |
 | **20 — Conclusão do Ato I** (aprovada) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
 
-A Fase 20-B (refinamento antes da v0.7.0-alpha) acrescenta a recarga das poções, que aguarda
-aprovação, e a referência narrativa.
+A Fase 20-B (refinamento antes da v0.7.0-alpha) acrescenta a recarga das poções e a referência
+narrativa, aprovadas, e as duas vagas de consumível, que aguardam aprovação.
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -705,7 +715,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 
 ## Decisões que cabem ao proprietário
 
-- Fase 20-B: a recarga das poções (4 segundos, e o que a zera).
+- Fase 20-B: as duas vagas de consumível.
 - Qual hipótese para o povoado poupado (recomendo A).
 - "O Silêncio" como nome e natureza da devastação.
 - Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?

@@ -49,7 +49,7 @@ funcionam nos menus.
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
 | 1 / 2, ou K / L | Usar as habilidades da arma na mão |
-| R / F | Usar poção / trocar de conjunto de armas |
+| R, T / F | Usar o consumível de cada vaga / trocar de conjunto de armas |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
 | N | Mapa dos lugares conhecidos |
@@ -60,7 +60,9 @@ funcionam nos menus.
 
 No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda em você; um
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
-também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2. Opções > Tela tem o
+também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
+mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar automática (bebe a poção
+mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos. Opções > Tela tem o
 retrato clássico, que não muda com a armadura.
 
 Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de

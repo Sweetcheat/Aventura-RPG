@@ -270,6 +270,9 @@ public partial class Jogo
         Confere(Preferencias.Volume(Canal.Efeitos) == 1f && Preferencias.Volume(Canal.Musica) == 1f && Preferencias.Volume(Canal.Ambiente) == 0.4f, "valor inválido vira o padrão; o válido fica");
         Confere(Controles.Texto("atacar") == "Mouse esq." && Controles.Texto("interagir") == "E" && Controles.Texto("usar_pocao") == "K" && Controles.Texto("trocar_arma") == "F",
             "tecla inválida, reservada ou repetida no arquivo volta ao padrão");
+        File.WriteAllText(Preferencias.Caminho, $"[controles]\nusar_pocao=\"tecla:{(long)Key.X},\"\nabrir_mapa=\"tecla:{(long)Key.T},\"\n");
+        Preferencias.Carrega();
+        Confere(Controles.Texto("usar_pocao") == "X" && Controles.Texto("abrir_mapa") == "T" && Controles.Texto("usar_consumivel_2") == "G", "teclas de antes da segunda vaga ficam como estavam, e ela acha uma livre");
         File.WriteAllText(Preferencias.Caminho, "\u0000\u0001 [[[ lixo");
         Preferencias.Carrega();
         Confere(Preferencias.Volume(Canal.Geral) == 1f && Controles.Texto("usar_pocao") == "R", "arquivo ilegível: valem os padrões");

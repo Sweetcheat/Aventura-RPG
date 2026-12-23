@@ -15,7 +15,8 @@ using Motor;
 
     O mouse por cima mostra a peça; um clique a fixa, para se chegar aos botões. Enter, o
     clique duplo e o botão direito fazem a ação principal; 1 e 2 põem a arma num
-    conjunto; e as peças se arrastam. Aberto com a tecla I (abrir_inventario). */
+    conjunto, ou o consumível numa vaga; e tudo isso se arrasta. Embaixo da mochila, as
+    vagas de consumível, com a tecla de cada uma. Aberto com a tecla I (abrir_inventario). */
 public partial class PainelInventario : PainelJanela
 {
     private const int Colunas = 5;
@@ -27,7 +28,8 @@ public partial class PainelInventario : PainelJanela
     public event Action<InventarioItem, Lugar> Equipado;
     public event Action<InventarioItem> Guardado;
     public event Action<int> ConjuntoPedido;
-    public event Action<PocaoCura> PocaoPedida;
+    public event Action<Consumivel> ConsumivelPedido;
+    public event Action<int, int> VagaPedida; // a vaga e a escolha (Partida.DefinirConsumivel)
 
     private Partida _partida;
     private VBoxContainer _ladoEsquerdo, _ladoDireito;
@@ -36,6 +38,7 @@ public partial class PainelInventario : PainelJanela
     private int _volta;
     private HBoxContainer _conjuntos;
     private GridContainer _grade;
+    private HBoxContainer _vagas;
     private Label _ouro;
     private VBoxContainer _detalhe;
     private VBoxContainer _comparacao;
@@ -43,10 +46,11 @@ public partial class PainelInventario : PainelJanela
     private readonly List<string> _nomes = new();
     private readonly List<EspacoItem> _espacos = new();
 
-    // O que a ficha mostra: uma peça ou um lugar vazio. Fixo: o mouse por cima de outro
-    // espaço não o muda
+    // O que a ficha mostra: uma peça, um lugar vazio ou uma vaga. Fixo: o mouse por cima de
+    // outro espaço não o muda
     private InventarioItem _item;
     private Lugar? _lugar;
+    private int? _vaga;
     private bool _fixo;
 
     // Os itens do jogador (usado apenas pela validação automática em modo headless)
@@ -55,7 +59,7 @@ public partial class PainelInventario : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2: pôr no conjunto     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
+        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2: pôr no conjunto ou na tecla rápida     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(linha);
@@ -98,6 +102,8 @@ public partial class PainelInventario : PainelJanela
         _grade.AddThemeConstantOverride("h_separation", 6);
         _grade.AddThemeConstantOverride("v_separation", 6);
         rolagem.AddChild(_grade);
+        mochila.AddChild(_vagas = new HBoxContainer());
+        _vagas.AddThemeConstantOverride("separation", 6);
 
         // A ficha
         var ficha = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 456) };
@@ -186,11 +192,11 @@ public partial class PainelInventario : PainelJanela
             _item = null;
         if (_item == null && _lugar is { } vago)
             _item = jogador.Em(vago);
-        if (_item == null && _lugar == null)
+        if (_item == null && _lugar == null && _vaga == null)
             _item = itens.OrderBy(Ordem).ThenBy(ii => ii.Lugar == null).FirstOrDefault();
 
         _espacos.Clear();
-        foreach (var pai in new Node[] { _ladoEsquerdo, _ladoDireito, _conjuntos, _grade })
+        foreach (var pai in new Node[] { _ladoEsquerdo, _ladoDireito, _conjuntos, _grade, _vagas })
             Esvazia(pai);
         foreach (var lugar in Mundo.Lugares.Where(l => !l.NaMao))
             (lugar.Slot is Slot.Costas or Slot.Amuleto or Slot.Anel ? _ladoDireito : _ladoEsquerdo).AddChild(CriaLugar(lugar));
@@ -203,10 +209,13 @@ public partial class PainelInventario : PainelJanela
         for (int i = 0; i < espacos; i++)
             _grade.AddChild(Cria(i < guardados.Count ? guardados[i] : null, null, i < guardados.Count ? Estilo.LataoEscuro : new Color(Estilo.LataoEscuro, 0.45f)));
 
+        for (int vaga = 0; vaga < Jogador.VagasDeConsumivel; vaga++)
+            _vagas.AddChild(CriaVaga(vaga));
+
         MostraFicha();
         if (acabou)
             _vira.GrabFocus();
-        else if (_espacos.Find(e => _item != null ? e.Item == _item : e.Lugar == _lugar) is { } foco)
+        else if (_espacos.Find(e => _vaga != null ? e.Vaga == _vaga : e.Vaga == null && _item != null ? e.Item == _item : e.Lugar == _lugar) is { } foco)
         {
             foco.GrabFocus();
             _fixo = false; // feito o que se queria, o mouse volta a mostrar
@@ -219,7 +228,7 @@ public partial class PainelInventario : PainelJanela
     {
         Arma => 0,
         Equipamento => 1,
-        PocaoCura => 2,
+        Consumivel => 2,
         { Preco: 0 } => 3,
         _ => 4,
     };
@@ -228,23 +237,32 @@ public partial class PainelInventario : PainelJanela
     {
         // A silhueta: a primeira peça do Mundo que serve ali
         int silhueta = item == null && lugar is { } vazio ? Mundo.Itens.OfType<Equipamento>().First(e => e.Cabe(vazio)).ID : 0;
-        var espaco = new EspacoItem(item, lugar, borda, silhueta);
+        return Liga(new EspacoItem(item, lugar, borda, silhueta));
+    }
+
+    private EspacoItem Liga(EspacoItem espaco)
+    {
+        var (item, lugar, vaga) = (espaco.Item, espaco.Lugar, espaco.Vaga);
         void Mostra(bool fixa)
         {
             _fixo = fixa;
-            if (_item == item && _lugar == lugar)
+            if (_item == item && _lugar == lugar && _vaga == vaga)
                 return;
-            (_item, _lugar) = (item, lugar);
+            (_item, _lugar, _vaga) = (item, lugar, vaga);
             MostraFicha();
         }
         espaco.Recebido += de => Callable.From(() =>
         {
-            if (lugar is { } aqui)
+            if (vaga is { } esta)
+                PoeNaVaga(esta, de.Vaga is { } outra ? _partida.EscolhaDaVaga(outra) : de.Item.Detalhes.ID);
+            else if (lugar is { } aqui)
                 Equipa(de.Item, aqui);
+            else if (de.Vaga is { } solta)
+                PoeNaVaga(solta, 0);
             else
                 Guardado?.Invoke(de.Item);
         }).CallDeferred(); // depois do arrasto: a grade é refeita
-        if (item == null && lugar == null)
+        if (item == null && lugar == null && vaga == null)
             return espaco;
 
         _espacos.Add(espaco);
@@ -257,9 +275,10 @@ public partial class PainelInventario : PainelJanela
         };
         espaco.Usado += () =>
         {
-            if (Acoes(item).Select(a => a.Fazer).FirstOrDefault() is { } fazer)
+            if ((vaga is { } v ? AcoesDaVaga(v) : Acoes(item)).Select(a => a.Fazer).FirstOrDefault() is { } fazer)
                 fazer();
         };
+        espaco.PedidoNaVaga += v => VagaPedida?.Invoke(v, item.Detalhes.ID); // a ficha continua na poção
         espaco.PedidoNoConjunto += conjunto =>
         {
             var destino = new Lugar(((Equipamento)item.Detalhes).Slot, conjunto);
@@ -330,22 +349,74 @@ public partial class PainelInventario : PainelJanela
         return placa;
     }
 
+    // Uma vaga de consumível: o espaço, a tecla e o que está nela
+    private Control CriaVaga(int vaga)
+    {
+        var linha = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        linha.AddThemeConstantOverride("separation", 8);
+        var item = _partida.ConsumivelDaVaga(vaga);
+        linha.AddChild(Liga(EspacoItem.DaVaga(vaga, item, item == null ? 0 : _partida.Quantidade(item))));
+        var textos = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        textos.AddThemeConstantOverride("separation", 2);
+        textos.AddChild(Estilo.Rotulo(NomeDaVaga(vaga), Estilo.Latao));
+        textos.AddChild(Estilo.Rotulo(_partida.EscolhaDaVaga(vaga) switch { 0 => "Vazia", Jogador.MelhorCura => "Automática", _ => "Fixa" }, Estilo.TextoSuave));
+        linha.AddChild(textos);
+        return linha;
+    }
+
+    private static string NomeDaVaga(int vaga) => $"Tecla {Controles.Texto(Controles.Consumiveis[vaga])}";
+
     // ---- A ficha ----
 
     // Depois de equipar, a ficha segue a peça
     private void Equipa(InventarioItem item, Lugar lugar)
     {
-        (_item, _lugar) = (item, null);
+        (_item, _lugar, _vaga) = (item, null, null);
         Equipado?.Invoke(item, lugar);
     }
+
+    // E, mexida uma vaga, fica nela
+    private void PoeNaVaga(int vaga, int escolha)
+    {
+        (_item, _lugar, _vaga) = (null, null, vaga);
+        VagaPedida?.Invoke(vaga, escolha);
+    }
+
+    // O que se pode fazer com uma vaga: usar o que está nela, como a tecla faria; escolher
+    // outra coisa (primeiro o que ainda não está na outra vaga); ou esvaziá-la
+    private List<(string Texto, Lugar? Onde, Action Fazer)> AcoesDaVaga(int vaga)
+    {
+        var acoes = new List<(string, Lugar?, Action)>();
+        int escolha = _partida.EscolhaDaVaga(vaga);
+        if (_partida.ConsumivelDaVaga(vaga) is { } usa)
+            acoes.Add((Verbo(usa), null, () => ConsumivelPedido?.Invoke(usa)));
+        bool NaOutra(int id) => Enumerable.Range(0, Jogador.VagasDeConsumivel).Any(v => _partida.EscolhaDaVaga(v) == id);
+        foreach (var item in _partida.Jogador.Inventario.Where(ii => ii.Quantidade > 0).Select(ii => ii.Detalhes).OfType<Consumivel>().Where(i => i.ID != escolha).OrderBy(i => NaOutra(i.ID)).ThenBy(i => i.ID))
+            acoes.Add(($"Pôr {item.Nome}", null, () => PoeNaVaga(vaga, item.ID)));
+        if (escolha != Jogador.MelhorCura)
+            acoes.Add(("Deixar automática", null, () => PoeNaVaga(vaga, Jogador.MelhorCura)));
+        if (escolha != 0)
+            acoes.Add(("Esvaziar", null, () => PoeNaVaga(vaga, 0)));
+        return acoes;
+    }
+
+    private static string Verbo(Consumivel item) => item is PocaoCura ? "Beber" : "Usar";
 
     // O que se pode fazer com a peça; a primeira é a ação principal. Onde: o lugar que a
     // ação mudaria, para comparar
     private List<(string Texto, Lugar? Onde, Action Fazer)> Acoes(InventarioItem item)
     {
         var acoes = new List<(string, Lugar?, Action)>();
-        if (item?.Detalhes is PocaoCura pocao)
-            acoes.Add(("Beber", null, () => PocaoPedida?.Invoke(pocao)));
+        if (item?.Detalhes is Consumivel consumivel)
+        {
+            acoes.Add((Verbo(consumivel), null, () => ConsumivelPedido?.Invoke(consumivel)));
+            for (int i = 0; i < Jogador.VagasDeConsumivel; i++)
+            {
+                int vaga = i;
+                bool nela = _partida.EscolhaDaVaga(vaga) == consumivel.ID;
+                acoes.Add(($"{(nela ? "Tirar da" : "Pôr na")} tecla {Controles.Texto(Controles.Consumiveis[vaga])}", null, () => VagaPedida?.Invoke(vaga, nela ? 0 : consumivel.ID)));
+            }
+        }
         if (item?.Detalhes is not Equipamento peca)
             return acoes;
 
@@ -368,6 +439,33 @@ public partial class PainelInventario : PainelJanela
         Esvazia(_detalhe);
         Esvazia(_acoes);
         Esvazia(_comparacao);
+        if (_vaga is { } vaga)
+        {
+            _detalhe.AddChild(Estilo.Rotulo(NomeDaVaga(vaga), Estilo.Latao));
+            var usa = _partida.ConsumivelDaVaga(vaga);
+            int escolha = _partida.EscolhaDaVaga(vaga);
+            Paragrafo(escolha switch
+            {
+                0 => "Vazia. Escolha o que esta tecla usa, ou arraste um consumível da mochila até aqui.",
+                Jogador.MelhorCura => "Automática: bebe a poção de cura mais fraca que baste para o que falta de vida ou, se nenhuma basta, a mais forte.",
+                _ => $"{usa.Nome}: {(_partida.Quantidade(usa) is > 0 and var quantas ? $"você tem {quantas}." : "acabou. A escolha fica, à espera da próxima.")}",
+            }, Estilo.Pergaminho);
+            if (escolha > 0)
+                Paragrafo(Descricao(_partida, usa), Estilo.TextoSuave);
+            bool cedo = usa != null && _partida.RecargaDe(usa) > 0;
+            if (cedo)
+                Paragrafo(Espera(usa), Estilo.Latao);
+            var daVaga = AcoesDaVaga(vaga);
+            foreach (var (texto, _, fazer) in daVaga)
+            {
+                var botao = Estilo.FocoComMouse(new Button { Text = texto });
+                if (usa != null && fazer == daVaga[0].Fazer && (cedo || _partida.Quantidade(usa) == 0)) // apagado, e o Motor recusa
+                    botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
+                botao.Pressed += fazer;
+                _acoes.AddChild(botao);
+            }
+            return;
+        }
         if (_item == null)
         {
             if (_lugar is not { } vago)
@@ -398,9 +496,9 @@ public partial class PainelInventario : PainelJanela
         if (item is Equipamento && _partida.EquipamentoTravado)
             Paragrafo(Partida.AvisoDaTrava, Estilo.Latao);
 
-        bool espera = item is PocaoCura && _partida.RecargaDaPocao > 0;
+        bool espera = item is Consumivel usado && _partida.RecargaDe(usado) > 0;
         if (espera)
-            Paragrafo($"Ainda é cedo: a próxima, só daqui a {Math.Ceiling(_partida.RecargaDaPocao)} s de jogo.", Estilo.Latao);
+            Paragrafo(Espera((Consumivel)item), Estilo.Latao);
 
         var acoes = Acoes(_item);
         if (item is Equipamento)
@@ -414,7 +512,7 @@ public partial class PainelInventario : PainelJanela
                 if (!_partida.Jogador.PodeUsar((Equipamento)item)) // apagado, mas com foco: quem recusa e explica é o Motor
                     botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
             }
-            if (espera) // o mesmo: apagado, e o Motor recusa
+            if (espera && fazer == acoes[0].Fazer) // beber: apagado, e o Motor recusa
                 botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
             botao.Pressed += fazer;
             _acoes.AddChild(botao);
@@ -427,6 +525,8 @@ public partial class PainelInventario : PainelJanela
             _detalhe.AddChild(rotulo);
         }
     }
+
+    private string Espera(Consumivel item) => $"Ainda é cedo: a próxima, só daqui a {Math.Ceiling(_partida.RecargaDe(item))} s de jogo.";
 
     private string Estado(InventarioItem item) => item.Lugar switch
     {

@@ -181,7 +181,12 @@ public partial class Jogo : Node2D
         // Overlays: inventário (I), diário (Q), personagem (C) e loja (E perto
         // do mercador) — começam ocultos e ficam sobre a interface principal
         _painelInventario = new PainelInventario { Visible = false };
-        _painelInventario.PocaoPedida += UsarPocao;
+        _painelInventario.ConsumivelPedido += Consome;
+        _painelInventario.VagaPedida += (vaga, escolha) =>
+        {
+            Som.Toca(this, _partida.DefinirConsumivel(vaga, escolha) ? "vestir" : "negado", -8f);
+            AtualizaInterface();
+        };
         _painelInventario.Equipado += (item, lugar) => Equipa(() => _partida.Equipar(item, lugar));
         _painelInventario.Guardado += item => Equipa(() => _partida.Guardar(item));
         _painelInventario.ConjuntoPedido += conjunto => Equipa(() => _partida.AtivarConjunto(conjunto));
@@ -525,7 +530,9 @@ void fragment() {
         else if (evento.IsActionPressed(AcaoDoAtalho(1)) && _painelAberto == null)
             PedeHabilidade(1);
         else if (evento.IsActionPressed("usar_pocao"))
-            UsarPocao(null);
+            UsaVaga(0);
+        else if (evento.IsActionPressed("usar_consumivel_2"))
+            UsaVaga(1);
         else if (evento.IsActionPressed("trocar_arma"))
             TrocarConjunto();
         else if (evento.IsActionPressed("salvar_jogo"))
@@ -847,17 +854,25 @@ void fragment() {
         ApresentaNivel(levelAntes);
     }
 
-    // Usa uma poção de cura: as regras (cura, teto na vida máxima, consumo,
-    // vida cheia, sem poção, cedo demais) são todas do Motor (Partida.UsarPocao).
-    // Usar a poção não consome turno: o monstro não contra-ataca. A tecla bebe a
-    // indicada pelo Motor (sem nenhuma, ele diz que falta a comum); a mochila, a escolhida
-    private void UsarPocao(PocaoCura pocao)
+    // A tecla de uma vaga de consumível: o que ela usa agora é do Motor
+    private void UsaVaga(int vaga)
     {
-        pocao ??= _partida.PocaoIndicada ?? (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
+        if (_partida.ConsumivelDaVaga(vaga) is { } item)
+            Consome(item);
+        else if (_painelAberto == null)
+            Recusa("vaga vazia");
+    }
 
+    // Usa um consumível, por uma tecla ou pela mochila: as regras (cura, teto na vida
+    // máxima, consumo, vida cheia, nenhum, cedo demais) são todas do Motor.
+    // Não consome turno: o monstro não contra-ataca
+    private void Consome(Consumivel item)
+    {
         int vidaAntes = _partida.Jogador.VidaAtual;
-        bool espera = _partida.RecargaDaPocao > 0 && _partida.PocaoIndicada != null && vidaAntes < _partida.Jogador.VidaMaximaEfetiva;
-        foreach (var mensagem in _partida.UsarPocao(pocao))
+        bool precisa = vidaAntes < _partida.Jogador.VidaMaximaEfetiva;
+        bool acabou = _partida.Quantidade(item) == 0;
+        double falta = _partida.RecargaDe(item);
+        foreach (var mensagem in _partida.UsarConsumivel(item))
             _mensagens.AdicionaMensagem(mensagem);
 
         int cura = _partida.Jogador.VidaAtual - vidaAntes;
@@ -867,8 +882,8 @@ void fragment() {
             Som.Toca(this, "gole", -8f);
             Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
         }
-        else if (espera && _painelAberto == null) // na mochila, a ficha da poção já diz
-            Recusa($"poção em {Math.Ceiling(_partida.RecargaDaPocao)} s");
+        else if (precisa && _painelAberto == null && (acabou || falta > 0)) // na mochila, a ficha já diz
+            Recusa(acabou ? $"sem {item.Nome}" : $"poção em {Math.Ceiling(falta)} s");
 
         AtualizaInterface();
     }
@@ -1811,7 +1826,7 @@ void fragment() {
         // Poção durante o combate: cura e consome; o combate continua (sem perda de turno)
         _partida.Jogador.VidaAtual = 5;
         int pocoesAntesF12 = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0;
-        UsarPocao(null);
+        UsaVaga(0);
         int curadaF12 = 5 + Mathf.CeilToInt(jogador.VidaMaximaEfetiva * 0.4f);
         Verificar(_partida.Jogador.VidaAtual == curadaF12, $"F12: poção durante o combate cura 40% da vida máxima (5 => {curadaF12})");
         Verificar((jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0) == pocoesAntesF12 - 1,
@@ -1844,7 +1859,7 @@ void fragment() {
 
         // Sem poção: o Motor trata (sem cura, com mensagem)
         int vidaSemPocao = _partida.Jogador.VidaAtual;
-        UsarPocao(null);
+        UsaVaga(0);
         Verificar(_partida.Jogador.VidaAtual == vidaSemPocao, "F12: sem poção o Motor não cura");
         Verificar(_mensagens.Texto.Contains("não tem uma Poção de cura para usar"),
             "F12: mensagem do Motor para uso sem poção");
@@ -1852,7 +1867,7 @@ void fragment() {
         // Vida cheia: a poção não é consumida (regra existente do Motor)
         jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva;
-        UsarPocao(null);
+        UsaVaga(0);
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: vida cheia => poção não utilizada");
         Verificar(jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA && ii.Quantidade > 0),
@@ -1861,7 +1876,7 @@ void fragment() {
         // Teto: a cura não excede a vida máxima
         _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva - 3;
         _partida.PassaTempo(_partida.EsperaDaPocao);
-        UsarPocao(null);
+        UsaVaga(0);
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: cura não excede a vida máxima");
         Verificar(_cinta.TextoPocoes == "0", "F12: HUD mostra 0 poções ao final");

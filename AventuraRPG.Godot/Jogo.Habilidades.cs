@@ -72,7 +72,7 @@ public partial class Jogo
         eu.ArmaEmPunho = _partida.EmCombate ? _partida.ArmaSelecionada.ID : 0;
         eu.Firme = _partida.Firmeza > 0;
         _cinta.MostraHabilidades(_partida);
-        _cinta.MostraPocao(_partida);
+        _cinta.MostraEsperas(_partida);
     }
 
     private static float Pixels(double alcance) => ALCANCE_ATAQUE * (float)alcance;
