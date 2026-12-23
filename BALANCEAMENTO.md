@@ -546,6 +546,37 @@ As medições acima foram feitas sem o bônus. É um cálculo sobre as regras, n
 medição de jogo. O proprietário jogou e aprovou o
 bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase permanente.
 
+## A Soleira (Fase 21)
+
+Por jogar e aprovar. Só a Rua das Candeias tem luta. Quem faz tudo no Ato I chega no nível 11, e sai da
+rua no 14 se limpar todos os encontros. Mesma régua do vale: 4 sementes, 3 poções, tática mista, dano
+sofrido em barras cheias, reagindo em 0,25 s / 0,6 s.
+
+| Encontro | Espada da Patrulha (10) | Maça (10) | Punhal (10) | Cutelo (11) | Vara (11) |
+|---|---|---|---|---|---|
+| entrada: Apagador, 3 Traças | 0,00 / 0,06 | 0,00 / 0,06 | 0,00 / 0,08 | 0,00 / 0,06 | 0,00 / 0,04 |
+| oficinas: 2 Apagadores, 2 Ocos | 0,00 / 0,00 | 0,00 / 0,03 | 0,00 / 0,00 | 0,00 / 0,04 | 0,00 / 0,00 |
+| pátio: 3 Reflexos, 3 Traças | 0,42 / 0,68 | 0,70 / 0,70 | 0,24 / 0,26 | 0,39 / 0,61 | 0,05 / 0,01 |
+| beco: 2 Apagadores, Reflexo | 0,05 / 0,05 | 0,00 / 0,00 | 0,00 / 0,00 | 0,00 / 0,00 | 0,00 / 0,00 |
+| arcada: 3 Apagadores, 3 Ocos | 0,19 / 0,11 | 0,12 / 0,11 | 0,03 / 0,04 | 0,07 / 0,05 | 0,00 / 0,00 |
+| largo: Mestre da Ronda, 2 Apagadores | 0,00 / 0,78 | 0,00 / 0,64 | 0,00 / 0,49 | 0,00 / 0,67 | 0,00 / 0,57 |
+
+- Ninguém morreu. Na arcada, 4 de 40 lutas acabaram no tempo: o piloto não chega aos últimos metros da
+  borda, onde um Apagador se encosta. O jogador chega.
+- O Mestre leva de 22 a 62 s. A Teimosa, que não sai da frente, medida antes do ajuste abaixo, gastava de 2 a
+  3 poções e perdia de 1,3 a 1,7 barras.
+- **O que mudou com as medições**, só nos inimigos novos: o Apagador ataca a cada 2,6 s (era 3,2) e o Mestre a
+  cada 2,4 (era 2,8), com um pouco mais de dano. A vida ficou.
+- **O que o piloto não diz:** ele sai de toda campânula, porque nunca se distrai com outro inimigo. Contra um
+  jogador, os Apagadores devem pesar mais do que a tabela mostra. É o que mais pede a mão do proprietário.
+
+Desempenho com janela, sem sincronia vertical, no mesmo PC potente: Soleira 0,65 ms por quadro (abre em
+140 ms), Rua das Candeias 0,72 ms com 26 inimigos atentos (113 ms); a Ribeira, na mesma hora, 0,68 ms.
+O pior quadro foi de 5,5 a 15 ms nas duas, e de 10,7 a 16,2 na Ribeira.
+
+Repetir: `--medir=campanha "--filtro=Candeias, largo+Mista" --sementes=4 [--reacao=36]` e
+`--medir=desempenho --filtro=Soleira`, na Arena.
+
 ## A observar
 
 - **Faca de Caça** (retorno do proprietário na validação da 19-C): um pouco fraca, pela proximidade

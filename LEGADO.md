@@ -48,10 +48,11 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 |---|---|
 | Requisitos de nível para equipamentos | Fase 20 |
 | Primeiros anéis e colares; poção superior | Fase 20 |
-| Magias, seus requisitos e os equipamentos que as permitem | Fase 22 |
-| Poções de mana (só se houver mana) | Fase 22 |
+| Magias, seus requisitos e os equipamentos que as permitem | Fase 22-B |
+| Poções de mana (só se houver mana) | Fase 22-B |
 | Joalheria, com propriedades variadas | Fases 23 e 24 |
-| Crafting, componentes e pergaminhos | Fase 24 |
+| Crafting e componentes | Fase 21-B (receitas fixas); avançado na 24 |
+| Pergaminhos | Fase 24 |
 | Poções que modificam atributos | Fase 24, como elixires |
 | Pets no combate | Fase 25 em diante |
 

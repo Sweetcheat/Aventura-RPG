@@ -143,8 +143,24 @@ alquimista sabe; o que são as outras três cartas. Irene pode estar errada.
 Os sobreviventes têm teorias que se contradizem (um bicho com fome; um castigo; uma conta de que
 sobrou o resto), e o texto diz que nenhum deles sabe.
 
-**Em aberto de propósito:** quem apagou as luzes; quem ficou na janela; se a Cidade se protege de
-algo ou protege os outros dela; o que são os Reflexos; o que foi feito dos sete.
+**Em aberto de propósito:** quem apagou as luzes; se a Cidade se protege de
+algo ou protege os outros dela; o que são os Reflexos; o que foi feito de quatro dos sete. (Quem ficou na janela e que
+fim levaram os outros três: ver a Fase 21.)
+
+### O que a Soleira mostrou (Fase 21)
+
+**[E]** Por jogar e aprovar. A Cidade não está destruída nem normal: sobreviveu mudando. Come todo dia,
+apaga as luzes na hora, confere-se no espelho de manhã, e quase ninguém pergunta por quê.
+
+- O portão está aberto, e não se sai: só acha o caminho quem ouve um som de fora. O protagonista ouve o
+  sino que tocou. É a explicação da porteira, e a causa continua em aberto.
+- A janela era de Lina, a mais nova da caravana. Repetia a frase do Farol sem saber o que dizia.
+- Quem manda apagar e quem tocou o sino estariam no Bairro Alto, dizem Lina e Zenóbia. Ele não se alcança ainda.
+- As três facções aparecem em pessoas, e não em bandeiras. Cada uma acerta em algo: a *Partilha*
+  alimenta todo mundo e esconde o que não entende; os *Sineiros* têm coragem e já feriram gente com ela;
+  os *Mudos* escutam o que ninguém mais ouve e se calam sobre isso. Sem reputação nem escolha.
+
+**Forma dos mistérios [E]:** cada lugar responde a uma pergunta pequena e abre outra maior.
 
 ### Regras do mistério
 
@@ -153,7 +169,7 @@ se calar, mas o jogo não trapaceia: o que o cenário mostra é verdade.
 
 ## 5. Mundo e capítulos
 
-Estrutura provisória **[E]**; existem o Prólogo e o Ato I.
+Estrutura provisória **[E]**; existem o Prólogo, o Ato I e o começo do Ato II.
 
 | Capítulo | Lugar | Pergunta que abre | Mecânica que apresenta |
 |---|---|---|---|
@@ -171,6 +187,8 @@ Estrutura provisória **[E]**; existem o Prólogo e o Ato I.
 - **Cidade**: três forças em tensão. Os *Sineiros* (querem devolver o som, custe
   o que custar), a *Partilha* (raciona e decide quem come) e os *Mudos* (dizem
   que o Silêncio é paz). Nenhuma está certa.
+- **Ato II**, primeiro distrito (Fase 21): a Soleira, com a Estalagem, o Pátio dos Ofícios, a Rua das
+  Candeias e a casa da janela. É centro de comércio, descanso e história, a um bote do Farol.
 - **Dimensão realista [D]**: um ato entra em produção só quando o anterior
   estiver jogável do início ao fim. A Cidade começa com um distrito.
 
@@ -396,7 +414,7 @@ Nenhuma peça é exigida.
 aparência do personagem como parte de sua implementação. Vale para o corpo no mundo, em
 todos os gestos e nos dois protagonistas, e para o retrato, se aparece nele. Uma peça que
 não se vê (um anel, um amuleto sob a roupa) é uma exceção, e fica declarada aqui e no
-AutoTest que confere a regra. **Exceções hoje: os quatro anéis e os três amuletos da Fase 20.**
+AutoTest que confere a regra. **Exceções hoje: os cinco anéis e os cinco amuletos (Fases 20 e 21).**
 Um anel teria menos de um pixel na mão de 32 px, e o amuleto fica sob o lenço, que é a marca do
 protagonista. Os dois aparecem nos seus lugares do inventário.
 
@@ -426,6 +444,10 @@ que se lê numa linha. Sem raridade nem sorteio.
   o Martelo perde da Faca em ritmo e ganha em grupo, e quem decide é o jogador.
 - Sem peso, tamanho nem limite de mochila.
 
+**[E]** O equipamento da Soleira (Fase 21) é alternativa, e não degrau: o Cutelo fere mais que a Espada da
+Patrulha, e um só de cada vez; a Vara da Ronda alcança mais que o Pique, e fere menos; o Sobretudo fica
+entre a Brigandina e o Casaco. Quem chega com as peças do vale não precisa trocar nada.
+
 **[F]** Propriedades aleatórias em
 faixas curtas (Ato II), itens únicos com regra própria. Limite deliberado: sem
 chuva de itens. O jogador lê o que caiu.
@@ -440,7 +462,9 @@ chuva de itens. O jogador lê o que caiu.
 
 **[E]** Três comerciantes com papéis diferentes: a alquimista cuida do corpo
 (poções e pontos), o feirante negocia coisas, e Tomé, o ferreiro do Pouso, vende
-armaduras. **[F]** Melhoria de
+armaduras. Na Soleira (Fase 21) o Pátio tem três balcões, um por ofício: Brites (armas), Olavo
+(poções e pontos) e Mirela (joias, e compra materiais); no largo, Custódio. Os de antes seguem úteis:
+as habilidades e as peças do povoado, do Pouso e do Farol só se acham lá. **[F]** Melhoria de
 armas, preços por facção.
 
 Risco: poções compráveis sem limite podem comprar a vitória. Aconteceu: o proprietário notou, na
@@ -462,6 +486,22 @@ jogador.
 
 **[F]** Mana, poções de mana, elixires e pergaminhos entram pelas mesmas vagas. A recarga de cinco
 segundos é das poções de cura: cada categoria nova pode ter a sua espera, dividir uma ou não ter nenhuma.
+
+### Fabricação: a filosofia
+
+**[D]** Pedida pelo proprietário na Fase 21; nada disto está no jogo ainda.
+
+- **Primeira versão determinística** (21-B): receita conhecida e materiais certos dão sempre o mesmo item.
+  Sem chance de falha, sem sorteio.
+- **Depois** (24): modificar propriedades, encantar, especializar-se num ofício.
+- **Material de monstro serve para algo.** Seda e presa de aranha, peles, glândulas, retalhos sem cor, cacos
+  de espelho, fivelas e pavios, que hoje só se vendem, passam a ter um segundo destino. Os do Silêncio
+  (retalho, caco, pavio) pedem receitas que só eles permitem. Também há o que se acha explorando.
+- **Voltar vale a pena.** As receitas misturam materiais do povoado, da Floresta, da Estrada, do Vale e da
+  Cidade, para que nenhuma região morra ao ser vencida.
+- **Caçar compensa e nunca é obrigatório** na campanha principal: o que se fabrica é alternativa ao que se
+  acha e se compra.
+- Quem fabrica são pessoas, em lugares: Brites, Olavo e Mirela, no Pátio.
 
 ## 10. Dificuldade, morte, respawn e farm
 
@@ -707,11 +747,31 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | Fase | Conteúdo |
 |---|---|
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
-| **21 — A Cidade** | O primeiro distrito jogável, gente, comércio, artesãos, facções, conflitos; o centro de progressão do Ato II |
-| **22 — Expansão do combate** | Escudos e bloqueio direcional, arcos, cajados e as primeiras magias, Inteligência, resistências e tipos de dano |
-| **23 — Evolução da itemização** | Raridades, propriedades, loot variado, peças individuais, sinergias, progressão de builds |
-| **24 — Artesanato e atividades opcionais** | Crafting, alquimia, elixires, pergaminhos, contratos, economia de materiais |
-| **25 em diante — Especializações avançadas** | Companheiros, animais, invocações, habilidades complexas, builds, a continuação da campanha |
+| **21 — A Cidade Partida** (implementada, por aprovar) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
+| **21-B — Oficinas e fabricação** | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
+| **22-A — Defesa e combate à distância** | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
+| **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
+| **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
+| **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
+| **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |
+
+### Preparação da 21-B: o que o jogo já oferece
+
+Levantado na Fase 21, sem escrever nada antes da hora.
+
+| Precisa de | Já existe | Falta |
+|---|---|---|
+| Resultado | Qualquer `Item` do `Mundo`, por ID; `Partida.Recebe` (privado, o caminho de compras e recompensas) o põe na mochila e, se for arma, no conjunto vazio que não está em uso, ou avisa do requisito | Armadura e joia só entram na mochila: basta assim |
+| Materiais | `Item` com preço, somados numa entrada só; `LootTable` dos monstros | O que se colhe no mapa: um `Achado` que volte com o descanso |
+| Receita | O molde de `Mundo.Habilidades.cs` (dados estáticos por ID) | Uma classe `Receita`: ID, resultado, materiais e quantidades, preço, ofício |
+| Fabricar | O molde de `Partida.Comprar`: confere, debita, entrega e devolve mensagens | `Partida.Fabricar`, tudo ou nada; um modo de gastar N de um item no `Jogador` |
+| Quem fabrica | `Local.Lojas` e `AreaLocal.LojaPerto`: o balcão mais próximo | `Loja.Fabrica`, como hoje `Loja.Ensina` |
+| Tela | `PainelLoja` já põe venda e lições na mesma janela | Uma seção com o que se tem e o que falta |
+| Save | Só IDs | Nada, se toda receita for visível no balcão. Receitas aprendidas pedem um campo opcional, como `Consumiveis` |
+| Propriedades próprias (23) | Cada equipamento possuído é uma entrada própria | Guardar as propriedades nela |
+
+**Um cuidado:** "Vender lembranças" vende todas de uma vez. Quando o material valer mais guardado, o botão
+precisa mudar antes: escolher o que vender, ou poupar o que alguma receita usa.
 
 ## Decisões que cabem ao proprietário
 

@@ -6,7 +6,8 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
 Versão atual: **v0.7.0-alpha**. Conclui o Ato I: o vale além de Campanário, até avistar a Cidade,
 com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
-escolha. Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
+escolha. Em desenvolvimento, já no repositório: o primeiro distrito da Cidade (Fase 21), que abre o Ato II.
+Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
 que se aprendem com mestres e gastam fôlego; a criação do
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,
 comparação e armaduras que aparecem no corpo e no retrato; seis aventuras salvas e
@@ -86,7 +87,7 @@ Para montar encontros à parte da aventura:
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn
 
 Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete. Para
-ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário, 14 a 18 são o vale):
+ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário, 14 a 18 são o vale, 19 a 23 a Cidade):
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
 

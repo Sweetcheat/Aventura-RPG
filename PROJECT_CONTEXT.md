@@ -10,8 +10,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima: Fase 21, não iniciada; ver o
-roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em andamento: Fase 21, o começo do Ato II,
+implementada e **por aprovar pelo proprietário**. Depois dela, a 21-B; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -189,6 +189,30 @@ Vigia, o último espelho mostra a Cidade.
   acende e apaga. O jogo não para. O feito é registrado no começo dela.
 - `Jogo.VendoAntes`: enquanto algo acontece antes do texto, E e as saídas esperam, só naquela área.
 
+### A Cidade Partida (Fase 21)
+
+Dados em `Motor/Mundo.Cidade.cs`; áreas em `World/AreaSoleira`, `AreaEstalagem`, `AreaOficios`,
+`AreaCandeias` e `AreaJanela`. A história está em NARRATIVA.md.
+
+- **Caminhos**: do Alto da Vigia (visto o último espelho) à Soleira, e dela à Estalagem, ao Pátio dos Ofícios
+  e à Rua das Candeias. Do Pátio, um bote até o Farol: a grade se abre do lado da Cidade.
+- **Quests**: "A janela que não se apagou" (principal; começa na trilha do Alto ou ao entrar), "Notícias
+  para o Farol", "Quatro jeitos de contar" e "Uma luz a mais". Todas `ConcluiSozinha`.
+- **Vários balcões num Local**: `Local.Lojas`. `Local.Loja` continua sendo a primeira, e nada mudou para quem
+  tem uma só. A `Partida` procura em todas; `AreaLocal.LojaPerto` diz com quem se fala, e a área com mais de
+  um balcão a sobrescreve.
+- **Campânula** (`World/Campanula2D`): um `Disparo` que não voa. Cai onde o jogador estava, e a sombra no
+  chão mostra quando. `Cobre` em `Inimigo2D.Folhas` a escolhe: o Apagador larga uma; o Mestre da Ronda, uma
+  no meio e quatro em volta. No Motor é um disparo como os outros.
+- **Interiores**: `AreaInterior` monta sala, paredes e porta com os ladrilhos da Casa. Um interior novo diz o
+  tamanho e põe a mobília.
+- **Gente na rua**: `Passante`, só apresentação; não barra o jogador nem conversa.
+- **Descanso**: a Estalagem tem fogo, cama e refúgio, de graça.
+- **Save**: versão 9. Só entraram IDs novos, sem migração; a versão muda para que a v0.7.0-alpha reconheça
+  um save futuro em vez de o dar por corrompido, e para guardar o original (`.v8`). Um save do fim do Ato I abre no Alto com a trilha.
+- **As áreas por código bastaram** para um distrito de 2200x1430: abre em 0,14 s e custa o mesmo por quadro
+  que as do vale. O que cresceu foi o tamanho dos arquivos, e não a complexidade.
+
 ### Menus, preferências e teclas (Fase 16-B)
 
 - **Título**: `_partida` nula = tela de título (`UI/TelaTitulo.cs`). `ComecaPartida`
@@ -253,7 +277,7 @@ Lugar seguro novo: as marcas no `Local` e `CriaCama` na área.
 | Arquivo | O que é |
 |---|---|
 | `aventuraN.json` | A aventura do espaço N |
-| `aventuraN.json.v1` a `.v5` | O original de uma versão anterior, antes do primeiro salvamento por cima |
+| `aventuraN.json.v1` a `.v8` | O original de uma versão anterior, antes do primeiro salvamento por cima |
 | `aventuraN.json.excluida` | A última aventura excluída ou substituída ali. O jogo não a lista; para recuperá-la, tirar o `.excluida` do nome com o espaço vazio |
 | `ultima.txt` | A última usada, que Continuar abre. Sem ele, vale a data do salvamento |
 | `migrada.txt` | A impressão digital do save único já trazido, e para onde |
@@ -284,8 +308,8 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 8). A 8 trouxe os
-lugares visitados, para o mapa, e as joias; a 7, as habilidades; a 6, o
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 9). A 9 trouxe só os
+itens, lugares e quests da Cidade; a 8, os lugares visitados, para o mapa, e as joias; a 7, as habilidades; a 6, o
 lugar de cada peça e o conjunto em uso; a 5, nome e aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
 quest e o encontro de cada monstro. Todas as anteriores são lidas sem perda. Saves da
@@ -638,6 +662,14 @@ o jogador guardara a arma da mão, com outra no segundo conjunto, abria com o se
 o socorro do Acendedor deixou de contar como aviso de ataque: os "avisos/s" dos encontros com ele,
 medidos na Fase 20, estão um pouco altos.
 
+## Fase 21 — A Cidade Partida (implementada, por aprovar)
+
+O primeiro distrito da Cidade: cinco lugares, quinze habitantes com história e um feirante, quatro quests, dois
+inimigos, duas armas, uma armadura, três joias, quatro temas de música. Nenhum número de antes mudou.
+Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). Falta a validação do proprietário: a história, a arte, o
+ritmo e a dificuldade não se medem por teste. Fora, de propósito: crafting, raridades, escudos, arcos,
+magia, reputação e os outros bairros.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -676,6 +708,8 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   ambiente. Luz que ilumina o cenário é `Ambiente.Luz`; `Brilho` só soma cor.
 - Som ambiente: a área declara os laços e volumes (`AreaLocal.SonsAmbiente`) e
   o chão sob os pés (`AreaLocal.Superficie`); o Jogo cruza os volumes na troca.
+- A Cidade: ardósia arroxeada e um fim de tarde que não acaba (`Luz` lilás), com o âmbar das janelas e dos
+  lampiões. A Rua das Candeias é a mesma pedra sem o âmbar, até o Mestre cair.
 - O protagonista: cabelo castanho, lenço vermelho e colete verde. O vermelho
   do lenço o destaca em todos os cenários, inclusive à noite.
 - A protagonista: do mesmo povoado, com o mesmo lenço, colete e botas. Distinguem-na o
@@ -732,6 +766,7 @@ Convenções em uso:
 - Números de dano podem se cobrir quando um golpe acerta três alvos juntos, ou cobrir o "!" e
   o nome de um inimigo, e a
   interface ainda pode encobrir um inimigo na borda da tela.
+- Quem leva a carta de Lina antes de começar a quest do sino pequeno ainda lê nela que Anselmo "nunca soube" dos sete.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
   máquina. O pacote (.pck) foi validado fora do projeto com o binário do Godot.
