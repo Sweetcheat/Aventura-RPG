@@ -104,6 +104,7 @@ Exige os modelos de exportação do Godot (no editor: Editor > Gerenciar Modelos
 Exportação). O jogo sai em `exportado/`, que o Git ignora.
 
 A visão do jogo, a narrativa e o roadmap estão em [GAME_DESIGN.md](GAME_DESIGN.md).
+As ideias originais, de 2014/2015, estão em [LEGADO.md](LEGADO.md).
 
 Para o estado do projeto e as regras de desenvolvimento, veja
 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).

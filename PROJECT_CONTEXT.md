@@ -15,6 +15,7 @@ são tags anotadas do Git; não há executável publicado. Próxima: Fase 20
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
 - Visão do jogo, narrativa e roadmap: [GAME_DESIGN.md](GAME_DESIGN.md)
+- As ideias de 2014/2015, e o que foi feito delas: [LEGADO.md](LEGADO.md)
 - Números, simulações e medições: [BALANCEAMENTO.md](BALANCEAMENTO.md)
 
 ## Arquitetura

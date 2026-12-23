@@ -590,7 +590,41 @@ combate espacial, em que a posição conta.
 A infraestrutura de equipamentos (19-B) e de habilidades (19-C) de que ela precisa está
 implementada e aprovada.
 
-**Depois**: distrito inicial da Cidade, quando o Ato I tiver sido jogado e aprovado.
+### Direção aprovada para os próximos sistemas (2026)
+
+Decidida com o proprietário, a partir também das ideias de 2014/2015 ([LEGADO.md](LEGADO.md)).
+
+- **[D] Requisitos de equipamento**: por nível e por atributos, definidos item a item e sempre
+  explicados ao jogador. Existem para incentivar especialização, nunca como restrição arbitrária.
+  As armas iniciais não pedem nada.
+- **[D] Acesso às regiões**: evitar portas que só leem o nível. Preferir a dificuldade natural, os
+  avisos, o nível recomendado, as condições da história, as passagens conquistadas e os feitos
+  permanentes.
+- **[D] Joalheria**: anéis e colares, com uma primeira versão simples, sem raridades nem
+  propriedades sorteadas.
+- **[D] Contratos** no lugar de quests repetitivas: opcionais e variados (caça, investigação,
+  recuperação, exploração, encontros especiais).
+- **[F] Magia sem classes**: Inteligência como quarto atributo, cajados, habilidades mágicas,
+  recursos, resistências e tipos de dano. Chega quando a história a justificar.
+- **[F] Animais, companheiros e invocações** são três sistemas distintos: o cosmético, o que luta
+  ao lado e o que se conjura. Nenhum agora.
+- **[F] Crafting** só depois da itemização, com artesãos do mundo.
+- **[F] Pergaminhos**: a escolher entre consumíveis, magia de uso limitado, conhecimento, receitas
+  e ferramentas de uma situação.
+
+### De agora em diante
+
+Um rumo, não um contrato: cada fase é revista quando a anterior é jogada. Os objetivos narrativos
+dos Atos II e III (seção 5) continuam os mesmos.
+
+| Fase | Conteúdo |
+|---|---|
+| **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
+| **21 — A Cidade** | O primeiro distrito jogável, gente, comércio, artesãos, facções, conflitos; o centro de progressão do Ato II |
+| **22 — Expansão do combate** | Escudos e bloqueio direcional, arcos, cajados e as primeiras magias, Inteligência, resistências e tipos de dano |
+| **23 — Evolução da itemização** | Raridades, propriedades, loot variado, peças individuais, sinergias, progressão de builds |
+| **24 — Artesanato e atividades opcionais** | Crafting, alquimia, elixires, pergaminhos, contratos, economia de materiais |
+| **25 em diante — Especializações avançadas** | Companheiros, animais, invocações, habilidades complexas, builds, a continuação da campanha |
 
 ## Decisões que cabem ao proprietário
 
