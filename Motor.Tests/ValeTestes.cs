@@ -220,6 +220,24 @@ static partial class Program
         Verificar(forte.Preco / (double)forte.PorcentagemCura > fraca.Preco / (double)fraca.PorcentagemCura, "por ponto de vida, a comum continua mais barata");
     }
 
+    // Achado da revisão da Fase 20: carregar trocava o conjunto de quem guardou a própria arma
+    static void MaosVaziasNoSave()
+    {
+        Cabecalho("De mãos vazias, salvar e carregar");
+        NumaPasta(pasta =>
+        {
+            string caminho = Path.Combine(pasta, "s.json");
+            var p = NovaPartida();
+            p.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE));
+            p.Equipar(Da(p, Mundo.ITEM_ID_PORRETE), new Lugar(Slot.MaoPrincipal, 2));
+            p.Guardar(Da(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA));
+            p.Salvar(caminho);
+            var q = NovaPartida();
+            Verificar(q.Carregar(caminho) && q.Jogador.ConjuntoAtivo == 1 && q.ArmaSelecionada.ID == 0 && q.Pronto(2), "o conjunto vazio que ele escolheu continua em uso");
+            Verificar(Salvamento.ParaTexto(q) == Salvamento.ParaTexto(p), "e a aventura volta igual");
+        });
+    }
+
     static void RecargaDasPocoes()
     {
         Cabecalho("A recarga das poções (Fase 20-B)");

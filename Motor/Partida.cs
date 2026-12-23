@@ -626,12 +626,14 @@ namespace Motor
             mochila, e nada se perde. Sem arma no conjunto em uso, passa-se a outro. */
         private void GuardaOQueNaoServe(List<string> mensagens)
         {
+            bool desarmou = false; // quem já estava de mãos vazias, por escolha, continua
             foreach (var item in Jogador.Inventario.Where(ii => ii.Lugar != null && !Jogador.PodeUsar((Equipamento)ii.Detalhes)))
             {
+                desarmou |= item.Lugar == new Lugar(Slot.MaoPrincipal, Jogador.ConjuntoAtivo);
                 item.Lugar = null;
                 mensagens.Add($"{item.Detalhes.Nome} {Jogador.Falta((Equipamento)item.Detalhes)}: foi para a mochila.{Environment.NewLine}");
             }
-            if (!Pronto(Jogador.ConjuntoAtivo) && ProximoConjunto is var outro and not 0)
+            if (desarmou && ProximoConjunto is var outro and not 0)
                 Jogador.ConjuntoAtivo = outro;
             LimitaVida();
         }

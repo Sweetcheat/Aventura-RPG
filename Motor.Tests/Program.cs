@@ -1340,6 +1340,7 @@ static partial class Program
         Joias();
         PocaoEncorpada();
         RecargaDasPocoes();
+        MaosVaziasNoSave();
         SocorroEntreMonstros();
         MapaEObjetivos();
         SaveDaVersao7();
