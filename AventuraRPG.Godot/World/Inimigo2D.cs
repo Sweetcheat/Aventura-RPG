@@ -54,7 +54,9 @@ public partial class Inimigo2D : CharacterBody2D
         : AtacaDeLonge ? Mathf.Max(Monstro.Encontro != null ? 200f : 260f, _grupo.Percepcao) : _grupo.Percepcao;
     public bool Alerta { get; set; }                       // o encontro dele acordou
     public bool Desistiu => _desistencia > 0;              // foi longe demais do seu lugar
+    public bool Percebeu => _percebeu;
     public bool Avisando => _aviso > 0;
+    public double FaltaDoAviso => _aviso;
     public bool Recuando => _recuo > 0;
     public bool AtacaDeLonge => _arte is { Tiro: true };
     public bool Especial => _arte is { Grande: true };
@@ -64,6 +66,8 @@ public partial class Inimigo2D : CharacterBody2D
     public float AlcanceDoGolpe => _arte == null ? DistanciaAtaque : Mathf.Max(_arte.Alcance, Mathf.Max(_arte.Area, _arte.Investida));
     public bool Investe => _arte is { Investida: > 0f };
     public bool Tonto => _tonto > 0;
+    // Sem defesa: parado depois do próprio golpe ou atordoado pelo do jogador
+    public bool Aberto => Tonto || Monstro.EstaAtordoado;
     public bool Investindo => _investida > 0;
     public bool Ferido => Monstro.VidaAtual < Monstro.VidaMaxima;
     public int Peso => _arte?.Peso ?? 1;
@@ -114,6 +118,7 @@ public partial class Inimigo2D : CharacterBody2D
     private AnimatedSprite2D _olhos; // brilham no escuro (só a Aranha)
     private Arte _arte;
     private Polygon2D _sombra;
+    private Node2D _estrelas;        // giram sobre quem está aberto
 
     private Node2D _visual;
     private Label _alerta;
@@ -255,7 +260,44 @@ public partial class Inimigo2D : CharacterBody2D
         };
         AddChild(_barraVida);
 
+        _estrelas = new Node2D { Position = new Vector2(0, topo + 9), Visible = false, ZIndex = 8 };
+        for (int i = 0; i < 3; i++)
+            _estrelas.AddChild(new Polygon2D { Color = Estilo.Latao, Polygon = new[] { new Vector2(0, -2.5f), new Vector2(2.5f, 0), new Vector2(0, 2.5f), new Vector2(-2.5f, 0) } });
+        AddChild(_estrelas);
+
         AtualizarHp();
+    }
+
+    private void GiraEstrelas()
+    {
+        _estrelas.Visible = Aberto;
+        if (!Aberto)
+            return;
+        _estrelas.Modulate = new Color(1f, 1f, 1f, Monstro.EstaAtordoado ? 1f : 0.55f);
+        for (int i = 0; i < 3; i++)
+        {
+            float angulo = Time.GetTicksMsec() * 0.006f + i * Mathf.Tau / 3f;
+            _estrelas.GetChild<Node2D>(i).Position = new Vector2(Mathf.Cos(angulo) * Raio, Mathf.Sin(angulo) * 3.5f);
+        }
+    }
+
+    // Atordoado (o Motor diz até quando): larga o que fazia e só o empurrão o move
+    private void FicaAtordoado(double delta)
+    {
+        if (Avisando)
+            EncerraAviso();
+        _investida = _salto = _tempoBote = 0;
+        _tonto -= delta; // as duas aberturas correm juntas, e não uma depois da outra
+        _repete = _arte?.Repete ?? 0;
+        _recarga = Math.Max(_recarga, Reacao);
+        Pronto = 0;
+        Velocity = _empurrao;
+        _empurrao = _empurrao.MoveToward(Vector2.Zero, 900f * (float)delta);
+        if (Velocity != Vector2.Zero)
+            MoveAndSlide();
+        Velocity = Vector2.Zero;
+        if (_visual is AnimatedSprite2D corpo)
+            Anima(corpo, delta);
     }
 
     // Arte original por monstro (gerada por ferramentas/gerar-arte.ps1): folha
@@ -465,6 +507,12 @@ public partial class Inimigo2D : CharacterBody2D
         if (Alerta && Position.DistanceTo(_posto) > DistanciaDoPosto)
             _desistencia = 4;
         Percebe(Distancia <= AlcanceDaPercepcao);
+        GiraEstrelas();
+        if (Monstro.EstaAtordoado)
+        {
+            FicaAtordoado(delta);
+            return;
+        }
         if (Investindo)
         {
             Corre(delta);

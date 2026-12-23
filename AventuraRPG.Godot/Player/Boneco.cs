@@ -36,6 +36,7 @@ public partial class Boneco : AnimatedSprite2D
 
     private Sprite2D _arma;
     private int _armaId;
+    public int ArmaNaMao => _armaId;
     private Figurino.Roupa _roupa;
 
     // A animação em uso; as de "left" são o espelho das de "right"

@@ -18,6 +18,7 @@ public partial class Hud : PanelContainer
 	private Label _labelLevel;
 	private Label _labelOuro;
 	private Label _labelPontos;
+	private Label _labelMestre;
 
 	// Vida baixa: até um terço da máxima
 	public static bool VidaBaixa(Jogador jogador) => jogador.VidaAtual * 3 <= jogador.VidaMaximaEfetiva;
@@ -61,6 +62,8 @@ public partial class Hud : PanelContainer
 		rodape.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
 		_labelOuro = CriaRotulo(rodape, Estilo.Latao);
 		_labelPontos = CriaRotulo(coluna, Estilo.Cura);
+		_labelMestre = CriaRotulo(coluna, Estilo.Latao);
+		_labelMestre.Text = "O capitão, no Posto, ensina a lutar";
 	}
 
 	private static Label CriaRotulo(Control pai, Color cor)
@@ -119,6 +122,8 @@ public partial class Hud : PanelContainer
 		// Lembra dos pontos enquanto houver algum
 		_labelPontos.Visible = jogador.PontosDisponiveis > 0;
 		_labelPontos.Text = $"{Controles.Texto("abrir_personagem")}  Distribuir pontos: {jogador.PontosDisponiveis}";
+		// Quem já pode ir ao Posto e não aprendeu nada, venha de um save antigo ou não
+		_labelMestre.Visible = jogador.Habilidades.Count == 0 && jogador.Tem(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
 		_labelLevel.Text = $"Nível {jogador.Level}";
 		_labelOuro.Text = $"{jogador.Ouro}";
 	}

@@ -11,10 +11,12 @@ public partial class PainelLoja : PainelJanela
     public event Action<Item> Comprado;
     public event Action Vendido;
     public event Action Redistribuido;
+    public event Action<Habilidade> Aprendido;
 
     private Label _titulo;
     private Label _ouro;
     private VBoxContainer _lista;
+    private ScrollContainer _rolagem;
     private Label _descricao;
     private Label _resposta;
     private int _foco;
@@ -41,7 +43,11 @@ public partial class PainelLoja : PainelJanela
 
         _lista = new VBoxContainer();
         _lista.AddThemeConstantOverride("separation", 6);
-        conteudo.AddChild(_lista);
+        _lista.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // Quem vende e ensina tem mais linhas do que cabem: a lista rola
+        _rolagem = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _rolagem.AddChild(_lista);
+        conteudo.AddChild(_rolagem);
         // O que faz o item em foco: cinco linhas, para a janela não mudar de tamanho
         _descricao = Estilo.Rotulo("", Estilo.TextoSuave);
         _descricao.CustomMinimumSize = new Vector2(0, 110);
@@ -61,6 +67,7 @@ public partial class PainelLoja : PainelJanela
         if (loja == null)
             return;
 
+        Cabeca.Text = loja.Itens.Count > 0 ? "Loja" : "Treino";
         _titulo.Text = loja.Mercador;
         _ouro.Text = $"{jogador.Ouro}";
 
@@ -77,6 +84,14 @@ public partial class PainelLoja : PainelJanela
             Linha(item, unico ? $"{item.Nome}: você já tem" : Partida.EhEquipamento(item) ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
                 !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item) + (item is Equipamento peca && !unico ? "\n" + Resumo(peca) : ""), () => Comprado?.Invoke(item));
         }
+        foreach (var h in loja.Ensina)
+        {
+            string impede = partida.ImpedeAprender(h);
+            int preco = partida.PrecoDe(h);
+            string pede = h.Arma is { } tipo ? $"Pede: {Partida.NomeDoTipo(tipo)}." : "Serve com qualquer arma.";
+            Linha(null, jogador.Sabe(h) ? $"{h.Nome}: você já sabe" : $"Aprender {h.Nome}", jogador.Sabe(h) ? "" : preco == 0 ? "de graça" : $"-{preco}",
+                impede == null, $"{h.Descricao}\n{h.Quando}\n{pede} {h.Sinergia}.", () => Aprendido?.Invoke(h), h);
+        }
         if (loja.RedistribuiPontos)
             Linha(null, "Redistribuir os pontos de atributo", $"-{partida.PrecoRedistribuicao}",
                 jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, $"Devolve todos os pontos gastos, para distribuir de novo (tecla {Controles.Texto("abrir_personagem")}).\nO preço cresce com o nível.", () => Redistribuido?.Invoke());
@@ -92,12 +107,13 @@ public partial class PainelLoja : PainelJanela
         _descricao.Text = "";
         // O foco continua na mesma linha depois de um pedido
         var linhas = _lista.GetChildren().OfType<Button>().ToList();
+        _rolagem.CustomMinimumSize = new Vector2(0, Mathf.Min(linhas.Count, 7) * 46 - 6);
         if (linhas.Count > 0)
             linhas[Mathf.Clamp(_foco, 0, linhas.Count - 1)].GrabFocus();
     }
 
     // Uma linha apagada ainda recebe o foco: as setas percorrem a lista toda
-    private void Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar)
+    private void Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar, Habilidade habilidade = null)
     {
         int indice = _lista.GetChildren().OfType<Button>().Count();
         var botao = new Button { CustomMinimumSize = new Vector2(0, 40), Modulate = new Color(1f, 1f, 1f, podeUsar ? 1f : 0.5f) };
@@ -107,11 +123,11 @@ public partial class PainelLoja : PainelJanela
         linha.OffsetRight = -10;
         linha.AddThemeConstantOverride("separation", 10);
         botao.AddChild(linha);
-        linha.AddChild(item != null ? Estilo.IconeItem(item.ID, 1) : new Control { CustomMinimumSize = new Vector2(24, 24), MouseFilter = MouseFilterEnum.Ignore });
+        linha.AddChild(item != null ? Estilo.IconeItem(item.ID, 1) : habilidade != null ? Estilo.Icone("habilidades", 24, habilidade.ID - 1, 1) : new Control { CustomMinimumSize = new Vector2(24, 24), MouseFilter = MouseFilterEnum.Ignore });
         var nome = Estilo.Rotulo(texto, Estilo.Pergaminho);
         nome.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         linha.AddChild(nome);
-        linha.AddChild(Estilo.Rotulo(preco, preco[0] == '+' ? Estilo.Cura : Estilo.Latao));
+        linha.AddChild(Estilo.Rotulo(preco, preco.StartsWith('+') ? Estilo.Cura : Estilo.Latao));
         botao.FocusEntered += () =>
         {
             _foco = indice;

@@ -35,6 +35,7 @@ public partial class AreaPosto : AreaLocal
     // Inclui a muralha norte e o começo da estrada além do portão
     protected override Rect2 LimitesCamera => new Rect2(-64, -100, 800, 540);
 
+    protected override Vector2? PontoLoja => Capitao + new Vector2(0, 14);
     protected override string Superficie(Vector2 ponto) => ponto.X > 40 ? "pedra" : "terra";
 
     private static readonly Dictionary<string, float> Sons = new() { ["fogo"] = 0.35f, ["vento"] = 0.4f, ["agua"] = 0.06f };

@@ -16,6 +16,12 @@ public static class Som
     public static readonly Dictionary<string, float> Duracoes = new()
     {
         ["golpe"] = 0.16f,   // a arma cortando o ar
+        ["giro"] = 0.34f,    // habilidades (Fase 19-C): a lâmina que dá a volta
+        ["estocada"] = 0.22f, // a lança que sai reta
+        ["impacto"] = 0.3f,  // madeira num corpo
+        ["aparo"] = 0.45f,   // aço que apara aço
+        ["badalada"] = 0.9f, // o martelo no chão, e o bronze que responde
+        ["brado"] = 0.6f,    // um grito, sem palavra
         ["acerto"] = 0.14f,  // o golpe acertou
         ["dano"] = 0.2f,     // o jogador foi ferido
         ["derrota"] = 0.4f,  // o inimigo caiu
@@ -196,6 +202,35 @@ public static class Som
                     foreach (float tom in passo < 3 ? new[] { 392f + 131f * passo } : new[] { 523f, 659f, 784f, 1047f })
                         v0 += Mathf.Sin(Mathf.Tau * tom * t) + 0.35f * Mathf.Sin(2f * Mathf.Tau * tom * t);
                     v = v0 * queda * (passo == 3 ? 0.14f : 0.35f);
+                    break;
+                case "giro": // dois sopros emendados, o segundo mais agudo
+                    filtrado += (branco - filtrado) * (0.06f + 0.4f * u * Mathf.Abs(Mathf.Sin(Mathf.Tau * u)));
+                    v = filtrado * 1.2f * Mathf.Abs(Mathf.Sin(Mathf.Tau * u)) * (1.1f - 0.4f * u);
+                    break;
+                case "estocada": // sopro curto que sobe, e a ponta que canta
+                    filtrado += (branco - filtrado) * (0.1f + 0.5f * u);
+                    v = filtrado * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.5f)) + Mathf.Sin(Mathf.Tau * 1900f * t) * 0.14f * Mathf.Exp(-t * 22f);
+                    break;
+                case "impacto": // baque seco e oco
+                    filtrado += (branco - filtrado) * 0.2f;
+                    v = Mathf.Sin(Mathf.Tau * (150f - 220f * t) * t) * 0.65f * Mathf.Exp(-t * 20f) + filtrado * 0.6f * Mathf.Exp(-t * 45f);
+                    break;
+                case "aparo": // estalo e parciais de metal
+                    foreach (var (tom, forca) in new[] { (1480f, 0.4f), (2210f, 0.3f), (3370f, 0.18f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * tom / 220f);
+                    v = (v0 + branco * 0.4f * Mathf.Exp(-t * 110f)) * 0.6f;
+                    break;
+                case "badalada": // pancada funda e um sino abafado
+                    filtrado += (branco - filtrado) * 0.1f;
+                    fase += Mathf.Tau * Mathf.Lerp(105f, 36f, Mathf.Sqrt(u)) / Taxa;
+                    foreach (var (parcial, forca, morre) in new[] { (1f, 0.3f, 4f), (1.19f, 0.2f, 5f), (2.4f, 0.14f, 8f) })
+                        v0 += Mathf.Sin(Mathf.Tau * 196f * parcial * t) * forca * Mathf.Exp(-t * morre);
+                    v = (Mathf.Sin(fase) * 0.8f * Mathf.Exp(-t * 7f) + filtrado * Mathf.Exp(-t * 13f) + v0) * 0.6f;
+                    break;
+                case "brado": // garganta aberta: um tom rouco que sobe e cai
+                    filtrado += (branco - filtrado) * 0.3f;
+                    fase += Mathf.Tau * (170f + 90f * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.6f))) / Taxa;
+                    v = (Mathf.Sin(fase + 1.8f * Mathf.Sin(fase)) * 0.5f + 0.25f * Mathf.Sin(3f * fase) + filtrado * 0.35f) * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.4f));
                     break;
                 case "negado": // duas batidas graves da lança no chão
                     float batida = t < 0.16f ? t : t - 0.16f;

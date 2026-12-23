@@ -393,6 +393,9 @@ public partial class PainelInventario : PainelJanela
         titulos.AddChild(Estilo.Rotulo(Estado(_item), Estilo.TextoSuave));
         Paragrafo(Descricao(_partida, item), Estilo.Pergaminho);
 
+        if (item is Equipamento && _partida.EquipamentoTravado)
+            Paragrafo(Partida.AvisoDaTrava, Estilo.Latao);
+
         var acoes = Acoes(_item);
         if (item is Equipamento)
             Compara(acoes.Where(a => a.Onde != null).Select(a => a.Onde).FirstOrDefault());

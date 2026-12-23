@@ -17,7 +17,7 @@ public partial class Jogo
         transição: nada se move, e nenhuma tecla do jogo vale. */
     private void Cai(Morte morte, int levelAntes, int concluidasAntes)
     {
-        _golpePedido = 0;
+        _golpePedido = _habilidadePedida = 0;
         if (!ApresentaMorte)
         {
             // Sai do _PhysicsProcess do inimigo: liberar a área agora seria inseguro

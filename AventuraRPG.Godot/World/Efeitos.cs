@@ -102,6 +102,96 @@ public static class Efeitos
         tween.TweenCallback(Callable.From(arco.QueueFree));
     }
 
+    // ---- Habilidades: o desenho tem o tamanho do que de fato alcança ----
+
+    private static Vector2[] Circulo(float raio) => Enumerable.Range(0, 40).Select(i => Vector2.FromAngle(Mathf.Tau * i / 40) * raio).ToArray();
+
+    // No chão, durante o preparo: onde vai cair. Latão, para não se confundir com o
+    // vermelho dos inimigos. Largura 0: um círculo; senão, uma faixa à frente
+    public static Node2D Marca(Node2D dono, float alcance, float largura)
+    {
+        var contorno = largura <= 0 ? Circulo(alcance)
+            : new[] { new Vector2(0, -largura / 2), new Vector2(alcance, -largura / 2), new Vector2(alcance, largura / 2), new Vector2(0, largura / 2) };
+        var marca = new Node2D { ZIndex = -1 };
+        marca.AddChild(new Polygon2D { Polygon = contorno, Color = new Color(Estilo.Latao, 0.16f) });
+        marca.AddChild(new Line2D { Points = contorno, Closed = true, Width = 1.5f, DefaultColor = new Color(Estilo.Latao, 0.7f) });
+        dono.AddChild(marca);
+        return marca;
+    }
+
+    private static void Some(Node2D efeito, double duracao)
+    {
+        var tween = efeito.CreateTween();
+        tween.TweenProperty(efeito, "modulate:a", 0f, duracao);
+        tween.TweenCallback(Callable.From(efeito.QueueFree));
+    }
+
+    // A lâmina dá a volta inteira
+    public static void Giro(Node2D dono, float raio, double duracao)
+    {
+        var arco = new Line2D { Width = 7f, DefaultColor = Estilo.Pergaminho, Position = new Vector2(0, -4), ZIndex = Camada };
+        for (int i = 0; i <= 16; i++)
+            arco.AddPoint(Vector2.FromAngle(-1.9f + 1.9f * i / 16f) * (raio - 4f));
+        arco.WidthCurve = new Curve();
+        arco.WidthCurve.AddPoint(new Vector2(0, 0));
+        arco.WidthCurve.AddPoint(new Vector2(1, 1));
+        dono.AddChild(arco);
+        var tween = arco.CreateTween();
+        tween.TweenProperty(arco, "rotation", Mathf.Tau, duracao);
+        tween.TweenProperty(arco, "modulate:a", 0f, 0.1);
+        tween.TweenCallback(Callable.From(arco.QueueFree));
+    }
+
+    // Um risco que afina: a estocada, ou o caminho de um avanço
+    public static void Risco(Node2D area, Vector2 de, Vector2 ate, float largura, Color cor)
+    {
+        var risco = new Line2D { Points = new[] { de, ate }, Width = largura, DefaultColor = cor, ZIndex = Camada, WidthCurve = new Curve() };
+        risco.WidthCurve.AddPoint(new Vector2(0, 0.15f));
+        risco.WidthCurve.AddPoint(new Vector2(0.75f, 1));
+        risco.WidthCurve.AddPoint(new Vector2(1, 0));
+        area.AddChild(risco);
+        Some(risco, 0.22);
+    }
+
+    // Um corte sobre quem o sofre; a vez muda o ângulo
+    public static void Corte(Node2D area, Vector2 alvo, int vez)
+    {
+        var lado = Vector2.FromAngle(new[] { -0.7f, 0.8f, -0.1f, 1.6f }[vez % 4]) * 17f;
+        Risco(area, alvo - lado, alvo + lado, 5f, Estilo.Pergaminho);
+    }
+
+    // O chão que racha em volta do martelo
+    public static void Rachas(Node2D area, Vector2 centro, float raio)
+    {
+        var rachas = new Node2D { Position = centro, ZIndex = -1 };
+        for (int i = 0; i < 9; i++)
+        {
+            float angulo = Mathf.Tau * i / 9f + 0.2f * (i % 3);
+            rachas.AddChild(new Line2D
+            {
+                Width = 2f, DefaultColor = new Color(Estilo.Madeira, 0.55f),
+                Points = new[] { Vector2.FromAngle(angulo) * 12f, Vector2.FromAngle(angulo + 0.14f) * raio * 0.5f, Vector2.FromAngle(angulo - 0.05f) * raio * (0.75f + 0.08f * (i % 3)) },
+            });
+        }
+        area.AddChild(rachas);
+        Some(rachas, 0.6);
+        for (int i = 0; i < 6; i++)
+            PoeiraDoChao(area, centro + Vector2.FromAngle(Mathf.Tau * i / 6) * raio * 0.6f, Vector2.FromAngle(Mathf.Tau * i / 6));
+    }
+
+    // O anel da guarda, enquanto ela dura
+    public static Node2D Guarda(Node2D dono, double duracao)
+    {
+        var anel = new Line2D { Points = Circulo(20f), Closed = true, Width = 2.5f, DefaultColor = Estilo.Pergaminho, Position = new Vector2(0, -12), ZIndex = Camada };
+        dono.AddChild(anel);
+        Some(anel, duracao);
+        return anel;
+    }
+
+    // Aço contra aço
+    public static void Faiscas(Node2D area, Vector2 posicao, Vector2 direcao) =>
+        Particulas(area, posicao, 14, 0.3, direcao, 70f, 60f, 130f, Estilo.Latao);
+
     // Número (dano, cura) ou palavra ("esquivou") que sobe e some
     public static Label Texto(Node2D area, Vector2 posicao, string texto, Color cor, float zoom)
     {

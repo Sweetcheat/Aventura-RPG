@@ -16,7 +16,8 @@ using Motor;
              encontros dos Locais; ou desempenho)
              Um piloto joga cada encontro e sai uma tabela. Mesma semente, mesmo
              resultado. Opções: --filtro=<texto> (só as linhas com esse nome; + exige dois, ; aceita outro),
-             --sementes=N, --fotos=<pasta> (com janela), --sem-grupo (cada inimigo por si, como na v0.2.0-alpha).
+             --sementes=N, --fotos=<pasta> (com janela), --sem-grupo (cada inimigo por si, como na v0.2.0-alpha),
+             --sem-habilidades. A tática Hábil é a Mista, com as duas habilidades da arma.
              Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
    O F5 daqui grava num arquivo temporário, longe do save do jogo. */
 public partial class Arena : Jogo
@@ -26,12 +27,17 @@ public partial class Arena : Jogo
 
     // ---- O que se pode montar ----
 
-    private static readonly (string Nome, int Ratos, int Cobras, int Sapos, int Aranhas)[] Encontros =
+    private const int R = Mundo.MONSTRO_ID_RATO, C = Mundo.MONSTRO_ID_COBRA, S = Mundo.MONSTRO_ID_SAPO_CUSPIDOR, A = Mundo.MONSTRO_ID_ARANHA_GIGANTE,
+        L = Mundo.MONSTRO_ID_LOBO, O = Mundo.MONSTRO_ID_OCO, E = Mundo.MONSTRO_ID_ECO;
+    private static readonly (string Nome, (int Id, int Quantos)[] Quem)[] Encontros =
     {
-        ("1 Rato", 1, 0, 0, 0), ("1 Sapo", 0, 0, 1, 0), ("3 Ratos", 3, 0, 0, 0), ("3 Cobras", 0, 3, 0, 0), ("Aranha", 0, 0, 0, 1),
-        ("Misto 5", 3, 1, 1, 0), ("Misto 8", 4, 2, 2, 0), ("Sapos 6", 0, 0, 6, 0), ("Ratos 8", 8, 0, 0, 0),
-        ("Misto 14", 8, 3, 3, 0), ("Misto 25", 15, 6, 4, 0), ("Aranha e 6", 4, 0, 2, 1),
-        ("Misto 50", 32, 12, 6, 0), ("Misto 100", 66, 24, 10, 0),
+        ("1 Rato", new[] { (R, 1) }), ("1 Sapo", new[] { (S, 1) }), ("3 Ratos", new[] { (R, 3) }), ("3 Cobras", new[] { (C, 3) }), ("Aranha", new[] { (A, 1) }),
+        ("Misto 5", new[] { (R, 3), (C, 1), (S, 1) }), ("Misto 8", new[] { (R, 4), (C, 2), (S, 2) }), ("Sapos 6", new[] { (S, 6) }), ("Ratos 8", new[] { (R, 8) }),
+        ("Misto 14", new[] { (R, 8), (C, 3), (S, 3) }), ("Misto 25", new[] { (R, 15), (C, 6), (S, 4) }), ("Aranha e 6", new[] { (R, 4), (S, 2), (A, 1) }),
+        ("Misto 50", new[] { (R, 32), (C, 12), (S, 6) }), ("Misto 100", new[] { (R, 66), (C, 24), (S, 10) }),
+        // Além da Floresta (Fase 19-C)
+        ("Lobos 3", new[] { (L, 3) }), ("Ocos 2", new[] { (O, 2) }), ("Ocos e Ecos", new[] { (O, 2), (E, 2) }),
+        ("Loba Branca", new[] { (Mundo.MONSTRO_ID_LOBA_BRANCA, 1) }), ("Sineira", new[] { (Mundo.MONSTRO_ID_SINEIRA, 1) }),
     };
     private static readonly string[] Mapas = { "Campo aberto", "Pedras", "Corredor" };
     private static readonly (string Nome, int Nivel, int Arma, int Forca, int Agilidade, int Vigor, int Armadura)[] Personagens =
@@ -49,11 +55,13 @@ public partial class Arena : Jogo
         ("Equilibrado, Lança e Gibão (7)", 7, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO),
         ("Esmagador, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA),
         ("Lâmina, Faca e Gibão (7)", 7, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO),
+        ("Sineiro, Martelo e Cota (9)", 9, Mundo.ITEM_ID_MARTELO_DAS_HORAS, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA),
+        ("Equilibrado, Espada e Gibão (7)", 7, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO),
     };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;
-    private bool _imortal, _coordena = true;
+    private bool _imortal, _coordena = true, _comHabilidades = true;
     private double _ritmo = 1;
     private string _fotos;
     private CanvasLayer _painel;
@@ -69,6 +77,7 @@ public partial class Arena : Jogo
         string Opcao(string nome) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(nome + "="))?.Substring(nome.Length + 1);
         if (OS.GetCmdlineUserArgs().Contains("--sem-grupo"))
             _coordena = false;
+        _comHabilidades = !OS.GetCmdlineUserArgs().Contains("--sem-habilidades");
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
         Monta(_encontro, _mapa, _personagem, _semente);
@@ -154,9 +163,7 @@ public partial class Arena : Jogo
         var jogador = CriaPersonagem(personagem);
 
         // Intercalados: os tipos se espalham em volta do jogador
-        var (_, ratos, cobras, sapos, aranhas) = Encontros[encontro];
-        var tipos = Enumerable.Repeat(Mundo.MONSTRO_ID_RATO, ratos).Concat(Enumerable.Repeat(Mundo.MONSTRO_ID_COBRA, cobras))
-            .Concat(Enumerable.Repeat(Mundo.MONSTRO_ID_SAPO_CUSPIDOR, sapos)).Concat(Enumerable.Repeat(Mundo.MONSTRO_ID_ARANHA_GIGANTE, aranhas))
+        var tipos = Encontros[encontro].Quem.SelectMany(q => Enumerable.Repeat(q.Id, q.Quantos))
             .Select((id, i) => (id, Vez: i * 0.618034 % 1)).OrderBy(x => x.Vez).Select(x => Mundo.MonstroPorID(x.id)).ToList();
         _partida.MoverPara(new Local(99, "Arena", "Experimento.", null, null, tipos));
         AtualizaInterface();
@@ -186,6 +193,12 @@ public partial class Arena : Jogo
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(armadura));
             _partida.Vestir((Armadura)Mundo.ItemPorID(armadura));
         }
+        // O outro conjunto, para experimentar as trocas: a Faca ou, com ela na mão, a Espada
+        _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == (arma == Mundo.ITEM_ID_FACA_DE_CACA ? Mundo.ITEM_ID_ESPADA_ENFERRUJADA : Mundo.ITEM_ID_FACA_DE_CACA)), new Lugar(Slot.MaoPrincipal, 3 - jogador.ConjuntoAtivo));
+        // As próprias de cada arma antes do Brado, que fica onde sobrar
+        if (_comHabilidades)
+            foreach (var h in Mundo.Habilidades)
+                jogador.Aprende(h);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva;
         return jogador;
     }
@@ -257,6 +270,7 @@ public partial class Arena : Jogo
         Ajuste(() => "Aparência: " + Identidade.NomePadrao(_aparencia), () => _aparencia = _aparencia == Aparencia.Masculina ? Aparencia.Feminina : Aparencia.Masculina);
         Ajuste(() => "Semente: " + _semente, () => _semente = _semente % 9 + 1);
         Ajuste(() => "Coordenação do grupo: " + (_coordena ? "ligada" : "desligada"), () => _coordena = !_coordena);
+        Ajuste(() => "Habilidades: " + (_comHabilidades ? "todas" : "nenhuma"), () => _comHabilidades = !_comHabilidades);
         Ajuste(() => "Imortal: " + (_imortal ? "sim" : "não"), () => _imortal = !_imortal);
         Ajuste(() => $"Ritmo do jogo: {_ritmo * 100:0}%", () => Engine.TimeScale = _ritmo = _ritmo switch { 1 => 0.5, 0.5 => 0.25, _ => 1 });
     }
@@ -289,7 +303,7 @@ public partial class Arena : Jogo
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
-    private enum Tatica { Parado, Anda, Esquiva, Mista }
+    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil }
 
     // Um piloto reage 0,25 s depois de cada aviso. É uma régua para comparar
     // versões, não um jogador: não planeja e não se cansa
@@ -298,7 +312,7 @@ public partial class Arena : Jogo
         GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in new[] { 0, 2, 3, 5 })
+                foreach (int personagem in e >= 14 ? new[] { 9, 10, 11, 12, 13 } : new[] { 0, 1, 2, 3, 5 })
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
@@ -319,8 +333,8 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : new[] { 9, 10, 11 })
-                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista })
+                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : new[] { 9, 10, 11, 12 })
+                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
                         if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
@@ -398,7 +412,9 @@ public partial class Arena : Jogo
             // Longe das bordas
             if (rumo != Vector2.Zero && !limites.Grow(-60).HasPoint(eu.Position))
                 rumo = (rumo + (limites.GetCenter() - eu.Position).Normalized() * 1.5f).Normalized();
-            bool usaEsquiva = fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica == Tatica.Mista && (perigos.Count > 1 || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
+            if (tatica == Tatica.Habil)
+                UsaHabilidades(perigos);
+            bool usaEsquiva = _uso == null && fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica is Tatica.Mista or Tatica.Habil && (perigos.Count > 1 || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
             if (tatica == Tatica.Esquiva && !usaEsquiva && fuga != Vector2.Zero)
                 rumo = Vector2.Zero;
             Aperta(rumo);
@@ -429,6 +445,35 @@ public partial class Arena : Jogo
         bool venceu = _areaAtiva == arena && _partida.MonstrosAtuais.Count == 0;
         await Quadros(2);
         return (venceu, quadro / 60.0, derrotados, dano, golpes, avisos);
+    }
+
+    // Uma habilidade quando a situação dela aparece, sem planejar nem guardar fôlego
+    private void UsaHabilidades(List<Inimigo2D> perigos)
+    {
+        var eu = _areaAtiva.Jogador;
+        for (int vaga = 0; vaga < Jogador.AtalhosPorArma; vaga++)
+        {
+            if (_partida.NoAtalho(vaga) is not { } h || _partida.Impedimento(h) != null || !h.Imediata && _recargaGolpe > 0.15)
+                continue;
+            float alcance = 50f * (float)_partida.Jogador.Com(h, _partida.ArmaSelecionada).Alcance;
+            int perto = _areaAtiva.Inimigos.Count(i => i.Distancia - i.Raio * 0.5f < alcance);
+            var alvo = _areaAtiva.Inimigos.MinBy(i => i.Distancia);
+            bool sozinho = _partida.MonstrosAtuais.Count <= 2 && alvo is { Especial: true };
+            bool usa = h.Forma switch
+            {
+                Forma.Guarda => perigos.Any(p => p.Distancia < p.AlcanceDoGolpe + 10f && p.FaltaDoAviso < 0.3),
+                Forma.EmVolta when h.Imediata => perigos.Count(p => p.Distancia < alcance) >= 2,
+                Forma.EmVolta or Forma.Linha => (perto >= 3 || perto >= 1 && sozinho) && perigos.Count == 0,
+                Forma.Alvo when h.Cortes > 1 => perto > 0 && alvo.Aberto || sozinho && alvo.Distancia < alcance && perigos.Count == 0,
+                Forma.Alvo => perto > 0 && (alvo.Avisando || alvo.Monstro.VidaAtual > 25),
+                _ => perto >= 2 && perigos.Count > 0,
+            };
+            if (usa)
+            {
+                PedeHabilidade(vaga);
+                return;
+            }
+        }
     }
 
     private static void Aperta(Vector2 rumo)

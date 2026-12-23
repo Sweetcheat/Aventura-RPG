@@ -122,7 +122,7 @@ public partial class Jogo
     {
         MostraDeBaixo(false);
         _menus.Push(menu);
-        _golpePedido = 0;
+        _golpePedido = _habilidadePedida = 0;
         AtualizaPausa();
         menu.Mostra(_partida);
     }
@@ -200,7 +200,7 @@ public partial class Jogo
         if (_painelAberto == null || _menus.Count > 0 || _emTransicao || evento is InputEventMouseButton)
             return;
         string acao = _painelAberto == _painelInventario ? "abrir_inventario" : _painelAberto == _painelPersonagem ? "abrir_personagem"
-            : _painelAberto == _painelQuests ? "abrir_quests" : "interagir";
+            : _painelAberto == _painelQuests ? "abrir_quests" : _painelAberto == _painelHabilidades ? "abrir_habilidades" : "interagir";
         if (!evento.IsActionPressed(acao) || new[] { "ui_accept", "ui_cancel", "ui_up", "ui_down", "ui_left", "ui_right" }.Any(ui => evento.IsAction(ui)))
             return;
         FechaPainelAberto();
@@ -300,7 +300,8 @@ public partial class Jogo
         FechaTudo();
         RetiraArea();
         _spawnDestino = null;
-        _recargaGolpe = _golpePedido = 0;
+        TerminaHabilidade();
+        _recargaGolpe = _golpePedido = _habilidadePedida = 0;
         _mensagens.Limpa();
         _titulo.Visible = false;
         _camadaInterface.Visible = _camadaVinheta.Visible = true;

@@ -28,7 +28,7 @@ public partial class Jogo : Node2D
     // Cadência do jogador: o intervalo é do Motor (atributos e arma); aqui só
     // corre o relógio. Uma tecla apertada um pouco antes da hora não se perde
     private const double MemoriaDoGolpe = 0.25;
-    private double _recargaGolpe;
+    protected double _recargaGolpe;
     private double _recargaTotal = 1; // a do golpe dado, para mostrar quanto falta
     private double _golpePedido;
 
@@ -39,6 +39,7 @@ public partial class Jogo : Node2D
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
     private PainelPersonagem _painelPersonagem;
+    private PainelHabilidades _painelHabilidades;
     private PainelLoja _painelLoja;
     private PainelLeitura _painelLeitura;
     private PainelJanela _painelAberto; // no máximo um; com ele aberto, o jogo pausa
@@ -187,11 +188,16 @@ public partial class Jogo : Node2D
         raiz.AddChild(_painelQuests);
         _painelPersonagem = new PainelPersonagem { Visible = false };
         _painelPersonagem.PontoGasto += atributo => Pede(() => _partida.DistribuirPonto(atributo));
+        _painelPersonagem.HabilidadesPedidas += () => AlternaPainel(_painelHabilidades);
         raiz.AddChild(_painelPersonagem);
+        _painelHabilidades = new PainelHabilidades { Visible = false };
+        _painelHabilidades.AtalhoPedido += DefineAtalho;
+        raiz.AddChild(_painelHabilidades);
         _painelLoja = new PainelLoja { Visible = false };
         _painelLoja.Comprado += item => Negocia(() => _partida.Comprar(item));
         _painelLoja.Vendido += () => Negocia(_partida.VenderLembrancas);
         _painelLoja.Redistribuido += () => Negocia(_partida.RedistribuirPontos);
+        _painelLoja.Aprendido += Aprende;
         raiz.AddChild(_painelLoja);
         _painelLeitura = new PainelLeitura { Visible = false };
         raiz.AddChild(_painelLeitura);
@@ -223,6 +229,13 @@ public partial class Jogo : Node2D
         string Onde() => string.Join(' ', _partida.Jogador.Inventario.Select(ii => ii.Lugar));
         string antes = Onde();
         Pede(pedido);
+        if (_uso?.Habilidade.Arma != null && _partida.ArmaSelecionada != _uso.Arma)
+        {
+            TerminaHabilidade();
+            _areaAtiva.Jogador.LargaPose();
+        }
+        if (_partida.ArmaSelecionada != arma)
+            _habilidadePedida = 0; // o atalho agora é de outra habilidade
         if (_partida.ArmaSelecionada != arma || _partida.Jogador.ConjuntoAtivo != conjunto)
         {
             Som.Toca(this, "trocar", -8f, 0.05f);
@@ -256,7 +269,7 @@ void fragment() {
         string dica = EmPausa ? null
             : saida != null ? DicaDaSaida(saida)
             : _areaAtiva.PontoPerto is { } ponto ? ponto.Dica
-            : PodeNegociar ? "Negociar: " + _partida.Jogador.LocalAtual.Loja.Mercador
+            : PodeNegociar ? (_partida.Jogador.LocalAtual.Loja.Itens.Count > 0 ? "Negociar: " : "Treinar: ") + _partida.Jogador.LocalAtual.Loja.Mercador
             : null;
         if (dica == null)
             _dica.Esconde();
@@ -275,7 +288,8 @@ void fragment() {
         _golpePedido -= delta;
         _cinta.MostraEsquiva(_areaAtiva.Jogador.FracaoDaEspera);
         _mensagens.MaximoDeLinhas = _areaAtiva.Grupo.Numeroso ? 2 : 5; // em grupo, o chão importa mais
-        if (_recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
+        CorreHabilidades(delta);
+        if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar")))
         {
             _golpePedido = 0;
             _recargaGolpe = _recargaTotal = IntervaloGolpe;
@@ -384,13 +398,17 @@ void fragment() {
         {
             Folha = inimigo.FolhaDoProjetil,
             Cor = new Color(inimigo.FolhaDoProjetil == "onda" ? "8fd8ff" : "ff7ad8"),
-            AoEncontrar = p => AtingeJogador(p.Origem, () => _partida.AcertoDoDisparo(p.Disparo)),
+            AoEncontrar = p =>
+            {
+                int aparos = _partida.Aparos; // aparado, também acaba ali
+                return AtingeJogador(p.Origem, () => _partida.AcertoDoDisparo(p.Disparo)) || _partida?.Aparos > aparos;
+            },
             AoSePerder = p => _partida?.DisparoPerdido(p.Disparo),
         });
     }
 
     // Todo ataque que alcança o jogador passa por aqui, com o ponto de onde veio.
-    // Falso: ele não foi atingido (hoje, só a esquiva; um bloqueio entraria aqui)
+    // Falso: ele não foi atingido (a esquiva, ou o Revide, que apara)
     private bool AtingeJogador(Vector2 origem, Func<List<string>> ataque)
     {
         // Outro golpe deste mesmo quadro já o derrubou: a área está de saída
@@ -406,8 +424,23 @@ void fragment() {
         int levelAntes = _partida.Jogador.Level, concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
         int vidaAntes = _partida.Jogador.VidaAtual;
 
-        foreach (var mensagem in ataque())
-            _mensagens.AdicionaMensagem(mensagem);
+        // Em guarda, quem golpeia pode sair ferido, ou cair
+        int aparosAntes = _partida.Aparos;
+        if (_partida.Guarda > 0)
+        {
+            ApresentaGolpe(_areaAtiva.Inimigos.ToList(), ataque, 90f);
+            if (_partida.Aparos > aparosAntes)
+            {
+                var eu = _areaAtiva.Jogador;
+                Som.Toca(this, "aparo", -4f, 0.05f);
+                Efeitos.Faiscas(_areaAtiva, eu.Position + new Vector2(0, -14) + (origem - eu.Position).Normalized() * 12f, (origem - eu.Position).Normalized());
+                Efeitos.Texto(_areaAtiva, eu.Position + new Vector2(0, -8), "aparou", Estilo.Latao, eu.ZoomCamera);
+                return false;
+            }
+        }
+        else
+            foreach (var mensagem in ataque())
+                _mensagens.AdicionaMensagem(mensagem);
 
         if (!ReferenceEquals(_partida.UltimaMorte, morteAntes))
         {
@@ -450,6 +483,8 @@ void fragment() {
             AlternaPainel(_painelInventario);
         else if (evento.IsActionPressed("abrir_personagem"))
             AlternaPainel(_painelPersonagem);
+        else if (evento.IsActionPressed("abrir_habilidades"))
+            AlternaPainel(_painelHabilidades);
         else if (evento.IsActionPressed("abrir_quests"))
             AlternaPainel(_painelQuests);
         else if (evento.IsActionPressed("interagir"))
@@ -458,6 +493,10 @@ void fragment() {
             _golpePedido = MemoriaDoGolpe;
         else if (evento.IsActionPressed("esquivar") && _painelAberto == null)
             _areaAtiva.Jogador.PedeEsquiva();
+        else if (evento.IsActionPressed(AcaoDoAtalho(0)) && _painelAberto == null)
+            PedeHabilidade(0);
+        else if (evento.IsActionPressed(AcaoDoAtalho(1)) && _painelAberto == null)
+            PedeHabilidade(1);
         else if (evento.IsActionPressed("usar_pocao"))
             UsarPocao();
         else if (evento.IsActionPressed("trocar_arma"))
@@ -480,7 +519,7 @@ void fragment() {
 
         _painelAberto = painel;
         painel.Mostra(_partida);
-        _golpePedido = 0;
+        _golpePedido = _habilidadePedida = 0;
         AtualizaPausa();
     }
 
@@ -678,16 +717,9 @@ void fragment() {
         if (_areaAtiva == null)
             return;
 
-        // Do mais próximo ao mais distante, começando por quem está para onde o
-        // jogador anda: cercado, ele escolhe por onde abrir caminho. Além do
-        // primeiro, só quem está do mesmo lado que ele
+        // Além do primeiro, só quem está do mesmo lado que ele
         var jogador2d = _areaAtiva.Jogador;
-        var rumo = jogador2d.DirecaoPedida;
-        var alvos = _areaAtiva.Inimigos
-            .Where(i => jogador2d.Position.DistanceTo(i.Position) <= ALCANCE_ATAQUE * arma.Alcance)
-            .OrderBy(i => rumo == Vector2.Zero || (i.Position - jogador2d.Position).Normalized().Dot(rumo) > 0.5f ? 0 : 1)
-            .ThenBy(i => jogador2d.Position.DistanceSquaredTo(i.Position))
-            .ToList();
+        var alvos = Preferidos(Pixels(arma.Alcance));
 
         // O golpe aparece sempre (resposta imediata à tecla): na direção do
         // alvo ou, no vazio, para onde o personagem está virado
@@ -700,28 +732,43 @@ void fragment() {
             return;
 
         alvos.RemoveAll(i => i != alvos[0] && (i.Position - jogador2d.Position).Dot(direcaoGolpe) <= 0f);
+        // Arma mais lenta, empurrão maior
+        ApresentaGolpe(alvos, () => _partida.AtaqueDoJogador(arma, alvos.Select(i => i.Monstro).ToArray()), 140f * (float)arma.Intervalo);
+    }
+
+    // Um golpe do jogador, comum ou de uma habilidade: o Motor resolve, e aqui se mostra o
+    // que mudou. semFerir: empurra mesmo quem não sofreu dano
+    private void ApresentaGolpe(List<Inimigo2D> alvos, Func<List<string>> golpe, float empurrao, bool semFerir = false)
+    {
+        var jogador2d = _areaAtiva.Jogador;
         var vidasAntes = alvos.Select(i => i.Monstro.VidaAtual).ToList();
         int ouroAntes = _partida.Jogador.Ouro;
         int levelAntes = _partida.Jogador.Level;
         var itensAntes = _partida.Jogador.Inventario.GroupBy(ii => ii.Detalhes.ID).ToDictionary(g => g.Key, g => g.Sum(ii => ii.Quantidade));
-        foreach (var mensagem in _partida.AtaqueDoJogador(arma, alvos.Select(i => i.Monstro).ToArray()))
+        foreach (var mensagem in golpe())
             _mensagens.AdicionaMensagem(mensagem);
 
         // Apresentação do resultado decidido pelo Motor (diferença de HP)
         float zoom = jogador2d.ZoomCamera;
-        Som.Toca(this, "acerto", -6f, 0.1f);
+        if (alvos.Where((a, i) => a.Monstro.VidaAtual < vidasAntes[i]).Any())
+            Som.Toca(this, "acerto", -6f, 0.1f);
         Inimigo2D derrotado = null;
         for (int i = 0; i < alvos.Count; i++)
         {
             var alvo = alvos[i];
             int dano = vidasAntes[i] - alvo.Monstro.VidaAtual;
+            var lado = (alvo.Position - jogador2d.Position).Normalized();
             if (dano <= 0)
+            {
+                if (semFerir)
+                    alvo.MostraGolpe(lado, empurrao);
                 continue; // além do que a arma alcança
+            }
 
             // Claro o que ele causa, vermelho o que ele sofre
             Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Pergaminho, zoom);
-            if (alvo.Monstro.VidaAtual > 0) // arma mais lenta, empurrão maior
-                alvo.MostraGolpe((alvo.Position - jogador2d.Position).Normalized(), 140f * (float)arma.Intervalo);
+            if (alvo.Monstro.VidaAtual > 0)
+                alvo.MostraGolpe(lado, empurrao);
             else // derrotado, ele some na poeira
             {
                 derrotado ??= alvo;
@@ -807,7 +854,8 @@ void fragment() {
             _textoSalvo = Salvamento.ParaTexto(_partida);
             _conteudoVisto = _aventuras.Conteudo(_espaco);
             _aventuras.MarcaUso(_espaco);
-            _recargaGolpe = _golpePedido = 0;
+            TerminaHabilidade();
+            _recargaGolpe = _golpePedido = _habilidadePedida = 0;
             _mensagens.AdicionaMensagem("Jogo carregado.\n");
             Avisa("Jogo carregado.");
             FechaTudo(); // o painel podia ser a loja de outro Local
@@ -916,7 +964,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -2134,8 +2182,8 @@ void fragment() {
             "F15-E: o jogador golpeia virado para o alvo, com a arma na mão");
         await Frames(20);
         Verificar(_areaAtiva.Jogador.Animacao == "idle_left" && corpoJogador.Animation == "idle_right"
-                && corpoJogador.GetChildren().OfType<Sprite2D>().All(a => !a.Visible),
-            "F15-E: depois do golpe, volta a ficar parado");
+                && corpoJogador.GetChildren().OfType<Sprite2D>().All(a => a.Visible),
+            "F15-E: depois do golpe, volta a ficar parado, com a arma na mão enquanto há luta");
 
         // Save/load no meio do combate
         _partida.MonstrosAtuais[0].VidaAtual = 6;
@@ -2322,7 +2370,8 @@ void fragment() {
         Interage();
         Verificar(_painelAberto == null, "F16: E fecha a loja");
 
-        // Inventário: escolher uma arma a empunha
+        // Inventário: escolher uma arma a empunha (fora de combate: Fase 19-C)
+        _partida.PassaTempo(Partida.TempoDeCombate);
         AlternaPainel(_painelInventario);
         UsaItem(Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
         Verificar(_partida.ArmaSelecionada.ID == Mundo.ITEM_ID_FACA_DE_CACA && _cinta.TextoArma.Contains("Faca"), "F16: usar a Faca no inventário a empunha");

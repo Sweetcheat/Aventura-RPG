@@ -11,6 +11,7 @@ public partial class PainelPersonagem : PainelJanela
 {
     public event Action<Atributo> PontoGasto;
     public event Action NomePedido;
+    public event Action HabilidadesPedidas;
 
     private TextureRect _retrato;
     private Label _nome;
@@ -79,6 +80,9 @@ public partial class PainelPersonagem : PainelJanela
         var mudar = Estilo.FocoComMouse(new Button { Text = "Mudar o nome", SizeFlagsVertical = SizeFlags.ShrinkCenter });
         mudar.Pressed += () => NomePedido?.Invoke();
         linhaDoNome.AddChild(mudar);
+        var habilidades = Estilo.FocoComMouse(new Button { Text = "Habilidades", SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        habilidades.Pressed += () => HabilidadesPedidas?.Invoke();
+        linhaDoNome.AddChild(habilidades);
         // Sem pontos a gastar, é o que resta ao teclado. Só ao abrir: gasto o último
         // ponto, mais um Enter não deve mudar o nome
         VisibilityChanged += () => Callable.From(() =>
