@@ -177,7 +177,7 @@ Estrutura provisória **[E]**; existem o Prólogo e a primeira metade do Ato I.
 
 ### Habilidades (Fase 19-C)
 
-**[E]** Implementadas, à espera da validação do proprietário:
+**[D]** Implementadas, jogadas e aprovadas pelo proprietário em 22/12/2026:
 
 - **Uma habilidade responde a uma situação**; nenhuma é só um golpe mais forte. Contra um inimigo
   comum e sozinho, o golpe comum basta.
@@ -490,6 +490,7 @@ quando ajudam.
 | **18-B — Descanso, sobrevivência e aventuras** (aprovada, v0.4.0-alpha) | Seis aventuras independentes, refúgios, morte apresentada, camas e bônus de descanso, atalho à vista | Cada aventura está segura, e cair ou descansar tem sentido claro |
 | **19-A — Identidade do personagem** (aprovada, v0.5.0-alpha) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
 | **19-B — Inventário e equipamentos** (aprovada, v0.5.0-alpha) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
+| **19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha) | Oito habilidades ativas, mestres, fôlego e recargas, atalhos por arma, atordoamento | Armas e atributos mudam o jeito de lutar, e uma habilidade nova não pede reescrita |
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -526,7 +527,7 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 ### Próximas fases
 
 **[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. As
-Fases 19-A e 19-B foram entregues e aprovadas, e a 19-C está em validação; implementação e
+Fases 19-A, 19-B e 19-C foram entregues e aprovadas, e a próxima é a Fase 20; implementação e
 balanceamento se definem na missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
@@ -557,7 +558,7 @@ Entregue assim, e o que ainda falta para cada um:
 | Arco, cajado | O terceiro conjunto, a troca e o save | O ataque à distância, a mira e a munição ou custo |
 | Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
-**Fase 19-C — Habilidades e especializações** (implementada, em validação)
+**Fase 19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha)
 
 - Primeiras habilidades ativas.
 - Sinergias entre atributos, equipamentos e habilidades; estilos de combate
@@ -568,7 +569,7 @@ Parte dos fundamentos aprovados, que continuam valendo: liberdade de builds (se�
 preparação para o que vem e vantagem situacional que nunca vira exigência (seção 6), e
 combate espacial, em que a posição conta.
 
-**[E]** Propostas avaliadas na 19-C, todas em caráter experimental até a validação:
+**[D]** Propostas avaliadas na 19-C, validadas e mantidas:
 
 - Em combate (até 5 s depois de ferir ou ser ferido), não se troca armadura nem se rearrumam
   os conjuntos. A troca rápida entre conjuntos prontos continua livre.
@@ -578,10 +579,16 @@ combate espacial, em que a posição conta.
 - A arma aparece na mão durante toda a luta; em paz, não.
 - As habilidades acompanham o conjunto de armas em uso.
 
-**Fase 20 — Conclusão do Ato I**
+**Fase 20 — Conclusão do Ato I** (próxima, não iniciada)
 
 - A campanha continua além de Campanário, com novas regiões e desafios.
-- Descida ao vale e primeira visão da Cidade.
+- Descida ao vale.
+- Progressão narrativa, dentro das regras do mistério (seção 4).
+- Encontros que aproveitem habilidades, equipamentos e combate coletivo.
+- Primeira visão da Cidade.
+
+A infraestrutura de equipamentos (19-B) e de habilidades (19-C) de que ela precisa está
+implementada e aprovada.
 
 **Depois**: distrito inicial da Cidade, quando o Ato I tiver sido jogado e aprovado.
 

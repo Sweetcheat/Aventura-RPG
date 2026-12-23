@@ -3,14 +3,14 @@
 Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.5.0-alpha**, a identidade dos protagonistas e os fundamentos de
-inventário, equipamentos e itemização (Fases 19-A e 19-B). Anteriores: `v0.4.0-alpha`, o
+Versão atual: **v0.6.0-alpha**, as habilidades ativas e as especializações de combate (Fase
+19-C). Anteriores: `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
+inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em validação pelo proprietário: Fase
-19-C (habilidades e especializações), ainda sem tag. Próxima: Fase 20; ver o roadmap em
-GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima: Fase 20
+(conclusão do Ato I), não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -341,7 +341,7 @@ lugar impossível ou repetido manda a peça para a mochila, sem recusar a aventu
 - **Save 7**: habilidades, atalhos, fôlego, recargas e o que resta da luta (carregar não destrava
   o equipamento). Um save anterior abre sem habilidades, com o fôlego cheio. O que só passa com o
   tempo não conta como mudança não salva.
-- **EXPERIMENTAL, trava do equipamento** (`Partida.TravaEmCombate`): até 5 s depois de ferir ou ser
+- **Trava do equipamento** (`Partida.TravaEmCombate`): até 5 s depois de ferir ou ser
   ferido, com inimigos vivos no Local, não se troca armadura nem se rearrumam os conjuntos.
   Passar de um conjunto pronto a outro continua livre. `false` desliga a regra.
 - **Lança e Martelo** são de duas mãos (`DuasMaos`). Hoje nada muda: não há o que levar na outra.
@@ -546,7 +546,16 @@ retrato dinâmico, com o clássico como opção; save 6. Nenhum equipamento novo
 de combate mudou: dano, ritmo, crítico, dano sofrido e golpes semeados são idênticos aos da 19-A nas
 180 combinações de arma, armadura e atributos comparadas.
 
-## Fase 19-C — Habilidades e especializações (em validação)
+## Fase 19-C — Habilidades e especializações (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação manual, com todos os itens aprovados, em
+22/12/2026: as oito habilidades ativas; o aprendizado com mestres; o fôlego, as recargas e a
+recuperação; a especialização por armas e atributos; a integração com os conjuntos de armas e a
+troca rápida; a interface e os controles configuráveis; os efeitos visuais e sonoros; o combate
+individual e coletivo; a persistência e a compatibilidade dos saves; e o balanceamento geral. O
+roteiro incluiu a trava temporária da armadura em combate, as trocas de conjunto e a arma à vista
+durante a luta: aprovadas, com as regras atuais. A única observação foi sobre a Faca de Caça, sem
+mudança pedida (ver BALANCEAMENTO.md). A tag `v0.6.0-alpha` marca a fase.
 
 Oito habilidades ativas ligadas às cinco armas, fôlego e recargas, dois atalhos por arma, mestres,
 tela de habilidades, atordoamento, save 7. Nenhum número anterior mudou: vida, dano e ritmo de
@@ -644,7 +653,8 @@ Convenções em uso:
   dica "E  Ir para Praça".
 - Com 50 inimigos ou mais, só a frente se lê bem (ver BALANCEAMENTO.md). O maior
   encontro das áreas tem 12.
-- Números de dano podem se cobrir quando um golpe acerta três alvos juntos, e a
+- Números de dano podem se cobrir quando um golpe acerta três alvos juntos, ou cobrir o "!" e
+  o nome de um inimigo, e a
   interface ainda pode encobrir um inimigo na borda da tela.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
@@ -653,9 +663,8 @@ Convenções em uso:
   pendente do proprietário.
 - Aventuras excluídas ou substituídas só se recuperam à mão, pelo arquivo
   `.excluida`, e só a última de cada espaço.
-- A trava do equipamento em combate, a arma na mão durante a luta e as duas mãos da Lança e do
-  Martelo são experimentais: esperam a opinião do proprietário.
-- Fora de combate, a arma só aparece na mão ao golpear e ao trocar; no inventário, sempre.
+- Fora de combate, a arma só aparece na mão ao golpear e ao trocar; no inventário, sempre. Ela
+  some no quadro de ferido, e de frente e de costas fica do mesmo lado da tela.
 - Projéteis são aparados pelo Revide, mas quem atirou não recebe o troco.
 - Um escudo ou um elmo já funcionariam, mas o desenho deles no corpo está por testar: a mão que
   segura um escudo ainda não tem âncora no `Boneco`.

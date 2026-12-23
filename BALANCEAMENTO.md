@@ -269,7 +269,7 @@ Repetir: `--medir=campanha "--filtro=Velha, capela" --sementes=4` e
 
 ## Habilidades (Fase 19-C)
 
-Nenhum número anterior mudou. À espera da validação do proprietário.
+Nenhum número anterior mudou. O proprietário jogou e aprovou o balanceamento geral em 22/12/2026.
 
 | Habilidade | Dano | Atordoa | Preparo + golpe + recuperação | Fôlego | Recarga | Lição |
 |---|---|---|---|---|---|---|
@@ -403,6 +403,11 @@ bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase perma
 
 ## A observar
 
+- **Faca de Caça** (retorno do proprietário na validação da 19-C): um pouco fraca, pela proximidade
+  que exige e pela efetividade das suas habilidades. É aceitável numa arma inicial, e ela fica
+  como está: o espaço acima dela é de outras facas e adagas, que podem se distinguir em alcance,
+  velocidade, crítico e sinergias. As armas iniciais não precisam ser igualmente fortes em toda
+  situação; o que se preserva é a liberdade de builds e a vantagem situacional.
 - Vigor é a escolha mais segura no Prólogo e não cresce em dano: rever quando
   houver inimigos que punam lutas longas.
 - A Agilidade soma ritmo, crítico e dano: a Lâmina veloz cresce mais rápido num
