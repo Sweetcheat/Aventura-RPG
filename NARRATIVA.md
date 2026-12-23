@@ -3,7 +3,8 @@
 O que a história já disse, quem sabe o quê, e o que continua em aberto. Serve para que uma fase
 nova não contradiga as anteriores nem responda sem querer a um mistério. Cobre o Prólogo, o Ato I
 (Fases 1 a 20, jogado e aprovado pelo proprietário, que quer a sua coesão preservada por toda a
-campanha) e o começo do Ato II: a Soleira, primeiro distrito da Cidade (Fase 21, **por aprovar**).
+campanha) e o começo do Ato II: a Soleira, primeiro distrito da Cidade (Fase 21,
+também jogada e aprovada). A Fase 21-B só acrescentou falas aos três artesãos do Pátio.
 
 - A visão, o tom e as regras do mistério: [GAME_DESIGN.md](GAME_DESIGN.md), seções 1 a 5.
 - **O texto do jogo é a fonte.** Achados, quests e lugares: `Motor/Mundo*.cs`. Falas nos balões:
@@ -171,7 +172,7 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Zito** | Mensageiro. Entrega na grade as cartas dos outros bairros, e elas somem | Tem uma resposta antiga para Campanário: "Já não recebemos cartas. Não por não querermos" | De quem, [?] |
 | **Serafim** | Estalajadeiro | Pôs o oitavo prato quando os sete pediram | Assinou no livro algo que não se lembra de ter escrito |
 | **Corvina** | Viajante. Chegou "ontem" | Vinha comprar vidro para vender na Ribeira | Não sabe que a Ribeira se alagou. Os textos não lho contam |
-| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos | Olavo **não** conhece a alquimista do povoado |
+| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401 |
 | **Custódio** | Feirante | — | — |
 | **O último inquilino** | Um caderno, sem assinatura | Ver a cronologia | [?] Quem foi, e para onde foi |
 
@@ -259,10 +260,10 @@ O que uma fase futura **não pode** contradizer:
 9. A Cidade está de pé, tem luz e um sino, e respondeu. Uma janela ficou acesa.
 10. O povoado continua quase intacto, e o porquê não foi dito.
 11. A Cidade é habitada. Há gente, comércio, ofício e regras na Soleira.
-12. *(Provisório, até o proprietário confirmar.)* Quem ficou na janela é Lina, a sétima da caravana. Baltazar e Odila também vivem.
+12. Quem ficou na janela é Lina, a sétima da caravana. Baltazar e Odila também vivem.
 13. O protagonista entra e sai da Cidade, pelo morro e pelo rio.
 14. A Rua das Candeias acendeu tudo por dez noites, e nas anotações da rua "nada veio".
-15. *(Provisório, idem; e só um caderno sem assinatura o conta [R].)* Quem escreveu "apague" morava no quarto da janela, antes de Lina, e aprendera a língua vendo as duas
+15. *(Só um caderno sem assinatura o conta [R].)* Quem escreveu "apague" morava no quarto da janela, antes de Lina, e aprendera a língua vendo as duas
     meninas. Quem era não se sabe.
 
 ## 8. Mistérios em aberto
@@ -320,7 +321,7 @@ O que o jogador espera ver retomado. São promessas, e não um roteiro.
 | O espelho 401 | Mirela |
 | A resposta a Campanário, que Zito não consegue entregar | O protagonista |
 | O branco no mapa de Eulália | O povoado |
-| As oficinas do Pátio, que esperam materiais de fora | Brites, Olavo, Mirela (Fase 21-B) |
+| O que fazer com o que o Silêncio deixa (retalho, pavio) | Os três artesãos: nenhum disse saber |
 | O Reflexo que diz o seu nome | O protagonista |
 | O sino da Cidade | Irene; quem tocou o de Campanário |
 | Voltar à alquimista sabendo mais | O povoado. É o lar: precisa continuar importando |
@@ -356,3 +357,7 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 | Fase 20 | No livro da caravana, o sino pequeno deixou de estar na carroça: ficou só o gancho, porque os sete o levaram. Quem jogou até a v0.6.0-alpha leu a versão anterior |
 | 23/12/2026 | O proprietário aprova a narrativa do Ato I. Este arquivo é criado (Fase 20-B). Nenhum texto do jogo mudou com ele |
 | Fase 21 | Três respostas locais, **por confirmar pelo proprietário**: quem ficou na janela (Lina), que parte dos sete vive, e de onde veio o "apague" (sem dizer quem o escreveu). Nasceram da missão, que pedia usar a janela e admitia sobreviventes. Origem do Silêncio, papel do Círculo, povoado poupado e responsabilidade da alquimista continuam como estavam |
+| 23/12/2026 | O proprietário aprova a Fase 21, narrativa incluída: as três respostas acima deixam de ser provisórias |
+| Fase 21-B | **Textos mudados**: o fim da primeira conversa com Brites, Olavo e Mirela, e os balões de Brites e de Olavo. Diziam que a forja, o caldeirão e o desenho ainda esperavam; agora fabricam. Quem jogou a Fase 21 leu a versão anterior |
+| Fase 21-B | **Contradição corrigida**: a quest "O sino pequeno" dizia que Anselmo "nunca soube" dos sete mesmo depois de ele ler a carta de Lina. Com a carta entregue, o diário diz que ele já sabe dela, e que lhe falta o caminho dos sete. Vale nas duas ordens, e não muda a quest |
+| Fase 21-B | O cofre do vidreiro (Ribeira) passa a servir ao Colar de cacos: Mirela pede para ver um molde de vidreiro. O texto do cofre não mudou |

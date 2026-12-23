@@ -146,7 +146,7 @@ namespace Motor
         {
             mensagens.Add(Environment.NewLine);
             mensagens.Add($"Você recebeu a quest: {quest.Nome}.{Environment.NewLine}");
-            mensagens.Add($"{quest.Descricao}{Environment.NewLine}");
+            mensagens.Add($"{quest.DescricaoPara(Jogador)}{Environment.NewLine}");
             if (quest.QuestCompletadaItem.Count > 0)
                 mensagens.Add($"Para completá-la, retorne com:{Environment.NewLine}");
 
@@ -842,8 +842,27 @@ namespace Motor
             return mensagens;
         }
 
+        /*  Vende tantos de um item só, material ou lembrança. É assim, um a um e de propósito,
+            que se vende o que alguma oficina usa. */
+        public List<string> Vender(Item item, int quantidade)
+        {
+            var mensagens = new List<string>();
+            if (item == null || Jogador.LocalAtual?.Lojas.Any(l => l.CompraLembrancas) != true)
+                return mensagens;
+            int pode = Jogador.QuantidadeVendavel(item);
+            if (quantidade < 1 || quantidade > pode)
+            {
+                mensagens.Add((pode == 0 ? $"Você não tem {item.Nome} para vender." : $"Você só pode vender {pode}: {item.Nome}.") + Environment.NewLine);
+                return mensagens;
+            }
+            Jogador.Gasta(item, quantidade);
+            Jogador.Ouro += quantidade * item.Preco;
+            mensagens.Add($"Você vendeu: {quantidade} {(quantidade == 1 ? item.Nome : item.NomePlural)} ({quantidade * item.Preco} de ouro).{Environment.NewLine}");
+            return mensagens;
+        }
+
         /*  Vende de uma vez todas as lembranças de caça que nenhuma quest vai
-            pedir (Jogador.QuantidadeVendavel). */
+            pedir e nenhuma oficina usa (Jogador.Lembrancas). */
         public List<string> VenderLembrancas()
         {
             var mensagens = new List<string>();
@@ -857,8 +876,8 @@ namespace Motor
                 return mensagens;
             }
 
-            foreach (var ii in Jogador.Inventario)
-                ii.Quantidade -= Jogador.QuantidadeVendavel(ii.Detalhes);
+            foreach (var item in Jogador.Lembrancas.ToList())
+                Jogador.Gasta(item, Jogador.QuantidadeVendavel(item));
             Jogador.Ouro += total;
             mensagens.Add($"Você vendeu suas lembranças de caça por {total} de ouro.{Environment.NewLine}");
             return mensagens;

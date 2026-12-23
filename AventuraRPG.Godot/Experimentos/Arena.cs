@@ -77,9 +77,12 @@ public partial class Arena : Jogo
         ("Vale: Punhal e Casaco (10)", 10, Mundo.ITEM_ID_PUNHAL_DE_VIDRO, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
         ("Cidade: Cutelo e Sobretudo (11)", 11, Mundo.ITEM_ID_CUTELO, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_BROCHE_DA_SOLEIRA }),
         ("Cidade: Vara e Sobretudo (11)", 11, Mundo.ITEM_ID_VARA_DA_RONDA, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_VIDRO_DA_JANELA }),
+        // O que se fabrica no Pátio (Fase 21-B), ao lado do que se acha: a mesma build, uma peça trocada
+        ("Oficina: Garra e Casaco (10)", 10, Mundo.ITEM_ID_GARRA_DA_MATA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Oficina: Maça e Casacão (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, Mundo.ITEM_ID_CASACAO_DE_PELES, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
     };
 
-    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19 }, DaCidade = { 17, 18, 19, 20, 21 };
+    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23 };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;

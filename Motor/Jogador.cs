@@ -288,22 +288,36 @@ namespace Motor
             }
         }
 
-        // Quantos deste item podem ser vendidos: só lembranças de caça, e nunca
-        // o que uma quest ainda não concluída vai pedir
-        public int QuantidadeVendavel(Item item)
-        {
-            if (item.GetType() != typeof(Item) || item.Preco <= 0)
-                return 0;
+        // Quantos deste item uma quest ainda não concluída vai pedir: não se vendem nem se
+        // gastam numa oficina
+        public int Reservado(Item item) => Mundo.Quests.Where(q => !QuestEstaCompletada(q))
+            .SelectMany(q => q.QuestCompletadaItem)
+            .Where(qci => qci.Detalhes.ID == item.ID)
+            .Sum(qci => qci.Quantidade);
 
-            int tem = Inventario.FirstOrDefault(ii => ii.Detalhes.ID == item.ID)?.Quantidade ?? 0;
-            int reservado = Mundo.Quests.Where(q => !QuestEstaCompletada(q))
-                .SelectMany(q => q.QuestCompletadaItem)
-                .Where(qci => qci.Detalhes.ID == item.ID)
-                .Sum(qci => qci.Quantidade);
-            return Math.Max(0, tem - reservado);
+        // Quantos ele pode gastar: nem o que está equipado, nem o reservado
+        public int QuantidadeLivre(Item item) =>
+            Math.Max(0, Inventario.Where(ii => ii.Detalhes.ID == item.ID && ii.Lugar == null && ii.Quantidade > 0).Sum(ii => ii.Quantidade) - Reservado(item));
+
+        // Quem chama já conferiu a QuantidadeLivre
+        internal void Gasta(Item item, int quantidade)
+        {
+            foreach (var pilha in Inventario.Where(ii => ii.Detalhes.ID == item.ID && ii.Lugar == null && ii.Quantidade > 0))
+            {
+                int tira = Math.Min(quantidade, pilha.Quantidade);
+                pilha.Quantidade -= tira;
+                quantidade -= tira;
+            }
         }
 
-        public int ValorDasLembrancas => Inventario.Sum(ii => QuantidadeVendavel(ii.Detalhes) * ii.Detalhes.Preco);
+        // Quantos deste item podem ser vendidos: só materiais e lembranças de caça
+        public int QuantidadeVendavel(Item item) =>
+            Mundo.CategoriaDe(item) is Categoria.Material or Categoria.Lembranca ? QuantidadeLivre(item) : 0;
+
+        // O que se vende de uma vez: o que nenhuma oficina usa
+        public IEnumerable<Item> Lembrancas => Inventario.Select(ii => ii.Detalhes).Distinct()
+            .Where(i => Mundo.CategoriaDe(i) == Categoria.Lembranca && QuantidadeVendavel(i) > 0);
+        public int ValorDasLembrancas => Lembrancas.Sum(i => QuantidadeVendavel(i) * i.Preco);
 
         public void MarqueQuestCompletada(Quest quest)
         {

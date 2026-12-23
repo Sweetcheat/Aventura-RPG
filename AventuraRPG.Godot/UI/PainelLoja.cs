@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Motor;
@@ -10,6 +11,8 @@ public partial class PainelLoja : PainelJanela
 {
     public event Action<Item> Comprado;
     public event Action Vendido;
+    public event Action<Item, int> Avulso; // uma venda de propósito, item a item
+    public event Action<Oficina> OficinaPedida;
     public event Action Redistribuido;
     public event Action<Habilidade> Aprendido;
 
@@ -23,6 +26,9 @@ public partial class PainelLoja : PainelJanela
     private Label _descricao;
     private Label _resposta;
     private int _foco;
+    // O que se vende avulso nesta visita: uma linha esgotada fica, e o foco não escorrega
+    private readonly List<Item> _avulsos = new();
+    private readonly Dictionary<int, int> _quantos = new();
 
     // O que o mercador respondeu ao último pedido (mensagem do Motor)
     public string Resposta
@@ -88,6 +94,9 @@ public partial class PainelLoja : PainelJanela
             Linha(item, unico ? $"{item.Nome}: você já tem" : Partida.EhEquipamento(item) ? $"Comprar {item.Nome}" : $"Comprar {item.Nome}  (tem {Tem(item)})", $"-{item.Preco}",
                 !unico && jogador.Ouro >= item.Preco, PainelInventario.Descricao(partida, item) + (item is Equipamento peca && !unico ? "\n" + Resumo(peca) : ""), () => Comprado?.Invoke(item));
         }
+        // Só aparece a quem já conversou com o artesão
+        if (loja.Oficina is { } oficina && jogador.Fez(oficina.FeitoDoArtesao))
+            Linha(null, $"{oficina.Nome}: fabricar", "", true, "Consulte as receitas: o que cada uma pede, o que falta e o que sai.", () => OficinaPedida?.Invoke(oficina));
         foreach (var h in loja.Ensina)
         {
             string impede = partida.ImpedeAprender(h);
@@ -102,10 +111,16 @@ public partial class PainelLoja : PainelJanela
         if (loja.CompraLembrancas)
         {
             // Uma linha só, sempre presente: o foco não escorrega para uma compra
-            var vendaveis = jogador.Inventario.Where(ii => jogador.QuantidadeVendavel(ii.Detalhes) > 0)
-                .Select(ii => $"{jogador.QuantidadeVendavel(ii.Detalhes)} {(jogador.QuantidadeVendavel(ii.Detalhes) == 1 ? ii.Detalhes.Nome : ii.Detalhes.NomePlural)}").ToList();
+            string Quantos(Item item) => $"{jogador.QuantidadeVendavel(item)} {(jogador.QuantidadeVendavel(item) == 1 ? item.Nome : item.NomePlural)}";
+            var vendaveis = jogador.Lembrancas.Select(Quantos).ToList();
+            var materiais = jogador.Inventario.Select(ii => ii.Detalhes).Distinct().Where(i => Mundo.CategoriaDe(i) == Categoria.Material && jogador.QuantidadeVendavel(i) > 0).ToList();
             Linha(null, "Vender lembranças de caça", $"+{jogador.ValorDasLembrancas}", vendaveis.Count > 0,
-                vendaveis.Count > 0 ? string.Join(", ", vendaveis) + "." : "Compra-se aqui o que nenhuma quest vá pedir.", () => Vendido?.Invoke());
+                (vendaveis.Count > 0 ? string.Join(", ", vendaveis) + "." : "Nada para vender de uma vez.")
+                + (materiais.Count > 0 ? "\nFicam com você, porque servem às oficinas: " + string.Join(", ", materiais.Select(Quantos)) + "." : ""), () => Vendido?.Invoke());
+
+            _avulsos.AddRange(materiais.Except(_avulsos).OrderBy(i => i.ID).ToList());
+            foreach (var item in _avulsos)
+                LinhaAvulsa(partida, item);
         }
 
         _descricao.Text = "";
@@ -116,8 +131,31 @@ public partial class PainelLoja : PainelJanela
             linhas[Mathf.Clamp(_foco, 0, linhas.Count - 1)].GrabFocus();
     }
 
+    // Um material, na quantidade escolhida para os lados (antes de uma, todas)
+    private void LinhaAvulsa(Partida partida, Item item)
+    {
+        int pode = partida.Jogador.QuantidadeVendavel(item);
+        int quantos = Math.Clamp(_quantos.GetValueOrDefault(item.ID, 1), 1, Math.Max(1, pode));
+        _quantos[item.ID] = quantos;
+        var botao = Linha(item, pode == 0 ? $"{item.Nome}: {(partida.Quantidade(item) > 0 ? "o resto é de uma quest" : "acabou")}" : $"Vender {quantos} de {pode}: {item.Nome}", pode == 0 ? "" : $"+{quantos * item.Preco}", pode > 0,
+            PainelInventario.Descricao(partida, item) + (pode > 1 ? "\nPara os lados: quantos vender." : ""), () =>
+            {
+                _quantos.Remove(item.ID); // a próxima venda começa de um: insistir não leva o resto
+                Avulso?.Invoke(item, quantos);
+            });
+        botao.GuiInput += evento =>
+        {
+            int passo = evento.IsActionPressed("ui_right", true) ? 1 : evento.IsActionPressed("ui_left", true) ? -1 : 0;
+            if (passo == 0 || pode == 0)
+                return;
+            botao.AcceptEvent();
+            _quantos[item.ID] = quantos + passo < 1 ? pode : quantos + passo > pode ? 1 : quantos + passo;
+            Atualizar(partida);
+        };
+    }
+
     // Uma linha apagada ainda recebe o foco: as setas percorrem a lista toda
-    private void Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar, Habilidade habilidade = null)
+    private Button Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar, Habilidade habilidade = null)
     {
         int indice = _lista.GetChildren().OfType<Button>().Count();
         var botao = new Button { CustomMinimumSize = new Vector2(0, 40), Modulate = new Color(1f, 1f, 1f, podeUsar ? 1f : 0.5f) };
@@ -145,12 +183,15 @@ public partial class PainelLoja : PainelJanela
         };
         botao.Pressed += aoUsar; // sem ouro, quem recusa (e explica) é o Motor
         _lista.AddChild(botao);
+        return botao;
     }
 
     // Uma visita nova começa do topo, sem a resposta anterior
     public void Reinicia()
     {
         _foco = 0;
+        _avulsos.Clear();
+        _quantos.Clear();
         Resposta = "";
     }
 }

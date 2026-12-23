@@ -155,6 +155,7 @@ namespace Motor
                 "Sete pessoas da caravana desceram o vale a pé, atrás de um sino pequeno. Anselmo ficou para trás e nunca soube delas. Siga os sinais e conte a ele, no Farol da Baixada.", 200, 90)
             {
                 ItemRecompensa = ItemPorID(ITEM_ID_ALIANCA_DA_CARAVANA),
+                Depois = (ACHADO_ID_ANSELMO_LE, "Anselmo já tem a carta de Lina, e sabe que ela vive. O que não sabe é o caminho que os sete fizeram sem ele, atrás de um sino pequeno. Siga os sinais e conte a ele, no Farol da Baixada."),
             };
             sino.Feitos.Add(new QuestFeito(ACHADO_ID_ACAMPAMENTO, "Achar onde dormiram, na Ladeira da Névoa"));
             sino.Feitos.Add(new QuestFeito(ACHADO_ID_MOINHO, "Procurar por eles na Ribeira dos Espelhos"));

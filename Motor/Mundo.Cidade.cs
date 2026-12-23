@@ -186,6 +186,9 @@ namespace Motor
             patio.Lojas.Add(new Loja("Olavo, alquimista", new[] { ITEM_ID_POCAO_DE_CURA, ITEM_ID_POCAO_FORTE }.Select(ItemPorID).ToList(), false, true));
             patio.Lojas.Add(new Loja("Mirela, joalheira", new[] { ITEM_ID_ANEL_DE_COMPASSO, ITEM_ID_ANEL_DE_FERRO, ITEM_ID_ANEL_DE_JUNCO, ITEM_ID_AMULETO_DE_ASA }.Select(ItemPorID).ToList(), true, false));
 
+            foreach (var (loja, oficina) in patio.Lojas.Zip(new[] { Forja, Caldeirao, Bancada }))
+                loja.Oficina = oficina;
+
             var rua = new Local(LOCAL_ID_RUA_DAS_CANDEIAS, "Rua das Candeias", "Ninguém mora aqui. Os lampiões continuam a ser apagados.", null, null, null) { RepovoaNoDescanso = true };
             rua.Povoa("entrada", (MONSTRO_ID_APAGADOR, 1), (MONSTRO_ID_TRACA, 3));
             rua.Povoa("oficinas", (MONSTRO_ID_APAGADOR, 2), (MONSTRO_ID_OCO, 2));
@@ -336,14 +339,14 @@ namespace Motor
             // ---- Pátio dos Ofícios ----
             Achados.Add(new Achado(ACHADO_ID_BRITES, LOCAL_ID_PATIO_DOS_OFICIOS, "Brites, ferreira",
                 "\"Ferro novo não entra aqui desde que o portão deixou de servir para sair. Bato o que já foi outra coisa. Esse cutelo foi dobradiça, ferradura e metade de um sino. Não conte a Zenóbia.\n\n" +
-                "Você anda lá fora. Então vê couro, presa, fivela de guarda, e passa por cima. Um dia desses eu lhe mostro o que se faz com isso. Preciso primeiro convencer a forja: ela só acende direito depois da terceira ofensa.\"") { Experiencia = 25 });
+                "Você anda lá fora. Então vê couro, presa, fivela de guarda, e passa por cima. Traga, que eu mostro o que se faz com isso. A forja está convencida: pegou depois da terceira ofensa, como sempre.\"") { Experiencia = 25 });
             Achados.Add(new Achado(ACHADO_ID_OLAVO, LOCAL_ID_PATIO_DOS_OFICIOS, "Olavo, alquimista",
                 "Ele fareja o ar à sua volta e fica quieto tempo demais. \"Esse cheiro é de cozimento medido. Quem mede assim tem paciência. Aqui já ninguém mede assim. Não, não me diga quem. Prefiro admirar sem inveja.\n\n" +
-                "Tenho as receitas, falta-me o resto. Glândula de sapo! Pó de asa! Aqui dentro não há sapos. Li sobre eles. Se um dia trouxer, não venda na feira por ninharia: pergunte a mim primeiro. Estou preparando um caldeirão só para isso.\"") { Experiencia = 25 });
+                "Tenho as receitas, falta-me o resto. Glândula de sapo! Pó de asa! Aqui dentro não há sapos. Li sobre eles. Se trouxer, não venda na feira por ninharia. O caldeirão está limpo e o livro, aberto na página certa. Há dois anos na mesma página.\"") { Experiencia = 25 });
             Achados.Add(new Achado(ACHADO_ID_MIRELA, LOCAL_ID_PATIO_DOS_OFICIOS, "Mirela, joalheira",
                 "\"A Partilha me paga para polir os quatrocentos espelhos. Um por um, da esquerda para a direita. Quando termino, recomeço.\n\n" +
                 "Já reparou que ninguém os vê todos de uma vez? Eu contei. Quatrocentos e um. Contei de novo: quatrocentos. Agora conto só até trezentos, e durmo melhor.\n\n" +
-                "Caco de espelho eu compro. Seda de aranha também, para encordoar. Junte dos bons. Tenho um desenho na gaveta esperando material.\"") { Experiencia = 25 });
+                "Caco de espelho eu compro. Seda de aranha também, para encordoar. Mas junte dos bons, que rendem mais na bancada do que na balança. Tenho desenhos na gaveta esperando material.\"") { Experiencia = 25 });
             Achados.Add(new Achado(ACHADO_ID_COMPORTA_DA_CIDADE, LOCAL_ID_PATIO_DOS_OFICIOS, "A grade do rio",
                 "A corrente sobe elo por elo, e a grade com ela. O rio sai por baixo da muralha e desce para o vale. No fim dele, uma luz: curto, curto, comprido.\n\n" +
                 "\"Já tentaram por aí\", diz alguém do Pátio. \"A água dá a volta e traz de novo.\" Você solta o bote. Longe, o sino de Campanário. O bote vai reto.") { Experiencia = 40 });

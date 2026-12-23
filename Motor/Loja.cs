@@ -4,7 +4,7 @@ namespace Motor
 {
     /*  Comércio de um Local: o que o mercador vende e que serviços presta.
         As transações são da Partida (Comprar,
-        VenderLembrancas, RedistribuirPontos). */
+        VenderLembrancas, Vender, RedistribuirPontos). */
     public class Loja
     {
         public string Mercador { get; set; }
@@ -15,6 +15,8 @@ namespace Motor
         public bool RedistribuiPontos { get; set; }
         // As habilidades que se aprendem aqui (Partida.Aprender)
         public List<Habilidade> Ensina { get; set; } = new List<Habilidade>();
+        // A oficina do mercador, se ele fabrica (Partida.Fabricar)
+        public Oficina Oficina { get; set; }
 
         public Loja(string mercador, List<Item> itens, bool compraLembrancas, bool redistribuiPontos)
         {

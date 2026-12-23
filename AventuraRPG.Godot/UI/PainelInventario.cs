@@ -230,7 +230,7 @@ public partial class PainelInventario : PainelJanela
         Equipamento => 1,
         Consumivel => 2,
         { Preco: 0 } => 3,
-        _ => 4,
+        _ => Mundo.CategoriaDe(item.Detalhes) == Categoria.Material ? 4 : 5,
     };
 
     private EspacoItem Cria(InventarioItem item, Lugar? lugar, Color borda)
@@ -583,7 +583,7 @@ public partial class PainelInventario : PainelJanela
         {
             string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
-            return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}."
+            return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}, até {arma.AlvosMaximos} {(arma.AlvosMaximos == 1 ? "inimigo" : "inimigos")} por golpe."
                 + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"\nCada ponto conta: {escala}.";
         }
         if (item is Armadura { Slot: Slot.Anel or Slot.Amuleto } joia)
@@ -596,6 +596,7 @@ public partial class PainelInventario : PainelJanela
             return $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
                 + (armadura.Ritmo != 0 ? $" Ritmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
                 + (armadura.Critico != 0 ? $" Chance de crítico: {armadura.Critico:+0;-0}%." : "")
+                + (armadura.Vida != 0 ? $" Vida máxima: {armadura.Vida:+0;-0}." : "")
                 + " Não apara cuspe nem som.";
         if (item.Descricao != null)
             return item.Descricao;
@@ -608,6 +609,11 @@ public partial class PainelInventario : PainelJanela
         var quest = Mundo.Quests.FirstOrDefault(q => !partida.Jogador.QuestEstaCompletada(q) && q.QuestCompletadaItem.Any(qci => qci.Detalhes.ID == item.ID));
         if (quest != null)
             return $"Pedido em: {quest.Nome}. Os mercadores pagam {item.Preco}.";
+        if (Mundo.CategoriaDe(item) == Categoria.Material)
+        {
+            var usos = partida.ReceitasConhecidas.Where(r => r.Ingredientes.Any(i => i.Detalhes == item)).Select(r => r.Resultado.Nome).ToList();
+            return $"Material de oficina. {(usos.Count > 0 ? "Serve para: " + string.Join(", ", usos) : "Algum artesão saberá o que fazer com isto")}. Os mercadores pagam {item.Preco}.";
+        }
         return $"Lembrança de uma caçada. Os mercadores pagam {item.Preco}.";
     }
 }

@@ -59,6 +59,8 @@ namespace Motor
             ColoqueItensDaEstrada();
             ColoqueItensDoVale();
             ColoqueItensDaCidade();
+            ColoqueItensDasOficinas();
+            ColoqueReceitas();
             ColoqueMonstros();
             ColoqueMonstrosDaEstrada();
             ColoqueMonstrosDoVale();

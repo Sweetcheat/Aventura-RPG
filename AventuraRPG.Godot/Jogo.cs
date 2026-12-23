@@ -42,6 +42,7 @@ public partial class Jogo : Node2D
     private PainelPersonagem _painelPersonagem;
     private PainelHabilidades _painelHabilidades;
     private PainelLoja _painelLoja;
+    private PainelOficina _painelOficina;
     private PainelLeitura _painelLeitura;
     private PainelJanela _painelAberto; // no máximo um; com ele aberto, o jogo pausa
     private CanvasLayer _camadaVinheta;
@@ -205,9 +206,14 @@ public partial class Jogo : Node2D
         _painelLoja = new PainelLoja { Visible = false };
         _painelLoja.Comprado += item => Negocia(() => _partida.Comprar(item));
         _painelLoja.Vendido += () => Negocia(_partida.VenderLembrancas);
+        _painelLoja.Avulso += (item, quantos) => Negocia(() => _partida.Vender(item, quantos));
+        _painelLoja.OficinaPedida += AbreOficina;
         _painelLoja.Redistribuido += () => Negocia(_partida.RedistribuirPontos);
         _painelLoja.Aprendido += Aprende;
         raiz.AddChild(_painelLoja);
+        _painelOficina = new PainelOficina { Visible = false };
+        _painelOficina.Pedida += Fabrica;
+        raiz.AddChild(_painelOficina);
         _painelLeitura = new PainelLeitura { Visible = false };
         raiz.AddChild(_painelLeitura);
         CriaAbrigo(raiz);
@@ -228,6 +234,24 @@ public partial class Jogo : Node2D
         int ouroAntes = _partida.Jogador.Ouro;
         _painelLoja.Resposta = string.Concat(Pede(pedido)).Trim();
         Som.Toca(this, _partida.Jogador.Ouro != ouroAntes ? "moeda" : "negado", -8f);
+    }
+
+    private void AbreOficina(Oficina oficina)
+    {
+        _painelOficina.Reinicia(oficina);
+        AlternaPainel(_painelOficina);
+    }
+
+    // Se entregou, quem diz é o inventário: o som e o brilho vêm depois do fato
+    private void Fabrica(Receita receita, int vezes)
+    {
+        int antes = _partida.Quantidade(receita.Resultado);
+        string resposta = string.Join("\n", Pede(() => _partida.Fabricar(receita, vezes)).Select(m => m.Trim()));
+        bool entregou = _partida.Quantidade(receita.Resultado) > antes;
+        _painelOficina.Responde(resposta, entregou);
+        Som.Toca(this, !entregou ? "negado" : receita.Oficina == Mundo.Forja ? "forja" : receita.Oficina == Mundo.Caldeirao ? "caldeirao" : "lapidar", -6f, 0.04f);
+        if (entregou && _areaAtiva is AreaOficios patio)
+            patio.Trabalha(receita.Oficina);
     }
 
     // Um pedido que muda o equipamento: o que mudou de fato é que se vê e se ouve. A
@@ -384,6 +408,8 @@ void fragment() {
         nova.InimigoSocorreu += AoInimigoSocorreu;
         nova.Grupo.QuemSocorrer = m => _partida?.QuemSocorrer(m);
         nova.UsouCama += AbreAbrigo;
+        if (nova is AreaOficios oficios)
+            oficios.Fabrica += AbreOficina;
         if (nova is AreaAberta aberta)
             aberta.Descanso += Descansa;
     }
@@ -590,7 +616,7 @@ void fragment() {
     // de si (SaidaLocal) e têm a preferência
     protected void Interage()
     {
-        if (_painelAberto == _painelLeitura)
+        if (_painelAberto == _painelLeitura || _painelAberto == _painelOficina)
             FechaPainelAberto();
         else if (_painelAberto == null && _areaAtiva.PontoPerto is { } ponto && !_areaAtiva.Saidas.Any(s => s.PodeInteragir))
             Examina(ponto);
@@ -1049,7 +1075,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -2449,10 +2475,14 @@ void fragment() {
         Verificar(jogador.Ouro == 20 && jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_FACA_DE_CACA) && _painelLoja.Resposta.Contains("comprou"),
             "F16: a Faca de Caça é comprada por 80 de ouro");
         int valor = jogador.ValorDasLembrancas;
-        Botoes(_painelLoja)[1].GrabFocus();
+        // O que se caça no povoado serve às oficinas: a venda em conjunto não leva
+        int caudas = jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade);
         Botoes(_painelLoja)[1].EmitSignal(BaseButton.SignalName.Pressed);
-        Verificar(valor > 0 && jogador.Ouro == 20 + valor && jogador.ValorDasLembrancas == 0, $"F16: o feirante compra as lembranças de caça (+{valor})");
-        Verificar(Botoes(_painelLoja)[1].HasFocus(), "F16: depois de vender, o foco não passa para uma compra");
+        Verificar(valor == 0 && jogador.Ouro == 20 && caudas == jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade) && _painelLoja.Textos.Contains("Vender 1 de"), $"F16: vender as lembranças poupa os {caudas} materiais, que têm linha própria");
+        Botoes(_painelLoja)[2].GrabFocus();
+        Botoes(_painelLoja)[2].EmitSignal(BaseButton.SignalName.Pressed);
+        Verificar(jogador.Ouro > 20 && jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade) == caudas - 1, "F16: e ali se vende um, de propósito");
+        Verificar(Botoes(_painelLoja)[2].HasFocus(), "F16: depois de vender, o foco não passa para outra linha");
         Interage();
         Verificar(_painelAberto == null, "F16: E fecha a loja");
 

@@ -12,6 +12,7 @@ public partial class PontoInteresse : Node2D
     public Achado Achado { get; init; }   // nulo: um gesto
     public string Dica { get; init; }     // "Abrir o baú"
     public Action Gesto { get; init; }
+    public bool Ligado { get; set; } = true; // um gesto que ainda não se pode fazer não aparece
     public bool Pessoa { get; init; }     // depois da conversa, só o balão de fala
     // Como o cenário muda depois do achado (o baú aberto)
     public Action<bool> AoRefletir { get; init; }
@@ -20,7 +21,7 @@ public partial class PontoInteresse : Node2D
     private bool _existe = true;
     private bool _feito;
 
-    public bool Disponivel => _existe && !(Pessoa && _feito);
+    public bool Disponivel => _existe && Ligado && !(Pessoa && _feito);
     public bool Perto(Vector2 pes) => Disponivel && pes.DistanceTo(Position) < Alcance;
 
     public override void _Ready()

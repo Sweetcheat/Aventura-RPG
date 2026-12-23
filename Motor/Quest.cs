@@ -15,6 +15,9 @@ namespace Motor
         public List<QuestFeito> Feitos { get; } = new List<QuestFeito>();
         // Termina com o último objetivo, sem ninguém a quem voltar
         public bool ConcluiSozinha { get; set; }
+        // O que o diário diz se, com ela ainda aberta, este feito já desmentiu a Descricao
+        public (int Feito, string Descricao)? Depois { get; set; }
+        public string DescricaoPara(Jogador jogador) => Depois is { } depois && jogador.Fez(depois.Feito) ? depois.Descricao : Descricao;
 
         public Quest(int id, string nome, string descricao, int pontosExperienciaRecompensa, int ouroRecompensa)
         {

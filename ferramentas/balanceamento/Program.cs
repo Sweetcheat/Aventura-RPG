@@ -104,8 +104,12 @@ Resultado Jornada(Arma armaDaBuild, Atributo[] pontos, double esquiva)
             // Na Praça: vende as lembranças e compra a arma da build
             if (id == Mundo.LOCAL_ID_PRACA)
             {
-                resultado.Ouro += jogador.ValorDasLembrancas;
+                // Quem precisa de ouro vende também os materiais, item a item
+                int antes = jogador.Ouro;
                 partida.VenderLembrancas();
+                foreach (var item in jogador.Inventario.Select(ii => ii.Detalhes).Where(i => jogador.QuantidadeVendavel(i) > 0).ToList())
+                    partida.Vender(item, jogador.QuantidadeVendavel(item));
+                resultado.Ouro += jogador.Ouro - antes;
                 if (armaDaBuild.Preco > 0)
                     partida.Comprar(armaDaBuild);
             }

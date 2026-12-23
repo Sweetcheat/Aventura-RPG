@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -12,6 +13,16 @@ public partial class AreaOficios : AreaAberta
     private static readonly Vector2 Brites = new(262, 356), Olavo = new(560, 346), Mirela = new(850, 352), Cais = new(700, 600);
 
     private Sprite2D _grade;
+
+    // O jogador quer fabricar: a oficina diante da qual está
+    public event Action<Oficina> Fabrica;
+    private static readonly (Vector2 Onde, string Dica, Oficina Oficina, Color Brilho)[] Oficinas =
+    {
+        (new(190, 344), "Usar a forja", Mundo.Forja, new("ffb050")),
+        (new(634, 354), "Usar o caldeirão", Mundo.Caldeirao, new("8fe05e")),
+        (new(772, 354), "Usar a bancada", Mundo.Bancada, new("b9e2e6")),
+    };
+    private readonly List<PontoInteresse> _usos = new();
 
     protected override Vector2 Tamanho => new Vector2(1060, 780);
     protected override Vector2 PosicaoSpawn => new Vector2(150, 430);
@@ -61,9 +72,10 @@ public partial class AreaOficios : AreaAberta
         Poe("armeiro", 326, 326, 42, 10);
         Poe("barril", 366, 330, 18, 8);
 
-        // Olavo: o caldeirão espera ingredientes
+        // Olavo: o caldeirão enfim no fogo
         Poe("bancada", 484, 336, 70, 10);
         Poe("caldeirao", 634, 340, 30, 10, 36);
+        Ambiente.Particulas(this, new Rect2(622, 296, 24, 12), new Color(0.6f, 0.9f, 0.5f, 0.6f), 5, new Vector2(1, -10));
         Poe("estante_pocoes", 430, 318, 40, 10);
         Ambiente.Brilho(this, new Vector2(484, 306), 40f, new Color(0.4f, 1f, 0.8f, 0.3f), true);
 
@@ -97,6 +109,8 @@ public partial class AreaOficios : AreaAberta
             CriaFala(onde, 82);
             Ponto(achado, onde.X, onde.Y + 12, dica, true);
         }
+        foreach (var (onde, dica, oficina, _) in Oficinas)
+            _usos.Add(CriaGesto(onde, dica, () => Fabrica?.Invoke(oficina)));
         Vector2 Eu() => Jogador?.Position ?? Vector2.Zero;
         AddChild(new Passante(4, Eu, new(240, 480), new(420, 520), new(620, 540), new(840, 520)));
         AddChild(new Passante(3, Eu, new(960, 400), new(700, 420), new(420, 420)));
@@ -106,9 +120,19 @@ public partial class AreaOficios : AreaAberta
     {
         base.Reflete(partida);
         var j = partida.Jogador;
+        // A oficina é de quem a abre: antes da conversa, não se mexe nela
+        foreach (var (uso, oficina) in _usos.Zip(Oficinas))
+            uso.Ligado = j.Fez(oficina.Oficina.FeitoDoArtesao);
         DefineFala(!j.Fez(Mundo.ACHADO_ID_BRITES) ? "" : j.Fez(Mundo.FEITO_ID_MESTRE_DA_RONDA) ? "A vara dele? Latão bom.\nNão, não derreta. Ainda."
-            : "Traga coisa de fora e não venda tudo.\nEstou quase convencendo a forja.");
-        DefineFala(!j.Fez(Mundo.ACHADO_ID_OLAVO) ? "" : "O caldeirão está limpo há dois anos.\nÉ a coisa mais triste do Pátio.", 1);
+            : "Traga coisa de fora e não venda tudo.\nA forja está acesa. Ofendi três vezes.");
+        DefineFala(!j.Fez(Mundo.ACHADO_ID_OLAVO) ? "" : "O caldeirão ferve! Traga glândula.\nNão me conte como ela saiu do sapo.", 1);
         DefineFala(!j.Fez(Mundo.ACHADO_ID_MIRELA) ? "" : "Trezentos. Chega por hoje.\nTrezentos é um número ótimo.", 2);
+    }
+
+    // Faíscas onde se acabou de trabalhar: vistas ao fechar o painel, ou por trás dele
+    public void Trabalha(Oficina oficina)
+    {
+        var (onde, _, _, brilho) = Array.Find(Oficinas, o => o.Oficina == oficina);
+        Efeitos.Respingo(this, onde + new Vector2(0, -34), brilho);
     }
 }

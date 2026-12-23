@@ -746,9 +746,14 @@ static partial class Program
         Verificar(TemItem(p, cauda.ID, 5), "a alquimista não compra lembranças");
         p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
         p.VenderLembrancas();
+        Verificar(TemItem(p, cauda.ID, 5) && j.Ouro == 14, "a cauda serve às oficinas: a venda em conjunto a poupa");
+        p.Vender(cauda, 3);
+        Verificar(TemItem(p, cauda.ID, 5) && j.Ouro == 14, "e a venda avulsa não leva as 3 da quest");
+        p.Vender(cauda, 2);
         Verificar(TemItem(p, cauda.ID, 3) && j.Ouro == 18, "vende as que sobram e guarda as 3 da quest");
         j.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PASSE_AVENTUREIRO));
         p.VenderLembrancas();
+        p.Vender(cauda, 1);
         Verificar(TemItem(p, cauda.ID, 3) && j.Ouro == 18, "as da quest não são vendidas");
         Verificar(TemItem(p, Mundo.ITEM_ID_PASSE_AVENTUREIRO, 1) && TemItem(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1) && TemItem(p, pocao.ID, 2) && j.Ouro == 18,
             "passe, armas e poções não se vendem");
@@ -970,7 +975,7 @@ static partial class Program
 
         foreach (int id in new[] { Mundo.LOCAL_ID_PONTE, Mundo.LOCAL_ID_POSTO_DE_GUARDA, Mundo.LOCAL_ID_PRACA })
             p.MoverPara(Mundo.LocalPorID(id));
-        p.VenderLembrancas();
+        p.Vender(Mundo.ItemPorID(Mundo.ITEM_ID_PRESA_DE_ARANHA), 1);
         Verificar(TemItem(p, Mundo.ITEM_ID_PRESA_DE_ARANHA, 0) && p.Jogador.DerrotouAranha, "vender a presa não apaga o feito");
         p.Salvar(caminho);
         var q = NovaPartida();
@@ -1337,6 +1342,10 @@ static partial class Program
         HabilidadesNoSave();
         JornadaDoVale();
         JornadaDaCidade();
+        ReceitasDoMundo();
+        FabricarNasOficinas();
+        VendaEMateriais();
+        FabricarESalvar();
         ComercioDaCidade();
         SaveDaCidade();
         RequisitosDeEquipamento();

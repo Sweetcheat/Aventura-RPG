@@ -78,6 +78,8 @@ public static class Figurino
             (Colete, new uint[] { 0x4a5060, 0x77808f, 0xa9b2bf }), (Camisa, new uint[] { 0x77808f, 0xa9b2bf }))),
         (Mundo.ITEM_ID_BRIGANDINA, new("peca_brigandina", 3,
             (Colete, new uint[] { 0x39424f, 0x55606e, 0x74808c }), (Camisa, new uint[] { 0x6b4a34, 0x8a6242 }))),
+        (Mundo.ITEM_ID_CASACAO_DE_PELES, new("peca_casacao", 6,
+            (Colete, new uint[] { 0x4a3428, 0x8a6642, 0xb08a5e }), (Camisa, new uint[] { 0x684a34, 0x8a6642 }))),
         (Mundo.ITEM_ID_CASACO_DE_ASAS, new("peca_asas", 4)
         {
             SobreOsBracos = true,

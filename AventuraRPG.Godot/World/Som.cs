@@ -71,6 +71,9 @@ public static class Som
         ["apaga"] = 1.6f,    // e se apaga, depressa demais
         ["campanula"] = 0.8f, // o latão do Apagador se fecha no chão
         ["matraca"] = 0.55f, // madeira que estala: hora de apagar
+        ["forja"] = 0.75f,   // oficinas (Fase 21-B): três marteladas na bigorna
+        ["caldeirao"] = 0.7f, // o caldo que ferve
+        ["lapidar"] = 0.6f,  // uma lima curta, e o cristal que responde
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -400,6 +403,24 @@ public static class Som
                         v0 += Mathf.Sin(Mathf.Tau * tom * (t - 0.18f * t * t));
                     filtrado += (branco - filtrado) * 0.05f;
                     v = (v0 * 0.16f + filtrado * 0.9f) * (1f - u) * (1f - u);
+                    break;
+                case "forja": // aço em brasa: duas batidas de acerto e a que vale
+                    foreach (var (comeco, forca) in new[] { (0f, 0.55f), (0.17f, 0.6f), (0.36f, 1f) })
+                        if (t > comeco && t - comeco is var d)
+                            v0 += (Mathf.Sin(Mathf.Tau * 1240f * d) * 0.5f + Mathf.Sin(Mathf.Tau * 1985f * d) * 0.3f + Mathf.Sin(Mathf.Tau * 180f * d) * Mathf.Exp(-d * 25f)
+                                + branco * 0.5f * Mathf.Exp(-d * 90f)) * forca * Mathf.Exp(-d * (forca == 1f ? 9f : 22f));
+                    v = v0 * 0.5f;
+                    break;
+                case "caldeirao": // bolhas que sobem, cada uma mais aguda, e o vapor
+                    filtrado += (branco - filtrado) * 0.25f;
+                    float bolha = t % 0.09f / 0.09f;
+                    fase += Mathf.Tau * (220f + 90f * (int)(t / 0.09f) + 260f * bolha) / Taxa;
+                    v = Mathf.Sin(fase) * 0.4f * Mathf.Sin(Mathf.Pi * bolha) * (1f - u * 0.6f) + filtrado * 0.35f * Mathf.Sin(Mathf.Pi * u);
+                    break;
+                case "lapidar": // três passadas de lima, e o cristal
+                    filtrado += (branco - filtrado) * 0.6f;
+                    v = t < 0.27f ? (branco - filtrado) * 0.4f * Mathf.Sin(Mathf.Pi * (t % 0.09f) / 0.09f)
+                        : (Mathf.Sin(Mathf.Tau * 1760f * t) + 0.6f * Mathf.Sin(Mathf.Tau * 2637f * t)) * 0.24f * Mathf.Exp(-(t - 0.27f) * 9f);
                     break;
                 case "selo": // carimbo e um acorde claro
                     v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);
