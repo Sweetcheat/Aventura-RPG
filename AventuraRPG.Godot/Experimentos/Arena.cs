@@ -20,7 +20,7 @@ using Motor;
              --sem-habilidades. A tática Hábil é a Mista, com as duas habilidades da arma; a Teimosa
              não sai da frente de nada: só golpeia e bebe.
              Poções: --pocoes=N[,encorpadas] (3), --espera=<segundos entre uma e outra> (a do jogo; 0: como
-             até a Fase 20), --gole=<% da vida abaixo da qual o piloto bebe> (um terço).
+             até a Fase 20), --cura=<% da comum>,<% da encorpada> (as do jogo), --gole=<% da vida abaixo da qual o piloto bebe> (um terço).
              Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
    O F5 daqui grava num arquivo temporário, longe do save do jogo. */
 public partial class Arena : Jogo
@@ -80,9 +80,12 @@ public partial class Arena : Jogo
         // O que se fabrica no Pátio (Fase 21-B), ao lado do que se acha: a mesma build, uma peça trocada
         ("Oficina: Garra e Casaco (10)", 10, Mundo.ITEM_ID_GARRA_DA_MATA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
         ("Oficina: Maça e Casacão (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, Mundo.ITEM_ID_CASACAO_DE_PELES, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
+        // Todos os pontos em Vigor, com o que ele deixa vestir
+        ("Vigor, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
+        ("Vigor, Porrete e Casacão (10)", 10, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_CASACAO_DE_PELES, Nada),
     };
 
-    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23 };
+    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23, 25 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23, 25 };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;
@@ -115,6 +118,9 @@ public partial class Arena : Jogo
             _pocoes = pocoes.Split(',').Select(int.Parse).Append(0).Take(2).ToArray();
         if (Opcao("--espera") is { } espera)
             _espera = double.Parse(espera, System.Globalization.CultureInfo.InvariantCulture);
+        if (Opcao("--cura")?.Split(',') is { } cura)
+            foreach (var (id, valor) in new[] { Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE }.Zip(cura))
+                ((PocaoCura)Mundo.ItemPorID(id)).PorcentagemCura = int.Parse(valor);
         _gole = Opcao("--gole") is { } gole ? int.Parse(gole) : null;
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
@@ -383,7 +389,7 @@ public partial class Arena : Jogo
         GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13 } : new[] { 0, 1, 2, 3, 5 })
+                foreach (int personagem in e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 })
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
@@ -409,7 +415,7 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12 })
+                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 })
                     foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";

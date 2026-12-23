@@ -11,8 +11,8 @@ gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. Em commits locais, sem tag: a Fase 21, o começo
-do Ato II, **aprovada pelo proprietário**, e a 21-B, oficinas e fabricação, implementada e **por aprovar**. As duas
-devem sair juntas; ver o roadmap em GAME_DESIGN.md.
+do Ato II, e a 21-B, oficinas e fabricação, **ambas aprovadas pelo proprietário**; e a redução da cura das
+poções (30% e 45%), **por aprovar**. Saem juntas, como v0.8.0-alpha; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -704,13 +704,18 @@ Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). O proprietário jogou a fase
 manual e aprovou a experiência, a narrativa, o funcionamento e o ritmo em 23/12/2026. Fora, de propósito: crafting,
 raridades, escudos, arcos, magia, reputação e os outros bairros.
 
-## Fase 21-B — Oficinas e fabricação (implementada, por aprovar)
+## Fase 21-B — Oficinas e fabricação (concluída e aprovada)
 
 As três oficinas do Pátio passam a fabricar: seis receitas, uma arma, uma armadura e duas joias novas, e as duas poções que
 já existiam. Os materiais de caça ganham destino e deixam de ser vendidos por engano. Nenhum número de antes mudou.
 Corrigida a quest do sino pequeno, que contradizia a carta de Lina já entregue. Medições em
-[BALANCEAMENTO.md](BALANCEAMENTO.md). Falta o proprietário jogar: se dá vontade de fabricar não se mede por teste.
+[BALANCEAMENTO.md](BALANCEAMENTO.md). O proprietário cumpriu os 27 itens do checklist manual e aprovou tudo
+em 23/12/2026: fabricação, interface, coleta, equipamentos, economia, persistência e a experiência.
 Fora, de propósito: raridades, afixos, melhoria, desmontagem, mineração, profissões, escudos, arcos e magia.
+
+**Refinamento final (por aprovar):** a poção de cura passa de 40% para 30% da vida máxima e a encorpada de 70% para 45%.
+Com a fabricação sobram poções, e bebê-las ainda dispensava desviar. Só mudam os dois números em `Mundo`; a escolha
+automática, a mochila e as oficinas os leem de lá. Nada muda no save.
 
 ## Direção de arte
 

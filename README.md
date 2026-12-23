@@ -7,7 +7,7 @@ Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 Versão atual: **v0.7.0-alpha**. Conclui o Ato I: o vale além de Campanário, até avistar a Cidade,
 com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
 escolha. Em desenvolvimento, já no repositório: o primeiro distrito da Cidade (Fase 21), que abre o Ato II,
-e as suas oficinas (Fase 21-B), que fabricam armas, armaduras, joias e poções com o que os monstros deixam.
+e as suas oficinas (Fase 21-B, também aprovada), que fabricam armas, armaduras, joias e poções com o que os monstros deixam.
 Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
 que se aprendem com mestres e gastam fôlego; a criação do
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,

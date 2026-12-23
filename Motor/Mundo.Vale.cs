@@ -78,7 +78,7 @@ namespace Motor
 
         private static void ColoqueItensDoVale()
         {
-            Itens.Add(new PocaoCura(ITEM_ID_POCAO_FORTE, "Poção encorpada", "Poções encorpadas", 70, 40) { Folego = 1 });
+            Itens.Add(new PocaoCura(ITEM_ID_POCAO_FORTE, "Poção encorpada", "Poções encorpadas", 45, 40) { Folego = 1 });
             Itens.Add(new Item(ITEM_ID_PO_DE_ASA,        "Pó de asa",        "Pós de asa", 8));
             Itens.Add(new Item(ITEM_ID_CACO_DE_ESPELHO,  "Caco de espelho",  "Cacos de espelho", 13));
             Itens.Add(new Item(ITEM_ID_FIVELA_DE_GUARDA, "Fivela de guarda", "Fivelas de guarda", 14));

@@ -16,7 +16,7 @@ do Git (commit `41cdf67`).
 | Força | dano: +3% (Espada), +7% (Porrete) por ponto |
 | Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
 | Crítico | 5% + Agilidade + bônus da arma; dano x2 |
-| Poção | 40% da vida máxima, 15 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
+| Poção | 30% da vida máxima, 15 de ouro; encorpada, 45% e uma carga de fôlego, 40 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
 | Redistribuir pontos | 10 de ouro por nível |
 | Subir de nível | enche a vida |
 
@@ -47,7 +47,8 @@ poções, sem inflar nada. "Esquiva" é a parte dos avisos a que o jogador reage
 tempo. É um modelo, com simplificações descritas no próprio programa: serve para
 comparar opções, não para prever jogadores.
 
-Vitória contra a Aranha na primeira tentativa, chegando no nível 3:
+Vitória contra a Aranha na primeira tentativa, chegando no nível 3 (tabelas da Fase 16, com a cura de 40% e sem espera
+entre poções; os números de hoje estão em "A cura das poções"):
 
 | Build | sem esquivar | 30% | 60% | 80% |
 |---|---|---|---|---|
@@ -579,7 +580,8 @@ Repetir: `--medir=campanha "--filtro=Candeias, largo+Mista" --sementes=4 [--reac
 
 ## Oficinas (Fase 21-B)
 
-Por jogar e aprovar. Nenhum número anterior mudou: nem preço, nem cura, nem a espera de 5 s das poções.
+Jogada e aprovada pelo proprietário em 23/12/2026. Nenhum número anterior mudou com ela; a cura das poções caiu
+depois (seção seguinte), e as medições daqui são de antes disso.
 
 ### Receitas
 
@@ -638,6 +640,74 @@ Por estas contas, quem limpou a Estrada, o Brejo e o vale no caminho já juntou 
 
 Repetir: `--medir=combate "--filtro=Vale misto+aberto+Garra+Mista" --sementes=6`, na Arena.
 
+## A cura das poções (depois da Fase 21-B)
+
+| Poção | Antes | Agora |
+|---|---|---|
+| De cura | 40% da vida máxima | **30%** |
+| Encorpada | 70% e uma carga de fôlego | **45%** e uma carga de fôlego |
+
+**Por quê.** O proprietário aprovou a 21-B e notou que, mesmo com os 5 s de espera, as duas ainda curavam demais; e a
+fabricação dá mais poções. Quem desvia deve seguir como antes, e ignorar os golpes deve deixar de bastar. Espera,
+fôlego, preços, receitas, armas e inimigos não mudaram. Por jogar e aprovar.
+
+Três pilotos na Arena: a **Teimosa** só bate e bebe (abaixo de metade da vida; 10 comuns ou, na Ponte e na Rua das
+Candeias, 5 e 5). A **distraída** tenta sair, mas reage em 0,6 s, e a **atenta** em 0,25 s; as duas levam 3 comuns e bebem
+abaixo de um terço. Vitórias, antes → agora, somando as builds (Aranha 12 sementes, os outros 6):
+
+| Encontro | Teimosa | Distraída | Atenta |
+|---|---|---|---|
+| Aranha, nível 4 | 24 → **10** de 48 | 48 → 48 | 48 → 48 |
+| Estrada Velha: caravana, praga e barreira | 63 → **57** de 72 | 61 → **55** | 72 → 72 |
+| Campanário, a festa | 22 → 22 de 30 | 30 → 30 | 30 → 30 |
+| Campanário, a torre (Sineira) | 20 → **12** de 30 | 30 → 30 | 30 → 30 |
+| Ponte, o portão (Alferes) | 50 → **42** de 54 | 48 → 48 | 45 → 45 |
+| Rua das Candeias, o largo (Mestre da Ronda) | 48 → 47 de 48 | 42 → 42 | 42 → 42 |
+
+O que falta à distraída e à atenta nas duas últimas linhas é o tempo de 90 s da medição, e não morte: com o Porrete
+inicial, desviando, o piloto não acaba a tempo.
+
+Por build, a Teimosa:
+
+| Build | Onde pesa |
+|---|---|
+| Força | Aranha 2 → 0 de 12; torre, Porrete 6 → 0 de 6 (com o Martelo, nível 9, 6 → 6); Alferes com o Porrete 3 → 1 |
+| Agilidade | Aranha 9 → 1 de 12; praga 3 → 0 e caravana 3 → 1 de 6; com Punhal ou Garra, no fim do ato, quase nada |
+| Vigor | Aranha 12 → 9 de 12; vence tudo em Campanário, com 0,5 a 1,5 poção a mais; Alferes só com o Porrete inicial 5 → 0 de 6 |
+
+**O caso mais sensível** é a Faca nível 5 na Estrada, com 3 poções. Com 12 sementes, vitórias na caravana / na praga:
+
+| Reação e hora de beber | 40/70 | 35/50 | **30/45** |
+|---|---|---|---|
+| 0,4 s, abaixo de metade | 12 / 12 | 12 / 12 | **12 / 12** |
+| 0,6 s, abaixo de metade | 7 / 6 | 6 / 3 | **5 / 0** |
+| 0,6 s, abaixo de um terço | 6 / 2 | 5 / 1 | **3 / 0** |
+
+**O iniciante.** No simulador, vencer a Aranha na primeira tentativa, evitando 0 / 30 / 60 / 80% dos golpes:
+
+| Build | 40% | **30%** | Nível 5, evitando 30%: 40% → 30% |
+|---|---|---|---|
+| Esmagador | 1 / 77 / 99 / 100 | **0 / 49 / 94 / 100** | 100 → 96 |
+| Lâmina veloz | 4 / 73 / 98 / 100 | **0 / 47 / 94 / 100** | 100 → 100 |
+| Resistente | 30 / 93 / 100 / 100 | **1 / 71 / 99 / 100** | 100 → 100 |
+| Equilibrado | 0 / 52 / 96 / 100 | **0 / 26 / 88 / 99** | 97 → 86 |
+
+Quem evita três golpes em dez passa a perder a primeira luta com frequência. Um ou dois níveis a mais resolvem: o farm
+continua a ser um caminho. Com 35%, essa coluna do meio iria a 62, 60, 86 e 40%. Ficou a proposta do proprietário,
+porque quem reage não perde nada, e é quem só bebe que se quer desencorajar.
+
+**A escolha automática** compara a cura de cada poção, com o bônus das joias, com o que falta. Bebe a comum enquanto
+faltar até 30% (eram 40%), e a encorpada daí em diante: quem leva as duas gasta encorpadas um pouco mais cedo.
+
+**O que não resolve.** Com peças do vale, só bater e beber ainda vence o Alferes e o Mestre da Ronda; custa, em
+média, de 0,1 a 1 poção a mais. Os golpes deles são espaçados. Se incomodar, o caminho é o ritmo desses golpes, e não menos cura.
+
+A encorpada cura 1,5 vez a comum (era 1,75) por 2,7 vezes o preço: na loja, vale pelo fôlego e por curar mais em cada
+espera. Se ninguém a comprar, é o preço dela o primeiro número a rever.
+
+Repetir: `--medir=campanha "--filtro=Campanário, torre+Teimosa" --cura=40,70 --gole=50 --pocoes=10 --sementes=6`, na Arena (sem
+`--cura`, a do jogo); o simulador recebe a espera e a cura: `dotnet run --project ferramentas/balanceamento -- 5 40`.
+
 ## A observar
 
 - **Garra da Mata**: se virar a única arma ágil que se usa, é o alcance (1,15) o primeiro número a rever.
@@ -658,6 +728,6 @@ Repetir: `--medir=combate "--filtro=Vale misto+aberto+Garra+Mista" --sementes=6`
 - A Agilidade soma ritmo, crítico e dano: a Lâmina veloz cresce mais rápido num
   alvo só. É o contrapeso aos três alvos do Porrete, mas pode disparar em níveis
   altos.
-- Poções não têm limite de quantidade. A espera entre goles é da Fase 20-B.
+- Poções não têm limite de quantidade. A espera entre goles é da Fase 20-B, e a cura foi reduzida depois da 21-B.
 - O proprietário jogou e aprovou estes números e a esquiva por movimento em
   22/12/2026.

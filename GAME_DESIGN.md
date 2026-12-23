@@ -473,10 +473,14 @@ validação da Fase 20, que bebê-las em sequência leva pelos combates com faci
 **[D]** Recarga das poções (Fase 20-B): 5 segundos entre uma e outra, comum ou encorpada, pelas teclas
 ou pela mochila. O proprietário aprovou o funcionamento com 4 e escolheu 5: prefere uma experiência mais
 desafiadora, que valorize posicionamento, esquiva e decisões defensivas. A poção cobre um erro, e não uma sequência deles: entre um
-gole e outro é preciso sair da frente. A cura, o fôlego da encorpada e os preços não mudaram. O
+gole e outro é preciso sair da frente. O fôlego da encorpada e os preços não mudaram. O
 tempo só corre com o jogo correndo; trocar de arma, mudar de lugar, salvar e carregar não o encurtam.
 Descansar, dormir, chegar em casa e cair o zeram, porque já devolvem a vida inteira. Limitar a
 quantidade ou encarecer ficam para quando houver motivo medido.
+
+**[D]** Cura menor (depois da 21-B, por aprovar): a comum recupera 30% da vida máxima (eram 40%) e a encorpada 45%
+(eram 70%). Pedido do proprietário: mesmo com a espera, e agora com poções fabricadas, ainda se avançava ignorando os
+golpes. A poção ajuda quem se defende; não substitui a defesa. Farmar e ficar forte continuam a valer.
 
 **[D]** Vagas de consumível (Fase 20-B, aprovada): duas teclas, R e T, e em cada uma o jogador
 põe o que quiser beber, na mochila. A primeira começa **automática**, como a tecla R sempre foi: bebe a
@@ -489,7 +493,7 @@ segundos é das poções de cura: cada categoria nova pode ter a sua espera, div
 
 ### Fabricação: a filosofia
 
-**[D]** Pedida pelo proprietário na Fase 21. A primeira versão está no jogo (21-B), **por aprovar**.
+**[D]** Pedida pelo proprietário na Fase 21. A primeira versão está no jogo (21-B), **aprovada** em 23/12/2026.
 
 O ciclo: explorar, lutar, juntar, descobrir uma receita, caçar o que falta, fabricar, mudar a build, enfrentar outra coisa.
 O jogador decide o que caçar porque a oficina e o diário dizem o que falta e de quem se tira.
@@ -762,7 +766,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 |---|---|
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
 | **21 — A Cidade Partida** (concluída e aprovada) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
-| **21-B — Oficinas e fabricação** (implementada, por aprovar) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
+| **21-B — Oficinas e fabricação** (concluída e aprovada) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A — Defesa e combate à distância** | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |

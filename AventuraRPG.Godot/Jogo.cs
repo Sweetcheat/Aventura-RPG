@@ -1873,8 +1873,8 @@ void fragment() {
         _partida.Jogador.VidaAtual = 5;
         int pocoesAntesF12 = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0;
         UsaVaga(0);
-        int curadaF12 = 5 + Mathf.CeilToInt(jogador.VidaMaximaEfetiva * 0.4f);
-        Verificar(_partida.Jogador.VidaAtual == curadaF12, $"F12: poção durante o combate cura 40% da vida máxima (5 => {curadaF12})");
+        int curadaF12 = 5 + (jogador.VidaMaximaEfetiva * 30 + 99) / 100;
+        Verificar(_partida.Jogador.VidaAtual == curadaF12, $"F12: poção durante o combate cura 30% da vida máxima (5 => {curadaF12})");
         Verificar((jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0) == pocoesAntesF12 - 1,
             "F12: poção consumida pelo Motor");
         Verificar(_partida.MonstrosAtuais.Count > 0, "F12: usar a poção não encerra o combate (sem perda de turno)");

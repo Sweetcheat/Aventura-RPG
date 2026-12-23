@@ -187,7 +187,7 @@ static partial class Program
         j.VidaAtual = 1;
         j.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         p.UsarPocao((PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
-        Verificar(j.VidaAtual == 1 + (int)Math.Ceiling(j.VidaMaximaEfetiva * 0.52), "com a aliança, a poção cura 30% a mais");
+        Verificar(j.VidaAtual == 1 + (int)Math.Ceiling(j.VidaMaximaEfetiva * 0.39), "com a aliança, a poção cura 30% a mais");
         Verificar(j.Inventario.Where(ii => ii.Detalhes is Armadura { Slot: Slot.Anel or Slot.Amuleto }).All(ii => j.QuantidadeVendavel(ii.Detalhes) == 0), "o mercador não leva joias");
         NumaPasta(pasta =>
         {
@@ -212,9 +212,14 @@ static partial class Program
         Verificar(p.PocaoIndicada == fraca, "faltando pouco, a tecla poupa a encorpada");
         j.VidaAtual = 10;
         Verificar(p.PocaoIndicada == forte, "faltando muito, é a que resolve");
+        j.VidaAtual = 35;
+        Verificar(j.VidaMaximaEfetiva == 50 && p.PocaoIndicada == fraca, "faltando os 30% que a comum cura, ela basta");
+        j.VidaAtual = 34;
+        Verificar(p.PocaoIndicada == forte, "faltando mais que isso, já não basta: a encorpada");
+        j.VidaAtual = 10;
         p.Folego = 0.5;
         p.UsarPocao(forte);
-        Verificar(j.VidaAtual == 45 && Math.Abs(p.Folego - 1.5) < 1e-9 && TemItem(p, forte.ID, 0) && TemItem(p, fraca.ID, 1), "cura 70% e devolve uma carga de fôlego");
+        Verificar(j.VidaAtual == 33 && Math.Abs(p.Folego - 1.5) < 1e-9 && TemItem(p, forte.ID, 0) && TemItem(p, fraca.ID, 1), "cura 45% e devolve uma carga de fôlego");
         j.VidaAtual = 5;
         Verificar(p.PocaoIndicada == fraca, "acabada, volta a comum");
         Verificar(forte.Preco / (double)forte.PorcentagemCura > fraca.Preco / (double)fraca.PorcentagemCura, "por ponto de vida, a comum continua mais barata");
@@ -364,7 +369,7 @@ static partial class Program
         Verificar(Recusa(p, fraca) && Recusa(p, forte), "faltando um instante, ainda não");
         p.PassaTempo(0.2);
         p.UsarPocao(fraca);
-        Verificar(p.Jogador.VidaAtual == 21 && p.RecargaDaPocao == 5, "passados os 5 s, cura como sempre e a espera recomeça");
+        Verificar(p.Jogador.VidaAtual == 16 && p.RecargaDaPocao == 5, "passados os 5 s, cura como sempre e a espera recomeça");
 
         // Tentativas de contorno
         p.Jogador.VidaAtual = 1;

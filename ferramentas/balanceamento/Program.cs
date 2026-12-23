@@ -6,7 +6,7 @@ using Motor;
 
 /*  Simula o Prólogo com as regras reais do Motor (BALANCEAMENTO.md): personagem
     novo, as duas quests e a Aranha, sem recursos inflados.
-    Uso: dotnet run -c Release --project ferramentas/balanceamento [-- segundos entre poções]
+    Uso: dotnet run -c Release --project ferramentas/balanceamento [-- segundos entre poções [% da poção comum]]
 
     O tempo imita o combate do jogo: o jogador golpeia no intervalo da arma, e
     cada inimigo ataca no seu, com aviso. "Esquiva" é a parte dos avisos a que o
@@ -22,6 +22,8 @@ var espada = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA);
 var porrete = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_PORRETE);
 var faca = (Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA);
 var pocao = (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
+if (args.Length > 1)
+    pocao.PorcentagemCura = int.Parse(args[1]);
 
 var builds = new (string Nome, Arma Arma, Atributo[] Pontos)[]
 {

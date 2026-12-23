@@ -228,7 +228,7 @@ public partial class Jogo
         jogador.VidaAtual = 2;
 
         Aciona("usar_pocao");
-        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && jogador.VidaAtual > jogador.VidaMaximaEfetiva * 0.65, "e a tecla a bebe");
+        Confere(Quantas(Mundo.ITEM_ID_POCAO_FORTE) == 0 && jogador.VidaAtual == 2 + (jogador.VidaMaximaEfetiva * 45 * (100 + jogador.Cura) + 9999) / 10000, "e a tecla a bebe: 45% da vida máxima");
         Tem(Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_POCAO_FORTE);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva - 5;
         _partida.PassaTempo(_partida.EsperaDaPocao);
