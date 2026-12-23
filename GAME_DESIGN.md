@@ -3,7 +3,8 @@
 Visão do jogo, para orientar as próximas sessões. Não é uma especificação: muda
 quando o jogo mostrar algo melhor. Números ficam em
 [BALANCEAMENTO.md](BALANCEAMENTO.md); arquitetura e estado do código, em
-[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md); o que a história já estabeleceu, quem sabe o quê e o que
+segue em aberto, em [NARRATIVA.md](NARRATIVA.md).
 
 Cada item traz o seu grau de certeza:
 
@@ -100,6 +101,9 @@ nos serve: o som ambiente do jogo já é forte, e tirá-lo é barato e perturbad
 Criaturas do Silêncio seriam o que restou *sem* algo: sem sombra, sem voz, sem
 rosto.
 
+A referência completa, com o grau de certeza de cada fato e a rotina para manter a continuidade, é
+[NARRATIVA.md](NARRATIVA.md).
+
 ### O que a Estrada já mostrou (Fase 18)
 
 **[E]** Fatos do cenário. Servem às três hipóteses e não escolhem nenhuma:
@@ -161,7 +165,7 @@ Estrutura provisória **[E]**; existem o Prólogo e o Ato I.
 
 - **Ato I**, primeira parte (Fase 18): Estrada Velha, Pouso da Légua, Brejo do Vau e
   Campanário, a vila sem som.
-- **Ato I**, segunda parte (Fase 20, aguarda aprovação): Ladeira da Névoa, Farol da Baixada (o
+- **Ato I**, segunda parte (Fase 20, aprovada): Ladeira da Névoa, Farol da Baixada (o
   refúgio do vale), Ribeira dos Espelhos, Ponte dos Nove Arcos e Alto da Vigia. O fim do ato não é
   um chefe, e sim avistar a Cidade. O Alferes guarda a ponte, e não o desfecho.
 - **Cidade**: três forças em tensão. Os *Sineiros* (querem devolver o som, custe
@@ -338,6 +342,29 @@ inválida numa região.
 Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
 somam sozinhos, não.
 
+### Força e Agilidade: dois caminhos para o poder
+
+**[D]** Retorno do proprietário na validação da Fase 20. As habilidades do Martelo são bastante fortes,
+e é assim que deve ser: arma pesada transmite potência. As armas de Agilidade devem poder chegar a uma
+eficiência **semelhante pelas suas próprias especializações**, em dano, mobilidade e controle de
+grupos. O objetivo não é igualar as armas: é que os dois caminhos levem a builds poderosas, cada um
+do seu jeito.
+
+**[F]** A considerar quando houver mais equipamentos e estilos (a revisão ampla é dessa hora, e não
+antes):
+
+| Ideia para armas ágeis | O que faria diferente do Martelo |
+|---|---|
+| Cortes encadeados | O poder cresce enquanto não se para de acertar |
+| Sangramento | O dano continua enquanto se sai do alcance |
+| Críticos | O golpe certo na hora certa, e não o golpe grande |
+| Mobilidade ofensiva | Atravessar o grupo ferindo, em vez de o esperar |
+| Interrupções | Cortar o aviso de um inimigo, e não atordoar todos |
+| Sinergias entre golpes rápidos | Um golpe prepara o seguinte |
+| Controle de grupos ágil | Espalhar, atrair ou marcar vários, em vez de derrubá-los juntos |
+
+Até lá os números atuais ficam, inclusive os da Faca de Caça e do Martelo das Horas.
+
 ### Filosofia de progressão
 
 **[D]**
@@ -373,13 +400,13 @@ AutoTest que confere a regra. **Exceções hoje: os quatro anéis e os três amu
 Um anel teria menos de um pixel na mão de 32 px, e o amuleto fica sob o lenço, que é a marca do
 protagonista. Os dois aparecem nos seus lugares do inventário.
 
-**[E]** Requisitos (Fase 20, aguarda aprovação): só o equipamento do vale os tem, e cada um pede o
+**[D]** Requisitos (Fase 20, aprovada): só o equipamento do vale os tem, e cada um pede o
 que a sua build já tem. Contam os atributos do personagem, sem as joias: um anel não abre a porta
 de outra peça. Comprar ou achar antes da hora é permitido, e a peça espera na mochila; o que falta
 aparece em vermelho na mochila, na comparação e na loja. Se a redistribuição tira o requisito, a
 peça volta à mochila, nunca se perde. Nada que já existia ganhou requisito.
 
-**[E]** Joias (Fase 20, aguarda aprovação): um anel e um amuleto de cada vez, cada um com um efeito
+**[D]** Joias (Fase 20, aprovada): um anel e um amuleto de cada vez, cada um com um efeito
 que se lê numa linha. Sem raridade nem sorteio.
 
 **[D]** Lugares e conjuntos (Fase 19-B, aprovada):
@@ -416,8 +443,15 @@ chuva de itens. O jogador lê o que caiu.
 armaduras. **[F]** Melhoria de
 armas, preços por facção.
 
-Risco: poções compráveis sem limite podem comprar a vitória. Observar; se
-acontecer, limitar quantas se carrega antes de encarecer.
+Risco: poções compráveis sem limite podem comprar a vitória. Aconteceu: o proprietário notou, na
+validação da Fase 20, que bebê-las em sequência leva pelos combates com facilidade demais.
+
+**[E]** Recarga das poções (Fase 20-B, aguarda aprovação): 4 segundos entre uma e outra, comum ou
+encorpada, pela tecla ou pela mochila. A poção cobre um erro, e não uma sequência deles: entre um
+gole e outro é preciso sair da frente. A cura, o fôlego da encorpada e os preços não mudaram. O
+tempo só corre com o jogo correndo; trocar de arma, mudar de lugar, salvar e carregar não o encurtam.
+Descansar, dormir, chegar em casa e cair o zeram, porque já devolvem a vida inteira. Limitar a
+quantidade ou encarecer ficam para quando houver motivo medido.
 
 ## 10. Dificuldade, morte, respawn e farm
 
@@ -530,7 +564,10 @@ quando ajudam.
 | **19-A — Identidade do personagem** (aprovada, v0.5.0-alpha) | Criação com dois protagonistas e nome, identidade nas telas e no save, aparência em camadas | O jogador reconhece o personagem como seu |
 | **19-B — Inventário e equipamentos** (aprovada, v0.5.0-alpha) | Lugares do corpo, conjuntos de armas, comparação, armaduras visíveis, retrato dinâmico | Um equipamento novo se integra de modo previsível, e escolher entre dois é claro |
 | **19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha) | Oito habilidades ativas, mestres, fôlego e recargas, atalhos por arma, atordoamento | Armas e atributos mudam o jeito de lutar, e uma habilidade nova não pede reescrita |
-| **20 — Conclusão do Ato I** (implementada, aguarda aprovação) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
+| **20 — Conclusão do Ato I** (aprovada) | Cinco lugares, cinco inimigos, três quests, requisitos, joias, poção encorpada, mapa, a primeira visão da Cidade | Dá para sair de Campanário, atravessar o vale e ver a Cidade |
+
+A Fase 20-B (refinamento antes da v0.7.0-alpha) acrescenta a recarga das poções, que aguarda
+aprovação, e a referência narrativa.
 
 ### Fase 18-B: o que foi pedido e entregue
 
@@ -567,8 +604,8 @@ São seis espaços; o layout e a persistência estão em PROJECT_CONTEXT.md.
 ### Próximas fases
 
 **[D]** Direção aprovada pelo proprietário em 22/12/2026, nesta ordem. As
-Fases 19-A, 19-B e 19-C foram entregues e aprovadas, e a 20 aguarda a aprovação dele; implementação e
-balanceamento se definem na missão de cada fase.
+Fases 19-A, 19-B, 19-C e 20 foram entregues e aprovadas; implementação e balanceamento se definem na
+missão de cada fase.
 
 **Fase 19-A — Identidade do personagem**
 
@@ -619,7 +656,7 @@ combate espacial, em que a posição conta.
 - A arma aparece na mão durante toda a luta; em paz, não.
 - As habilidades acompanham o conjunto de armas em uso.
 
-**Fase 20 — Conclusão do Ato I** (implementada, aguarda aprovação)
+**Fase 20 — Conclusão do Ato I** (aprovada)
 
 - A campanha continua além de Campanário, com novas regiões e desafios.
 - Descida ao vale.
@@ -668,8 +705,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 
 ## Decisões que cabem ao proprietário
 
-- Fase 20: os requisitos (quanto pedem, e que joias não contam), a dificuldade do vale, os textos
-  novos do mistério e a cena da Cidade.
+- Fase 20-B: a recarga das poções (4 segundos, e o que a zera).
 - Qual hipótese para o povoado poupado (recomendo A).
 - "O Silêncio" como nome e natureza da devastação.
 - Tom: até onde vai o dark fantasy (violência, morte de personagens queridos)?

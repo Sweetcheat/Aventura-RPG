@@ -22,6 +22,8 @@
 
 \- Read PROJECT_CONTEXT.md for the architecture and current state.
 
+\- Before writing or changing any story text (dialogue, findings, quests, places), read NARRATIVA.md and follow its section 11; update it in the same commit.
+
 \- Inspect the relevant code before modifying it.
 
 \- Clearly identify which files and areas need to change.

@@ -1,6 +1,6 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 22/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 23/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 Versão atual: **v0.6.0-alpha**, as habilidades ativas e as especializações de combate (Fase
@@ -10,11 +10,14 @@ gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. A Fase 20 (conclusão do Ato I) está
-implementada, sem tag, e aguarda a validação do proprietário; ver o roadmap em GAME_DESIGN.md.
+aprovada, ainda sem tag; a 20-B (recarga das poções) aguarda a validação do proprietário antes da
+`v0.7.0-alpha`. Ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
 - Visão do jogo, narrativa e roadmap: [GAME_DESIGN.md](GAME_DESIGN.md)
+- A história até aqui, quem sabe o quê e os mistérios em aberto: [NARRATIVA.md](NARRATIVA.md). **Ler
+  antes de escrever qualquer texto do jogo, e atualizar no mesmo commit** (rotina na seção 11)
 - As ideias de 2014/2015, e o que foi feito delas: [LEGADO.md](LEGADO.md)
 - Números, simulações e medições: [BALANCEAMENTO.md](BALANCEAMENTO.md)
 
@@ -166,6 +169,11 @@ Vigia, o último espelho mostra a Cidade.
   das poções; não têm desenho no corpo.
 - **Poções**: `PocaoIndicada` escolhe a da tecla R pelo que falta de vida; no inventário escolhe-se
   qualquer uma.
+- **Recarga das poções** (Fase 20-B): `Partida.EsperaDaPocao` (4 s) e `RecargaDaPocao`, uma só para
+  todas, conferida em `UsarPocao`. Corre em `PassaTempo`, como as das habilidades: em pausa, não. Vai
+  para o save (campo novo do save 8; ausente vale 0) e não conta como mudança não salva. `Descansa`
+  a zera, e por isso a Casa, a cama, o fogo e a morte também; mudar de lugar, não. A cinta mostra a
+  sombra e os segundos (`CintaItens.MostraPocao`). Poção nova: nada a fazer.
 - **Mapa** (tecla N, `UI/PainelMapa`): lugares visitados pelo nome, vizinhos como "?", passagens
   fechadas tracejadas, refúgio e destino das aventuras. Um lugar novo pede uma posição em `Lugares`.
 - **A cena da Cidade**: `AreaAlto.Revela` move a câmera e `VistaDaCidade`, toda desenhada por código,
@@ -402,8 +410,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (672 checks).
-- AutoTests: rodam sozinhos em modo headless (1202 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (692 checks).
+- AutoTests: rodam sozinhos em modo headless (1200 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -596,12 +604,27 @@ tela de habilidades, atordoamento, save 7. Nenhum número anterior mudou: vida, 
 inimigos e armas são os da 19-B, e quem não aprende nada joga o mesmo jogo. Medições e
 alternativas: [BALANCEAMENTO.md](BALANCEAMENTO.md).
 
-## Fase 20 — Conclusão do Ato I (implementada, aguarda validação do proprietário)
+## Fase 20 — Conclusão do Ato I (concluída e aprovada)
+
+O proprietário cumpriu todo o roteiro de validação manual, com todos os itens aprovados, em 23/12/2026:
+a narrativa, o ritmo, a exploração, a progressão e o funcionamento geral da expansão. Duas
+observações: as habilidades do Martelo são bastante fortes, o que combina com arma pesada (ver "Força e
+Agilidade", GAME_DESIGN, seção 7), e as poções em sequência facilitavam demais os combates (Fase 20-B).
 
 Cinco lugares, cinco inimigos, três quests, quatro armas, duas armaduras, sete joias, uma poção,
 requisitos de equipamento, mapa, seis temas de música e a primeira visão da Cidade. Save 8. Nenhum
 número anterior de arma, inimigo ou região mudou. No livro da caravana, o sino pequeno já não está
 na carroça: os sete o levaram. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
+## Fase 20-B — Refinamento do Ato I (implementada, aguarda validação do proprietário)
+
+A recarga compartilhada das poções e a referência narrativa. Nenhum texto, mapa, arma, inimigo, preço ou
+cura mudou. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
+A revisão independente das correções da Fase 20 achou um defeito, já corrigido: carregar um save em que
+o jogador guardara a arma da mão, com outra no segundo conjunto, abria com o segundo em uso. Na Arena,
+o socorro do Acendedor deixou de contar como aviso de ataque: os "avisos/s" dos encontros com ele,
+medidos na Fase 20, estão um pouco altos.
 
 ## Direção de arte
 
