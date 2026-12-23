@@ -36,6 +36,7 @@ quadros de 32x36:
 | `retrato` (48x48) | 4: ele bem e ferido, ela bem e ferida |
 | `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto, brigandina, casaco de asas, sobretudo, casacão de peles |
 | `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
+| `escudos` (20x26) | 3 por escudo: de frente, de lado (voltado para a direita) e por dentro |
 
 ### Um equipamento novo, do começo ao fim
 
@@ -53,6 +54,21 @@ quadros de 32x36:
    dois protagonistas, a mão que golpeia livre e o retrato. Uma peça que não se vê entra em
    `invisiveis` (`Jogo.EquipamentoTeste.cs`) e na lista de exceções do GAME_DESIGN.md. Números novos
    passam pelo simulador.
+
+### Um escudo
+
+O escudo não entra no `Figurino`: é uma imagem à parte, que o `Boneco` põe no braço contrário ao da arma. Servem os mesmos três
+quadros aos dois protagonistas.
+
+1. Em `escudos.txt`, mais três quadros de 20x26, com o centro do escudo no centro do quadro: **de frente** (erguido, com a
+   personagem virada para baixo), **de lado**, voltado para a direita (pendendo no braço, e erguido para os lados; o jogo o espelha) e
+   **por dentro**, com as correias (erguido, com ela de costas).
+2. Uma linha em `Boneco.FolhasDosEscudos`: o ID do item e o número do primeiro quadro.
+3. O ícone em `itens.txt`; `gerar-arte.ps1 escudos` e `gerar-arte.ps1 itens`; importar.
+4. Ver na arena (`--escudo=<ID>`, e com `--ela`): as quatro direções, em repouso e erguido, têm de se distinguir pela silhueta. As posições estão em `Boneco.Braco`
+   e valem para todos.
+
+O som do bloqueio vem do `Material` (madeira, metal, vidro), em `World/Som.cs`; o arco e o escudo riscado são desenhados por código.
 
 ### A peça de armadura, para os dois protagonistas e todos os gestos
 

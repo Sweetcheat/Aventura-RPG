@@ -42,6 +42,7 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 | Lojas, compra e venda | Poções, equipamento, lembranças de caça e materiais; nove balcões | Preços por facção |
 | Poções de cura | Uma | Versões superiores |
 | Anéis e colares | O lugar no inventário e no save | Os itens |
+| Magia como dano | Desde a 22-A.1, o som e a luz dos inimigos são dano mágico, que os escudos seguram menos | A magia do jogador (22-B) |
 
 ### Planejadas
 

@@ -218,7 +218,7 @@ Estrutura provisória **[E]**; existem o Prólogo, o Ato I e o começo do Ato II
   experimento da Fase 16 confirmou: a máquina aguenta 100 inimigos, mas acima de
   uns 8 o jogador ficava cercado sem saída e os rótulos se cobriam.
 
-**[F]** Escudos, outros efeitos de estado, inimigos especiais, chefes com fases.
+**[F]** Outros efeitos de estado, inimigos especiais, chefes com fases.
 
 ### Habilidades (Fase 19-C)
 
@@ -298,7 +298,7 @@ com os pés:
 |---|---|
 | Movimento e posição | Existe e está aprovado |
 | Esquiva ativa | Existe e está aprovada (Fase 17) |
-| Bloqueio com escudo | **[F]** |
+| Bloqueio com escudo | Existe (Fase 22-A.1), à espera de validação |
 
 A esquiva cobre 88 px em 0,26 s, na direção do movimento (parado, para trás).
 Atravessa inimigos e projéteis, nunca o cenário. Não deixa golpear e pede 1,4 s
@@ -307,7 +307,7 @@ jeito melhor de andar.
 
 ### Escudos e bloqueio direcional
 
-**[D]** como direção, **[F]** como implementação:
+**[D]** como direção:
 
 - O bloqueio considera de onde vem o ataque em relação a para onde o personagem
   está virado, com um ângulo de proteção coerente e previsível.
@@ -316,9 +316,30 @@ jeito melhor de andar.
 - Escudos diferentes podem variar em ângulo, resistências, mobilidade e
   especialização.
 
-**[E]** A matemática, os custos e as penalidades: nada decidido. Todo ataque já
-chega ao jogador por um ponto único, com a posição de onde veio
-(`Jogo.AtingeJogador`): é onde o bloqueio entra.
+**[E]** Implementado na Fase 22-A.1, **por validar pelo proprietário**:
+
+- **Três respostas a um golpe.** Andar não custa nada e pede espaço; esquivar atravessa tudo e pede 1,4 s; bloquear deixa ficar onde se
+  está, ao alcance do troco, e custa fôlego e um pouco de vida. Quem reage na hora ainda sofre menos andando. O escudo
+  vale para quem reage tarde, para quem está encurralado e para não largar o alvo.
+- **É ativo.** Um escudo no braço não protege nada: só erguido, e só do lado para onde está virado.
+- **Vira-se com os pés.** As teclas de mover viram o escudo, em oito direções. Recuar é dar as costas: ou se fica, ou se vai.
+- **Gasta o fôlego das habilidades**, que não volta com ele erguido e volta mais depressa a golpear: esconder-se atrás dele tem fim,
+  e lutar é o que o sustenta. Sem fôlego, a guarda se rompe por 2 s: perde-se o escudo, nunca o controle da personagem.
+- **Atacar é sair da guarda.** Um toque golpeia, e o escudo demora um instante a voltar.
+- **O que não se bloqueia** vem de baixo ou de cima (Reflexo, campânula), e a marca no chão o diz com um escudo riscado.
+- **Físico e mágico**: só dois tipos. Mágico é hoje o que é som ou luz: o Eco, o Acendedor, a Sineira de longe. Não é um sistema de resistências (22-B).
+- **Sem habilidade própria.** Consideradas e deixadas de fora: a pancada de escudo (repete a Pancada atordoante), o contra-ataque (é o
+  Revide, que já funciona com escudo) e o bloqueio perfeito no último instante (faria do bloqueio um teste de reflexos, que já é o papel da
+  esquiva).
+
+| Escudo | Para quem | Onde |
+|---|---|---|
+| de tábuas | O primeiro: aprender | O armeiro do Posto, de graça, antes da Floresta |
+| Broquel | Quem não para quieto: segura menos, quase não prende os pés, volta logo depois do golpe | Tomé, no Pouso |
+| Pavês da Guarda | Quem quer ser uma parede: segura mais, por um arco maior, e atrasa tudo | Ponte dos Nove Arcos; nível 8, Vigor 12 |
+| de cacos | Som e luz, que nenhuma armadura apara | Brites, no Pátio; nível 10 |
+
+**[F]** Magia inimiga que dê mais trabalho ao Escudo de cacos (22-B); propriedades em escudos (23); animação própria de golpe bloqueado.
 
 ### Preparação para o que vem
 
@@ -432,7 +453,7 @@ que se lê numa linha. Sem raridade nem sorteio.
 - Uma peça ocupa um lugar do corpo e está em um só lugar. Vestir outra devolve a primeira
   à mochila; nada se perde nem vale duas vezes.
 - Lugares previstos: cabeça, corpo, mãos, pés, costas, amuleto, anel, arma e outra mão. Na
-  tela só existem os que alguma peça do jogo ocupa; hoje, corpo, arma, anel e amuleto.
+  tela só existem os que alguma peça do jogo ocupa; hoje, corpo, arma, outra mão, anel e amuleto.
 - Dois conjuntos de armas corpo a corpo, um em uso de cada vez, e um terceiro, à distância,
   que passa a existir com o primeiro arco ou cajado. O que está num conjunto parado não vale nada.
 - Uma tecla (F) troca de conjunto, na hora e a qualquer momento, até no meio da luta. Trocar
@@ -573,7 +594,7 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 | Primeiro nível | Pontos (o HUD avisa enquanto houver algum) |
 | Primeira quest entregue | Porrete: a primeira troca real de estilo |
 | Lavoura | Cobras alcançam mais longe: recuar no tempo certo |
-| Posto e Ponte | Calma. O mundo escurece. O capitão ensina a primeira habilidade |
+| Posto e Ponte | Calma. O mundo escurece. O capitão ensina a primeira habilidade e dá o primeiro escudo |
 | Floresta | A Aranha: tudo junto, com preparo |
 | Estrada Velha | Lobos: sair da linha. Desvios que recompensam |
 | Pouso da Légua | Descanso, armadura, gente. Tomé ensina outras habilidades. O atalho para casa |
@@ -771,7 +792,8 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
 | **21 — A Cidade Partida** (aprovada, v0.8.0-alpha) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
-| **22-A — Defesa e combate à distância** (a próxima, não iniciada) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
+| **22-A.1 — Escudos e defesa ativa** (implementada, à espera de validação) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
+| **22-A.2 — Combate à distância** (não iniciada) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |

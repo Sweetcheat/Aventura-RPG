@@ -50,6 +50,7 @@ funcionam nos menus.
 | E | Usar a saída / examinar / conversar / descansar / dormir / negociar / fabricar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
+| Ctrl / botão do meio | Bloquear, com um escudo na outra mão (segure) |
 | 1 / 2, ou K / L | Usar as habilidades da arma na mão |
 | R, T / F | Usar o consumível de cada vaga / trocar de conjunto de armas |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
@@ -67,6 +68,11 @@ mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar autom�
 mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos; quanto cada uma
 devolve está na mochila e na ficha do personagem. Opções > Tela tem o
 retrato clássico, que não muda com a armadura.
+
+Um escudo vai na outra mão, com uma arma de uma mão só; o primeiro está no armeiro do Posto de Guarda. Só protege erguido,
+e só pela frente: as teclas de mover o viram, e parado ele se ergue para a ameaça mais próxima. Cada golpe seguro gasta
+fôlego; sem fôlego, a guarda se rompe por dois segundos. Um toque no ataque golpeia e abre a guarda por um instante. O que
+traz um escudo riscado não se bloqueia: saia de lá.
 
 Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de
 graça. Elas gastam fôlego (as três cargas acima da cinta), que volta com o tempo e, na luta, mais

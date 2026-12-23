@@ -11,8 +11,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima etapa: a Fase 22-A, defesa e
-combate à distância, **ainda não iniciada**; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em curso: a Fase 22-A.1, escudos e defesa ativa,
+**implementada e à espera da validação do proprietário** (sem versão nova). Depois dela, a 22-A.2, arcos e combate à
+distância, não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -39,7 +40,8 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1.
+- `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
 - `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
 - `Player/Boneco.cs`: o corpo com a arma na mão, no mundo e no inventário.
@@ -247,6 +249,45 @@ Dados em `Motor/Mundo.Oficinas.cs`, regras em `Motor/Partida.Oficina.cs`, tela e
 
 Oficina nova: um `static readonly Oficina`, o `Loja.Oficina` do mercador e um ponto na área (`AreaOficios.Oficinas`).
 
+### Escudos e bloqueio (Fase 22-A.1)
+
+Dados em `Motor/Mundo.Escudos.cs`, a peça em `Motor/Escudo.cs`, regras em `Motor/Partida.Escudo.cs`, o mundo em
+`Jogo.Escudo.cs`.
+
+- **Quem decide o quê**: o Godot diz se a tecla está segura (`SeguraEscudo`), que houve um golpe (`AbreGuarda`) e por
+  onde cada ataque chega (`Chegada`: o ângulo entre a frente do jogador e a origem dele, medido no instante em que
+  chega, e se é bloqueável). O resto é do Motor: se o escudo está de pé (`EscudoErguido`, `ImpedeEscudo`), quanto segura,
+  quanto custa e se a guarda se rompe. O resultado fica em `UltimaDefesa`, um objeto novo por golpe, e a apresentação o lê.
+- **A conta**, em `Partida.FereJogador`: Revide, armadura, escudo, Brado. O escudo tira a sua porcentagem do que
+  passou pela armadura, conforme a `Natureza` do dano (`Fisico` ou `Magico`; está no `Monstro`). Pelo menos 15% do dano sorteado
+  sempre passa por ele.
+- **O preço é o fôlego** das habilidades: uma carga segura `Sustento` pontos de dano (mínimo de 0,1 por golpe), e ele não
+  volta com o escudo erguido. Sem fôlego para o golpe, segura o que der e a guarda se rompe por 2 s; ainda se anda,
+  golpeia e esquiva.
+- **O próprio golpe abre a guarda** por `Escudo.Abertura`, acerte ou não. Habilidade em curso, esquiva e avanço
+  também a baixam. Segurar o ataque com o escudo seguro não golpeia: é preciso um toque.
+- **Para onde ele aponta** (`Jogador2D.Frente`): oito direções, pelas teclas de mover. Erguido parado, vira-se para quem está
+  prestes a golpear, ou para o inimigo mais próximo; depois não persegue ninguém. Soltar uma tecla da diagonal 0,07 s antes da outra não o vira.
+- **De onde vem o golpe** (`Inimigo2D.RumoDoGolpe`): da posição do inimigo; numa investida, do lado de onde ele correu;
+  num projétil, do rumo dele. `Bloqueavel` é falso no que surge debaixo dos pés (Reflexo) e no que cai do alto (campânula),
+  e um escudo riscado sobre a marca o diz a quem leva escudo. Uma investida segura de frente para ali.
+- **Nada disso vai para o save**: carregar, morrer e trocar de área começam de escudo baixo. O fôlego vai, e por isso
+  carregar não o devolve. A versão continua 9. Uma versão anterior do jogo não abre um save que tenha estes itens: diz que está
+  corrompido, sem estragar o arquivo.
+- **Tecla**: `bloquear`, Ctrl ou botão do meio. Se o jogador já os usava, a ação procura outra livre. Perder o foco da janela a solta.
+
+#### Um escudo novo
+
+1. **O item**: um ID e um `new Escudo` em `ColoqueEscudos`, com `Fisico`, `Magico`, `Angulo`, `Sustento`, `Passo`, `Abertura` e
+   `Material` (o som do bloqueio). Requisitos e bônus são os de qualquer peça. O lugar (a outra mão, com arma de uma mão)
+   e a comparação já o aceitam. E de onde ele vem: loja, achado ou receita.
+2. **A arte**: três vistas em `escudos.txt`, o ícone em `itens.txt` e uma linha em `Boneco.FolhasDosEscudos` ([ASSETS.md](ASSETS.md)).
+3. **Os testes**: `EscudosDoMundo` confere as faixas dos números; os AutoTests, as vistas, a ficha e a janela.
+4. **Medir**: `--escudo=<ID>` na Arena, com as táticas Muralha, Escuda e Alterna, e anotar em BALANCEAMENTO.md. `--variante` experimenta
+   números sem mexer no item.
+
+Inimigo novo: se o dano é de som ou de luz, `Natureza = Natureza.Magico`; o resto não pede nada.
+
 ### Menus, preferências e teclas (Fase 16-B)
 
 - **Título**: `_partida` nula = tela de título (`UI/TelaTitulo.cs`). `ComecaPartida`
@@ -265,8 +306,8 @@ Oficina nova: um `static readonly Oficina`, o `Loja.Oficina` do mercador e um po
   letra. As ações `ui_*` (setas, Enter, Esc) não são configuráveis, para os menus
   nunca ficarem inacessíveis. Uma tecla serve a uma ação só, e o menu não deixa
   uma ação perder a última. Exceção: uma ação criada depois, cuja tecla padrão o
-  jogador já deu a outra, começa vazia ("-") até ele escolher; só a esquiva procura
-  outra tecla livre (Shift). Eventos de controle no `project.godot` são preservados.
+  jogador já deu a outra, começa vazia ("-") até ele escolher; a esquiva, o bloqueio e a segunda vaga de consumível procuram
+  outra tecla livre. Eventos de controle no `project.godot` são preservados.
 - **Tela**: janela ou tela cheia, tamanhos em que a arte fica uniforme (1280x720,
   1920x1080, 2560x1440, 3840x2160), tremor da câmera, clarões reduzidos e retrato
   dinâmico ou clássico.
@@ -453,7 +494,7 @@ lugar impossível ou repetido manda a peça para a mochila, sem recusar a aventu
 - **Trava do equipamento** (`Partida.TravaEmCombate`): até 5 s depois de ferir ou ser
   ferido, com inimigos vivos no Local, não se troca armadura nem se rearrumam os conjuntos.
   Passar de um conjunto pronto a outro continua livre. `false` desliga a regra.
-- **Lança e Martelo** são de duas mãos (`DuasMaos`). Hoje nada muda: não há o que levar na outra.
+- **Lança e Martelo** são de duas mãos (`DuasMaos`): não se levam com um escudo.
 - **A arma na mão**: aparece enquanto há combate, e não só no golpe.
 
 **Habilidade nova, do começo ao fim:**
@@ -726,6 +767,13 @@ O proprietário cumpriu os nove itens do último checklist, com todos aprovados,
 nas lojas e nas oficinas, a independência do Vigor, os bônus das joias, os chefes com e sem esquiva, a escolha automática
 e o gosto de jogar com Vigor. A tag `v0.8.0-alpha` marca as Fases 21 e 21-B e estes refinamentos.
 
+## Fase 22-A.1 — Escudos e defesa ativa (implementada, à espera de validação)
+
+A Fase 22-A foi dividida em duas: esta, e a 22-A.2 (arcos, combate à distância e o terceiro conjunto), **não iniciada**.
+Quatro escudos, o bloqueio direcional com fôlego, a distinção entre dano físico e mágico e a tecla `bloquear`. Nenhum número
+de monstro, arma ou poção mudou, e sem escudo o combate é o mesmo. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito:
+arcos, terceiro conjunto, magia do jogador, resistências por elemento, raridades e habilidades de escudo.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -822,7 +870,7 @@ Convenções em uso:
 - Números de dano podem se cobrir quando um golpe acerta três alvos juntos, ou cobrir o "!" e
   o nome de um inimigo, e a
   interface ainda pode encobrir um inimigo na borda da tela.
-- Retalho sem cor e pavio apagado ainda não entram em receita nenhuma: são lembranças, e a venda em conjunto os leva.
+- Retalho sem cor e pavio apagado (considerados e recusados para o Escudo de cacos) ainda não entram em receita nenhuma: são lembranças, e a venda em conjunto os leva.
 - Das oficinas, só o que se fabrica tem som próprio: o trabalho em si não tem animação do artesão.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
@@ -836,8 +884,8 @@ Convenções em uso:
 - Projéteis são aparados pelo Revide, mas quem atirou não recebe o troco.
 - Sair para o título durante a cena da Cidade encurta o texto dela: ao voltar, lê-se só o resumo.
 - Anéis e amuletos não aparecem no corpo nem no retrato (GAME_DESIGN, seção 8).
-- Um escudo ou um elmo já funcionariam, mas o desenho deles no corpo está por testar: a mão que
-  segura um escudo ainda não tem âncora no `Boneco`.
+- O escudo não aparece no retrato, e some durante o rolamento da esquiva. Um elmo já funcionaria, mas o desenho no corpo está por testar.
+- O dano mágico de hoje é pouco (Eco, Acendedor, Sineira de longe): o Escudo de cacos rende menos do que renderá com a 22-B.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.
 - A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
