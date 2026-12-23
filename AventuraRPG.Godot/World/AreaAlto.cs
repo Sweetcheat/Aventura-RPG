@@ -29,10 +29,15 @@ public partial class AreaAlto : AreaAberta
     protected override void CriaMapa()
     {
         Terreno.Faixa(Terreno.Canal.Terra, 26, new Vector2(450, 820), new Vector2(450, 600), new Vector2(430, 470), new Vector2(450, 360));
+        Terreno.Faixa(Terreno.Canal.Terra, 20, new Vector2(450, 580), new Vector2(620, 570), new Vector2(812, 560), new Vector2(1000, 580));
         Terreno.Mancha(Terreno.Canal.Terra, new Vector2(450, 360), new Vector2(150, 60));
         Terreno.Monta(this, "grama_vale", "grama_cinza", "laje_ponte", "terra_estrada", Colors.White, Colors.White);
 
         Saida(new Vector2(450, 646), Local.LocalParaOeste, new Vector2(1900, 300));
+
+        // A descida para a Cidade, que só se acha com a bruma aberta
+        Saida(new Vector2(812, 560), Local.LocalParaLeste, new Vector2(1100, 260));
+        Ponto(Mundo.ACHADO_ID_DESCIDA, 700, 560, "Ver a trilha que desce");
 
         // A vista cobre o chão além da beira do morro
         _cidade = new VistaDaCidade { Position = new Vector2(450, Beira), ZIndex = -2 };

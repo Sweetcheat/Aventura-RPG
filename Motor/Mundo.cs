@@ -58,17 +58,22 @@ namespace Motor
             ColoqueItems();
             ColoqueItensDaEstrada();
             ColoqueItensDoVale();
+            ColoqueItensDaCidade();
             ColoqueMonstros();
             ColoqueMonstrosDaEstrada();
             ColoqueMonstrosDoVale();
+            ColoqueMonstrosDaCidade();
             ColoqueQuests();
             ColoqueQuestsDaEstrada();
             ColoqueQuestsDoVale();
+            ColoqueQuestsDaCidade();
             ColoqueLocais();
             ColoqueLocaisDaEstrada();
             ColoqueLocaisDoVale();
+            ColoqueLocaisDaCidade();
             ColoqueAchados();
             ColoqueAchadosDoVale();
+            ColoqueAchadosDaCidade();
             ColoqueMestres();
         }
 

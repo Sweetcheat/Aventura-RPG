@@ -1,0 +1,271 @@
+# O portao da Cidade, por dentro, aberto: 192x214.
+k 2b1e24
+a 787590
+b 545068
+c 6d6984
+d 6f6c88
+e 5a3d30
+f 8b879b
+g 5d5a78
+h 4f4b64
+i 9d9ab4
+j 85829c
+l 7a5640
+m 65617c
+n 837f94
+o 7b778b
+p 615d76
+q 807b8e
+r 9994a2
+s 3d2a28
+t 8a6428
+u 4f6388
+v 5c5870
+w 7d7a94
+x 4a4760
+y 8f8ca6
+z 8fc0cc
+A 3d3f52
+B 57536b
+C 747085
+D 928d9c
+E d9a23e
+F 9490a4
+G f5b64c
+H 8a86ac
+I 555c85
+J 5a6089
+K 5e638c
+L 515982
+M f0d488
+N 4c557f
+O 73749b
+P a39eac
+Q 62678f
+R 666a92
+S e2f6f8
+T 49527c
+U 78789f
+V 7c7ba2
+W a9a8c8
+X 6a6d95
+Y 9d98a6
+Z 6e7097
+0 807ea5
+1 8481a7
+2 bfe4ea
+---
+................................................................................................................................................................................................
+................................................................................................................................................................................................
+................................................................................................................................................................................................
+................................................................................................................................................................................................
+................................................................................................................................................................................................
+kkkkkkkkkkkkk....kkkkkkkkkkkkk....kkkkkkkkkkkkk.................................................................................................kkkkkkkkkkkkk....kkkkkkkkkkkkk....kkkkkkkkkkkkk.
+ffffffffffvrrk..kPPPPPPPPPvPPPk..krrrrrrrvrrrrrk...............................................................................................kPPPPPPPPPPPPvk..kPPPPPPPPvrrrrk..krrrrrrrrrvfffk
+aaaaaaaaaavjjk..kFFFFFFFFFvFFFk..kjjjjjjjvjjjjjk...............................................................................................kFFFFFFFFFFFFvk..kFFFFFFFFvjjjjk..kjjjjjjjjjvaaak
+aaaaaaaaaavjjk..kFFFFFFFFFvFFFk..kjjjjjjjvjjjjjk...............................................................................................kFFFFFFFFFFFFvk..kFFFFFFFFvjjjjk..kjjjjjjjjjvaaak
+aaaaaaaaaavjjk..kFFFFFFFFFvFFFk..kjjjjjjjvjjjjjk...............................................................................................kFFFFFFFFFFFFvk..kFFFFFFFFvjjjjk..kjjjjjjjjjvaaak
+ccccccccccvaak..knnnnnnnnnvnnnk..kaaaaaaavaaaaak...............................................................................................knnnnnnnnnnnnvk..knnnnnnnnvaaaak..kaaaaaaaaavccck
+vvvvvvvvvvvvvk..kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk...............................................................................................kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk
+PPPPPvrrrrrrrk..krrrrrrrvrrrrrk..kffffffvrrrrrrk...............................................................................................krrrrrrvrrrrrrk..krrrrrrrvfffffk..krrrrrrrrvPPPPk
+FFFFFvjjjjjjjk..kjjjjjjjvjjjjjk..kaaaaaavjjjjjjk...............................................................................................kjjjjjjvjjjjjjk..kjjjjjjjvaaaaak..kjjjjjjjjvFFFFk
+FFFFFvjjjjjjjk..kjjjjjjjvjjjjjk..kaaaaaavjjjjjjk...............................................................................................kjjjjjjvjjjjjjk..kjjjjjjjvaaaaak..kjjjjjjjjvFFFFk
+FFFFFvjjjjjjjk..kjjjjjjjvjjjjjk..kaaaaaavjjjjjjk...............................................................................................kjjjjjjvjjjjjjk..kjjjjjjjvaaaaak..kjjjjjjjjvFFFFk
+nnnnnvaaaaaaak..kaaaaaaavaaaaak..kccccccvaaaaaak...............................................................................................kaaaaaavaaaaaak..kaaaaaaavccccck..kaaaaaaaavnnnnk
+vvvvvvvvvvvvvk..kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk...............................................................................................kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk..kvvvvvvvvvvvvvk
+rrrrrrrrrrrrvk..krrrrrrrrrrrrrk..kfffffffffvrrrk...............................................................................................krrrrrrrrrrrvfk..krrrrrrvrrrrrrk..krrrrrrrrrrrrrk
+jjjjjjjjjjjjvk..kjjjjjjjjjjjjjk..kaaaaaaaaavjjjk...............................................................................................kjjjjjjjjjjjvak..kjjjjjjvjjjjjjk..kjjjjjjjjjjjjjk
+jjjjjjjjjjjjvk..kjjjjjjjjjjjjjk..kaaaaaaaaavjjjk...............................................................................................kjjjjjjjjjjjvak..kjjjjjjvjjjjjjk..kjjjjjjjjjjjjjk
+jjjjjjjjjjjjvk..kjjjjjjjjjjjjjk..kaaaaaaaaavjjjk...............................................................................................kjjjjjjjjjjjvak..kjjjjjjvjjjjjjk..kjjjjjjjjjjjjjk
+aaaaaaaaaaaavk..kaaaaaaaaaaaaak..kcccccccccvaaak...............................................................................................kaaaaaaaaaaavck..kaaaaaavaaaaaak..kaaaaaaaaaaaaak
+vvvvvvvvvvvvvkkkkvvvvvvvvvvvvvkkkkvvvvvvvvvvvvvk...............................................................................................kvvvvvvvvvvvvvkkkkvvvvvvvvvvvvvkkkkvvvvvvvvvvvvvk
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiik..............................................................................................kiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiik..............................................................................................kiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiik..............................................................................................kiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+aaaaaaaaaabaaaaaaaaaaaabfffffffffffffbaaaaaaaaaakkkkkkkkkkkk.....kkkkkkkkkkk.....kkkkkkkkkkk.....kkkkkkkkkkk.....kkkkkkkkkkk.....kkkkkkkkkkk...kaaaaaaaaaaaabcccccccccbaaaaaaaaaaaaaabaaaaaaaabf
+ccccccccccbccccccccccccbooooooooooooobcccccccccckDDDDDDDDDDDk...kDDDDDDDDDDDk...kDDDDDDDBDDDk...kDDDDDDDDBnnk...kDDDDDDDDDDBk...knnnnnnnnnBDk..kccccccccccccbpppppppppbccccccccccccccbccccccccbo
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkwwwwwwwwwwwk...kwwwwwwwwwwwk...kwwwwwwwBwwwk...kwwwwwwwwBddk...kwwwwwwwwwwBk...kdddddddddBwk..kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+qqbrrrrrrrrrbfffffffffbffffffffffbqqqqqqqqqqqbffkwwwwwwwwwwwk...kwwwwwwwwwwwk...kwwwwwwwBwwwk...kwwwwwwwwBddk...kwwwwwwwwwwBk...kdddddddddBwk..kffffffbrrrrrrrrrbffffffffffffffbffffffffffffffbf
+ccbfffffffffbaaaaaaaaabaaaaaaaaaabcccccccccccbaakwwwwwwwwwwwk...kwwwwwwwwwwwk...kwwwwwwwBwwwk...kwwwwwwwwBddk...kwwwwwwwwwwBk...kdddddddddBwk..kaaaaaabfffffffffbaaaaaaaaaaaaaabaaaaaaaaaaaaaaba
+ccbfffffffffbaaaaaaaaabaaaaaaaaaabcccccccccccbaakdddddddddddk...kdddddddddddk...kdddddddBdddk...kddddddddBmmk...kddddddddddBk...kmmmmmmmmmBdk..kaaaaaabfffffffffbaaaaaaaaaaaaaabaaaaaaaaaaaaaaba
+ccbfffffffffbaaaaaaaaabaaaaaaaaaabcccccccccccbaakBBBBBBBBBBBk...kBBBBBBBBBBBk...kBBBBBBBBBBBk...kBBBBBBBBBBBk...kBBBBBBBBBBBk...kBBBBBBBBBBBk..kaaaaaabfffffffffbaaaaaaaaaaaaaabaaaaaaaaaaaaaaba
+ppbooooooooobcccccccccbccccccccccbpppppppppppbcckYYYYYBDDDDDk...kDDBDDDDDDDDk...kYYYYYYYBnnnk...kYYYYYYYYYBnk...kDDDBDDDDDDDk...kYYYYYYBDDDDk..kccccccbooooooooobccccccccccccccbccccccccccccccbc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbkfffffBwwwwwk...kwwBwwwwwwwwk...kfffffffBdddk...kfffffffffBdk...kwwwBwwwwwwwk...kffffffBwwwwk..kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffffbffffffffffkkkkkkkkfffffffbffffffffffffkfffffBwwwwwk...kwwBwwwwwwwwk...kfffffffBdddk...kfffffffffBdk...kwwwBwwwwwwwk...kffffffBwwwwk..kffffffffffffbrrrrrrrkkkkkkkkffffffffbqqqqqqqqqqq
+aaaaaaaaabaaaaaaaaaakkkkkkkkaaaaaaabaaaaaaaaaaaakfffffBwwwwwk...kwwBwwwwwwwwk...kfffffffBdddk...kfffffffffBdk...kwwwBwwwwwwwk...kffffffBwwwwk..kaaaaaaaaaaaabfffffffkkkkkkkkaaaaaaaabccccccccccc
+aaaaaaaaabaaaaaaaaaakkGGGGkkaaaaaaabaaaaaaaaaaaakqqqqqBdddddk...kddBddddddddk...kqqqqqqqBmmmk...kqqqqqqqqqBmk...kdddBdddddddk...kqqqqqqBddddk..kaaaaaaaaaaaabfffffffkkGGGGkkaaaaaaaabccccccccccc
+aaaaaaaaabaaaaaaaaaakkGGGGkkaaaaaaabaaaaaaaaaaaakBBBBBBBBBBBkkkkkBBBBBBBBBBBkkkkkBBBBBBBBBBBkkkkkBBBBBBBBBBBkkkkkBBBBBBBBBBBkkkkkBBBBBBBBBBBkkkkaaaaaaaaaaaabfffffffkkGGGGkkaaaaaaaabccccccccccc
+cccccccccbcccccccccckkGGGGkkcccccccbcccccccccccciwwwwwwwwBffiiiiiwwwwwwwwBddiiiiiwwwwwwwwBffiiiiiwwwwwwwwwwwiiiiiwwwwwwwwBffiiiiiwwwwwwwwBwwiiiiccccccccccccboooooookkGGGGkkccccccccbppppppppppp
+bbbbbbbbbbbbbbbbbbbbkkGGGGkkbbbbbbbbbbbbbbbbbbbbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiibbbbbbbbbbbbbbbbbbbbkkGGGGkkbbbbbbbbbbbbbbbbbbbb
+ffffffffbfffffffffffkkGGGGkkrrrrrrrrrbfffffffffbiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifffffbqqqqqqqqqbqqqqkkGGGGkkqbqqqqqqqqbqqqqqqqqq
+aaaaaaaabaaaaaaaaaaakkGGGGkkfffffffffbaaaaaaaaabiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaabcccccccccbcccckkGGGGkkcbccccccccbccccccccc
+aaaaaaaabaaaaaaaaaaakkGGGGkkfffffffffbaaaaaaaaabiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaabcccccccccbcccckkGGGGkkcbccccccccbccccccccc
+aaaaaaaabaaaaaaaaaaakkGGGGkkfffffffffbaaaaaaaaabxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxaaaaabcccccccccbcccckkGGGGkkcbccccccccbccccccccc
+ccccccccbccccccccccckkGGGGkkooooooooobcccccccccbxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxcccccbpppppppppbppppkkGGGGkkpbppppppppbppppppppp
+bbbbbbbbbbbbbbbbbbbbkkGGGGkkbbbbbbbbbbbbbbbbbbbbddddddhddddddddddhdddddddddddddhnnnnnnnnnnnhddddddddddddhmmmmmmmmmmmhdddddddddddhdddddddddddddhdbbbbbbbbbbbbbbbbbbbbkkGGGGkkbbbbbbbbbbbbbbbbbbbb
+rrrrrrrrrrrrbfffffffkkGGGGkkqqqqqqqqbqqqqqqqqqqqmmmmmmhmmmmmmmmmmhmmmmmmmmmmmmmhCCCCCCCCCCChmmmmmmmmmmmmhvvvvvvvvvvvhmmmmmmmmmmmhmmmmmmmmmmmmmhmffffffffbfffffffffffkkGGGGkkfffffbffffffffbfffff
+ffffffffffffbaaaaaaakkGGGGkkccccccccbccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaabaaaaaaaaaaakkGGGGkkaaaaabaaaaaaaabaaaaa
+ffffffffffffbaaaaaaaaaaaabccccccccccbcccccccccccnnnnhDDDDDDDDDDDhDDDDDDDDhnnnnnnnnnnnnhnnnnnnnnnnnnnnhDDDDDDDDDDDDDDhnnnnnnnnnnnnhnnnnnnnnnnnhnnaaaaaaaabaaaaaaaaaaaaabaaaaaaaaaabaaaaaaaabaaaaa
+ffffffffffffbaaaaaaaaaaaabccccccccccbcccccccccccddddhnnnnnnnnnnnhnnnnnnnnhddddddddddddhddddddddddddddhnnnnnnnnnnnnnnhddddddddddddhdddddddddddhddaaaaaaaabaaaaaaaaaaaaabaaaaaaaaaabaaaaaaaabaaaaa
+oooooooooooobccccccccccccbppppppppppbpppppppppppddddhnnnnnnnnnnnhnnnnnnnnhddddddddddddhddddddddddddddhnnnnnnnnnnnnnnhddddddddddddhdddddddddddhddccccccccbcccccccccccccbccccccccccbccccccccbccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddhnnnnnnnnnnnhnnnnnnnnhddddddddddddhddddddddddddddhnnnnnnnnnnnnnnhddddddddddddhdddddddddddhddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffbrrrrrrrrrrrrrbffffffffffbqqqqqqqqqqqqbfffmmmmhCCCCCCCCCCChCCCCCCCChmmmmmmmmmmmmhmmmmmmmmmmmmmmhCCCCCCCCCCCCCChmmmmmmmmmmmmhmmmmmmmmmmmhmmfffffbffffffffffbrrrrrrrrrbfffffffffbfffffffffbq
+aaaaaabfffffffffffffbaaaaaaaaaabccccccccccccbaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaabaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaabc
+aaaaaabfffffffffffffbaaaaaaaaaabccccccccccccbaaannnnnnnnnnnnhnnnnnnnnnnnnnnhnnnnttttttttttttttttttttttttttttttttnnnnnnnnhnnnnnnnnnnnnnnhnnnnnnnnaaaaabaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaabc
+aaaaaabfffffffffffffbaaaaaaaaaabccccccccccccbaaaddddddddddddhddddddddddddddhddddttttttttttttttttttttttttttttttttddddddddhddddddddddddddhddddddddaaaaabaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaabc
+ccccccbooooooooooooobccccccccccbppppppppppppbcccddddddddddddhddddddddddddddhddddttuuuuuuuuuuuuuuuuuuuuuuuuuuuuttddddddddhddddddddddddddhddddddddcccccbccccccccccbooooooooobcccccccccbcccccccccbp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddddddhddddddddddddddhddddttuuuuuuuuuuuuuuMuuuuuuuuuuuuuttddddddddhddddddddddddddhddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmmmmmmmmmmmhmmmmmmmmmmmmmmhmmmmttuuuuuuuuuuuMMMMMMMuuuuuuuuuuttmmmmmmmmhmmmmmmmmmmmmmmhmmmmmmmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttuuuuuuuuuuMMMMMMMMMuuuuuuuuutthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyynnhnnnnnnnnnnhnnnnnnnnnnnhnnnnnnttuuuuuuuuuMMMMuuuMMMMuuuuuuuuttoooohnnnnnnnnnnnnhnnnnnnnnnnhnnnyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxddhddddddddddhdddddddddddhddddddttuuuuuuuuuMMMuuuuuMMMuuuuuuuuttmmmmhddddddddddddhddddddddddhdddxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ppppppppppbooooooooooobccccccccccbcccccccccccbppddhddddddddddhdddddddddddhddddddttuuuuuuuuuMMuuuuuuuMMuuuuuuuuttmmmmhddddddddddddhddddddddddhdddcccccccccbccccccccccccboooooooooobooooooooooobcc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddhddddddddddhdddddddddddhddddddttuuuuuuuuMMMuuuuuuuMMMuuuuuuuttmmmmhddddddddddddhddddddddddhdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrrrrrbffffffffffbfffffffffbfffffffffbrrrrrrrrrrmmhmmmmmmmmmmhmmmmmmmmmmmhmmmmmmttuuuuuuuuuMMuuuuuuuMMuuuuuuuuttvvvvhmmmmmmmmmmmmhmmmmmmmmmmhmmmfbffffffffffffffbfffffffffffbfffffffffbqqqqqqqqb
+ffffffbaaaaaaaaaabaaaaaaaaabaaaaaaaaabffffffffffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttuuuuuuuuuMMMuuuuuMMMuuuuuuuutthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhabaaaaaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabccccccccb
+ffffffbaaaaaaaaaabaaaaaaaaabaaaaaaaaabffffffffffnnnnnnnhDDDDDDDDDDDhDDDDDDDDDDhnttuuuuuuuuuMMMMuuuMMMMuuuuuuuuttohnnnnnnnnhnnnnnnnnnnnnhnnnnnnnnabaaaaaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabccccccccb
+ffffffbaaaaaaaaaabaaaaaaaaabaaaaaaaaabffffffffffdddddddhnnnnnnnnnnnhnnnnnnnnnnhdttuuuuuuuuuuMMMMMMMMMuuuuuuuuuttmhddddddddhddddddddddddhddddddddabaaaaaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabccccccccb
+oooooobccccccccccbcccccccccbcccccccccboooooooooodddddddhnnnnnnnnnnnhnnnnnnnnnnhdttuuuuuuuuuuuMMMMMMMuuuuuuuuuuttmhddddddddhddddddddddddhddddddddcbccccccccccccccbcccccccccccbcccccccccbppppppppb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddhnnnnnnnnnnnhnnnnnnnnnnhdttuuuuuuuuuuuuuuMuuuuuuuuuuuuuttmhddddddddhddddddddddddhddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrrrrrrrrrrrrbqqqqqqqqqqqqqqbrrrrrrrrrrbffffffffmmmmmmmhCCCCCCCCCCChCCCCCCCCCChmttttttttttttttttttttttttttttttttvhmmmmmmmmhmmmmmmmmmmmmhmmmmmmmmqqqqqqqqbffffffffffbrrrrrrrrrrrrrrbqqqqqqqqbqqqq
+fffffffffffffbccccccccccccccbffffffffffbaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccccbaaaaaaaaaabffffffffffffffbccccccccbcccc
+fffffffffffffbccccccccccccccbffffffffffbaaaaaaaannnnnnnnhDDDDDDDDDhDDDDDDDDDDDDDDhnnnnnnnnnnnnhnnnnnnnnnhoooooooooooohnnnnnnnnnnnnnhooooooooohooccccccccbaaaaaaaaaabffffffffffffffbccccccccbcccc
+fffffffffffffbccccccccccccccbffffffffffbaaaaaaaaddddddddhnnnnnnnnnhnnnnnnnnnnnnnnhddddddddddddhdddddddddhmmmmmmmmmmmmhdddddddddddddhmmmmmmmmmhmmccccccccbaaaaaaaaaabffffffffffffffbccccccccbcccc
+ooooooooooooobppppppppppppppboooooooooobccccccccddddddddhnnnnnnnnnhnnnnnnnnnnnnnnhddddddddddddhdddddddddhmmmmmmmmmmmmhdddddddddddddhmmmmmmmmmhmmppppppppbccccccccccboooooooooooooobppppppppbpppp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddhnnnnnnnnnhnnnnnnnnnnnnnnhddddddddddddhdddddddddhmmmmmmmmmmmmhdddddddddddddhmmmmmmmmmhmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrbfffffffffffffbqqqqqqtttqqqqqbfffffffffffffbffmmmmmmmmhCCCCCCCCChCCCCCCCCCCCCCChmmmmmmmmmmmmhmmmmmmmmmhvvvvvvvvvvvvhmmmmmmmmmmmmmhvvvvvvvvvhvvrrrrrrrbfffffffffffbffftttfffbqqqqqqqqqqqqqbffff
+ffbaaaaaaaaaaaaabccccttEEEttcccbaaaaaaaaaaaaabaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfffffffbaaaaaaaaaaabattEEEttabcccccccccccccbaaaa
+ffbaaaaaaaaaaaaabcccctEzzzEtcccbaaaaaaaaaaaaabaannnnnnnnnnnhoooooooooohnnnnnnnnnnnnhnnnnnnnnnnnnnhDDDDDDDDhnnnnnnnnnnhnnnnnnnnnhDDDDDDDDDhnnnnnnfffffffbaaaaaaaaaaabatEzzzEtabcccccccccccccbaaaa
+ffbaaaaaaaaaaaaabccctEzzzSzEtccbaaaaaaaaaaaaabaadddddddddddhmmmmmmmmmmhddddddddddddhdddddddddddddhnnnnnnnnhddddddddddhdddddddddhnnnnnnnnnhddddddfffffffbaaaaaaaaaaabtEzzzSzEtbcccccccccccccbaaaa
+oobcccccccccccccbppptEzzSzzEtppbcccccccccccccbccdddddddddddhmmmmmmmmmmhddddddddddddhdddddddddddddhnnnnnnnnhddddddddddhdddddddddhnnnnnnnnnhddddddooooooobcccccccccccbtEzzSzzEtbpppppppppppppbcccc
+bbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbbdddddddddddhmmmmmmmmmmhddddddddddddhdddjiiiijjjjjiiiijjjjnhddddddddddhdddddddddhnnnnnnnnnhddddddbbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbb
+fffffffffbrrrrrrrrrtEzzSzzzzEtfffbffffffffbfffffmmmmmmmmmmmhvvvvvvvvvvhmmmmmmmmmmmmhjjjjiiiijjjjjiiiijjjjiiimmmmmmmmmhmmmmmmmmmhCCCCCCCCChmmmmmmffffffffffbfffffffftEzzSzzzzEtfffffffbrrrrrrrrrr
+aaaaaaaaabffffffffffEzzSzzzzEaaaabaaaaaaaabaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiijjjjiiiijjjjjiiiijjjjiiiijjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaabaaaaaaaaaEzzSzzzzEaaaaaaaabffffffffff
+aaaaaaaaabfffffffffftESzzz2EtaaaabaaaaaaaabaaaaaDDDhnnnnnnnnhnnnnnnnnnnnnhnnnnnjiiiijjjjiiiiijjjjiiiijjjjiiiijjjjnnnnhooooooooooohDDDDDDDDDDDhnnaaaaaaaaaabaaaaaaaaatESzzz2Etaaaaaaaabffffffffff
+aaaaaaaaabfffffffffftEzzzzzEtaaaabaaaaaaaabaaaaannnhddddddddhddddddddddddhdddjjjiiiijjjjkkkkkkkkkkkkkkkkiiiiijjjjiiddhmmmmmmmmmmmhnnnnnnnnnnnhddaaaaaaaaaabaaaaaaaaatEzzzzzEtaaaaaaaabffffffffff
+cccccccccboooooooooootEzzzEtcccccbccccccccbcccccnnnhddddddddhddddddddddddhdijjjjiiiikkkkkkkkkkkkkkkkkkkkkkkkjjjjjiiiihmmmmmmmmmmmhnnnnnnnnnnnhddccccccccccbcccccccccctEzzzEtcccccccccboooooooooo
+bbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbbnnnhddddddddhddddddddddddiiijjjjjikkkkkkTTTTTTTTTTTTTTTTkkkkkkjjiiiiijjmmmmmmmmmmhnnnnnnnnnnnhddbbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbb
+qqqqqbfffffffffffbffffftttffbffffffffffbrrrrrrrrCCChmmmmmmmmhmmmmmmmmmmmiiiiijjjkkkkkTTTTTTTTTTTTTTTTTTTTTTkkkkkiiiiijjjvvvvvvvvvhCCCCCCCCCCChmmqqqqbqqqqqqqqqqqbfffffftttffffbffffffffbffffffff
+cccccbaaaaaaaaaaabaaaaaaaaaabaaaaaaaaaabffffffffhhhhhhhhhhhhhhhhhhhhhhhjiiiiijkkkkTTTTTTTTTTTTTTTTTTTTTTTTTTTTkkkkiijjjjjhhhhhhhhhhhhhhhhhhhhhhhccccbcccccccccccbaaaaaaaaaaaaabaaaaaaaabaaaaaaaa
+cccccbaaaaaaaaaaabaaaaaaaaaabaaaaaaaaaabffffffffDDDDDDDDDhnnnnnnnnnhnnjjjiiikkkkTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTkkkkjjjjiihnnnnnnnnnnnnhnnnnnnnnccccbcccccccccccbaaaaaaaaaaaaabaaaaaaaabaaaaaaaa
+cccccbaaaaaaaaaaabaaaaaaaaaabaaaaaaaaaabffffffffnnnnnnnnnhdddddddddhjjjjjjikkkTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTkkkjjjiiiidddddddddddhddddddddccccbcccccccccccbaaaaaaaaaaaaabaaaaaaaabaaaaaaaa
+pppppbcccccccccccbccccccccccbccccccccccboooooooonnnnnnnnnhdddddddddiijjjjkkkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkkiiiiijddddddddddhddddddddppppbpppppppppppbcccccccccccccbccccccccbcccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbnnnnnnnnnhddddddddiiiijjkkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkiiijjjdddddddddhddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffbfffffffffffbffffffffffffffbffffffffffffbCCCCCCCCChmmmmmmmmiiiiikkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNWNkkkijjjjmmmmmmmmmhmmmmmmmmrrrrrrbqqqqqqqqbfffffffffbfffffffffbfffffffffbqq
+aaaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaabhhhhhhhhhhhhhhhhhjiiiikkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkjjjjjWhhhhhhhhhhhhhhhhffffffbccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaabcc
+aaaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaabDDhoooooooohoooojjjiikkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkjjjjinnnnnnnnnnnnhnnnffffffbccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaabcc
+aaaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaabnnhmmmmmmmmhmmmjjjjjkkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkkkjiiiidddddddddddhdddffffffbccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaabcc
+cccccccbcccccccccccbccccccccccccccbccccccccccccbnnhmmmmmmmmhmmmjjjjjkkeseeeeNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNWNNNllllsekkiiiiidddddddddddhdddoooooobppppppppbcccccccccbcccccccccbcccccccccbpp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbnnhmmmmmmmmhmmiijjjkkeeseeeeNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNllllseekkiiiiiddddddddddhdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrrbfffffffffffbrrrrrrrtttrrrbfffffffffffbqqqqqqCChvvvvvvvvhviiiiikkkeeseeeeNNNNNNNNNNNNWNNNNNNNNNNNNNNNNNNNNNNNNNNNllllseekkkiijjjmmmmmmmmmhmmmfffffffbfffffffffbffffftttfffbffffffffffffbfffff
+fffbaaaaaaaaaaabfffffttEEEttfbaaaaaaaaaaabcccccchhhhhhhhhhhhhiiiikkkeeeseeeeLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLllllseeekkkjjjjhhhhhhhhhhhhhaaaaaaabaaaaaaaaabaaattEEEttabaaaaaaaaaaaabaaaaa
+fffbaaaaaaaaaaabffffftEzzzEtfbaaaaaaaaaaabccccccnnnnnnnnnhnnjiiiikkeeeeseeeeLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLllllseeeekkjjjjjnnhnnnnnnnnnaaaaaaabaaaaaaaaabaaatEzzzEtabaaaaaaaaaaaabaaaaa
+fffbaaaaaaaaaaabfffftEzzzSzEtbaaaaaaaaaaabccccccdddddddddhddjjjikkkeeeeseeeeLLLLLLLWLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLWLllllseeeekkkjjjjddhdddddddddaaaaaaabaaaaaaaaabaatEzzzSzEtbaaaaaaaaaaaabaaaaa
+ooobcccccccccccbooootEzzSzzEtbcccccccccccbppppppdddddddddhdjjjjjkkseeeeseeeeLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLWLLLllllseeeeskkjjiiidhdddddddddcccccccbcccccccccbcctEzzSzzEtbccccccccccccbccccc
+bbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbbdddddddddhdjjjjkklseeeeseeeeLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLllllseeeesekkiiiidhdddddddddbbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbb
+fffffffffbffffffffftEzzSzzzzEtfffbffffffffffffffmmmmmmmmmhmjjjjkkAsAAAAsAAAALLLLLLLWLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAsAAAAsAkkiiiimhmmmmmmmmmffffffffffbrrrrrrrrtEzzSzzzzEtbrrrrrrrrrrrrrbqqq
+aaaaaaaaabaaaaaaaaaaEzzSzzzzEaaaabaaaaaaaaaaaaaahhhhhhhhhhiiiikkkAsAAAAsAAAALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAsAAAAsAkkkiiiihhhhhhhhhhaaaaaaaaaabffffffffbEzzSzzzzEabfffffffffffffbccc
+aaaaaaaaabaaaaaaaaaatESzzz2EtaaaabaaaaaaaaaaaaaaooooooohDDiiiikkAAsAAAAsAAAALLLLLWLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAsAAAAsAAkkijjjnnnnnhnnnnaaaaaaaaaabffffffffbtESzzz2Etabfffffffffffffbccc
+aaaaaaaaabaaaaaaaaaatEzzzzzEtaaaabaaaaaaaaaaaaaammmmmmmhnniiiikkllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseekkjjjjdddddhddddaaaaaaaaaabffffffffbtEzzzzzEtabfffffffffffffbccc
+cccccccccbccccccccccctEzzzEtcccccbccccccccccccccmmmmmmmhniiiikkkllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIWIIIIIllllseeeeseekkkjjjjddddhddddccccccccccboooooooobctEzzzEtccbooooooooooooobppp
+bbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbbmmmmmmmhnjjjjkklllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeekkjjjjddddhddddbbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbb
+ffffffffbffffffffffbffftttffffbffffffffffffbffffvvvvvvvhCjjjjkklllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeekkiiiimmmmhmmmmfffffffbfffffffffbffffftttfbqqqqqqqqqqqqbfffffff
+aaaaaaaabaaaaaaaaaabaaaaaaaaaabaaaaaaaaaaaabaaaahhhhhhhhhjjjjkklllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeekkiiiihhhhhhhhhaaaaaaabaaaaaaaaabaaaaaaaaabccccccccccccbaaaaaaa
+aaaaaaaabaaaaaaaaaabaaaaaaaaaabaaaaaaaaaaaabaaaaoooooooojjjjjkklllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeekkiiiiioooohDDDaaaaaaabaaaaaaaaabaaaaaaaaabccccccccccccbaaaaaaa
+aaaaaaaabaaaaaaaaaabaaaaaaaaaabaaaaaaaaaaaabaaaammmmmmmmiiiikkllllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeeekkiiiimmmmhnnnaaaaaaabaaaaaaaaabaaaaaaaaabccccccccccccbaaaaaaa
+ccccccccbccccccccccbccccccccccbccccccccccccbccccmmmmmmmmiiiikkllllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeeekkjjjjmmmmhnnncccccccbcccccccccbcccccccccbppppppppppppbccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbmmmmmmmmiiiikkllllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeeekkjjjjmmmmhnnnbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffffbffffffffffbffffffffbrrrrrrrrbffffffffbvvvvvvvviiiikkllllseeeeseeeeIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIllllseeeeseeeekkjjjjvvvvhCCCqqqqqqqqbrrrrrrrrrrrrrbrrrrrrrrrrrrrbqqqqqqqqqqb
+aaaaaaaaabaaaaaaaaaabaaaaaaaabffffffffbaaaaaaaabhhhhhhhhjjjjkkllllseeeeseeeeJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllseeeeseeeekkjjjjhhhhhhhhccccccccbfffffffffffffbfffffffffffffbccccccccccb
+aaaaaaaaabaaaaaaaaaabaaaaaaaabffffffffbaaaaaaaabDDDDDhnnjjjjkkllllseeeeseeeeJJJJJWJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllseeeeseeeekkjjjjhnnnnnnnccccccccbfffffffffffffbfffffffffffffbccccccccccb
+aaaaaaaaabaaaaaaaaaabaaaaaaaabffffffffbaaaaaaaabnnnnnhddjjjjkkllllseeeeseeeeJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllseeeeseeeekkjjjjhdddddddccccccccbfffffffffffffbfffffffffffffbccccccccccb
+cccccccccbccccccccccbccccccccboooooooobccccccccbnnnnnhddiiiikkllllseeeeseeeeJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllseeeeseeeekkjjjjhdddddddppppppppbooooooooooooobooooooooooooobppppppppppb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbnnnnnhddiiiikkllllseeeeseeeeJJJJJJJJJJJJJJJJJJJJJJJJJJJJWJJJJJJJJJJWllllseeeeseeeekkjjjjhdddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffbffffffffffffbffffftttffbffffffffffffffbffffCCCCChmmiiiikkllllseeeeseeeeJJJJJJJJJJJJJJJJJJJJJJJJJWJJJJJJJJJJJJJJllllseeeeseeeekkjjjjhmmmmmmmfffffbffffffffffbfffffftttbqqqqqqqqqqqqbqqqqqqqq
+aaaabaaaaaaaaaaaabaaattEEEttbaaaaaaaaaaaaaabaaaahhhhhhhhiiiikkllllseeeeseeeeJJJJJJJWJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllseeeeseeeekkiiiihhhhhhhhaaaaabaaaaaaaaaabaaaattEEEttcccccccccccbcccccccc
+aaaabaaaaaaaaaaaabaaatEzzzEtbaaaaaaaaaaaaaabaaaannnnnnnnjjjjkkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKWKKKKKllllseeeeseeeekkiiiiooooooohaaaaabaaaaaaaaaabaaaatEzzzEtcccccccccccbcccccccc
+aaaabaaaaaaaaaaaabaatEzzzSzEtaaaaaaaaaaaaaabaaaaddddddddjjjjkkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKWKKKKKKKKKllllseeeeseeeekkiiiimmmmmmmhaaaaabaaaaaaaaaabaaatEzzzSzEtccccccccccbcccccccc
+ccccbccccccccccccbcctEzzSzzEtccccccccccccccbccccddddddddjjjjkkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkiiiimmmmmmmhcccccbccccccccccbccctEzzSzzEtppppppppppbpppppppp
+bbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbbddddddddjjjjkkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkjjjjmmmmmmmhbbbbbbbbbbbbbbbbbbbbEzzzSzzzEbbbbbbbbbbbbbbbbbbb
+fffffffffbrrrrrrrrrtEzzSzzzzEtffffffffffffffbfffmmmmmmmmjiiikkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkjjjjvvvvvvvhffffffffffffbfffffftEzzSzzzzEtffffbrrrrrrrrrrbff
+aaaaaaaaabffffffffffEzzSzzzzEbaaaaaaaaaaaaaabaaahhhhhhhhiiiikkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkjjjjhhhhhhhhaaaaaaaaaaaabaaaaaaaEzzSzzzzEaaaaabffffffffffbaa
+aaaaaaaaabfffffffffftESzzz2EtbaaaaaaaaaaaaaabaaannhDDDDDiiiikkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkjjjjDDDDDDDDaaaaaaaaaaaabaaaaaaatESzzz2Etaaaaabffffffffffbaa
+aaaaaaaaabfffffffffftEzzzzzEtbaaaaaaaaaaaaaabaaaddhnnnnniiiikkllllseeeeseeeeKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKllllseeeeseeeekkiijjnnnnnnnnaaaaaaaaaaaabaaaaaaatEzzzzzEtaaaaabffffffffffbaa
+cccccccccboooooooooobtEzzzEtobccccccccccccccbcccddhnnnnniiijkkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQWQQQQQQQQQQQllllseeeeseeeekkiiiinnnnnnnnccccccccccccbcccccccctEzzzEtccccccboooooooooobcc
+bbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbbddhnnnnnijjjkkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQWQQQQQQQQllllseeeeseeeekkiiiinnnnnnnnbbbbbbbbbbbbbbbbbbbbbttEEEttbbbbbbbbbbbbbbbbbbbb
+fffffffffbfffffffffffbrtttrrrrrrbrrrrrrrrrrrrrrbmmhCCCCCjjjjkkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllseeeeseeeekkiiiiCCCCCCCCffffffbffffffffffffffbftttfffffffffbffffffffffff
+aaaaaaaaabaaaaaaaaaaabffffffffffbffffffffffffffbhhhhhhhhjjjjkkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllseeeeseeeekkiiiihhhhhhhhaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaaabaaaaaaaaaaaa
+aaaaaaaaabaaaaaaaaaaabffffffffffbffffffffffffffbnnnnnnnnjjjjkkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllseeeeseeeekkjjiinnhnnnnnaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaaabaaaaaaaaaaaa
+aaaaaaaaabaaaaaaaaaaabffffffffffbffffffffffffffbddddddddjjjikkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQWQQQQQQQQQQQQQQQQQQllllseeeeseeeekkjjjjddhdddddaaaaaabaaaaaaaaaaaaaabaaaaaaaaaaaaabaaaaaaaaaaaa
+cccccccccbcccccccccccbooooooooooboooooooooooooobddddddddjiiikkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllseeeeseeeekkjjjjddhdddddccccccbccccccccccccccbcccccccccccccbcccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddiiiikkllllseeeeseeeeQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQllllseeeeseeeekkjjjjddhdddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffffbrrrrrrrrrrrrbrrrrrrrrbfffffffffffffbffmmmmmmmmiiiikkAAAAsAAAAsAAAAQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQAAAAsAAAAsAAAAkkjjjjmmhmmmmmrrrrrrrrrrrrbfffffffffbfffffffffffffbffffffffbff
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaaabaahhhhhhhhiiiikkAAAAsAAAAsAAAARRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRAAAAsAAAAsAAAAkkijjjhhhhhhhhffffffffffffbaaaaaaaaabaaaaaaaaaaaaabaaaaaaaabaa
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaaabaaooooooooiiiikkAAAAsAAAAsAAAARRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRAAAAsAAAAsAAAAkkiiijooooooooffffffffffffbaaaaaaaaabaaaaaaaaaaaaabaaaaaaaabaa
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaaabaammmmmmmmiijjkkllllseeeeseeeeRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRllllseeeeseeeekkiiiimmmmmmmmffffffffffffbaaaaaaaaabaaaaaaaaaaaaabaaaaaaaabaa
+cccccccccbooooooooooooboooooooobcccccccccccccbccmmmmmmmmijjjkkllllseeeeseeeeRRRRRRRRWRRRRRRRRRRRRRRRRRRRRRRRRRRRRRWRllllseeeeseeeekkiiiimmmmmmmmoooooooooooobcccccccccbcccccccccccccbccccccccbcc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbmmmmmmmmjjjjkkllllseeeeseeeeRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRllllseeeeseeeekkiiiimmmmmmmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffbffffffffffbffffffffffffbqqqqqqqqqqqqqbrrrrvvvvvvvvjjjjkkllllseeeeseeeeRRRRRRRRRRRRRRggggggggggggRRRRRRRRRRRRRRllllseeeeseeeekkiiiivvvvvvvvrrrrrbffffffffffbrrrrrrrrrbfffffffffbfffffffffff
+aaaaabaaaaaaaaaabaaaaaaaaaaaabcccccccccccccbffffhhhhhhhhjjjjkkllllseeeeseeeeXXXXXXXWXXXXXXggggggggggggXXXXXXXXXXXXXXllllseeeeseeeekkjiiihhhhhhhhfffffbaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaaaa
+aaaaabaaaaaaaaaabaaaaaaaaaaaabcccccccccccccbffffDDDDDDDDjjjjkkllllseeeeseeeeXXXXXXXXXXXXXXggggggggggggXXXXXXXXXXXXXXllllseeeeseeeekkjjiinnnnhnnnfffffbaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaaaa
+aaaaabaaaaaaaaaabaaaaaaaaaaaabcccccccccccccbffffnnnnnnnnjjjikkllllseeeeseeeeXXXXXXXXXXXXXggggggggggggggXXXXXXXXXXXXXllllseeeeseeeekkjjjiddddhdddfffffbaaaaaaaaaabfffffffffbaaaaaaaaabaaaaaaaaaaa
+cccccbccccccccccbccccccccccccbpppppppppppppboooonnnnnnnnjjiikkllllseeeeseeeeXXXXXXXXXXXXXggggggggggggggXXXXXXXXXXXXXllllseeeeseeeekkjjjjddddhdddooooobccccccccccbooooooooobcccccccccbccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbnnnnnnnnjiiikkllllseeeeseeeeXXXXXXXXXXXXXggggggggggggggXXXXXXXXXXXXXllllseeeeseeeekkjjjjddddhdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffffffbqqqqqqqqqqbqqqqqqqqqbfffffffffffffbfCCCCCCCCiiiikkllllseeeeseeeeXXXXXXXXXXXXXggggggggggggggXXWXXXXXXXXXWllllseeeeseeeekkjjjjmmmmhmmmfffffffffffbqqqqqqqqqqqqqbfffffffffffbffffffffff
+aaaaaaaaaaabccccccccccbcccccccccbaaaaaaaaaaaaabahhhhhhhhiiiikkllllseeeeseeeeXXXXXXXXXXXXXggggggggggggggXXXXXXXXXXXXWllllseeeeseeeekkjjjjhhhhhhhhaaaaaaaaaaabcccccccccccccbaaaaaaaaaaabaaaaaaaaaa
+aaaaaaaaaaabccccccccccbcccccccccbaaaaaaaaaaaaabannnnnhnniiiikkllllseeeeseeeeZZZZZZZZZZZZggggggggggggggggZZZZZZZZZZZZllllseeeeseeeekkijjjDDDDDDDDaaaaaaaaaaabcccccccccccccbaaaaaaaaaaabaaaaaaaaaa
+aaaaaaaaaaabccccccccccbcccccccccbaaaaaaaaaaaaabadddddhddiiiikkllllseeeeseeeeZZZZZZZZZZZZggggggggggggggggZZZZZZZZZZZZllllseeeeseeeekkiijjnnnnnnnnaaaaaaaaaaabcccccccccccccbaaaaaaaaaaabaaaaaaaaaa
+cccccccccccbppppppppppbpppppppppbcccccccccccccbcdddddhddiiiikkllllseeeeseeeeZZZZZZZZZZZZggggggggggggggggZZZZZZZZZZZZllllseeeeseeeekkiiijnnnnnnnncccccccccccbpppppppppppppbcccccccccccbcccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddhddiiijkkllllseeeeseeeeZZZZZZZZZZZZggggggggggggggggZZZZZZZZZZZZllllseeeeseeeekkiiiinnnnnnnnbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffbrrrrrrrrrrbffffffffffffbffffffffffbqqqqqqmmmmmhmmiijjkkllllseeeeseeeeZZZZZZZZZZZZggggggggggggggggZZZZZZZZZZZZllllseeeeseeeekkiiiiCCCCCCCCffffbqqqqqqqqqqbrrrrrrrrrbfffffffffffbqqqqqqqqqq
+aaaaaabffffffffffbaaaaaaaaaaaabaaaaaaaaaabcccccchhhhhhhhijjjkkllllseeeeseeeeOOOOOOOOOOOOggggggggggggggggOOOOOOOOOOOOllllseeeeseeeekkiiiihhhhhhhhaaaabccccccccccbfffffffffbaaaaaaaaaaabcccccccccc
+aaaaaabffffffffffbaaaaaaaaaaaabaaaaaaaaaabccccccnnnnnnnnjjjjkkllllseeeeseeeeOOOOOOOOOOOggggggggggggggggggOOOOOOOOOOOllllseeeeseeeekkiiiinnnnnhnnaaaabccccccccccbfffffffffbaaaaaaaaaaabcccccccccc
+aaaaaabffffffffffbaaaaaaaaaaaabaaaaaaaaaabccccccddddddddjjjjkkllllseeeeseeeeOOOOOOOOOOOggggggggggggggggggOOOOOOOOOOOllllseeeeseeeekkiiiidddddhddaaaabccccccccccbfffffffffbaaaaaaaaaaabcccccccccc
+ccccccboooooooooobccccccccccccbccccccccccbppppppddddddddjjjjkkllllseeeeseeeeOOOOOOOOOOOggggggggggggggggggOOOOOOOOOOOllllseeeeseeeekkiiiidddddhddccccbppppppppppbooooooooobcccccccccccbpppppppppp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddjjjjkkllllseeeeseeeeOOOOOOOOOOOggggggggggggggggggOOOOOOOOOOOllllseeeeseeeekkjiiidddddhddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrrrrrrrrrrrrbffffffffffffbffffffffffffffbffffffmmmmmmmmjjjjkkllllseeeeseeeeOOOOOOOOOOOggggggggggggggggggOOOOOOOOOOOllllseeeeseeeekkjiiimmmmmhmmffffffffffffffbrrrrrrrrrrrrbffffffffffffffbfffff
+fffffffffffffbaaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaahhhhhhhhjjjjkkllllseeeeseeeeOOOOOOOOOOggggggggggggggggggggOOOOOOOOOOllllseeeeseeeekkjjiihhhhhhhhaaaaaaaaaaaaaabffffffffffffbaaaaaaaaaaaaaabaaaaa
+fffffffffffffbaaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaannnhnnnnjjjikkllllseeeeseeeeOOOOOOOOOOggggggggggggggggggggOOOOOOOOOOllllseeeeseeeekkjjjinhnnnnnnaaaaaaaaaaaaaabffffffffffffbaaaaaaaaaaaaaabaaaaa
+fffffffffffffbaaaaaaaaaaaabaaaaaaaaaaaaaabaaaaaadddhddddjjjikkllllseeeeseeeeOOOOOOOOOOggggggggggggggggggggOOOOOOOOOOllllseeeeseeeekkjjjjdhddddddaaaaaaaaaaaaaabffffffffffffbaaaaaaaaaaaaaabaaaaa
+ooooooooooooobccccccccccccbccccccccccccccbccccccdddhddddjjiikkllllseeeeseeeeOOOOOOOOOOggggggggggggggggggggOOOOOOOOOOllllseeeeseeeekkjjjjdhddddddccccccccccccccboooooooooooobccccccccccccccbccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddhddddjiiikkllllseeeeseeeeOOOOOOOOOOggggggggggggggggggggOOOOOOOOOOllllseeeeseeeekkjjjjdhddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffbffffffffbffffffffffffffbrrrrrrrrrbrrrrrrrrrmmmhmmmmiiiikkllllseeeeseeeeUUUUUWUUUggggggggggggggggggggggUUUUUUUUUllllseeeeseeeekkjjjjmhmmmmmmfffffffbffffffffffbfffffffffffbfffffffffbrrrrrrr
+aaaabaaaaaaaabaaaaaaaaaaaaaabfffffffffbfffffffffhhhhhhhhiiiikkllllseeeeseeeeUUWUUUUUUggggggggggggggggggggggUUUUUUUUUllllseeeeseeeekkjjjjhhhhhhhhaaaaaaabaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabfffffff
+aaaabaaaaaaaabaaaaaaaaaaaaaabfffffffffbfffffffffnnnnnnnniiiikkllllseeeeseeeeUUUUUUUUUggggggggggggggggggggggUUUUUUUUUllllseeeeseeeekkjjjjDDDDDDDhaaaaaaabaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabfffffff
+aaaabaaaaaaaabaaaaaaaaaaaaaabfffffffffbfffffffffddddddddiiiikkllllseeeeseeeeUUUUUUUUUggggggggggggggggggggggUUUUUUUUUllllseeeeseeeekkjjjjnnnnnnnhaaaaaaabaaaaaaaaaabaaaaaaaaaaabaaaaaaaaabfffffff
+ccccbccccccccbccccccccccccccboooooooooboooooooooddddddddiiiikkllllseeeeseeeeUUUUUUUUUggggggggggggggggggggggUUUUUUUUUllllseeeeseeeekkjjjjnnnnnnnhcccccccbccccccccccbcccccccccccbcccccccccbooooooo
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddiiiikkllllseeeeseeeeUUUUUUUUggggggggggggggggggggggggUUUUUUUUllllseeeeseeeekkijjjnnnnnnnhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffffffbffffffffbqqqqqqqqbfffffffffffffbfffffmmmmmmmmiiiikkAAAAsAAAAsAAAAUUUUUUUUggggggggggggggggggggggggUUUUUUUUAAAAsAAAAsAAAAkkijjjCCCCCCChqqqqqqqqqqqqbffffffffffbrrrrrrrrrrrrbqqqqqqqqqqq
+aaaaaaaaaabaaaaaaaabccccccccbaaaaaaaaaaaaabaaaaahhhhhhhhiiiikkAAAAsAAAAsAAAAUUUUUUUUggggggggggggggggggggggggUUUUUUUUAAAAsAAAAsAAAAkkiijjhhhhhhhhccccccccccccbaaaaaaaaaabffffffffffffbccccccccccc
+aaaaaaaaaabaaaaaaaabccccccccbaaaaaaaaaaaaabaaaaannnnnnnhiiiikkAAAAsAAAAsAAAAUUUUUUUUggggggggggggggggggggggggUUUUUUUUAAAAsAAAAsAAAAkkiiijooooooooccccccccccccbaaaaaaaaaabffffffffffffbccccccccccc
+aaaaaaaaaabaaaaaaaabccccccccbaaaaaaaaaaaaabaaaaadddddddhiiijkkllllseeeeseeeeVVVVVVVVggggggggggggggggggggggggVVVVVVVVllllseeeeseeeekkiiijmmmmmmmmccccccccccccbaaaaaaaaaabffffffffffffbccccccccccc
+ccccccccccbccccccccbppppppppbcccccccccccccbcccccdddddddhiiijkkllllseeeeseeeeVVVVVVVVggggggggggggggggggggggggVVVVVVVVllllseeeeseeeekkiiiimmmmmmmmppppppppppppbccccccccccboooooooooooobppppppppppp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddhiijjkkllllseeeeseeeeVVVVVVVggggggggggggggggggggggggggVVVVVVVllllseeeeseeeekkiiiimmmmmmmmbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+rrbqqqqqqqqqqqqqqbfffffffffbfffffffffffffbqqqqqqmmmmmmmhiijjkkllllseeeeseeeeVVVVVVVggggggggggggggggggggggggggVVVVVVVllllseeeeseeeekkiiiivvvvvvvvrrrrbqqqqqqqqqbfffffffffbfffffffffffbfffffffffff
+ffbccccccccccccccbaaaaaaaaabaaaaaaaaaaaaabcccccchhhhhhhhijjjkkllllseeeeseeeeVVVVVVVggggggggggggggggggggggggggVVVVVVVllllseeeeseeeekkiiiihhhhhhhhffffbcccccccccbaaaaaaaaabaaaaaaaaaaabaaaaaaaaaaa
+ffbccccccccccccccbaaaaaaaaabaaaaaaaaaaaaabccccccDDDDDDDDjjjjkkllllseeeeseeeeVVVVVVVggggggggggggggggggggggggggVVVVVVVllllseeeeseeeekkiiiinnnnnnnnffffbcccccccccbaaaaaaaaabaaaaaaaaaaabaaaaaaaaaaa
+ffbccccccccccccccbaaaaaaaaabaaaaaaaaaaaaabccccccnnnnnnnnjjjjkkllllseeeeseeeeVVVVVVVggggggggggggggggggggggggggVVVVVVVllllseeeeseeeekkiiiiddddddddffffbcccccccccbaaaaaaaaabaaaaaaaaaaabaaaaaaaaaaa
+oobppppppppppppppbcccccccccbcccccccccccccbppppppnnnnnnnnjjjjkkllllseeeeseeee000000gggggggggggggggggggggggggggg000000llllseeeeseeeekkiiiiddddddddoooobpppppppppbcccccccccbcccccccccccbccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbnnnnnnnnjjjjkkllllseeeeseeee000000gggggggggggggggggggggggggggg000000llllseeeeseeeekkiiiiddddddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fffffffffbrrrrrrrrrrrrbrrrrrrrrbffffffffffffbfffCCCCCCCCjjjjkkllllseeeeseeee000000gggggggggggggggggggggggggggg000000llllseeeeseeeekkiiiimmmmmmmmqqqqqqqqqqqqqbfffffffffbfffffffffbffffffffffffbr
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaabaaahhhhhhhhjjjjkkllllseeeeseeee000000gggggggggggggggggggggggggggg000000llllseeeeseeeekkiiiihhhhhhhhcccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaaaabf
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaabaaannnnhnnnjjjjkkllllseeeeseeee000000gggggggggggggggggggggggggggg000000llllseeeeseeeekkiiiiDDDDDDhncccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaaaabf
+aaaaaaaaabffffffffffffbffffffffbaaaaaaaaaaaabaaaddddhdddjjjjkkllllseeeeseeee00000gggggggggggggggggggggggggggggg00000llllseeeeseeeekkiiiinnnnnnhdcccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaaaabf
+cccccccccbooooooooooooboooooooobccccccccccccbcccddddhdddjjjjkkllllseeeeseeee00000gggggggggggggggggggggggggggggg00000llllseeeeseeeekkjiiinnnnnnhdpppppppppppppbcccccccccbcccccccccbccccccccccccbo
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddhdddjjjjkkllllseeeeseeee11111gggggggggggggggggggggggggggggg11111llllseeeeseeeekkjiiinnnnnnhdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffbfffffffffffbffffffffffffffbrrrrrrrrrrbfffmmmmhmmmjjjjkkllllseeeeseeee11111gggggggggggggggggggggggggggggg11W11llllseeeeseeeekkjjiiCCCCCChmfffbqqqqqqqqqqqqqbfffffffffbfffffffffbffffffffff
+aaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabffffffffffbaaahhhhhhhhjjjjkkllllseeeeseeee11111gggggggggggggggggggggggggggggg11111llllseeeeseeeekkjjiihhhhhhhhaaabcccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaa
+aaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabffffffffffbaaannnnnnnnjjjjkkllllseeeeseeee1111gggggggggggggggggggggggggggggggg1111llllseeeeseeeekkjjjinnhnnnnnaaabcccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaa
+aaaaaabaaaaaaaaaaabaaaaaaaaaaaaaabffffffffffbaaaddddddddjjjjkkllllseeeeseeee1111gggggggggggggggggggggggggggggggg1111llllseeeeseeeekkjjjiddhdddddaaabcccccccccccccbaaaaaaaaabaaaaaaaaabaaaaaaaaaa
+ccccccbcccccccccccbccccccccccccccboooooooooobcccddddddddjjjikkllllseeeeseeeeHHHHggggggggggggggggggggggggggggggggHHHHllllseeeeseeeekkjjjjddhdddddcccbpppppppppppppbcccccccccbcccccccccbcccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddjjjikkllllseeeeseeeeHHHHggggggggggggggggggggggggggggggggHHHHllllseeeeseeeekkjjjjddhdddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+qqqqqqqqqbfffffffffffbrrrrrrrrrrrrrrbfffffffffffmmmmmmmmjjiikkllllseeeeseeeeHHHHggggggggggggggggggggggggggggggggHHHHllllseeeeseeeekkjjjjmmhmmmmmfffffffffffbqqqqqqqqbqqqqqqqqqbfffffffffffffbqqq
+cccccccccbaaaaaaaaaaabffffffffffffffbaaaaaaaaaaahhhhhhhhjjiikkllllseeeeseeeeHHHHggggggggggggggggggggggggggggggggHHHHllllseeeeseeeekkjjjjhhhhhhhhaaaaaaaaaaabccccccccbcccccccccbaaaaaaaaaaaaabccc
+cccccccccbaaaaaaaaaaabffffffffffffffbaaaaaaaaaaannnnnnhnjjiikkllllseeeeseeeeHHHggggggggggggggggggggggggggggggggggHHHllllseeeeseeeekkjjjjnnhnnnnnaaaaaaaaaaabccccccccbcccccccccbaaaaaaaaaaaaabccc
+cccccccccbaaaaaaaaaaabffffffffffffffbaaaaaaaaaaaddddddhdjiiikkllllseeeeseeeeHHHggggggggggggggggggggggggggggggggggHHHllllseeeeseeeekkjjjjddhdddddaaaaaaaaaaabccccccccbcccccccccbaaaaaaaaaaaaabccc
+pppppppppbcccccccccccboooooooooooooobcccccccccccddddddhdjiiikkllllseeeeseeeeHHHggggggggggggggggggggggggggggggggggHHHllllseeeeseeeekkjjjjddhdddddcccccccccccbppppppppbpppppppppbcccccccccccccbppp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddhdiiiikkllllseeeeseeeeHHHggggggggggggggggggggggggggggggggggHHHllllseeeeseeeekkjjjjddhdddddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffbffffffffffffffbfffffffffffbqqqqqqqqqqqqqbmmmmmmhmiiiikkllllseeeeseeeeHHHggggggggggggggggggggggggggggggggggHHHllllseeeeseeeekkjjjjmmhmmmmmffffbqqqqqqqqqqqqbffffffffbqqqqqqqqqqqqqbqqqqqqq
+aaaaaabaaaaaaaaaaaaaabaaaaaaaaaaabcccccccccccccbhhhhhhhhiiiikkllllseeeeseeeeHHggggggggggggggggggggggggggggggggggggHHllllseeeeseeeekkjjjjhhhhhhhhaaaabccccccccccccbaaaaaaaabcccccccccccccbccccccc
+ccccccbccccccccccccccbcccccccccccbpppppppppppppbmmmmmmmmiiiikkllllseeeeseeeeHHggggggggggggggggggggggggggggggggggggHHllllseeeeseeeekkjjjjddddddddccccbppppppppppppbccccccccbpppppppppppppbppppppp
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhiiiikkHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHkkjjjjhhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

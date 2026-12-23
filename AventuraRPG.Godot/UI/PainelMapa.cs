@@ -57,7 +57,15 @@ public partial class PainelMapa : PainelJanela
             [Mundo.LOCAL_ID_RIBEIRA] = new(860, 336),
             [Mundo.LOCAL_ID_PONTE_DOS_ARCOS] = new(1000, 336),
             [Mundo.LOCAL_ID_ALTO_DA_VIGIA] = new(1000, 252),
+            [Mundo.LOCAL_ID_SOLEIRA] = new(1000, 164),
+            [Mundo.LOCAL_ID_ESTALAGEM] = new(1064, 100),
+            [Mundo.LOCAL_ID_PATIO_DOS_OFICIOS] = new(860, 84),
+            [Mundo.LOCAL_ID_RUA_DAS_CANDEIAS] = new(950, 64),
+            [Mundo.LOCAL_ID_CASA_DA_JANELA] = new(1030, 44),
         };
+
+        // O que é da Cidade só entra no papel depois de avistada
+        private IEnumerable<Local> NoPapel => Mundo.Locais.Where(l => Lugares.ContainsKey(l.ID) && (l.ID < Mundo.LOCAL_ID_SOLEIRA || Partida.Jogador.Fez(Mundo.ACHADO_ID_CIDADE)));
 
         private static IEnumerable<Local> Vizinhos(Local l) => new[] { l.LocalParaNorte, l.LocalParaLeste, l.LocalParaSul, l.LocalParaOeste }.Where(v => v != null);
 
@@ -66,7 +74,7 @@ public partial class PainelMapa : PainelJanela
 
         private HashSet<Local> Destinos => Partida.Jogador.Quests.Select(Partida.DestinoDe).Where(l => l != null).ToHashSet();
 
-        public string Texto => string.Join("\n", Mundo.Locais.Where(l => Lugares.ContainsKey(l.ID)).Select(l =>
+        public string Texto => string.Join("\n", NoPapel.Select(l =>
         {
             bool esteve = Partida.Jogador.Visitados.Contains(l.ID), avistou = Vizinhos(l).Any(v => Partida.Jogador.Visitados.Contains(v.ID));
             if (!esteve && !avistou)
@@ -95,19 +103,21 @@ public partial class PainelMapa : PainelJanela
                     DrawRect(new Rect2(x, y, 8, (int)(x / 8) * 7 % 3 * 4 + 2), new Color("9c8055"));
             DrawRect(new Rect2(Vector2.Zero, Size), tinta, false, 4);
 
-            // A Cidade, no canto, só para quem a viu
+            // A Cidade, no canto, só para quem a viu. De dentro, é o fundo do que se conhece dela
             if (jogador.Fez(Mundo.ACHADO_ID_CIDADE))
             {
+                bool dentro = Esteve(Mundo.LocalPorID(Mundo.LOCAL_ID_SOLEIRA));
                 foreach (var (x, largura, alto) in new[] { (930, 20, 26), (948, 14, 44), (960, 26, 34), (984, 18, 70), (1000, 24, 96), (1022, 16, 60), (1036, 28, 40), (1062, 14, 52), (1074, 20, 28) })
-                    DrawRect(new Rect2(x, 150 - alto, largura, alto), new Color(tinta, 0.75f));
-                DrawRect(new Rect2(916, 146, 176, 14), tinta);
+                    DrawRect(new Rect2(x, 150 - alto, largura, alto), new Color(tinta, dentro ? 0.16f : 0.75f));
+                DrawRect(new Rect2(916, 146, 176, 14), new Color(tinta, dentro ? 0.3f : 1f));
                 DrawRect(new Rect2(1008, 90, 4, 6), new Color("ffe08a"));
-                Escreve("A Cidade", new Vector2(1004, 180), tinta);
+                if (!dentro)
+                    Escreve("A Cidade", new Vector2(1004, 44), tinta);
             }
 
             // Os caminhos
-            foreach (var a in Mundo.Locais.Where(l => Lugares.ContainsKey(l.ID)))
-                foreach (var b in Vizinhos(a).Where(v => Lugares.ContainsKey(v.ID) && a.ID < v.ID && (Esteve(a) || Esteve(v))))
+            foreach (var a in NoPapel)
+                foreach (var b in Vizinhos(a).Where(v => NoPapel.Contains(v) && a.ID < v.ID && (Esteve(a) || Esteve(v))))
                 {
                     var (de, ate) = (Lugares[a.ID], Lugares[b.ID]);
                     if (Fechado(a, b))
@@ -116,7 +126,7 @@ public partial class PainelMapa : PainelJanela
                         DrawLine(de, ate, new Color(tinta, 0.85f), 4);
                 }
 
-            foreach (var local in Mundo.Locais.Where(l => Lugares.ContainsKey(l.ID)))
+            foreach (var local in NoPapel)
             {
                 var p = Lugares[local.ID];
                 bool esteve = Esteve(local);

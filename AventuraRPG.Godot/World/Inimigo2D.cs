@@ -62,6 +62,7 @@ public partial class Inimigo2D : CharacterBody2D
     public bool Recuando => _recuo > 0;
     public bool AtacaDeLonge => _arte is { Tiro: true };
     public bool Especial => _arte is { Grande: true };
+    public bool Cobre => _arte is { Cobre: true };
     public bool Morde => _arte is not ({ Area: > 0f } or { Linha: > 0f });
     public string FolhaDoProjetil => _arte is { Socorre: true } ? "faisca" : _arte is { Leque: > 1 } ? "onda" : "cuspe";
     public Vector2 Mira => _mira;
@@ -247,7 +248,7 @@ public partial class Inimigo2D : CharacterBody2D
             _alcanceVisivel.Closed = true;
             _areaVisivel = new Polygon2D { Polygon = circulo, Color = new Color(Estilo.Dano, 0.28f), ZIndex = -1, Visible = false };
             AddChild(_areaVisivel);
-            if (_arte.Leque > 1)
+            if (_arte is { Leque: > 1, Cobre: false })
             {
                 _raiosVisiveis = new Node2D { ZIndex = -1, Visible = false };
                 foreach (float angulo in AngulosDoLeque())
@@ -337,11 +338,12 @@ public partial class Inimigo2D : CharacterBody2D
     // Vagueia: longe do jogador, anda em volta do seu lugar.
     // Linha: a largura de uma estocada que vai reta até o Alcance; com Area também, a
     // estocada é para quem está longe. Surge: some e reaparece onde o jogador estava.
-    // Foge: morde e recua, voando. Socorre: antes de atirar, acode um aliado ferido
+    // Foge: morde e recua, voando. Socorre: antes de atirar, acode um aliado ferido.
+    // Cobre: o que lança não voa, cai onde o jogador está (Campanula2D); em Leque, também em volta
     private record Arte(string Folha, int Largura, string Voz, float Sombra = 11f, int Andar = 0, bool Gestos = false, string Olhos = null, int Recuo = 0,
         float Passo = Velocidade, float Alcance = DistanciaAtaque, double Aviso = 0.35, float Raio = 11f, int Peso = 1, bool Tiro = false,
         bool Grande = false, bool Bloqueia = false, float Investida = 0f, int Repete = 0, float Area = 0f, int Leque = 1, bool Flutua = false, double Tonto = 0, bool Vagueia = true,
-        float Linha = 0f, bool Surge = false, bool Foge = false, bool Socorre = false);
+        float Linha = 0f, bool Surge = false, bool Foge = false, bool Socorre = false, bool Cobre = false);
 
     private static readonly Dictionary<int, Arte> Folhas = new()
     {
@@ -358,6 +360,8 @@ public partial class Inimigo2D : CharacterBody2D
         [Mundo.MONSTRO_ID_VIGIA] = new("vigia", 82, "armadura", 13f, 4, true, Passo: 58f, Alcance: 118f, Aviso: 0.75, Raio: 15f, Peso: 2, Linha: 24f, Tonto: 0.9, Vagueia: false),
         [Mundo.MONSTRO_ID_REFLEXO] = new("reflexo", 40, "vidro", 9f, 4, true, Passo: 96f, Alcance: 230f, Aviso: 1.0, Raio: 12f, Area: 42f, Surge: true, Tonto: 1.2),
         [Mundo.MONSTRO_ID_ACENDEDOR] = new("acendedor", 40, "luz", 8f, 4, true, Passo: 92f, Alcance: 230f, Aviso: 1.0, Raio: 13f, Tiro: true, Flutua: true, Socorre: true),
+        [Mundo.MONSTRO_ID_APAGADOR] = new("apagador", 64, "arrasto", 10f, 4, true, Passo: 88f, Alcance: 220f, Aviso: 0.8, Raio: 14f, Tiro: true, Flutua: true, Cobre: true),
+        [Mundo.MONSTRO_ID_MESTRE_DA_RONDA] = new("mestre_ronda", 112, "arrasto", 21f, 4, true, Passo: 62f, Alcance: 80f, Aviso: 0.95, Raio: 24f, Peso: 3, Grande: true, Bloqueia: true, Area: 92f, Leque: 4, Tonto: 1.4, Vagueia: false, Cobre: true),
         [Mundo.MONSTRO_ID_ALFERES] = new("alferes", 132, "armadura", 23f, 4, true, Passo: 64f, Alcance: 190f, Aviso: 0.9, Raio: 24f, Peso: 3, Grande: true, Bloqueia: true, Area: 88f, Linha: 38f, Tonto: 1.3, Vagueia: false),
     };
 
@@ -408,7 +412,7 @@ public partial class Inimigo2D : CharacterBody2D
         {
             EncerraAviso();
             _recarga = 1.2;
-            Efeitos.Texto(GetParent<Node2D>(), Position, _arte.Socorre ? "apagou" : _arte.Flutua ? "calou-se" : "engasgou", Estilo.Pergaminho, _jogador.ZoomCamera);
+            Efeitos.Texto(GetParent<Node2D>(), Position, _arte.Socorre ? "apagou" : _arte.Cobre ? "largou" : _arte.Flutua ? "calou-se" : "engasgou", Estilo.Pergaminho, _jogador.ZoomCamera);
         }
         _visual.Modulate = Preferencias.MenosClaroes ? new Color(1.5f, 1.3f, 1.3f) : new Color(4f, 4f, 4f);
         CreateTween().TweenProperty(_visual, "modulate", Colors.White, 0.2);
@@ -783,10 +787,12 @@ public partial class Inimigo2D : CharacterBody2D
         if (_leque)
         {
             float giro = (float)(_passeio++ % 2) * Mathf.Pi / _arte.Leque;
+            if (_arte.Cobre)
+                DisparoSolicitado?.Invoke(this, Vector2.Zero); // e uma no meio
             foreach (float angulo in AngulosDoLeque())
                 DisparoSolicitado?.Invoke(this, Vector2.FromAngle(angulo + giro));
-            Efeitos.Anel(area, Position, 60f, 0.4, new Color("8fd8ff"));
-            Som.Toca(_jogador, "onda", -6f, 0.05f);
+            Efeitos.Anel(area, Position, 60f, 0.4, new Color(_arte.Cobre ? "d9a23e" : "8fd8ff"));
+            Som.Toca(_jogador, _arte.Cobre ? "matraca" : "onda", -6f, 0.05f);
             return;
         }
         Efeitos.Anel(area, Position, _arte.Area, 0.25, new Color("e8dcc8"));
@@ -852,7 +858,7 @@ public partial class Inimigo2D : CharacterBody2D
     {
         _aviso = duracao;
         _alerta.Visible = true;
-        _alcanceVisivel.Visible = !_leque && !_reta && _socorro == null;
+        _alcanceVisivel.Visible = !_leque && !_reta && _socorro == null && _arte is not { Tiro: true, Cobre: true }; // o perigo dela é onde cai
         if (_areaVisivel != null)
             _areaVisivel.Visible = !_leque && !_reta;
         if (_linhaVisivel != null)
@@ -981,9 +987,9 @@ public partial class Inimigo2D : CharacterBody2D
             EncerraAviso();
             _recarga = Monstro.IntervaloAtaque - _arte.Aviso;
             _tempoBote = 0.2;
-            Som.Toca(_jogador, _arte.Socorre ? "faisca" : _arte.Flutua ? "onda" : "cuspe", _arte.Flutua ? -12f : -8f, 0.08f);
+            Som.Toca(_jogador, _arte.Cobre ? "golpe" : _arte.Socorre ? "faisca" : _arte.Flutua ? "onda" : "cuspe", _arte.Flutua ? -12f : -8f, 0.08f);
             foreach (float angulo in _arte.Leque > 1 ? AngulosDoLeque() : new[] { 0f })
-                DisparoSolicitado?.Invoke(this, _mira.Rotated(angulo));
+                DisparoSolicitado?.Invoke(this, _arte.Cobre ? Vector2.Zero : _mira.Rotated(angulo));
             return;
         }
 
@@ -999,7 +1005,7 @@ public partial class Inimigo2D : CharacterBody2D
         {
             _mira = ate.Normalized();
             ComecaAviso(_arte.Aviso);
-            Som.Toca(_jogador, _arte.Flutua ? "zumbido" : "papo", -12f, 0.08f);
+            Som.Toca(_jogador, _arte.Cobre ? "matraca" : _arte.Flutua ? "zumbido" : "papo", -12f, 0.08f);
         }
     }
 

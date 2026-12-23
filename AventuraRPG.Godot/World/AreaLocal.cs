@@ -127,7 +127,9 @@ public abstract partial class AreaLocal : Node2D
     // Onde se negocia com o mercador do Local (Local.Loja; nulo = não há)
     protected virtual Vector2? PontoLoja => null;
     private const float DistanciaLoja = 50f;
-    public bool PertoDaLoja => PontoLoja is { } ponto && Jogador.Position.DistanceTo(ponto) < DistanciaLoja;
+    protected bool PertoDe(Vector2 balcao) => Jogador.Position.DistanceTo(balcao) < DistanciaLoja;
+    // O mercador que está ao alcance (nulo = nenhum)
+    public virtual Loja LojaPerto => PontoLoja is { } ponto && PertoDe(ponto) ? Local.Loja : null;
 
     // Força da luz que o jogador carrega (áreas escuras)
     protected virtual float Lanterna => 0f;
@@ -370,6 +372,8 @@ public abstract partial class AreaLocal : Node2D
     {
         foreach (var projetil in Projeteis.ToList())
             projetil.QueueFree();
+        foreach (var campanula in GetChildren().OfType<Campanula2D>())
+            campanula.QueueFree();
     }
     public IEnumerable<Projetil2D> Projeteis => GetChildren().OfType<Projetil2D>().Where(p => !p.IsQueuedForDeletion());
 

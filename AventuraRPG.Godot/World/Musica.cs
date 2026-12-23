@@ -88,6 +88,19 @@ public partial class Musica : Node
         ["cidade"] = new(63, 3, "D Bm F#m G D Bm Em A G D Em Bm Em G A D",
             "A4:2 F#4:1 D4:2 F#4:1 C#5:1.5 B4:.5 A4:1 G4:3 A4:2 D5:1 F#5:2 D5:1 G5:1 E5:1 B4:1 C#5:3 D5:2 " +
             "B4:1 F#5:2 D5:1 G5:1 F#5:1 E5:1 D5:3 E5:1 B4:1 G4:1 B4:1 D5:1 G5:1 E5:2 C#5:1 D5:3", "sino", "trompa", 0.24f),
+        // A Soleira: o tema da Cidade de perto, com passos dentro; a segunda metade hesita
+        ["soleira"] = new(96, 3, "D Bm G A D F#m G A Bm G D A G Em A D",
+            "A4:1 F#4:1 A4:1 D5:2 B4:1 B4:1 D5:1 G4:1 A4:2 C#5:1 D5:1 E5:1 F#5:1 C#5:2 A4:1 B4:1 G4:1 B4:1 C#5:2 -:1 " +
+            "D5:2 B4:1 G4:1 B4:1 D5:1 F#5:2 D5:1 E5:2 -:1 D5:1 B4:1 G4:1 E4:1 G4:1 B4:1 A4:1 B4:1 C#5:1 D5:3", "alaude", "flauta", 0.08f),
+        // A Estalagem: a mesma casa de sempre, em outro lugar
+        ["estalagem"] = new(68, 3, "D G D A Bm G A D",
+            "F#4:2 A4:1 B4:2 G4:1 A4:2 F#4:1 E4:3 D4:1 F#4:1 B4:1 B4:1 G4:1 D5:1 C#5:2 A4:1 D5:3", "alaude", "alaude", 0.09f),
+        // Os Ofícios: marteladas em compasso, cada um no seu tempo
+        ["oficios"] = new(116, 4, "D D G A Bm G A D",
+            "D5:1 A4:1 D5:1 F#5:1 E5:1 D5:1 A4:2 B4:1 D5:1 G5:1 D5:1 C#5:2 E5:2 D5:1 F#5:1 B4:1 D5:1 B4:1 G4:1 B4:2 A4:1 C#5:1 E5:1 C#5:1 D5:3 -:1", "alaude", "sino", 0.05f),
+        // A Rua das Candeias: a frase do Farol, tocada por quem não sabe o que ela diz
+        ["candeias"] = new(58, 4, "Bm G Em F# Bm Em C F#",
+            "F#4:.5 F#4:.5 B4:2 -:1 -:2 G4:.5 G4:.5 B4:1 E4:4 A#4:2 -:2 F#4:.5 F#4:.5 D5:2 -:1 -:1 B4:1 G4:2 E4:3 -:1 F#4:3 -:1", "nenhum", "sino", 0.26f),
     };
 
     public static IEnumerable<string> Nomes => Temas.Keys;

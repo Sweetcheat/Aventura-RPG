@@ -284,7 +284,7 @@ void fragment() {
         string dica = EmPausa || cena ? null
             : saida != null ? DicaDaSaida(saida)
             : _areaAtiva.PontoPerto is { } ponto ? ponto.Dica
-            : PodeNegociar ? (_partida.Jogador.LocalAtual.Loja.Itens.Count > 0 ? "Negociar: " : "Treinar: ") + _partida.Jogador.LocalAtual.Loja.Mercador
+            : PodeNegociar ? (_areaAtiva.LojaPerto.Itens.Count > 0 ? "Negociar: " : "Treinar: ") + _areaAtiva.LojaPerto.Mercador
             : null;
         if (dica == null)
             _dica.Esconde();
@@ -316,7 +316,7 @@ void fragment() {
     private double IntervaloGolpe => _partida.Jogador.IntervaloCom(_partida.ArmaSelecionada);
 
     // Perto do mercador do Local, sem uma saída disputando a tecla E
-    private bool PodeNegociar => _areaAtiva is { PertoDaLoja: true } && _partida.Jogador.LocalAtual.Loja != null
+    private bool PodeNegociar => _areaAtiva is { LojaPerto: not null }
         && _areaAtiva.PontoPerto == null && !_areaAtiva.Saidas.Any(s => s.PodeInteragir);
 
     // Os Locais que já têm mapa 2D. Novos Locais = nova classe de área +
@@ -343,6 +343,11 @@ void fragment() {
             Mundo.LOCAL_ID_RIBEIRA                => new AreaRibeira(local),
             Mundo.LOCAL_ID_PONTE_DOS_ARCOS        => new AreaPonteArcos(local),
             Mundo.LOCAL_ID_ALTO_DA_VIGIA          => new AreaAlto(local),
+            Mundo.LOCAL_ID_SOLEIRA                => new AreaSoleira(local),
+            Mundo.LOCAL_ID_ESTALAGEM              => new AreaEstalagem(local),
+            Mundo.LOCAL_ID_PATIO_DOS_OFICIOS      => new AreaOficios(local),
+            Mundo.LOCAL_ID_RUA_DAS_CANDEIAS       => new AreaCandeias(local),
+            Mundo.LOCAL_ID_CASA_DA_JANELA         => new AreaJanela(local),
             LocalDeTeste                          => new CampoDeTeste(local),
             _ => null, // Local sem área 2D
         };
@@ -424,6 +429,20 @@ void fragment() {
         var disparo = _partida.Disparar(inimigo.Monstro);
         if (disparo == null)
             return;
+        if (inimigo.Cobre)
+        {
+            // Em volta de onde ele está agora; sem direção, bem em cima
+            _areaAtiva.AddChild(new Campanula2D(disparo, _areaAtiva.Jogador, inimigo.Position, _areaAtiva.Jogador.Position + direcao * 78f)
+            {
+                AoFechar = c =>
+                {
+                    if (!AtingeJogador(c.Origem, () => _partida.AcertoDoDisparo(c.Disparo)))
+                        _partida?.DisparoPerdido(c.Disparo);
+                },
+                AoSePerder = c => _partida?.DisparoPerdido(c.Disparo),
+            });
+            return;
+        }
         _areaAtiva.Lanca(new Projetil2D(disparo, _areaAtiva.Jogador, inimigo.Position + direcao * 12f, direcao)
         {
             Folha = inimigo.FolhaDoProjetil,
@@ -686,6 +705,7 @@ void fragment() {
         else if (_painelAberto == null && PodeNegociar)
         {
             _painelLoja.Reinicia();
+            _painelLoja.Loja = _areaAtiva.LojaPerto;
             AlternaPainel(_painelLoja);
         }
     }
@@ -1029,7 +1049,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")

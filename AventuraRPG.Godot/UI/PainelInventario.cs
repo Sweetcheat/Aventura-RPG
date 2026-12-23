@@ -148,7 +148,7 @@ public partial class PainelInventario : PainelJanela
     // O personagem de pé, num nicho escuro, com o botão que o vira
     private Control CriaPalco()
     {
-        var nicho = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var nicho = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true }; // a haste comprida não sai da moldura
         nicho.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
         var palco = new Control { CustomMinimumSize = new Vector2(0, 260), MouseFilter = MouseFilterEnum.Ignore };
         nicho.AddChild(palco);
@@ -160,7 +160,7 @@ public partial class PainelInventario : PainelJanela
         sombra.Scale = _boneco.Scale = Vector2.One * EscalaDoBoneco;
         palco.Resized += () =>
         {
-            var pes = new Vector2(Mathf.Round(palco.Size.X / 2f) - 14, palco.Size.Y - 52); // a arma pende à direita
+            var pes = new Vector2(Mathf.Round(palco.Size.X / 2f) - 26, palco.Size.Y - 52); // a arma pende à direita
             sombra.Position = pes;
             _boneco.Position = pes - new Vector2(16, 33) * EscalaDoBoneco;
         };

@@ -13,6 +13,9 @@ public partial class PainelLoja : PainelJanela
     public event Action Redistribuido;
     public event Action<Habilidade> Aprendido;
 
+    // Com quem se negocia, onde há mais de um (nulo: o mercador do Local)
+    public Loja Loja { get; set; }
+
     private Label _titulo;
     private Label _ouro;
     private VBoxContainer _lista;
@@ -62,7 +65,7 @@ public partial class PainelLoja : PainelJanela
     public override void Atualizar(Partida partida)
     {
         var jogador = partida.Jogador;
-        var loja = jogador.LocalAtual.Loja;
+        var loja = jogador.LocalAtual.Lojas.Contains(Loja) ? Loja : jogador.LocalAtual.Loja;
         Esvazia(_lista);
         if (loja == null)
             return;

@@ -1022,7 +1022,7 @@ static partial class Program
     static void MundoDaEstrada()
     {
         Cabecalho("Os dados da Estrada");
-        Verificar(Mundo.Locais.Count == 18 && Mundo.Locais.All(l => new[] { l.LocalParaNorte, l.LocalParaSul, l.LocalParaLeste, l.LocalParaOeste }
+        Verificar(Mundo.Locais.Count == 23 && Mundo.Locais.All(l => new[] { l.LocalParaNorte, l.LocalParaSul, l.LocalParaLeste, l.LocalParaOeste }
             .Where(v => v != null).All(v => new[] { v.LocalParaNorte, v.LocalParaSul, v.LocalParaLeste, v.LocalParaOeste }.Contains(l))), "todo caminho tem volta");
         var ids = Mundo.Achados.Select(a => a.ID).Concat(Mundo.Monstros.Select(m => m.FeitoDaDerrota)).Concat(Mundo.Locais.Select(l => l.FeitoDaChegada)).Where(id => id != 0).ToList();
         Verificar(ids.Distinct().Count() == ids.Count, "nenhum feito usa o número de outro");
@@ -1336,6 +1336,9 @@ static partial class Program
         TravaDoEquipamento();
         HabilidadesNoSave();
         JornadaDoVale();
+        JornadaDaCidade();
+        ComercioDaCidade();
+        SaveDaCidade();
         RequisitosDeEquipamento();
         Joias();
         PocaoEncorpada();

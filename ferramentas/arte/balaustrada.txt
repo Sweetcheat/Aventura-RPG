@@ -1,0 +1,44 @@
+# Balaustrada do mirante: 64x34.
+k 85829c
+a 7d7a94
+b 8f8ca6
+c a5a2bc
+d 55526c
+e b8b5cc
+f 4a4760
+g 3f3c54
+---
+................................................................
+................................................................
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+.....kckkkdk......kckkkdk......kckkkdk......kckkkdk......kckkkdk
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+......ckkkd........ckkkd........ckkkd........ckkkd........ckkkd.
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

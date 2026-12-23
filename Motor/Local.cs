@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Motor
 {
@@ -12,8 +13,13 @@ namespace Motor
         // Monstros que vivem neste local (templates do Mundo; a Partida cria as
         // instâncias vivas). Pode haver mais de um (ex.: 3 Ratos no Jardim)
         public List<Monstro> MonstrosVivosAqui { get; set; }
-        // O comércio do local (nulo = não há)
-        public Loja Loja { get; set; }
+        // O comércio do local. Quase sempre é um só (nulo = não há); um pátio de oficinas tem vários
+        public List<Loja> Lojas { get; } = new List<Loja>();
+        public Loja Loja
+        {
+            get => Lojas.FirstOrDefault();
+            set { Lojas.Clear(); Lojas.Add(value); }
+        }
         // Os grupos dentro de MonstrosVivosAqui (só nos mapas grandes)
         public List<Encontro> Encontros { get; } = new List<Encontro>();
         // Quem foi derrotado aqui só volta depois que o jogador descansa (e não

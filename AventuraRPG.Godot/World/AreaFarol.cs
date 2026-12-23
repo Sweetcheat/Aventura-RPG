@@ -41,6 +41,11 @@ public partial class AreaFarol : AreaAberta
         Saida(new Vector2(912, 402), Local.LocalParaLeste, new Vector2(170, 700));
         Saida(new Vector2(500, 604), Local.LocalParaSul, new Vector2(452, 520));
 
+        // Rio acima, aberta a grade por dentro, chega-se ao Pátio dos Ofícios
+        Saida(new Vector2(752, 552), Local.LocalParaNorte, new Vector2(700, 560));
+        Poe("placa_estrada", 700, 560, 8, 6, 38, 2);
+        Movel(Arte + "barco.png", new Vector2(772, 630), Vector2.Zero);
+
         CriaTorre();
         CriaCasas();
         CriaCanal();
@@ -49,10 +54,12 @@ public partial class AreaFarol : AreaAberta
         Gente("quiteria", Quiteria);
         CriaFala(Quiteria, 78);
         Ponto(Mundo.ACHADO_ID_QUITERIA, Quiteria.X, Quiteria.Y + 12, "Falar com Quitéria", true);
+        Ponto(Mundo.ACHADO_ID_QUITERIA_RESPONDE, Quiteria.X, Quiteria.Y + 12, "Contar a Quitéria quem respondeu", true);
         Ponto(Mundo.ACHADO_ID_RECADO, Quiteria.X, Quiteria.Y + 12, "Ouvir o pedido de Quitéria", true);
         Gente("anselmo", Anselmo, 40);
         CriaFala(Anselmo, 78);
         Ponto(Mundo.ACHADO_ID_ANSELMO, Anselmo.X, Anselmo.Y + 12, "Falar com Anselmo", true);
+        Ponto(Mundo.ACHADO_ID_ANSELMO_LE, Anselmo.X, Anselmo.Y + 12, "Entregar a carta a Anselmo", true);
         Gente("ismenia", Ismenia, 28);
         CriaFala(Ismenia, 70);
         Ponto(Mundo.ACHADO_ID_ISMENIA, Ismenia.X, Ismenia.Y + 12, "Falar com Ismênia", true);
@@ -167,12 +174,14 @@ public partial class AreaFarol : AreaAberta
         bool teo = jogador.Fez(Mundo.ACHADO_ID_TEO), cidade = jogador.Fez(Mundo.ACHADO_ID_CIDADE);
         _teo.Visible = teo;
         DefineFala(!jogador.Fez(Mundo.ACHADO_ID_QUITERIA) ? ""
+            : jogador.Fez(Mundo.ACHADO_ID_QUITERIA_RESPONDE) ? "Ela erra o último, sempre o último.\nDalva também errava. Vai aprender."
             : cidade ? "Responderam. Nove anos, e responderam.\nAgora preciso pensar no que dizer."
             : jogador.Fez(Mundo.ACHADO_ID_DALVA_LE) ? "Há uma luzinha ao norte, toda noite.\nCurto, curto, comprido. Ela lembra!"
             : teo ? "Cinco noites. Eu não contei, claro.\nVocê contou?"
             : "Meu aprendiz está na Ribeira, a leste.\nA água lá mostra coisas. Não acredite.");
         bool soube = jogador.QuestEstaCompletada(Mundo.QuestPorID(Mundo.QUEST_ID_SINO_PEQUENO));
         DefineFala(!jogador.Fez(Mundo.ACHADO_ID_ANSELMO) ? ""
+            : jogador.Fez(Mundo.ACHADO_ID_ANSELMO_LE) ? "Pus um prato a mais ontem.\nNão é tristeza. É que ela vem."
             : soube ? "Perguntaram por mim no portão.\nEntão não foi por raiva que foram."
             : "Sete, e um sino pequeno na frente.\nSe achar um sinal deles, me conte.", 1);
         DefineFala(!jogador.Fez(Mundo.ACHADO_ID_ISMENIA) ? ""

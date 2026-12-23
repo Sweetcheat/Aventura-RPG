@@ -69,6 +69,8 @@ public static class Som
         ["giro_espelho"] = 1.4f, // a moldura range, e a luz a encontra
         ["janelas"] = 5.5f,  // a Cidade se acende, janela a janela
         ["apaga"] = 1.6f,    // e se apaga, depressa demais
+        ["campanula"] = 0.8f, // o latão do Apagador se fecha no chão
+        ["matraca"] = 0.55f, // madeira que estala: hora de apagar
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -79,6 +81,7 @@ public static class Som
         ["insetos"] = 5f,   // grilos
         ["passaros"] = 9f,
         ["fogo"] = 5f,
+        ["gente"] = 10f,    // a rua cheia, sem que se entenda uma palavra
         ["mata"] = 12f,     // o fundo grave da Floresta, com a coruja ao longe
     };
 
@@ -227,6 +230,15 @@ public static class Som
                     foreach (var (tom, forca) in new[] { (1480f, 0.4f), (2210f, 0.3f), (3370f, 0.18f) })
                         v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * tom / 220f);
                     v = (v0 + branco * 0.4f * Mathf.Exp(-t * 110f)) * 0.6f;
+                    break;
+                case "campanula": // sino sem badalo, abafado pelo próprio chão
+                    foreach (var (tom, forca, morre) in new[] { (523f, 0.4f, 6f), (1190f, 0.25f, 9f), (1874f, 0.16f, 14f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * morre);
+                    v = v0 * 0.7f + (Mathf.Sin(Mathf.Tau * 82f * t) + branco * 0.3f) * 0.5f * Mathf.Exp(-t * 26f);
+                    break;
+                case "matraca": // seis estalos secos, cada vez mais juntos
+                    float estala = Mathf.Sqrt(u) * 6f % 1f;
+                    v = (branco * 0.5f + Mathf.Sin(Mathf.Tau * 760f * t)) * 0.55f * Mathf.Exp(-estala * 14f) * (1f - 0.5f * u);
                     break;
                 case "badalada": // pancada funda e um sino abafado
                     filtrado += (branco - filtrado) * 0.1f;
@@ -464,6 +476,16 @@ public static class Som
                         evento = 0.25f + 0.6f * (float)sorteio.NextDouble();
                     evento *= 0.992f;
                     v = a * 0.9f + branco * evento * 0.5f;
+                    break;
+                case "gente": // três vozes de sílabas soltas, longe, sobre um murmúrio
+                    a += (branco - a) * 0.05f;
+                    v = a * 0.35f;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float silaba = Mathf.Max(0f, Mathf.Sin(giro * (23f + 8f * k) + 2f * Mathf.Sin(giro * (5f + k)))) * Mathf.Max(0f, Mathf.Sin(giro * (2f + k) + 2.1f * k));
+                        float voz = Mathf.Tau * Mathf.Round((150f + 62f * k) * n / Taxa) * i / n;
+                        v += (Mathf.Sin(voz + 0.8f * Mathf.Sin(giro * 9f)) + 0.5f * Mathf.Sin(3f * voz) + 0.25f * Mathf.Sin(5f * voz)) * silaba * 0.09f;
+                    }
                     break;
                 default: // "mata": dois graves que batem entre si, ar parado e a coruja
                     a += (branco - a) * 0.02f;

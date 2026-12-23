@@ -192,7 +192,7 @@ namespace Motor
 
         // Por que o mestre daqui não a ensina agora (nulo = ensina)
         public string ImpedeAprender(Habilidade h) =>
-            Jogador.LocalAtual?.Loja?.Ensina.Contains(h) != true ? "Ninguém aqui ensina isso."
+            Jogador.LocalAtual?.Lojas.Any(l => l.Ensina.Contains(h)) != true ? "Ninguém aqui ensina isso."
             : Jogador.Sabe(h) ? "Você já sabe."
             : h.Arma is { } tipo && !Jogador.Inventario.Any(ii => ii.Quantidade > 0 && ii.Detalhes is Arma a && a.Tipo == tipo) ? $"Volte com uma arma do tipo {NomeDoTipo(tipo)}."
             : Jogador.Ouro < PrecoDe(h) ? $"Ouro insuficiente: a lição custa {PrecoDe(h)}."

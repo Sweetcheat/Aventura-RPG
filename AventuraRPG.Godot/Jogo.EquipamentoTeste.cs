@@ -50,7 +50,7 @@ public partial class Jogo
         var joias = Mundo.Itens.OfType<Armadura>().Where(a => a.Slot is Slot.Anel or Slot.Amuleto).ToList();
         var armaduras = Mundo.Itens.OfType<Armadura>().Except(joias).ToList();
         Confere(armaduras.All(a => Figurino.Desenha(a.ID)), "toda armadura tem peça de figurino");
-        Confere(joias.Count == 7 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
+        Confere(joias.Count == 10 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
         Confere(Mundo.Itens.OfType<Arma>().All(a => Boneco.Desenha(a.ID)), "toda arma tem folha de golpe");
         Confere(Figurino.De(Aparencia.Masculina, 0, 999, Mundo.ITEM_ID_PORRETE) == Figurino.De(Aparencia.Masculina), "o que não tem peça não muda o corpo");
 

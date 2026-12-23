@@ -83,6 +83,11 @@ public static class Figurino
             SobreOsBracos = true,
             Rolando = new[] { (Colete, new uint[] { 0x8f785e, 0xc4ad88, 0xe9dcbc }), (Camisa, new uint[] { 0xc4ad88, 0xe9dcbc }) },
         }),
+        (Mundo.ITEM_ID_SOBRETUDO, new("peca_sobretudo", 5)
+        {
+            SobreOsBracos = true,
+            Rolando = new[] { (Colete, new uint[] { 0x23243c, 0x363858, 0x4c5078 }), (Camisa, new uint[] { 0x363858, 0x8a90b4 }) },
+        }),
         (Mundo.ITEM_ID_MANTO_DA_LOBA, new("peca_manto", 2)
         {
             SobreOsBracos = true,

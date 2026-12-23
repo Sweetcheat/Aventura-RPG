@@ -22,6 +22,8 @@ public partial class Boneco : AnimatedSprite2D
         [Mundo.ITEM_ID_MACA_DA_GUARDA] = 48,
         [Mundo.ITEM_ID_PUNHAL_DE_VIDRO] = 56,
         [Mundo.ITEM_ID_PIQUE_DA_PONTE] = 64,
+        [Mundo.ITEM_ID_CUTELO] = 72,
+        [Mundo.ITEM_ID_VARA_DA_RONDA] = 80,
     };
     public static bool Desenha(int armaId) => Folhas.ContainsKey(armaId);
 

@@ -2,8 +2,8 @@
 
 O que a história já disse, quem sabe o quê, e o que continua em aberto. Serve para que uma fase
 nova não contradiga as anteriores nem responda sem querer a um mistério. Cobre o Prólogo, o Ato I
-e a primeira visão da Cidade (Fases 1 a 20). O proprietário jogou e aprovou esta narrativa, e
-quer a sua coesão preservada por toda a campanha.
+(Fases 1 a 20, jogado e aprovado pelo proprietário, que quer a sua coesão preservada por toda a
+campanha) e o começo do Ato II: a Soleira, primeiro distrito da Cidade (Fase 21, **por aprovar**).
 
 - A visão, o tom e as regras do mistério: [GAME_DESIGN.md](GAME_DESIGN.md), seções 1 a 5.
 - **O texto do jogo é a fonte.** Achados, quests e lugares: `Motor/Mundo*.cs`. Falas nos balões:
@@ -36,9 +36,11 @@ fixada aqui, e o papel do Círculo não é confirmado nem negado.
                         │    └────────── trilha da patrulha ─────────┘                              │
                         └─ Fazenda ⇄ Área dos Camponeses                                            │
     Estrada Velha ⇄ Brejo do Vau (ao sul)          Pouso ⇄ Farol (o canal, de bote)                 │
-                                     Farol ⇄ Ribeira ⇄ Ponte dos Nove Arcos ⇄ Alto da Vigia ─ ─ Cidade
+                                     Farol ⇄ Ribeira ⇄ Ponte dos Nove Arcos ⇄ Alto da Vigia ⇄ Soleira
+    Soleira ⇄ Estalagem do Oitavo Prato            Soleira ⇄ Rua das Candeias ⇄ casa da janela
+    Soleira ⇄ Pátio dos Ofícios ⇄ Farol (o rio, de bote)
 
-A viagem é de oeste para leste. A Cidade só foi vista de longe: não há caminho até ela ainda.
+A viagem é de oeste para leste. Da Cidade só se anda na Soleira: o resto se vê do mirante.
 
 | Lugar | O que é [V] | O que impede ou abre a passagem |
 |---|---|---|
@@ -55,7 +57,13 @@ A viagem é de oeste para leste. A Cidade só foi vista de longe: não há camin
 | Ribeira dos Espelhos | A vila dos vidreiros, alagada | Téo baixa a água da estrada do leste |
 | Ponte dos Nove Arcos | A ponte da Cidade. As ameias olham **para ela** | O Alferes tem a chave do portão |
 | Alto da Vigia | Um banco, um espelho e a vista | — |
-| Cidade | Muralhas, torres partidas, telhados até onde a vista alcança. Mais janelas do que gente em todos os outros lugares | Ainda não se chega |
+| Cidade | Muralhas, torres partidas, telhados até onde a vista alcança. Mais janelas do que gente em todos os outros lugares. Tem muitos bairros: do mirante contam-se mais de treze torres | Só a Soleira é alcançável |
+| **Soleira** | O primeiro bairro, habitado. O portão está aberto. A muralha tem, por dentro, os 400 espelhos, com um nome a giz sob cada um. Um largo com uma armação de sino vazia. No parapeito do sul, o bairro acaba e a Cidade não | A trilha do Alto só leva a ela depois de descoberto o último espelho |
+| Estalagem do Oitavo Prato | Mesa para oito, com um lugar que ninguém ocupa. Cama de graça | — |
+| Pátio dos Ofícios | Três oficinas e um cais. O rio sai por baixo da muralha | A grade do rio se ergue por dentro |
+| Rua das Candeias | Interditada. Tudo arrumado, como quem conta voltar. Os apagadores fazem a ronda | O tapume da Partilha, até Baltazar tirar duas tábuas |
+| Casa da janela | A mais alta da rua. A janela que ficou acesa | O Mestre da Ronda guarda a porta |
+| **Bairro Alto** | Não se entra. Uma escadaria com grade fechada **por dentro** e a placa "Sobe quem for chamado". No primeiro degrau, muita cera derretida | [?] |
 
 Há duas pontes. "A Ponte" é a do povoado; a do vale é sempre "a Ponte dos Nove Arcos".
 
@@ -79,9 +87,14 @@ contam em dias. **A ordem entre blocos marcados "sem data" não está estabeleci
 | Depois da carta | O mensageiro morre na Floresta. A carta não chega | [V] o casulo, o uniforme vazio, o lacre inteiro |
 | Há nove anos, num dia de festa | Todos somem de Campanário. As roupas ficam, a mesa continua posta. Dalva varria a cozinha e não percebeu; Tomé tinha ido buscar carvão | [V] o cenário; [R] os dois |
 | Sem data | Irene conclui que o sino é *ouvido*, tira o badalo e promete não o largar | [R] diário |
+| Sem data, antes de Lina | Alguém, no quarto da casa da janela, copia a fala de luz "das duas meninas dos espelhinhos", que nunca souberam. Num inverno, responde "apague" à luz do vale, por cuidado: "aqui, toda luz se paga" | [V] o caderno existe; [R] o que conta. Sem assinatura: quem foi, [?] |
+| Sem data | Os sinos descem das torres da Soleira | [R] Zenóbia, o livro de hóspedes |
+| Sem data, dez noites | A Rua das Candeias se recusa a apagar as luzes. "Nada veio", noite após noite. Na nona, os apagadores. Na décima decidem subir a escadaria, com as luzes na mão, e perguntar quem manda apagar. De manhã a rua está vazia | [V] a mesa posta, a cera no degrau; [R] o diário, o edital |
 | Primeiro inverno do Farol | Única resposta em nove anos: "apague". Quitéria não apagou | [R] livro do farol |
 | Sem data, dias 11 a 13 de uma viagem | A caravana de oito para na Estrada. Os bois "pararam de ouvir". Anselmo grita a noite inteira e ninguém o ouve; sete partem com o sino pequeno | [R] livro da caravana e Anselmo |
 | Depois | Os sete dormem na Ladeira (deixam o lugar dele), amarram o sino à roda do moinho e entram na Cidade, avisados de que não se sai, "porque lá dentro havia luz" | [V] os sinais; [R] registro da ponte |
+| Depois | Os sete pedem mesa para oito na Estalagem, e se separam. Lina, a mais nova, vê a luz do vale nas primeiras noites; ela some, e a menina passa a repeti-la, sem saber o que diz | [R] Serafim, Baltazar, Lina; [V] as sete assinaturas no livro de hóspedes |
+| Há seis anos | Corvina chega "ontem". Continua a chegar ontem | [R] Serafim, por gestos |
 
 ### Durante o jogo
 
@@ -98,6 +111,13 @@ contam em dias. **A ordem entre blocos marcados "sem data" não está estabeleci
 | Ato I | Leva o recado de Quitéria a Dalva | Não |
 | Ato I | Vence o Alferes e vira o espelho da Ponte | O Alferes e o espelho, sim |
 | Ato I, fim | Descobre o último espelho. **A Cidade se acende, um sino toca, e tudo se apaga depressa demais.** Uma janela fica: curto, curto, comprido | Sim |
+| Ato II | Desce do Alto e entra na Soleira. Se falar com Bastiana ou abrir a grade, ouve de longe o sino de Campanário, que os outros não ouvem | A entrada, sim; o sino, não |
+| Ato II | Pergunta a Amália; Baltazar conta dos sete e abre o tapume | Sim |
+| Ato II | Vence o Mestre da Ronda. Os lampiões da rua se acendem | Sim |
+| Ato II | **Encontra Lina na janela.** Ela fica sabendo o que vinha dizendo | Sim |
+| Ato II | Leva a carta a Anselmo e a notícia a Quitéria, que por uma noite muda a frase: comprido, curto, comprido, "eu vi" | Não |
+| Ato II | Leva a Eulália o diário da rua; leva a Abel a lanterna da filha | Não |
+| Ato II | Ergue a grade do rio, do Pátio ao Farol | Não |
 
 O que não é obrigatório **pode não ter acontecido** na aventura de um jogador. Texto futuro que dependa
 disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não o fez.
@@ -133,8 +153,27 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Anselmo** | O oitavo da caravana. Fala como quem grita, e mal se ouve | Acha que é castigo (segundo Ismênia). Se souber dos sete: "não foi por raiva que foram" | Guardava a aliança de quem ainda não tinha com quem usá-la |
 | **Ismênia** | Ourives. Vende e devolve pontos | "Alguém fez uma conta e nós ficamos no resto. Nenhum de nós sabe nada" | — |
 | **O Alferes da Ponte** | Vencido pelo protagonista. Tinha a chave | "Ainda cumpre a última ordem que recebeu" | Ninguém foi rendê-lo |
-| **Os sete da caravana** | Seis nomes e uma marca de mão no moinho | "Se Anselmo passar, que ouça. Fomos pela ponte" | Entraram na Cidade. Destino: [?] |
-| **Quem ficou na janela** | Uma luz acesa, que faz o sinal do Farol | — | [?] |
+| **Os sete da caravana** | Seis nomes e uma marca de mão no moinho | "Se Anselmo passar, que ouça. Fomos pela ponte" | Entraram na Cidade. Três vivem na Soleira: Baltazar, Odila e Lina |
+
+### Na Soleira
+
+| Quem | O que se sabe [V] | O que diz [R] | Ligações e cuidados |
+|---|---|---|---|
+| **Bastiana** | Porteira de um portão aberto | Ninguém sai: quem entra na bruma volta. "Só acha o caminho quem ouve alguém chamar do lado de fora" | A regra é a explicação *dela*. Funciona para o protagonista, que ouve o sino que tocou |
+| **Amália** | Intendente da Partilha. Raciona, e nunca faltou | "O Silêncio vem à luz. Está nos meus livros." Depois: "Os livros continuam certos. Não mexa neles" | [I] Sabe quem leva o pão, e anota "ratos". Não é vilã |
+| **Baltazar** | Da caravana. Carrega sacos para a Partilha e leva pão a Lina | Dois subiram a escadaria e não desceram; dois tentaram sair pela bruma até "só voltar o barulho dos passos" | Ronca, segundo Odila |
+| **Odila** | Da caravana. Está com os Mudos e escreve numa lousa. "Não perdi a voz. Guardei" | Ouve passos, muitos, na Rua das Candeias. Duvida de que o Silêncio queira dizer algo | Os Mudos não são uma seita uniforme |
+| **Lina** | A mais nova da caravana, a marca de mão do moinho. Fez o sinal todas as noites sem saber o que dizia | Antes de cada matraca pisca uma luz numa torre do alto, de onde veio o sino. "Pode ser a mesma pessoa" | Era dela a aliança que Anselmo guardava. É palpite, e ela o diz como palpite |
+| **Zenóbia** | Dos Sineiros. Quer um sino de volta | A rua dormiu porque não havia sino. Na última tentativa o irmão perdeu a voz, e a rua de cima, o eco. **Não foram eles** que responderam ao sino de Campanário | O risco dos Sineiros é real |
+| **Eulália** | Arquivista. Guarda versões, sem escolher | No mapa dela há "um branco do tamanho do meu polegar" onde fica o povoado | Ela não sabe o que é |
+| **Abel** | Acende e apaga os lampiões. Tinha oficina na rua | A filha ficou lá na noite em que a rua sumiu | O nome da filha não foi dito |
+| **Perpétua** | Fala com um espelhinho | O reflexo do marido ficou no espelho uma semana depois dele | Pode ser luto, pode ser verdade |
+| **Zito** | Mensageiro. Entrega na grade as cartas dos outros bairros, e elas somem | Tem uma resposta antiga para Campanário: "Já não recebemos cartas. Não por não querermos" | De quem, [?] |
+| **Serafim** | Estalajadeiro | Pôs o oitavo prato quando os sete pediram | Assinou no livro algo que não se lembra de ter escrito |
+| **Corvina** | Viajante. Chegou "ontem" | Vinha comprar vidro para vender na Ribeira | Não sabe que a Ribeira se alagou. Os textos não lho contam |
+| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos | Olavo **não** conhece a alquimista do povoado |
+| **Custódio** | Feirante | — | — |
+| **O último inquilino** | Um caderno, sem assinatura | Ver a cronologia | [?] Quem foi, e para onde foi |
 
 ### As criaturas
 
@@ -146,9 +185,10 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | Vigias ocos | Ocos com o uniforme da Guarda, na Ladeira, na Ribeira e na Ponte |
 | Reflexos | Imitam com atraso, somem e reaparecem. O do espelho coberto mexe a boca: "pelo jeito dos lábios, é o seu nome" |
 | Traças-da-luz | Viram-se para o Farol e piscam com ele |
+| Apagadores e o Mestre da Ronda | Sobretudos de ofício, sem ninguém dentro. Apagam lampiões. O armário deles tem um cabide por nome |
 | Acendedores | Devolvem vida aos outros. O que acendem, não se diz |
 
-O que Ocos, Ecos e Reflexos **são** está em aberto.
+O que Ocos, Ecos, Reflexos e apagadores **são** está em aberto.
 
 ## 5. Quem sabe o quê
 
@@ -165,10 +205,16 @@ lhe contou.
 | Quitéria | Que os espelhos foram virados; "apague"; que a Cidade respondeu | Quem virou, quem respondeu |
 | Téo | Os hábitos dos Reflexos; que o céu "ficou amarelo, depois preto" | O que eles são |
 | Anselmo | Que gritou e não foi ouvido. Se lhe contarem, que perguntaram por ele | Se os sete vivem |
+| Bastiana | Que ninguém sai, e que o protagonista sai | O motivo; ela tem uma explicação |
+| Amália | Quanto pão há | O que houve na rua. A Partilha manda apagar, mas o edital diz que ela "também perguntou" por quê |
+| Zenóbia | Que não foram os Sineiros que responderam | Quem foi |
+| Odila | Que se ouvem passos na rua vazia | De quem |
+| Lina | Depois do protagonista, o que a luz diz; que há alguém na torre do Bairro Alto | Quem; que fim levaram os outros quatro |
+| Anselmo e Quitéria, se avisados | Que Lina, Baltazar e Odila vivem; quem respondia | Como tirá-los de lá |
 | Ismênia | As três teorias, e que são só teorias | — |
 | O jogador | Tudo o que leu. É o único que juntou o povoado, Campanário e o vale | — |
 
-**No vale, ninguém sabe do círculo da Cabana.** Só o jogador pode ligar o marco da légua a ele.
+**No vale e na Soleira, ninguém sabe do círculo da Cabana.** Só o jogador pode ligar o marco da légua a ele.
 
 ## 6. Pistas
 
@@ -188,6 +234,13 @@ lhe contou.
 | 212 pessoas sem bagagem | Pedágio | Fuga. Para onde, não se sabe | [?] |
 | "Apague" | Livro do farol | Alguém na Cidade entendia a luz, e a temia ou a protegia | [?] |
 | As janelas se apagam depressa: "alguém mandou" | Alto da Vigia | A Cidade tem quem mande | [I] |
+| O portão está aberto, e não se sai | Soleira | Sair depende de ser chamado por um som, e não de uma tranca | [R] Bastiana. O protagonista sai [V] |
+| "Quem está no espelho está na Cidade": a Contagem | Muralha | Os espelhos servem para conferir quem existe | [R] o costume; [?] a função para que foram encomendados |
+| O reflexo do protagonista "para junto. Desta vez" | Muralha | Os Reflexos da Ribeira imitavam com atraso | [?] |
+| A cera no degrau de baixo, do lado de lá da grade | Escadaria | A gente da rua chegou à escadaria, e **passou da grade** | [I] |
+| "Por que lá em cima ninguém disse que chegaram?" | Eulália | O Bairro Alto esconde algo | [I] |
+| Um hóspede que saiu "antes de chegar" | Livro de hóspedes | O tempo não anda direito ali | [?] |
+| A ordem de apagar e o sino, da mesma torre | Lina | Quem manda calar também respondeu | [R] |
 | "Já não sei de que lado estou olhando" | Banco do vigia | A dúvida sobre quem está preso | [?] |
 
 ## 7. Verdades estabelecidas
@@ -205,6 +258,12 @@ O que uma fase futura **não pode** contradizer:
 8. A rota dos espelhos está completa: do Farol ao Alto, a luz chega à Cidade.
 9. A Cidade está de pé, tem luz e um sino, e respondeu. Uma janela ficou acesa.
 10. O povoado continua quase intacto, e o porquê não foi dito.
+11. A Cidade é habitada. Há gente, comércio, ofício e regras na Soleira.
+12. *(Provisório, até o proprietário confirmar.)* Quem ficou na janela é Lina, a sétima da caravana. Baltazar e Odila também vivem.
+13. O protagonista entra e sai da Cidade, pelo morro e pelo rio.
+14. A Rua das Candeias acendeu tudo por dez noites, e nas anotações da rua "nada veio".
+15. *(Provisório, idem; e só um caderno sem assinatura o conta [R].)* Quem escreveu "apague" morava no quarto da janela, antes de Lina, e aprendera a língua vendo as duas
+    meninas. Quem era não se sabe.
 
 ## 8. Mistérios em aberto
 
@@ -218,12 +277,16 @@ proprietário.
 - Quem vigiava a trilha da patrulha, e para proteger quem.
 - Para onde foram as pessoas de Campanário, e as 212.
 - Se alguma coisa ouve o sino. Se tocá-lo foi certo, e que preço teve.
-- Quem tocou o sino que respondeu.
+- Quem tocou o sino que respondeu. Não foram os Sineiros [R]; veio do Bairro Alto [R].
 - Quem virou os espelhos da rota. O da Ponte foi mantido engraxado, mesmo virado para a parede.
 - O que são os Reflexos, e por que um deles saberia o nome do protagonista.
-- Quem na Cidade respondeu "apague". E como lia uma língua que Quitéria inventou quando menina.
-- Quem mandou apagar as janelas. Quem ficou na última: um dos sete, outra pessoa, ou algo que só
-  repete o que vê.
+- Quem era o inquilino que respondeu "apague", e que fim levou.
+- Quem mandou apagar as janelas, e desde quando se apagam. A Partilha faz cumprir a regra, e pelo edital também perguntou por quê.
+  Amália: "Veio a ordem, e fiz apagar" [R].
+- Por que não se sai, e por que um som de fora abre o caminho. Bastiana só conhece o costume.
+- Para onde foi a Rua das Candeias. Há quatro versões, e nenhuma foi escolhida.
+- O que foi feito dos outros quatro da caravana: dois no Bairro Alto, dois na bruma.
+- Quem vive no Bairro Alto, e quem lê as cartas da grade.
 - Se a Cidade se protege do que há fora, ou se os de fora se protegem dela.
 
 ## 9. Hipóteses
@@ -236,9 +299,13 @@ As de dentro do jogo, ditas por Ismênia: um bicho com fome (Quitéria), um cast
 de que sobrou o resto (ela mesma). Contradizem-se de propósito. Uma fase futura pode acrescentar
 outras; nenhuma personagem deve apresentar a sua como certeza.
 
+As da Soleira, sobre a Rua das Candeias: a luz chamou o Silêncio (Partilha); faltou um sino que os
+acordasse (Sineiros); ninguém sumiu, só não os escutamos (Mudos); subiram para perguntar (o diário).
+Cada facção vê ali a prova do que já pensava. O diário enfraquece a primeira, sem desmenti-la: na décima
+noite algo aconteceu.
+
 Ideias da seção 4 do GAME_DESIGN que **ainda não estão no jogo**, e por isso não contam como pista dada:
-ninguém receber cartas na Praça; a guarda impedir que alguém saia e conte; os bichos fugirem de algo;
-as três facções da Cidade.
+ninguém receber cartas na Praça; a guarda impedir que alguém saia e conte; os bichos fugirem de algo.
 
 ## 10. Ganchos para os próximos atos
 
@@ -246,11 +313,14 @@ O que o jogador espera ver retomado. São promessas, e não um roteiro.
 
 | Gancho | Quem espera |
 |---|---|
-| A janela que respondeu | O jogador e Quitéria: "Agora preciso pensar no que dizer" |
-| Os sete da caravana, dentro da Cidade | Anselmo |
-| O aviso do registro: "entrar pode, não se sai" | Quem entrar |
-| Quem manda apagar as luzes | A Cidade |
-| Os 400 espelhos voltados para dentro | A muralha, vista por dentro |
+| **A torre do Bairro Alto**: o sino e a ordem de apagar teriam vindo dela [R] | Lina, Zenóbia, o jogador |
+| A escadaria, e a gente da Rua das Candeias que a subiu | Abel, Eulália |
+| Os outros quatro da caravana | Anselmo, Baltazar |
+| Tirar Lina da Cidade: "Quando a porta deixar, eu vou" | Anselmo, que pôs o prato |
+| O espelho 401 | Mirela |
+| A resposta a Campanário, que Zito não consegue entregar | O protagonista |
+| O branco no mapa de Eulália | O povoado |
+| As oficinas do Pátio, que esperam materiais de fora | Brites, Olavo, Mirela (Fase 21-B) |
 | O Reflexo que diz o seu nome | O protagonista |
 | O sino da Cidade | Irene; quem tocou o de Campanário |
 | Voltar à alquimista sabendo mais | O povoado. É o lar: precisa continuar importando |
@@ -285,3 +355,4 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 |---|---|
 | Fase 20 | No livro da caravana, o sino pequeno deixou de estar na carroça: ficou só o gancho, porque os sete o levaram. Quem jogou até a v0.6.0-alpha leu a versão anterior |
 | 23/12/2026 | O proprietário aprova a narrativa do Ato I. Este arquivo é criado (Fase 20-B). Nenhum texto do jogo mudou com ele |
+| Fase 21 | Três respostas locais, **por confirmar pelo proprietário**: quem ficou na janela (Lina), que parte dos sete vive, e de onde veio o "apague" (sem dizer quem o escreveu). Nasceram da missão, que pedia usar a janela e admitia sobreviventes. Origem do Silêncio, papel do Círculo, povoado poupado e responsabilidade da alquimista continuam como estavam |

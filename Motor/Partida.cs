@@ -826,8 +826,7 @@ namespace Motor
         public List<string> Comprar(Item item)
         {
             var mensagens = new List<string>();
-            var loja = Jogador.LocalAtual?.Loja;
-            if (loja == null || !loja.Itens.Contains(item))
+            if (Jogador.LocalAtual?.Lojas.Any(l => l.Itens.Contains(item)) != true)
                 return mensagens;
 
             if (EhEquipamento(item) && Jogador.Tem(item))
@@ -848,7 +847,7 @@ namespace Motor
         public List<string> VenderLembrancas()
         {
             var mensagens = new List<string>();
-            if (Jogador.LocalAtual?.Loja?.CompraLembrancas != true)
+            if (Jogador.LocalAtual?.Lojas.Any(l => l.CompraLembrancas) != true)
                 return mensagens;
 
             int total = Jogador.ValorDasLembrancas;
@@ -872,7 +871,7 @@ namespace Motor
         public List<string> RedistribuirPontos()
         {
             var mensagens = new List<string>();
-            if (Jogador.LocalAtual?.Loja?.RedistribuiPontos != true)
+            if (Jogador.LocalAtual?.Lojas.Any(l => l.RedistribuiPontos) != true)
                 return mensagens;
 
             if (Jogador.PontosDistribuidos == 0)

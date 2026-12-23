@@ -11,7 +11,8 @@ using Motor;
 public partial class Jogo
 {
     private static readonly int[] AlemDaFloresta = { Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_BREJO_DO_VAU, Mundo.LOCAL_ID_CAMPANARIO,
-        Mundo.LOCAL_ID_LADEIRA, Mundo.LOCAL_ID_FAROL, Mundo.LOCAL_ID_RIBEIRA, Mundo.LOCAL_ID_PONTE_DOS_ARCOS, Mundo.LOCAL_ID_ALTO_DA_VIGIA };
+        Mundo.LOCAL_ID_LADEIRA, Mundo.LOCAL_ID_FAROL, Mundo.LOCAL_ID_RIBEIRA, Mundo.LOCAL_ID_PONTE_DOS_ARCOS, Mundo.LOCAL_ID_ALTO_DA_VIGIA,
+        Mundo.LOCAL_ID_SOLEIRA, Mundo.LOCAL_ID_ESTALAGEM, Mundo.LOCAL_ID_PATIO_DOS_OFICIOS, Mundo.LOCAL_ID_RUA_DAS_CANDEIAS, Mundo.LOCAL_ID_CASA_DA_JANELA };
 
     private async Task<int> TestaEstrada()
     {

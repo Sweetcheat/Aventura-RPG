@@ -32,7 +32,7 @@ public partial class Arena : Jogo
 
     private const int R = Mundo.MONSTRO_ID_RATO, C = Mundo.MONSTRO_ID_COBRA, S = Mundo.MONSTRO_ID_SAPO_CUSPIDOR, A = Mundo.MONSTRO_ID_ARANHA_GIGANTE,
         L = Mundo.MONSTRO_ID_LOBO, O = Mundo.MONSTRO_ID_OCO, E = Mundo.MONSTRO_ID_ECO,
-        T = Mundo.MONSTRO_ID_TRACA, V = Mundo.MONSTRO_ID_VIGIA, X = Mundo.MONSTRO_ID_REFLEXO, F = Mundo.MONSTRO_ID_ACENDEDOR;
+        T = Mundo.MONSTRO_ID_TRACA, V = Mundo.MONSTRO_ID_VIGIA, X = Mundo.MONSTRO_ID_REFLEXO, F = Mundo.MONSTRO_ID_ACENDEDOR, P = Mundo.MONSTRO_ID_APAGADOR;
     private static readonly (string Nome, (int Id, int Quantos)[] Quem)[] Encontros =
     {
         ("1 Rato", new[] { (R, 1) }), ("1 Sapo", new[] { (S, 1) }), ("3 Ratos", new[] { (R, 3) }), ("3 Cobras", new[] { (C, 3) }), ("Aranha", new[] { (A, 1) }),
@@ -46,6 +46,8 @@ public partial class Arena : Jogo
         ("Traças 5", new[] { (T, 5) }), ("Traças 9", new[] { (T, 9) }), ("Vigias 3", new[] { (V, 3) }), ("Vigias e Acendedor", new[] { (V, 3), (F, 1) }),
         ("Reflexos 2", new[] { (X, 2) }), ("Reflexos 4", new[] { (X, 4) }), ("Vale misto", new[] { (V, 2), (X, 2), (T, 3), (F, 1) }),
         ("Alferes", new[] { (Mundo.MONSTRO_ID_ALFERES, 1) }), ("Alferes e guarda", new[] { (Mundo.MONSTRO_ID_ALFERES, 1), (V, 2), (F, 1) }),
+        // A Rua das Candeias (Fase 21)
+        ("Apagadores 2", new[] { (P, 2) }), ("Apagadores e Ocos", new[] { (P, 3), (O, 3) }), ("Mestre da Ronda", new[] { (Mundo.MONSTRO_ID_MESTRE_DA_RONDA, 1) }),
     };
     private static readonly string[] Mapas = { "Campo aberto", "Pedras", "Corredor" };
     private static readonly int[] Nada = Array.Empty<int>();
@@ -73,9 +75,11 @@ public partial class Arena : Jogo
         ("Vale: Espada da Patrulha e Brigandina (10)", 10, Mundo.ITEM_ID_ESPADA_DA_PATRULHA, 1, 1, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
         ("Vale: Maça e Brigandina (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
         ("Vale: Punhal e Casaco (10)", 10, Mundo.ITEM_ID_PUNHAL_DE_VIDRO, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Cidade: Cutelo e Sobretudo (11)", 11, Mundo.ITEM_ID_CUTELO, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_BROCHE_DA_SOLEIRA }),
+        ("Cidade: Vara e Sobretudo (11)", 11, Mundo.ITEM_ID_VARA_DA_RONDA, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_VIDRO_DA_JANELA }),
     };
 
-    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19 };
+    private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19 }, DaCidade = { 17, 18, 19, 20, 21 };
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;
@@ -172,7 +176,7 @@ public partial class Arena : Jogo
             var n = lugar.Split(',').Select(int.Parse).ToArray();
             Visita(n[0], new Vector2(n[1], n[2]), n[0] >= Mundo.LOCAL_ID_LADEIRA ? 17 : 2);
             _partida.Jogador.Feitos.UnionWith(n.Skip(4));
-            if (n.Contains(Mundo.FEITO_ID_ALFERES))
+            if (n.Contains(Mundo.FEITO_ID_ALFERES) || n.Contains(Mundo.FEITO_ID_MESTRE_DA_RONDA))
                 _partida.MonstrosAtuais.Clear();
             _partida.Jogador.Visitados.UnionWith(Enumerable.Range(1, n[0])); // para o mapa
             RetiraArea();
@@ -346,7 +350,7 @@ public partial class Arena : Jogo
             if (oQue == "campanha")
                 await MedeCampanha(filtro, sementes);
             else if (oQue == "desempenho")
-                await MedeDesempenho();
+                await MedeDesempenho(filtro);
             else
                 await MedeCombate(filtro, sementes);
         }
@@ -376,7 +380,7 @@ public partial class Arena : Jogo
         GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13 } : new[] { 0, 1, 2, 3, 5 })
+                foreach (int personagem in e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13 } : new[] { 0, 1, 2, 3, 5 })
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
@@ -402,7 +406,7 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12 })
+                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12 })
                     foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
@@ -473,6 +477,9 @@ public partial class Arena : Jogo
                 var de = (eu.Position - p.CentroDoGolpe).Normalized();
                 fuga += p.Investe || p.EmLinha ? de.Orthogonal() * (de.Orthogonal().Dot(eu.Position - p.Position - p.Mira * 200f) >= 0 ? 1 : -1) : de;
             }
+            // A campânula: sai-se de baixo pelo lado mais perto
+            foreach (var c in _areaAtiva.GetChildren().OfType<Campanula2D>().Where(c => c.Idade * 60 >= _reacao && !c.Caiu && c.Position.DistanceTo(eu.Position) < Campanula2D.Raio + 12f))
+                fuga += c.Position == eu.Position ? Vector2.Right : (eu.Position - c.Position).Normalized() * 1.2f;
             if (gota != null)
                 fuga += (eu.Position - gota.Position).Normalized().Orthogonal() * 1.2f;
             if (tatica == Tatica.Teimosa)
@@ -560,21 +567,22 @@ public partial class Arena : Jogo
 
     // O custo de um quadro, com o jogador golpeando no meio. Com --headless
     // --fixed-fps 60 é o custo da simulação; com janela, o de tudo
-    private async Task MedeDesempenho()
+    private async Task MedeDesempenho(string filtro)
     {
         GD.Print("inimigos | ms por quadro | quadros/s | pior quadro (ms) | nós");
-        foreach (int e in new[] { 2, 6, 10, 12, 13 })
+        foreach (int e in filtro == "" ? new[] { 2, 6, 10, 12, 13 } : Nada)
         {
             Monta(e, 1, 5, 1);
             await MedeQuadros("");
         }
         // Os Locais de verdade, no meio do maior encontro e com todos atentos
-        foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
+        foreach (var local in Mundo.Locais.Where(l => (l.Encontros.Count > 0 || l.ID == Mundo.LOCAL_ID_SOLEIRA) && l.Nome.Contains(filtro)))
         {
             ulong inicio = Time.GetTicksUsec();
             Visita(local.ID, Vector2.Zero, 9);
             double abrir = (Time.GetTicksUsec() - inicio) / 1000.0;
-            _areaAtiva.Jogador.Position = _areaAtiva.LugarNoEncontro(local.Encontros.MaxBy(e => e.Quantidade).Nome, 0);
+            if (local.Encontros.Count > 0)
+                _areaAtiva.Jogador.Position = _areaAtiva.LugarNoEncontro(local.Encontros.MaxBy(e => e.Quantidade).Nome, 0);
             _areaAtiva.Grupo.Percepcao = 3000f;
             await MedeQuadros($" {local.Nome} (abre em {abrir:0} ms)");
             await MedeQuadros($" {local.Nome}, com habilidades", true);
