@@ -3,17 +3,16 @@
 Referência para sessões de desenvolvimento. Atualizado em 23/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.7.0-alpha**, a conclusão do Ato I, a recarga das poções e as vagas de
-consumível (Fases 20 e 20-B). Anteriores: `v0.6.0-alpha`, as habilidades ativas e as
+Versão atual: **v0.8.0-alpha**, o começo do Ato II: a Cidade Partida, as oficinas e a fabricação, e a cura das
+poções revista (Fases 21 e 21-B). Anteriores: `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
+consumível (Fases 20 e 20-B); `v0.6.0-alpha`, as habilidades ativas e as
 especializações de combate (Fase 19-C); `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
 inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em commits locais, sem tag: a Fase 21, o começo
-do Ato II, e a 21-B, oficinas e fabricação, **ambas aprovadas pelo proprietário**; e a redução da cura das
-poções para 30% e 45%, com valores também aprovados. Saem juntas, como v0.8.0-alpha, **depois que o proprietário validar a
-nova conta da cura** (vida natural, sem Vigor nem peças); ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Próxima etapa: a Fase 22-A, defesa e
+combate à distância, **ainda não iniciada**; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -478,8 +477,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (826 checks).
-- AutoTests: rodam sozinhos em modo headless (1440 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (846 checks).
+- AutoTests: rodam sozinhos em modo headless (1442 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -715,11 +714,17 @@ em 23/12/2026: fabricação, interface, coleta, equipamentos, economia, persist�
 Fora, de propósito: raridades, afixos, melhoria, desmontagem, mineração, profissões, escudos, arcos e magia.
 
 **Refinamento da cura:** a poção de cura passa de 40% para 30% e a encorpada de 70% para 45% (valores **aprovados**).
-Com a fabricação sobram poções, e bebê-las ainda dispensava desviar. Depois (**por validar**, e é o que falta para publicar), a
+Com a fabricação sobram poções, e bebê-las ainda dispensava desviar. Depois, a
 porcentagem passa a ser da vida natural: `Jogador.VidaNatural` é a base mais o nível, sem Vigor nem peças, e
 `Jogador.CuraCom(pocao)` é a única conta da cura, com a `Cura` das joias. `UsarPocao`, a escolha automática
 (`PocaoIndicada`, em vida e não em porcentagem), a mochila, a loja, a oficina e a ficha leem dali. Descanso, cama e morte
 não mudam. Nada muda no save.
+
+Valores definitivos: comum, 30% da vida natural; encorpada, 45% e um ponto de fôlego; vida natural, 50 mais 5 por nível após
+o primeiro; 5 segundos de recarga para as duas. Vigor e bônus de vida não aumentam a cura; os bônus de cura das joias, sim.
+O proprietário cumpriu os nove itens do último checklist, com todos aprovados, em 23/12/2026: os números na ficha, na mochila,
+nas lojas e nas oficinas, a independência do Vigor, os bônus das joias, os chefes com e sem esquiva, a escolha automática
+e o gosto de jogar com Vigor. A tag `v0.8.0-alpha` marca as Fases 21 e 21-B e estes refinamentos.
 
 ## Direção de arte
 

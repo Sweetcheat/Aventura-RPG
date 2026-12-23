@@ -709,14 +709,16 @@ espera. Se ninguém a comprar, é o preço dela o primeiro número a rever.
 Repetir: `--medir=campanha "--filtro=Campanário, torre+Teimosa" --cura=40,70 --gole=50 --pocoes=10 --sementes=6`, na Arena (sem
 `--cura`, a do jogo); o simulador recebe a espera e a cura: `dotnet run --project ferramentas/balanceamento -- 5 40`.
 
-## A cura e o Vigor: a vida natural (por validar)
+## A cura e o Vigor: a vida natural (aprovada)
 
 | | Conta |
 |---|---|
 | Antes | vida máxima x 30% ou 45% x (1 + cura das joias) |
 | Agora | **vida natural** x 30% ou 45% x (1 + cura das joias), para cima |
 
-Vida natural: 50, +5 por nível. A máxima soma a ela +5 por ponto de Vigor e o que as peças dão. O proprietário notou, com um
+O proprietário jogou e aprovou esta conta em 23/12/2026, incluídos os chefes sem esquiva e a build de Vigor. Vale na v0.8.0-alpha.
+
+Vida natural: 50, +5 por nível após o primeiro. A máxima soma a ela +5 por ponto de Vigor e o que as peças dão. O proprietário notou, com um
 personagem avançado de Vigor, que o atributo contava duas vezes: mais vida, e mais vida por gole. Os 30% e 45% ficam.
 
 | Nível | Pontos em Vigor | Vida máxima | Comum: antes → agora | Encorpada: antes → agora |

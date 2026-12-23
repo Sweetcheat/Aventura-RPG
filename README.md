@@ -4,16 +4,16 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.7.0-alpha**. Conclui o Ato I: o vale além de Campanário, até avistar a Cidade,
-com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
-escolha. Em desenvolvimento, já no repositório: o primeiro distrito da Cidade (Fase 21), que abre o Ato II,
-e as suas oficinas (Fase 21-B, também aprovada), que fabricam armas, armaduras, joias e poções com o que os monstros deixam.
-Das versões anteriores vêm as oito habilidades ativas, ligadas às armas e aos atributos,
+Versão atual: **v0.8.0-alpha**. Abre o Ato II com a Soleira, o primeiro distrito da Cidade, e as suas
+oficinas, que fabricam armas, armaduras, joias e poções com o que os monstros deixam. As poções curam pelo
+nível, e não pelo Vigor, e desviar passou a pesar mais. Das versões anteriores vêm o vale além de Campanário, que conclui o
+Ato I, com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à
+escolha; as oito habilidades ativas, ligadas às armas e aos atributos,
 que se aprendem com mestres e gastam fôlego; a criação do
 personagem, com dois protagonistas e nome à escolha; o inventário com conjuntos de armas,
 comparação e armaduras que aparecem no corpo e no retrato; seis aventuras salvas e
 independentes, refúgios (onde se acorda ao cair em combate) e camas com bônus de descanso. A campanha vai do povoado à Estrada Velha, ao Pouso da Légua, ao Brejo
-do Vau e a Campanário, com combate em grupo e esquiva ativa, e dali ao vale. É uma versão alfa, sem
+do Vau e a Campanário, com combate em grupo e esquiva ativa, e dali ao vale e à Cidade. É uma versão alfa, sem
 executável publicado; as limitações estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
 
 ## Estrutura
@@ -64,7 +64,8 @@ No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda e
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
 também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
 mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar automática (bebe a poção
-mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos. Opções > Tela tem o
+mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos; quanto cada uma
+devolve está na mochila e na ficha do personagem. Opções > Tela tem o
 retrato clássico, que não muda com a armadura.
 
 Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de

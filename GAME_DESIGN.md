@@ -482,7 +482,7 @@ quantidade ou encarecer ficam para quando houver motivo medido.
 (eram 70%). Pedido do proprietário: mesmo com a espera, e agora com poções fabricadas, ainda se avançava ignorando os
 golpes. A poção ajuda quem se defende; não substitui a defesa. Farmar e ficar forte continuam a valer.
 
-**[D]** A porcentagem é da **vida natural**, a base mais o que o nível dá, e não da vida máxima (por validar). Vigor e peças
+**[D]** A porcentagem é da **vida natural**, a base mais o que o nível dá, e não da vida máxima (aprovado). Vigor e peças
 dão vida; só o que diz "cura das poções" dá cura. Antes o Vigor contava duas vezes: mais vida, e mais vida por gole.
 Assim, dois personagens do mesmo nível são curados no mesmo tanto, e cada propriedade faz só o que diz.
 
@@ -769,9 +769,9 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | Fase | Conteúdo |
 |---|---|
 | **20 — Conclusão do Ato I** | A descida ao vale, novas regiões e quests, primeiros requisitos, joias e poção superior, a primeira visão da Cidade |
-| **21 — A Cidade Partida** (concluída e aprovada) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
-| **21-B — Oficinas e fabricação** (concluída e aprovada) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
-| **22-A — Defesa e combate à distância** | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
+| **21 — A Cidade Partida** (aprovada, v0.8.0-alpha) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
+| **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
+| **22-A — Defesa e combate à distância** (a próxima, não iniciada) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento, arcos, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
