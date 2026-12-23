@@ -8,7 +8,9 @@ namespace Motor
     public record Passagem(Local Destino, int Feito, string Aviso)
     {
         // Um atalho se abre com um achado (a tranca), que fica de um lado só
-        public Achado Tranca => Mundo.AchadoPorID(Feito);
+        public Achado Tranca => PelaHistoria ? null : Mundo.AchadoPorID(Feito);
+        // O achado que a abre não é uma tranca: está noutro lugar, e não na porta
+        public bool PelaHistoria { get; init; }
     }
 
     /*  Uma derrota do jogador: quem o venceu, o que custou, onde ele acordou e se os

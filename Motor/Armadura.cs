@@ -11,6 +11,12 @@ namespace Motor
         // Somados ao ritmo e à chance de crítico (em %; negativo = atrapalha)
         public int Ritmo { get; set; }
         public int Critico { get; set; }
+        // O que as joias dão: pontos de atributo, vida e o quanto as poções curam a mais (%)
+        public int Forca { get; set; }
+        public int Agilidade { get; set; }
+        public int Vigor { get; set; }
+        public int Vida { get; set; }
+        public int Cura { get; set; }
 
         public Armadura(int id, string nome, string nomePlural, int protecao, int ritmo = 0, int critico = 0, int preco = 0)
             : base(id, nome, nomePlural, Slot.Torso, preco)

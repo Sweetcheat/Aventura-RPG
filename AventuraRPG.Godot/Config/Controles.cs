@@ -19,7 +19,7 @@ public static class Controles
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
         ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("interagir", "Interagir"), ("usar_pocao", "Usar poção"),
         ("trocar_arma", "Trocar conjunto de armas"), ("habilidade_1", "Habilidade 1"), ("habilidade_2", "Habilidade 2"),
-        ("abrir_inventario", "Inventário"), ("abrir_personagem", "Personagem"), ("abrir_habilidades", "Habilidades"), ("abrir_quests", "Diário"),
+        ("abrir_inventario", "Inventário"), ("abrir_personagem", "Personagem"), ("abrir_habilidades", "Habilidades"), ("abrir_quests", "Diário"), ("abrir_mapa", "Mapa"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
     };
 

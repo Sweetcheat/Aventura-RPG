@@ -61,6 +61,14 @@ public static class Som
         ["queda"] = 1.5f,    // o jogador cai: um baque e duas notas que se apagam
         ["sino"] = 6f,       // o sino de Campanário
         ["sino_longe"] = 5f, // e a resposta
+        ["asas"] = 0.4f,     // a Traça: papel que bate no ar
+        ["armadura"] = 0.55f, // o Vigia e o Alferes: placas sem ninguém dentro
+        ["vidro"] = 0.6f,    // o Reflexo some e volta
+        ["luz"] = 1.5f,      // o Acendedor acode alguém: um tom que se acende
+        ["faisca"] = 0.3f,   // ou atira
+        ["giro_espelho"] = 1.4f, // a moldura range, e a luz a encontra
+        ["janelas"] = 5.5f,  // a Cidade se acende, janela a janela
+        ["apaga"] = 1.6f,    // e se apaga, depressa demais
     };
 
     // Laços de ambiente e a duração de cada um (s)
@@ -334,6 +342,52 @@ public static class Som
                         if (nome == "sino" || parcial < 2.5f) // de longe, o ar comeu os agudos
                             v0 += Mathf.Sin(Mathf.Tau * bronze * parcial * t) * forca * Mathf.Exp(-t * morre);
                     v = v0 * (nome == "sino" ? 0.42f : 0.2f * Mathf.Min(1f, t * 6f)) * (1f + 0.12f * Mathf.Sin(Mathf.Tau * 1.7f * t)) * Mathf.Min(1f, (1f - u) * 5f);
+                    break;
+                case "asas": // cinco batidas secas, cada vez mais fracas
+                    filtrado += (branco - filtrado) * 0.4f;
+                    v = (branco - filtrado) * 0.6f * Mathf.Exp(-(t * 13f % 1f) * 5f) * (1f - u);
+                    break;
+                case "armadura": // três placas que se encontram, e o oco de dentro
+                    float placa = t % 0.17f;
+                    filtrado += (branco - filtrado) * 0.3f;
+                    foreach (var (tom, forca) in new[] { (520f, 0.3f), (1130f, 0.2f), (1870f, 0.12f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * (1f + 0.07f * (int)(t / 0.17f)) * placa) * forca * Mathf.Exp(-placa * (14f + tom / 60f));
+                    v = t < 0.51f ? v0 * (1f - 0.5f * u) + filtrado * 0.4f * Mathf.Exp(-placa * 60f) : 0f;
+                    break;
+                case "vidro": // estilhaços: tons altos que não combinam
+                    foreach (var (comeco, tom) in new[] { (0f, 2093f), (0.05f, 2960f), (0.11f, 2489f), (0.19f, 3520f) })
+                        if (t > comeco)
+                            v0 += Mathf.Sin(Mathf.Tau * tom * t) * Mathf.Exp(-(t - comeco) * 11f);
+                    v = v0 * 0.16f + branco * 0.12f * Mathf.Exp(-t * 50f);
+                    break;
+                case "luz": // uma quinta que se abre e sobe
+                    fase += Mathf.Tau * Mathf.Lerp(330f, 495f, u * u) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.5f * Mathf.Sin(1.5f * fase) + 0.25f * Mathf.Sin(3f * fase)) * 0.24f * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 1.6f));
+                    break;
+                case "faisca": // um estalo que sobe
+                    filtrado += (branco - filtrado) * 0.5f;
+                    fase += Mathf.Tau * Mathf.Lerp(500f, 1100f, u) / Taxa;
+                    v = (Mathf.Sin(fase) * 0.4f + (branco - filtrado) * 0.5f) * (1f - u) * (1f - u);
+                    break;
+                case "giro_espelho": // ferro engraxado e, no fim, a luz
+                    fase += Mathf.Tau * (150f + 60f * u + 18f * Mathf.Sin(Mathf.Tau * 11f * t)) / Taxa;
+                    v = t < 0.7f ? Mathf.Sin(fase + 1.6f * Mathf.Sin(fase * 0.5f)) * 0.2f * Mathf.Sin(Mathf.Pi * t / 0.7f)
+                        : (Mathf.Sin(Mathf.Tau * 988f * t) + 0.6f * Mathf.Sin(Mathf.Tau * 1480f * t)) * 0.24f * Mathf.Exp(-(t - 0.7f) * 4.5f);
+                    break;
+                case "janelas": // uma nota, duas, muitas: sinos pequenos que viram um acorde
+                    for (int j = 0; j < 26; j++)
+                    {
+                        float comeco = 4.2f * Mathf.Sqrt(j / 26f), tom = new[] { 294f, 370f, 440f, 554f, 587f, 740f, 880f }[j * 5 % 7] * (j % 4 == 3 ? 2f : 1f);
+                        if (t > comeco)
+                            v0 += Mathf.Sin(Mathf.Tau * tom * t) * Mathf.Min(1f, (t - comeco) * 60f) * Mathf.Exp(-(t - comeco) * 1.6f);
+                    }
+                    v = v0 * 0.1f * (1f - u * u * 0.5f);
+                    break;
+                case "apaga": // o mesmo acorde, engolido
+                    foreach (float tom in new[] { 294f, 370f, 440f })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * (t - 0.18f * t * t));
+                    filtrado += (branco - filtrado) * 0.05f;
+                    v = (v0 * 0.16f + filtrado * 0.9f) * (1f - u) * (1f - u);
                     break;
                 case "selo": // carimbo e um acorde claro
                     v = Mathf.Sin(Mathf.Tau * 130f * t) * 0.7f * Mathf.Exp(-t * 40f);

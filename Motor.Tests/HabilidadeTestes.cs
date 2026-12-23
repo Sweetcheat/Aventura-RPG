@@ -378,7 +378,7 @@ static partial class Program
 
     static void TravaDoEquipamento()
     {
-        Cabecalho("Trocar de equipamento em combate (experimental)");
+        Cabecalho("Trocar de equipamento em combate");
         var p = Habil(Mundo.MONSTRO_ID_COBRA);
         var j = p.Jogador;
         var cobra = p.MonstrosAtuais[0];

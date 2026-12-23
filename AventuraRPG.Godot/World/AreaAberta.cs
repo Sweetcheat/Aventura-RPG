@@ -102,6 +102,11 @@ public abstract partial class AreaAberta : AreaLocal
         return CriaPonto(achadoId, new Vector2(x, y), dica, pessoa, aoRefletir);
     }
 
+    // O jogador quer descansar junto ao fogo: quem cura é o Motor, pelo Jogo
+    public event Action Descanso;
+
+    protected void PedeDescanso() => Descanso?.Invoke();
+
     // Um baú que se abre
     protected void Bau(int achadoId, float x, float y, string dica, int solido = 26)
     {
@@ -156,6 +161,62 @@ public abstract partial class AreaAberta : AreaLocal
 
     protected static (string, int, int) ArvoreRala(Vector2 _) => ("arvore_rala", 112, 0);
     protected static (string, int, int) ArvoreMorta(Vector2 _) => ("arvore_morta", 140, 0);
+
+    // Alguém que fica por ali, com a sombra aos pés
+    protected AnimatedSprite2D Gente(string folha, Vector2 pes, int largura = 36, bool solido = true, int quadros = 0)
+    {
+        Reserva(pes, 34);
+        if (solido)
+            Parede(pes - new Vector2(0, 4), new Vector2(18, 8));
+        var pessoa = MovelAnimado(Arte + folha + ".png", pes, largura, 1.4f, quadros);
+        var sombra = Efeitos.Sombra(9f, 3f, 0f);
+        sombra.ShowBehindParent = true;
+        pessoa.AddChild(sombra);
+        return pessoa;
+    }
+
+    // O farol, visto de longe: acende e apaga, sempre no mesmo ritmo
+    protected void LuzDistante(Vector2 onde, float raio = 34f)
+    {
+        var luz = Ambiente.Brilho(this, onde, raio, new Color(1f, 0.92f, 0.7f, 0.9f), false);
+        luz.ZIndex = 4;
+        var tween = luz.CreateTween().SetLoops();
+        tween.TweenProperty(luz, "modulate:a", 0.9f, 0.3);
+        tween.TweenInterval(0.9);
+        tween.TweenProperty(luz, "modulate:a", 0f, 0.3);
+        tween.TweenInterval(1.5);
+    }
+
+    // O leito de um canal sem água, por cima da água que virá
+    protected Node2D Lama(Vector2 centro, Vector2 raios)
+    {
+        var lama = new Node2D { ZIndex = -2 };
+        AddChild(lama);
+        foreach (var (escala, cor) in new[] { (1f, "4d4136"), (0.82f, "42382f"), (0.5f, "39322c") })
+            lama.AddChild(new Polygon2D
+            {
+                Color = new Color(cor),
+                Polygon = Enumerable.Range(0, 48).Select(i => (centro + Vector2.FromAngle(i * Mathf.Tau / 48) * raios * escala * (0.95f + 0.05f * Variacao(i, (int)centro.X, 4) / 1.5f)).Snapped(new Vector2(2, 2))).ToArray(),
+            });
+        return lama;
+    }
+
+    // Uma passarela de tábuas, em casas de 32 a partir do canto dado
+    protected void Passarela(Rect2I r, bool deitada)
+    {
+        for (int i = 0; i < r.Size.X; i++)
+            for (int j = 0; j < r.Size.Y; j++)
+            {
+                var tabua = CriaSprite(Arte + "passarela.png", new Rect2(Variacao(i, j, 2) * 32, 0, 32, 32), r.Position + new Vector2(i, j) * 32);
+                tabua.ZIndex = -3;
+                if (!deitada) // as tábuas atravessam o caminho
+                {
+                    tabua.Centered = true;
+                    tabua.Position += new Vector2(16, 16);
+                    tabua.RotationDegrees = 90;
+                }
+            }
+    }
 
     // Um tufo que balança
     protected void Tufo(string folha, Vector2 p, int largura, float ritmo)

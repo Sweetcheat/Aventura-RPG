@@ -19,6 +19,7 @@ public partial class CintaItens : HBoxContainer
     private Label _teclaPocao;
     private Label _nomeArma;
     private Label _pocoes;
+    private TextureRect _iconePocao;
     private PanelContainer _espacoPocao;
 
     // Os atalhos de habilidade da arma em uso e, por cima, o fôlego que elas gastam
@@ -63,7 +64,7 @@ public partial class CintaItens : HBoxContainer
         _recargaEsquiva = CriaRecarga(espacoEsquiva);
         PoeAoFundo(espacoEsquiva, _iconeEsquiva = Estilo.Icone("heroi_rolando", 24, 0, 2));
         _espacoPocao = CriaEspaco(out _teclaPocao);
-        PoeAoFundo(_espacoPocao, Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
+        PoeAoFundo(_espacoPocao, _iconePocao = Estilo.IconeItem(Mundo.ITEM_ID_POCAO_DE_CURA, 2));
         _pocoes = Canto(_espacoPocao, "0", Estilo.Pergaminho, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
     }
 
@@ -195,8 +196,10 @@ public partial class CintaItens : HBoxContainer
         if (proximo != 0)
             _iconeReserva.Texture = Estilo.Recorte("itens", 24, partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, proximo)).Detalhes.ID - 1);
 
-        // Quantidade real de poções no inventário do Motor (0 quando não tem)
-        int quantidade = partida.Jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0;
+        // A que a tecla beberia agora, e quantas há dela
+        var pocao = partida.PocaoIndicada;
+        int quantidade = partida.Jogador.Inventario.FirstOrDefault(ii => ii.Detalhes == pocao)?.Quantidade ?? 0;
+        _iconePocao.Texture = Estilo.Recorte("itens", 24, (pocao?.ID ?? Mundo.ITEM_ID_POCAO_DE_CURA) - 1);
         _pocoes.Text = $"{quantidade}";
         _espacoPocao.Modulate = new Color(1f, 1f, 1f, quantidade > 0 ? 1f : 0.5f);
     }

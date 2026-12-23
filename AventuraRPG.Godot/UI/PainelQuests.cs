@@ -11,7 +11,9 @@ using Motor;
    configurada no project.godot). */
 public partial class PainelQuests : PainelJanela
 {
+    private const float AlturaMaxima = 460;
     private VBoxContainer _lista;
+    private ScrollContainer _rolagem;
 
     // Conteúdo completo (usado apenas pela validação automática em modo headless)
     public string TextoConteudo
@@ -34,7 +36,22 @@ public partial class PainelQuests : PainelJanela
 
     public override void _Ready()
     {
-        _lista = CriaJanela("Diário de quests", () => $"{Controles.Texto("abrir_quests")} fechar", 640);
+        var conteudo = CriaJanela("Diário de quests", () => $"{Controles.Texto("abrir_mapa")} mapa     {Controles.Texto("abrir_quests")} fechar", 680);
+        // Sete aventuras não cabem na janela menor: rola com a roda ou com as setas
+        _rolagem = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        conteudo.AddChild(_rolagem);
+        _lista = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _lista.AddThemeConstantOverride("separation", 8);
+        _rolagem.AddChild(_lista);
+        _lista.MinimumSizeChanged += () => _rolagem.CustomMinimumSize = new Vector2(0, Mathf.Min(_lista.GetCombinedMinimumSize().Y, AlturaMaxima));
+    }
+
+    public override void _UnhandledInput(InputEvent evento)
+    {
+        if (!IsVisibleInTree() || !evento.IsAction("ui_down") && !evento.IsAction("ui_up") || !evento.IsPressed())
+            return;
+        _rolagem.ScrollVertical += evento.IsAction("ui_down") ? 60 : -60;
+        GetViewport().SetInputAsHandled();
     }
 
     // Relê o estado real do Motor (nenhuma cópia das quests fica aqui)
@@ -48,7 +65,8 @@ public partial class PainelQuests : PainelJanela
             return;
         }
 
-        foreach (var quest in jogador.Quests)
+        // Primeiro o que falta fazer
+        foreach (var quest in jogador.Quests.OrderBy(q => q.Completado))
             _lista.AddChild(CriaFicha(jogador, quest));
     }
 

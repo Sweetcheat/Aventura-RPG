@@ -22,7 +22,7 @@ static partial class Program
             item.AsObject().Remove("Slot");
             item.AsObject().Remove("Conjunto");
         }
-        foreach (string novo in new[] { "ConjuntoAtivo", "Habilidades", "Atalhos", "Folego", "Recargas" })
+        foreach (string novo in new[] { "ConjuntoAtivo", "Habilidades", "Atalhos", "Folego", "Recargas", "Visitados" })
             json.Remove(novo);
         json["Versao"] = 5;
     }
@@ -54,7 +54,7 @@ static partial class Program
         var j = p.Jogador;
         string posses = Posses(p);
         var (gibao, cota) = (Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Da(p, Mundo.ITEM_ID_COTA_REMENDADA));
-        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2) }), "só existem os lugares que alguma peça ocupa: torso e dois conjuntos");
+        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }), "só existem os lugares que alguma peça ocupa: torso, dois conjuntos, amuleto e anel");
 
         p.Equipar(gibao, Torso);
         Verificar(j.Armadura == gibao.Detalhes && j.Protecao == 2, "vestida, protege");
@@ -166,6 +166,8 @@ static partial class Program
         Cabecalho("Comparar antes de trocar");
         var p = ComTudo();
         var j = p.Jogador;
+        j.PontosExperiencia = Jogador.ExperienciaParaLevel(20); // para poder usar tudo
+        j.Forca = j.Agilidade = j.Vigor = 15;
         p.Equipar(Da(p, Mundo.ITEM_ID_MARTELO_DAS_HORAS), Mao(2));
         p.Equipar(Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Torso);
         bool certo = true;
@@ -205,7 +207,7 @@ static partial class Program
         string caminho = Path.GetTempFileName();
         try
         {
-            Verificar(Mundo.Lugares.SequenceEqual(new[] { new Lugar(Slot.Cabeca), Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2) }),
+            Verificar(Mundo.Lugares.SequenceEqual(new[] { new Lugar(Slot.Cabeca), Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }),
                 "os lugares passam a existir sozinhos: cabeça, outra mão e o conjunto à distância");
             var p = ComTudo();
             var j = p.Jogador;

@@ -75,7 +75,8 @@ public partial class PainelLoja : PainelJanela
         string Resumo(Equipamento peca)
         {
             var (antes, depois) = jogador.Compara(peca, partida.LugarPadrao(peca));
-            return Comparacao.Resumo(antes, depois);
+            string exige = PainelInventario.Exigencia(jogador, peca);
+            return (exige != null ? exige + "\n" : "") + Comparacao.Resumo(antes, depois);
         }
         int Tem(Item item) => jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == item.ID)?.Quantidade ?? 0;
         foreach (var item in loja.Itens)

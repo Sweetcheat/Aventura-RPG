@@ -108,33 +108,6 @@ public partial class AreaBrejo : AreaAberta
         LuzDistante(new Vector2(1572, 640));
     }
 
-    private void LuzDistante(Vector2 onde)
-    {
-        var luz = Ambiente.Brilho(this, onde, 34f, new Color(1f, 0.92f, 0.7f, 0.9f), false);
-        luz.ZIndex = 4;
-        var tween = luz.CreateTween().SetLoops();
-        tween.TweenProperty(luz, "modulate:a", 0.9f, 0.3);
-        tween.TweenInterval(0.9);
-        tween.TweenProperty(luz, "modulate:a", 0f, 0.3);
-        tween.TweenInterval(1.5);
-    }
-
-    private void Passarela(Rect2I r, bool deitada)
-    {
-        for (int i = 0; i < r.Size.X; i++)
-            for (int j = 0; j < r.Size.Y; j++)
-            {
-                var tabua = CriaSprite(Arte + "passarela.png", new Rect2(Variacao(i, j, 2) * 32, 0, 32, 32), r.Position + new Vector2(i, j) * 32);
-                tabua.ZIndex = -3;
-                if (!deitada) // as tábuas atravessam o caminho
-                {
-                    tabua.Centered = true;
-                    tabua.Position += new Vector2(16, 16);
-                    tabua.RotationDegrees = 90;
-                }
-            }
-    }
-
     public override void Reflete(Partida partida)
     {
         base.Reflete(partida);

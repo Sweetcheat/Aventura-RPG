@@ -45,10 +45,12 @@ public partial class Jogo
 
     private void TestaRepresentacao()
     {
-        var armaduras = Mundo.Itens.OfType<Armadura>().ToList();
-        // Uma peça sem desenho é uma exceção a declarar aqui e em GAME_DESIGN.md
-        var invisiveis = new HashSet<int>();
-        Confere(armaduras.All(a => Figurino.Desenha(a.ID) || invisiveis.Contains(a.ID)), "toda armadura tem peça de figurino");
+        // Uma peça sem desenho é uma exceção a declarar aqui e em GAME_DESIGN.md: anéis e
+        // amuletos não chegam a um pixel no corpo
+        var joias = Mundo.Itens.OfType<Armadura>().Where(a => a.Slot is Slot.Anel or Slot.Amuleto).ToList();
+        var armaduras = Mundo.Itens.OfType<Armadura>().Except(joias).ToList();
+        Confere(armaduras.All(a => Figurino.Desenha(a.ID)), "toda armadura tem peça de figurino");
+        Confere(joias.Count == 7 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
         Confere(Mundo.Itens.OfType<Arma>().All(a => Boneco.Desenha(a.ID)), "toda arma tem folha de golpe");
         Confere(Figurino.De(Aparencia.Masculina, 0, 999, Mundo.ITEM_ID_PORRETE) == Figurino.De(Aparencia.Masculina), "o que não tem peça não muda o corpo");
 
@@ -88,7 +90,7 @@ public partial class Jogo
     private async Task TestaRetrato()
     {
         var nada = Array.Empty<int>();
-        var armaduras = Mundo.Itens.OfType<Armadura>().Select(a => a.ID).ToList();
+        var armaduras = Mundo.Itens.OfType<Armadura>().Where(a => Figurino.Desenha(a.ID)).Select(a => a.ID).ToList();
         var todos = (from quem in Enum.GetValues<Aparencia>() from ferido in new[] { false, true } from itens in armaduras.Select(a => new[] { a }).Append(nada)
                      select Impressao(Figurino.Retrato(quem, itens, ferido))).ToList();
         Confere(todos.Distinct().Count() == 4 * (armaduras.Count + 1), "cada armadura muda o retrato dos dois, bem e com a vida baixa");

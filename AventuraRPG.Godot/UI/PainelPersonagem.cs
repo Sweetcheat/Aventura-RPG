@@ -113,7 +113,8 @@ public partial class PainelPersonagem : PainelJanela
         void Linha(Atributo atributo, int valor, string efeito)
         {
             var linha = _linhas[atributo];
-            linha.Valor.Text = $"{valor}";
+            int joias = atributo switch { Atributo.Forca => jogador.ForcaTotal, Atributo.Agilidade => jogador.AgilidadeTotal, _ => jogador.VigorTotal } - valor;
+            linha.Valor.Text = joias == 0 ? $"{valor}" : $"{valor}{joias:+0;-0}";
             linha.Efeito.Text = efeito;
             linha.Mais.Disabled = jogador.PontosDisponiveis == 0;
             linha.Mais.FocusMode = linha.Mais.Disabled ? FocusModeEnum.None : FocusModeEnum.All;

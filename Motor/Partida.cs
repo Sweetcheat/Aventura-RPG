@@ -84,6 +84,7 @@ namespace Motor
             if (mudouDeLocal && Jogador.LocalAtual?.RepovoaNoDescanso == true)
                 _sobreviventes[Jogador.LocalAtual.ID] = MonstrosAtuais.Select(m => m.Vaga).ToList();
             Jogador.LocalAtual = novoLocal;
+            Jogador.Visitados.Add(novoLocal.ID);
 
             // Apenas a Casa cura a vida (total): nos demais locais o jogador
             // mantém a vida que tinha (cura em campo só com poção)
@@ -177,6 +178,21 @@ namespace Motor
 
             Recebe(quest.ItemRecompensa, mensagens);
             Jogador.MarqueQuestCompletada(quest);
+        }
+
+        // Aonde ir agora por uma quest (nulo = ela não diz, ou já acabou): o próximo
+        // objetivo, onde vive quem deixa o que ela pede ou, com tudo feito, quem a deu
+        public Local DestinoDe(JogadorQuest jq)
+        {
+            if (jq.Completado)
+                return null;
+            var quest = jq.Detalhes;
+            if (quest.Feitos.Find(f => !Jogador.Fez(f.Feito)) is { } falta)
+                return Mundo.LocalDoFeito(falta.Feito);
+            if (!Jogador.CumpriuQuest(quest))
+                return Mundo.Locais.Where(l => l.Encontros.Count == 0)
+                    .MaxBy(l => l.MonstrosVivosAqui.Count(m => m.LootTable.Any(il => quest.QuestCompletadaItem.Any(q => q.Detalhes.ID == il.Detalhes.ID))));
+            return Mundo.Locais.Find(l => l.QuestDisponivelAqui == quest);
         }
 
         // ---- Feitos, passagens e achados ----
@@ -334,6 +350,7 @@ namespace Motor
                 Unico = modelo.Unico,
                 IgnoraArmadura = modelo.IgnoraArmadura,
                 Resistente = modelo.Resistente,
+                Socorro = modelo.Socorro,
                 Vaga = vaga,
                 Encontro = local.EncontroDaVaga(vaga)?.Nome,
             };
@@ -458,6 +475,22 @@ namespace Motor
             return mensagens;
         }
 
+        // ---- Socorro entre monstros ----
+
+        // Quem este poderia curar agora: o mais ferido dos companheiros do encontro
+        public Monstro QuemSocorrer(Monstro autor) => autor.Socorro <= 0 ? null
+            : MonstrosAtuais.Where(m => m != autor && m.Encontro == autor.Encontro && m.VidaMaxima - m.VidaAtual >= autor.Socorro / 2).MinBy(m => (double)m.VidaAtual / m.VidaMaxima);
+
+        /*  Um monstro terminou de socorrer outro: devolve-lhe vida, sem passar da
+            máxima. Devolve quem foi curado (nulo: ninguém, também se ele já caiu). */
+        public Monstro Socorrer(Monstro autor, Monstro ferido)
+        {
+            if (!MonstrosAtuais.Contains(autor) || !MonstrosAtuais.Contains(ferido) || autor == ferido || autor.Socorro <= 0)
+                return null;
+            ferido.VidaAtual = Math.Min(ferido.VidaMaxima, ferido.VidaAtual + autor.Socorro);
+            return ferido;
+        }
+
         // ---- Projéteis dos monstros ----
 
         private readonly List<Disparo> _disparos = new List<Disparo>();
@@ -517,6 +550,11 @@ namespace Motor
             Jogador.AdicioneItemAoInventario(item);
             if (item is not Arma arma)
                 return;
+            if (Jogador.Falta(arma) is { } falta)
+            {
+                mensagens.Add($"{arma.Nome} {falta}. Fica na mochila até lá.{Environment.NewLine}");
+                return;
+            }
             foreach (var lugar in Mundo.Lugares.Where(l => arma.Cabe(l) && l.Conjunto != Jogador.ConjuntoAtivo && Jogador.Em(l) == null
                 && !(arma.DuasMaos && Jogador.Em(new Lugar(Slot.MaoSecundaria, l.Conjunto)) != null)).Take(1))
             {
@@ -538,6 +576,8 @@ namespace Motor
                 mensagens.Add($"Você não tem {item.Detalhes.Nome} no inventário.{Environment.NewLine}");
             else if (item.Detalhes is not Equipamento peca || !peca.Cabe(lugar))
                 mensagens.Add($"{item.Detalhes.Nome} não serve aí.{Environment.NewLine}");
+            else if (Jogador.Falta(peca) is { } falta)
+                mensagens.Add($"{peca.Nome} {falta}.{Environment.NewLine}");
             else if (item.Lugar != lugar && !Travado(mensagens))
             {
                 var antes = item.Lugar;
@@ -548,6 +588,7 @@ namespace Motor
                 SoltaOutraMao(item);
                 if (ocupante != null)
                     SoltaOutraMao(ocupante);
+                LimitaVida();
                 mensagens.Add((!lugar.NaMao ? $"Você vestiu: {peca.Nome}."
                     : lugar.Conjunto == Jogador.ConjuntoAtivo ? $"Você equipou o(a) {peca.Nome}."
                     : $"{peca.Nome}: no conjunto {lugar.Conjunto}.") + Environment.NewLine);
@@ -573,7 +614,25 @@ namespace Motor
                 return mensagens;
             mensagens.Add($"{(item.Lugar.Value.NaMao ? "Você guardou" : "Você tirou")}: {item.Detalhes.Nome}.{Environment.NewLine}");
             item.Lugar = null;
+            LimitaVida();
             return mensagens;
+        }
+
+        // Sem a joia, a vida que ela dava se vai; pô-la de volta não cura
+        private void LimitaVida() => Jogador.VidaAtual = Math.Min(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
+
+        /*  Com os pontos de volta, uma peça pode pedir o que ele não tem mais: vai para a
+            mochila, e nada se perde. Sem arma no conjunto em uso, passa-se a outro. */
+        private void GuardaOQueNaoServe(List<string> mensagens)
+        {
+            foreach (var item in Jogador.Inventario.Where(ii => ii.Lugar != null && !Jogador.PodeUsar((Equipamento)ii.Detalhes)))
+            {
+                item.Lugar = null;
+                mensagens.Add($"{item.Detalhes.Nome} {Jogador.Falta((Equipamento)item.Detalhes)}: foi para a mochila.{Environment.NewLine}");
+            }
+            if (!Pronto(Jogador.ConjuntoAtivo) && ProximoConjunto is var outro and not 0)
+                Jogador.ConjuntoAtivo = outro;
+            LimitaVida();
         }
 
         // Um conjunto está pronto se tem arma: escudo sozinho não luta
@@ -631,6 +690,18 @@ namespace Motor
             ? new List<string> { $"Você não tem {armadura.Nome} no inventário.{Environment.NewLine}" }
             : item.Lugar != null ? Guardar(item) : Equipar(item, LugarPadrao(armadura));
 
+        /*  A poção que a tecla bebe: a mais fraca que baste para o que falta de vida ou, se
+            nenhuma basta, a mais forte que houver (nula = nenhuma). */
+        public PocaoCura PocaoIndicada
+        {
+            get
+            {
+                var tem = Jogador.Inventario.Where(ii => ii.Quantidade > 0).Select(ii => ii.Detalhes).OfType<PocaoCura>().OrderBy(p => p.PorcentagemCura).ToList();
+                double falta = 100.0 * (Jogador.VidaMaximaEfetiva - Jogador.VidaAtual) / Jogador.VidaMaximaEfetiva;
+                return tem.Find(p => p.PorcentagemCura * (100 + Jogador.Cura) / 100.0 >= falta) ?? tem.LastOrDefault();
+            }
+        }
+
         /*  Usa uma poção de cura: sem poção no inventário nada acontece e,
             com a vida cheia, a poção não é consumida.
             Usar a poção não consome o turno: o monstro não contra-ataca. */
@@ -655,8 +726,10 @@ namespace Motor
             }
 
             // Aplica cura sem exceder a vida máxima
-            int cura = (int)Math.Ceiling(Jogador.VidaMaximaEfetiva * pocao.PorcentagemCura / 100.0);
+            int cura = (int)Math.Ceiling(Jogador.VidaMaximaEfetiva * pocao.PorcentagemCura * (100 + Jogador.Cura) / 10000.0);
             Jogador.VidaAtual = Math.Min(Jogador.VidaAtual + cura, Jogador.VidaMaximaEfetiva);
+
+            Folego += pocao.Folego;
 
             // Remove a poção do inventário
             itemPocao.Quantidade--;
@@ -795,6 +868,7 @@ namespace Motor
                 Jogador.Ouro -= PrecoRedistribuicao;
                 ZerarPontos();
                 mensagens.Add($"Seus pontos voltaram: {Jogador.PontosDisponiveis} para distribuir.{Environment.NewLine}");
+                GuardaOQueNaoServe(mensagens);
             }
             return mensagens;
         }
@@ -866,6 +940,10 @@ namespace Motor
             Jogador.ConjuntoAtivo = estado.ConjuntoAtivo;
             foreach (var item in Jogador.Inventario)
                 SoltaOutraMao(item);
+            GuardaOQueNaoServe(new List<string>());
+            Jogador.Visitados.Clear();
+            Jogador.Visitados.UnionWith(estado.Visitados);
+            Jogador.Visitados.Add(estado.LocalId);
 
             Jogador.Quests = new List<JogadorQuest>();
             foreach (var quest in estado.Quests)

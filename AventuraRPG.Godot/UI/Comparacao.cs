@@ -23,6 +23,8 @@ public static class Comparacao
         new("Dano por segundo", e => e.DanoPorSegundo, e => $"{e.DanoPorSegundo:0.0}"),
         new("   em grupo", e => e.DanoPorSegundoEmGrupo, e => $"{e.DanoPorSegundoEmGrupo:0.0}"),
         new("Proteção", e => e.Protecao, e => $"{e.Protecao}", "0"),
+        new("Vida máxima", e => e.Vida, e => $"{e.Vida}", "0"),
+        new("Cura das poções", e => e.Cura, e => $"{e.Cura:+0;-0;0}%", "0"),
     };
 
     // A diferença como se lê ("" = nenhuma que apareça)

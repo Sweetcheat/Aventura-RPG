@@ -28,6 +28,13 @@ namespace Motor
         // Do conjunto à distância (só para o que vai nas mãos)
         public bool ADistancia { get; set; }
 
+        // O que pede de quem a usa: nível e pontos dados a cada atributo, sem contar as
+        // joias (0 = nada). Só o que é avançado pede algo (Jogador.Falta)
+        public int NivelExigido { get; set; }
+        public int ForcaExigida { get; set; }
+        public int AgilidadeExigida { get; set; }
+        public int VigorExigido { get; set; }
+
         protected Equipamento(int id, string nome, string nomePlural, Slot slot, int preco) : base(id, nome, nomePlural, preco) => Slot = slot;
 
         public bool Cabe(Lugar lugar) => lugar.Slot == Slot

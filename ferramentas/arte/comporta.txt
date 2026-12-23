@@ -1,0 +1,119 @@
+# Comporta do canal: 48x52. Quadros: fechada e erguida.
+k 2b1e24
+a e0b048
+b 3a3a4c
+c 9c7428
+d a07850
+e 6b4a36
+f 9594a6
+g 65657a
+h 5a5a6e
+i 4a3426
+j 8a6246
+l 76543a
+---
+.....................kkkkkk.....................
+...................kkaaaaaakk...................
+..................kaaaaaaaaaak..................
+.................kaaakkkkkkaaak.................
+................kaaaaakbbkaaacck................
+.kkkkkkkkkkkkkkkaaakaakbbkaakccckkkkkkkkkkkkkkk.
+kddddddddddddddkaakdkaakkaakdkcckddddddddddddddk
+kdddddddddddddkaakdddkaaaakdddkcckdddddddddddddk
+keeeeeeeeeeeeekaakkkkkaaackkkkkcckeeeeeeeeeeeeek
+keeeeeeeeeeeeekaaaaaaaaaccccccccckeeeeeeeeeeeeek
+keeeeeeeeeeeeekaaaaaaaacccccccccckeeeeeeeeeeeeek
+.kkffggggkkkkkkaakkkkkcccckkkkkcckkkkkkffggggkk.
+..kffggggk....kaak...kcccck...kcck....kffggggk..
+..kffggggk.....kaak.kcckkcck.kcck.....kffggggk..
+..kffggggk.....kaaakcckbbkcckccck.....kffggggk..
+..kffggggk......kacccckbbkccccck......kffggggk..
+..kffggggk.......kccckkkkkkccck.......kffggggk..
+..kffggggk........kcccccccccck........kffggggk..
+..kffggggk.........kkcccccckk.........kffggggk..
+..kffggggk...........kkkkkk...........kffggggk..
+..kffggggk............kbbk............kffggggk..
+..kffggggk............kbbk............kffggggk..
+..kffggggk............kbbk............kffggggk..
+..kffggggk............kbbk............kffggggk..
+..kffggggk............kbbk............kffggggk..
+..kffggggkkkkkkkkkkkkkkbbkkkkkkkkkkkkkkffggggk..
+..kffgggghhhhhhhihhhhhhbbhhhhhhhihhhhhhffggggk..
+..kffgggghhhhhhhihhhhhhbbhhhhhhhihhhhhhffggggk..
+..kffggggjjjllllijjjlllbbjjjllllijjjlllffggggk..
+..kffggggjjjllllijjjlllbbjjjllllijjjlllffggggk..
+..kffggggjjjllllijjjlllbbjjjllllijjjlllffggggk..
+..kffggggjjjllllijjjlllbbjjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...
+................................................
+---
+.....................kkkkkk.....................
+...................kkaaaaaakk...................
+..................kaaaaaaaaaak..................
+.................kaaakkkaakaaak.................
+................kaaak.kkaakkacck................
+.kkkkkkkkkkkkkkkaaakkkkkakkkkccckkkkkkkkkkkkkkk.
+kddddddddddddddkaaaaakdkakddkkcckddddddddddddddk
+kdddddddddddddkaakkaaakaakkkccccckdddddddddddddk
+keeeeeeeeeeeeekaakekkaaaaccccckcckeeeeeeeeeeeeek
+keeeeeeeeeeeeekaakeeekaaccckkkkcckeeeeeeeeeeeeek
+keeeeeeeeeeeeekaakkkkaaccckeeekcckeeeeeeeeeeeeek
+.kkffggggkkkkkkaakaaaaccccckkkkcckkkkkkffggggkk.
+..kffgggghhhhhkaaaaakkkcckccckkcckhhhhhffggggk..
+..kffgggghhhhhhkaakkhhkckhkccccckhhhhhhffggggk..
+..kffggggjjjlllkaaakllkckjjkkccckjjjlllffggggk..
+..kffggggjjjllllkacckkcckjjkccckijjjlllffggggk..
+..kffggggjjjllllikccckcckkkcccklijjjlllffggggk..
+..kffggggjjjllllijkcccccccccckllijjjlllffggggk..
+..kffggggjjjllllijjkkcccccckklllijjjlllffggggk..
+..kffggggjjjllllijjjlkkkkkkjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffggggjjjllllijjjllllijjjllllijjjlllffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffgggghhhhhhhihhhhhhhihhhhhhhihhhhhhffggggk..
+..kffggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+..kffggggk............................kffggggk..
+...kkkkkk..............................kkkkkk...
+................................................

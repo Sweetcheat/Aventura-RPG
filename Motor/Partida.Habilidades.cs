@@ -166,7 +166,7 @@ namespace Motor
 
         // ---- Em combate ----
 
-        /*  EXPERIMENTAL (Fase 19-C): quem feriu ou foi ferido há pouco não troca de roupa nem
+        /*  Aprovada na Fase 19-C: quem feriu ou foi ferido há pouco não troca de roupa nem
             rearruma os conjuntos; passar de um conjunto pronto a outro continua livre. Sem
             inimigos vivos no Local, não há combate. Falso desliga a regra. */
         public bool TravaEmCombate { get; set; } = true;

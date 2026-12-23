@@ -215,7 +215,7 @@ namespace Motor
                 "\"Dia 11. Os bois pararam. Não empacaram: pararam de ouvir. Gritamos, estalamos o chicote, e nada.\n\n" +
                 "Dia 12. O velho Anselmo jura que gritou por nós a noite inteira. Dormíamos a dez passos dele.\n\n" +
                 "Dia 13. Vamos a pé. Quem levar o sino pequeno vai na frente, para os outros seguirem o som.\"\n\n" +
-                "O sino pequeno ainda está aqui, pendurado na carroça.") { Experiencia = 20 });
+                "Na carroça ficou só o gancho em que o sino pequeno pendia.") { Experiencia = 20 });
             Achados.Add(new Achado(ACHADO_ID_BAU_DA_CARAVANA, LOCAL_ID_ESTRADA_VELHA, "O baú da caravana",
                 "Tecidos mofados e, embrulhado neles, o que alguém pretendia voltar para buscar.")
             {
@@ -302,7 +302,8 @@ namespace Motor
             });
             Achados.Add(new Achado(ACHADO_ID_CANCELA, LOCAL_ID_CAMPANARIO, "A estrada para a Cidade",
                 "A cancela caiu para fora, como se tivesse sido empurrada daqui.\n\nAdiante a estrada desce para um vale coberto de névoa. No fundo dele, uma luz acende e apaga, sempre no mesmo ritmo.\n\n" +
-                "Ainda não. Mas agora você sabe que há alguém lá.") { Experiencia = 25 });
+                "Agora você sabe que há alguém lá.")
+            { Experiencia = 25, TextoDepois = "A estrada desce para o vale. No fundo dele, a luz continua: acende, apaga, espera." });
         }
     }
 }

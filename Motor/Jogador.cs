@@ -37,22 +37,29 @@ namespace Motor
         public int PontosDisponiveis => (Level - 1) * PontosPorLevel - PontosDistribuidos;
         public int PontosDistribuidos => Forca + Agilidade + Vigor - 3 * AtributoInicial;
 
-        // VidaMaxima é a base; o level e o Vigor somam
+        // Os pontos mais o que as joias em uso dão: é o que vale na luta
+        public int ForcaTotal => Forca + Pecas.Sum(p => p.Forca);
+        public int AgilidadeTotal => Agilidade + Pecas.Sum(p => p.Agilidade);
+        public int VigorTotal => Vigor + Pecas.Sum(p => p.Vigor);
+        // Quanto as poções curam a mais (%)
+        public int Cura => Pecas.Sum(p => p.Cura);
+
+        // VidaMaxima é a base; o level, o Vigor e as joias somam
         public int VidaMaximaEfetiva =>
-            VidaMaxima + (Level - 1) * VidaPorLevel + (Vigor - AtributoInicial) * VidaPorVigor;
+            VidaMaxima + (Level - 1) * VidaPorLevel + (VigorTotal - AtributoInicial) * VidaPorVigor + Pecas.Sum(p => p.Vida);
 
         // Dano de um golpe, já com os atributos (antes do crítico)
         public (int Minimo, int Maximo) DanoCom(Arma arma)
         {
-            double escala = 1 + (arma.EscalaForca * Forca + arma.EscalaAgilidade * Agilidade) / 100.0;
+            double escala = 1 + (arma.EscalaForca * ForcaTotal + arma.EscalaAgilidade * AgilidadeTotal) / 100.0;
             return ((int)Math.Round(arma.DanoMinimo * escala), (int)Math.Round(arma.DanoMaximo * escala));
         }
 
         // Segundos entre golpes
-        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * Agilidade + Pecas.Sum(p => p.Ritmo)) / 100.0);
+        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * AgilidadeTotal + Pecas.Sum(p => p.Ritmo)) / 100.0);
 
         // Chance de crítico (em %)
-        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * Agilidade + arma.BonusCritico + Pecas.Sum(p => p.Critico));
+        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * AgilidadeTotal + arma.BonusCritico + Pecas.Sum(p => p.Critico));
 
         // Dano médio por segundo contra um alvo, contando o crítico (dano x2)
         public double DanoPorSegundoCom(Arma arma)
@@ -98,7 +105,7 @@ namespace Motor
         public Execucao Com(Habilidade h, Arma arma)
         {
             var (minimo, maximo) = DanoCom(arma);
-            int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => Forca, Atributo.Agilidade => Agilidade, _ => Vigor }) - AtributoInicial);
+            int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => ForcaTotal, Atributo.Agilidade => AgilidadeTotal, _ => VigorTotal }) - AtributoInicial);
             double ritmo = arma.Intervalo / IntervaloCom(arma);
             return new Execucao(Parte(minimo, h.Dano), Parte(maximo, h.Dano),
                 h.Cortes + (h.PontosPorCorte > 0 ? Math.Min(h.Cortes, pontos / h.PontosPorCorte) : 0), h.Alvos,
@@ -118,6 +125,16 @@ namespace Motor
         public int DescansoCheio => (ExperienciaParaLevel(Level + 1) - ExperienciaParaLevel(Level)) / 5;
 
         // ---- Equipamento: quem equipa, guarda e troca é a Partida ----
+
+        // O que a peça pede e o que ele tem. Contam os pontos dados, e não os das joias:
+        // tirar um anel nunca derruba uma arma
+        public IEnumerable<(string Nome, int Exige, int Tem)> Requisitos(Equipamento peca) =>
+            new[] { ("nível", peca.NivelExigido, Level), ("Força", peca.ForcaExigida, Forca), ("Agilidade", peca.AgilidadeExigida, Agilidade), ("Vigor", peca.VigorExigido, Vigor) }
+                .Where(r => r.Item2 > 0);
+        public bool PodeUsar(Equipamento peca) => Requisitos(peca).All(r => r.Tem >= r.Exige);
+        // Por que não pode usá-la, para mostrar (nulo = pode)
+        public string Falta(Equipamento peca) => PodeUsar(peca) ? null
+            : "exige " + string.Join(" e ", Requisitos(peca).Where(r => r.Tem < r.Exige).Select(r => $"{r.Nome} {r.Exige} (você tem {r.Tem})"));
 
         // O conjunto de armas em uso (1 a Conjuntos.Total)
         public int ConjuntoAtivo { get; internal set; } = 1;
@@ -155,7 +172,7 @@ namespace Motor
                 outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
             var arma = outro.Arma;
             var (minimo, maximo) = outro.DanoCom(arma);
-            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura);
         }
 
         /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se
@@ -181,6 +198,8 @@ namespace Motor
         // dos Achados): não depende de guardar o saque
         public HashSet<int> Feitos { get; } = new HashSet<int>();
         public bool Fez(int feito) => Feitos.Contains(feito);
+        // Os Locais em que já esteve: o que o mapa mostra
+        public HashSet<int> Visitados { get; } = new HashSet<int>();
         public bool DerrotouAranha => Fez(Mundo.FEITO_ID_ARANHA);
 
         public bool Tem(Item item) => Inventario.Any(ii => ii.Detalhes.ID == item.ID && ii.Quantidade > 0);

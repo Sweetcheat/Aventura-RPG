@@ -41,6 +41,8 @@ public partial class Inimigo2D : CharacterBody2D
     public event Action<Inimigo2D> AtaqueSolicitado;
     // Lançou um projétil, na direção dada (só quem ataca de longe)
     public event Action<Inimigo2D, Vector2> DisparoSolicitado;
+    // Completou o socorro a um aliado (só o Acendedor)
+    public event Action<Inimigo2D, Monstro> SocorroSolicitado;
 
     // ---- O que o Grupo lê e define a cada passo ----
     public float Distancia { get; set; } = float.MaxValue; // até o jogador
@@ -60,8 +62,8 @@ public partial class Inimigo2D : CharacterBody2D
     public bool Recuando => _recuo > 0;
     public bool AtacaDeLonge => _arte is { Tiro: true };
     public bool Especial => _arte is { Grande: true };
-    public bool Morde => _arte is not { Area: > 0f };
-    public string FolhaDoProjetil => _arte is { Leque: > 1 } ? "onda" : "cuspe";
+    public bool Morde => _arte is not ({ Area: > 0f } or { Linha: > 0f });
+    public string FolhaDoProjetil => _arte is { Socorre: true } ? "faisca" : _arte is { Leque: > 1 } ? "onda" : "cuspe";
     public Vector2 Mira => _mira;
     public float AlcanceDoGolpe => _arte == null ? DistanciaAtaque : Mathf.Max(_arte.Alcance, Mathf.Max(_arte.Area, _arte.Investida));
     public bool Investe => _arte is { Investida: > 0f };
@@ -69,6 +71,9 @@ public partial class Inimigo2D : CharacterBody2D
     // Sem defesa: parado depois do próprio golpe ou atordoado pelo do jogador
     public bool Aberto => Tonto || Monstro.EstaAtordoado;
     public bool Investindo => _investida > 0;
+    public bool EmLinha => _reta;                          // o aviso é de uma estocada: sai-se de lado
+    public Vector2 CentroDoGolpe => _arte is { Surge: true } && Avisando ? _surto : Position;
+    public bool Socorrendo => _socorro != null && Avisando;
     public bool Ferido => Monstro.VidaAtual < Monstro.VidaMaxima;
     public int Peso => _arte?.Peso ?? 1;
     public float Raio => _arte?.Raio ?? 11f;
@@ -96,6 +101,11 @@ public partial class Inimigo2D : CharacterBody2D
     private int _repete;             // investidas seguidas que ainda faltam
     private double _tonto;           // recuperação depois de um golpe pesado
     private bool _leque;             // este aviso é o do leque, e não o do golpe
+    private bool _reta;              // este aviso é o de uma estocada (Vigia, Alferes)
+    private Line2D _linhaVisivel;    // por onde ela vai passar
+    private Vector2 _surto;          // onde o Reflexo vai reaparecer
+    private Monstro _socorro;        // a quem o Acendedor acode
+    private Line2D _fio;             // a luz entre os dois
     private Polygon2D _areaVisivel;  // onde a pancada vai cair
     private Node2D _raiosVisiveis;   // para onde sai o leque
     // Longe do jogador, num encontro
@@ -106,6 +116,7 @@ public partial class Inimigo2D : CharacterBody2D
     private int _passeio;
     private double _olha;            // até conferir de novo se há passagem direta
     private bool _semPassagem;
+    private float _relogio; // o balanço de quem voa
     private Line2D _alcanceVisivel;  // até onde o golpe chega, ou a mira
     private Label _rotulo;
     private float _alturaDoAlerta;
@@ -154,7 +165,7 @@ public partial class Inimigo2D : CharacterBody2D
         // Entre si e com o jogador, o espaço é do Grupo (Separacao); só um corpo
         // grande bloqueia a passagem
         CollisionLayer = _arte is { Bloqueia: true } ? Camadas.InimigoGrande : Camadas.Inimigo;
-        CollisionMask = Camadas.Barreiras;
+        CollisionMask = _arte is { Foge: true } ? Camadas.Cenario : Camadas.Barreiras; // a Traça cruza a água
         _posto = Position;
         MotionMode = MotionModeEnum.Floating;
         WallMinSlideAngle = 0f;
@@ -245,6 +256,19 @@ public partial class Inimigo2D : CharacterBody2D
             }
         }
 
+        if (_arte is { Linha: > 0f })
+        {
+            _linhaVisivel = new Line2D
+            {
+                Width = _arte.Linha, DefaultColor = Estilo.Dano, ZIndex = -1, Visible = false,
+                Points = new[] { new Vector2(12, 0), new Vector2(_arte.Alcance * 0.7f, 0), new Vector2(_arte.Alcance, 0) },
+                Gradient = new Gradient { Offsets = new[] { 0f, 0.8f, 1f }, Colors = new[] { new Color(Estilo.Dano, 0.55f), new Color(Estilo.Dano, 0.5f), new Color(Estilo.Dano, 0.25f) } },
+            };
+            AddChild(_linhaVisivel);
+        }
+        if (_arte is { Socorre: true })
+            AddChild(_fio = new Line2D { Width = 2f, DefaultColor = new Color("ffd97a"), ZIndex = 7, Visible = false, Points = new Vector2[2] });
+
         _barraFundo = new ColorRect
         {
             Position = new Vector2(-13, topo),
@@ -310,10 +334,14 @@ public partial class Inimigo2D : CharacterBody2D
     // corre essa distância em linha reta, Repete vezes a mais. Area: a pancada
     // pega em volta toda, até esse raio. Tonto: quanto fica parado depois.
     // Grande: não é empurrado e mostra sempre o nome; Bloqueia: nem se atravessa.
-    // Vagueia: longe do jogador, anda em volta do seu lugar
+    // Vagueia: longe do jogador, anda em volta do seu lugar.
+    // Linha: a largura de uma estocada que vai reta até o Alcance; com Area também, a
+    // estocada é para quem está longe. Surge: some e reaparece onde o jogador estava.
+    // Foge: morde e recua, voando. Socorre: antes de atirar, acode um aliado ferido
     private record Arte(string Folha, int Largura, string Voz, float Sombra = 11f, int Andar = 0, bool Gestos = false, string Olhos = null, int Recuo = 0,
         float Passo = Velocidade, float Alcance = DistanciaAtaque, double Aviso = 0.35, float Raio = 11f, int Peso = 1, bool Tiro = false,
-        bool Grande = false, bool Bloqueia = false, float Investida = 0f, int Repete = 0, float Area = 0f, int Leque = 1, bool Flutua = false, double Tonto = 0, bool Vagueia = true);
+        bool Grande = false, bool Bloqueia = false, float Investida = 0f, int Repete = 0, float Area = 0f, int Leque = 1, bool Flutua = false, double Tonto = 0, bool Vagueia = true,
+        float Linha = 0f, bool Surge = false, bool Foge = false, bool Socorre = false);
 
     private static readonly Dictionary<int, Arte> Folhas = new()
     {
@@ -326,6 +354,11 @@ public partial class Inimigo2D : CharacterBody2D
         [Mundo.MONSTRO_ID_OCO] = new("oco", 40, "arrasto", 0f, 4, true, Passo: 46f, Alcance: 46f, Aviso: 0.85, Raio: 14f, Peso: 2, Area: 60f, Tonto: 1.1, Vagueia: false),
         [Mundo.MONSTRO_ID_ECO] = new("eco", 30, "sussurro", 7f, 2, true, Passo: 105f, Alcance: 220f, Aviso: 0.85, Raio: 14f, Tiro: true, Leque: 3, Flutua: true),
         [Mundo.MONSTRO_ID_SINEIRA] = new("sineira", 76, "sussurro", 22f, 4, true, Passo: 60f, Alcance: 70f, Aviso: 1.0, Raio: 24f, Peso: 3, Grande: true, Bloqueia: true, Area: 94f, Leque: 10, Tonto: 1.4, Vagueia: false),
+        [Mundo.MONSTRO_ID_TRACA] = new("traca", 32, "asas", 7f, 4, true, Passo: 128f, Alcance: 44f, Aviso: 0.42, Raio: 10f, Flutua: true, Foge: true),
+        [Mundo.MONSTRO_ID_VIGIA] = new("vigia", 82, "armadura", 13f, 4, true, Passo: 58f, Alcance: 118f, Aviso: 0.75, Raio: 15f, Peso: 2, Linha: 24f, Tonto: 0.9, Vagueia: false),
+        [Mundo.MONSTRO_ID_REFLEXO] = new("reflexo", 40, "vidro", 9f, 4, true, Passo: 96f, Alcance: 230f, Aviso: 1.0, Raio: 12f, Area: 42f, Surge: true, Tonto: 1.2),
+        [Mundo.MONSTRO_ID_ACENDEDOR] = new("acendedor", 40, "luz", 8f, 4, true, Passo: 92f, Alcance: 230f, Aviso: 1.0, Raio: 13f, Tiro: true, Flutua: true, Socorre: true),
+        [Mundo.MONSTRO_ID_ALFERES] = new("alferes", 132, "armadura", 23f, 4, true, Passo: 64f, Alcance: 190f, Aviso: 0.9, Raio: 24f, Peso: 3, Grande: true, Bloqueia: true, Area: 88f, Linha: 38f, Tonto: 1.3, Vagueia: false),
     };
 
     // Onde o número do dano aparece: num corpo grande, sobre ele, para não
@@ -375,7 +408,7 @@ public partial class Inimigo2D : CharacterBody2D
         {
             EncerraAviso();
             _recarga = 1.2;
-            Efeitos.Texto(GetParent<Node2D>(), Position, _arte.Flutua ? "calou-se" : "engasgou", Estilo.Pergaminho, _jogador.ZoomCamera);
+            Efeitos.Texto(GetParent<Node2D>(), Position, _arte.Socorre ? "apagou" : _arte.Flutua ? "calou-se" : "engasgou", Estilo.Pergaminho, _jogador.ZoomCamera);
         }
         _visual.Modulate = Preferencias.MenosClaroes ? new Color(1.5f, 1.3f, 1.3f) : new Color(4f, 4f, 4f);
         CreateTween().TweenProperty(_visual, "modulate", Colors.White, 0.2);
@@ -460,7 +493,7 @@ public partial class Inimigo2D : CharacterBody2D
         string gesto = _arte is not { Gestos: true } ? "default"
             : _tempoBote > 0 ? "bote"
             : _aviso > 0 ? "aviso"
-            : Tonto ? _arte.Area > 0 ? "bote" : "aviso"
+            : Tonto ? _arte.Area > 0 || _arte.Linha > 0 ? "bote" : "aviso"
             : "default";
         if (corpo.Animation != gesto)
             corpo.Animation = gesto;
@@ -479,6 +512,15 @@ public partial class Inimigo2D : CharacterBody2D
             if (gesto == "default")
                 corpo.Frame = _salto > 0 ? 1 : 0;
             corpo.Offset = new Vector2(0f, -Mathf.Round(12f * Mathf.Sin(Mathf.Pi * (float)Math.Clamp(_salto / DuracaoSalto, 0, 1))));
+            return;
+        }
+
+        // As asas não param
+        if (_arte is { Flutua: true })
+        {
+            corpo.Offset -= new Vector2(0f, 9f - Mathf.Round(3f * Mathf.Sin(_relogio * 7f + _posto.X)));
+            corpo.SpeedScale = _percebeu ? 1.8f : 1f;
+            corpo.Play();
             return;
         }
 
@@ -504,6 +546,7 @@ public partial class Inimigo2D : CharacterBody2D
         var ate = _jogador.Position - Position;
         Distancia = ate.Length();
         _desistencia -= delta;
+        _relogio += (float)delta;
         if (Alerta && Position.DistanceTo(_posto) > DistanciaDoPosto)
             _desistencia = 4;
         Percebe(Distancia <= AlcanceDaPercepcao);
@@ -554,14 +597,17 @@ public partial class Inimigo2D : CharacterBody2D
         float passo = _arte?.Passo ?? Velocidade;
         _recuo -= delta;
         // O Lobo cerca a presa e só então investe
-        if (_arte is { Investida: > 0f } && !_semPassagem)
+        if (_arte is { Investida: > 0f } or { Surge: true } && !_semPassagem)
         {
             float sobra = Distancia - DistanciaDoCerco;
             var lado = direcao.Orthogonal() * _giro;
             return (sobra > 20f ? direcao + lado * 0.35f : sobra < -20f ? lado * 0.6f - direcao : lado * 0.7f) * passo;
         }
+        // A Traça vem em ziguezague
+        if (_arte is { Foge: true })
+            direcao = (direcao + direcao.Orthogonal() * (0.7f * Mathf.Sin(_relogio * 6f + _posto.X))).Normalized();
         if (NaFrente && !Recuando)
-            return Distancia < DistanciaParada ? Vector2.Zero : direcao * passo;
+            return Distancia < (_arte is { Linha: > 0f } && !_semPassagem ? _arte.Alcance * 0.55f : DistanciaParada) ? Vector2.Zero : direcao * passo;
 
         _finta -= delta;
         if (_finta < -3.2)
@@ -589,11 +635,13 @@ public partial class Inimigo2D : CharacterBody2D
         if (Avisando)
         {
             _aviso -= delta;
-            if (_aviso > TravaDaInvestida)
+            if (_aviso > (!_reta ? TravaDaInvestida : Especial ? TravaDoAlferes : TravaDaEstocada))
                 _mira = (_jogador.Position - Position).Normalized();
+            if (_arte is { Surge: true } && _aviso > TravaDoSurto)
+                _surto = _jogador.Position;
             if (_aviso > 0)
             {
-                MostraAlcance(_arte is { Investida: > 0f } ? _mira.Angle() : (_jogador.Position - Position).Angle(), 1f - (float)(_aviso / duracaoAviso));
+                MostraAlcance(_reta || _arte is { Investida: > 0f } ? _mira.Angle() : (_jogador.Position - Position).Angle(), 1f - (float)(_aviso / duracaoAviso));
                 return;
             }
 
@@ -607,12 +655,24 @@ public partial class Inimigo2D : CharacterBody2D
                 Som.Toca(_jogador, "bote", -8f, 0.1f);
                 return;
             }
+            if (_reta)
+            {
+                Estoca();
+                return;
+            }
             if (_arte is { Area: > 0f })
             {
+                if (_arte.Surge)
+                {
+                    Efeitos.Anel(GetParent<Node2D>(), Position, 18f, 0.3, new Color("b9e2e6"), 2f);
+                    Position = _surto;
+                }
                 Pancada();
                 return;
             }
-            if (_grupo.HaEspera)
+            if (_arte is { Foge: true })
+                _recuo = 1.1;
+            else if (_grupo.HaEspera)
                 _recuo = 0.8; // outro toma o lugar
             MostraBote();
             if (distancia <= alcance)
@@ -626,8 +686,10 @@ public partial class Inimigo2D : CharacterBody2D
         _tonto -= delta;
         _recarga = distancia > AlcanceDaPercepcao ? Reacao : _recarga - delta;
         _leque = _arte is { Area: > 0f, Leque: > 1 } && distancia > _arte.Area + 30f;
-        bool pronto = _recarga <= 0 && !Tonto && (_leque ? distancia < 280f : distancia <= alcance)
-            && (_arte is not { Investida: > 0f } && !_leque || Livre(_jogador.Position - Position));
+        _reta = _arte is { Linha: > 0f } && (_arte.Area == 0f || distancia > _arte.Area * 0.9f);
+        // A estocada começa um pouco antes do seu limite: um passo atrás não a evita
+        bool pronto = _recarga <= 0 && !Tonto && (_leque ? distancia < 280f : distancia <= (_reta ? alcance * 0.85f : alcance))
+            && (_arte is not ({ Investida: > 0f } or { Surge: true }) && !_leque && !_reta || Livre(_jogador.Position - Position));
         Pronto = pronto ? Pronto + delta : 0;
         if (pronto && _grupo.PodeAvisar(this))
         {
@@ -642,6 +704,7 @@ public partial class Inimigo2D : CharacterBody2D
 
     private const float DistanciaDoCerco = 98f;
     private const float VelocidadeDaInvestida = 440f;
+    private const double TravaDaEstocada = 0.24, TravaDoAlferes = 0.22;
     private const double TravaDaInvestida = 0.18; // o fim do aviso, com a mira já parada
 
     // Em linha reta, através de tudo que não seja cenário. Contra uma parede,
@@ -682,6 +745,32 @@ public partial class Inimigo2D : CharacterBody2D
         }
         _repete = _arte.Repete;
         _giro = -_giro;
+    }
+
+    private const double TravaDoSurto = 0.6; // o Reflexo já escolheu onde
+
+    // O pique, reto: fere quem está na linha. O Alferes, já ferido, emenda outra
+    private void Estoca()
+    {
+        _tempoBote = 0.3;
+        var area = GetParent<Node2D>();
+        var fim = Position + _mira * _arte.Alcance;
+        Desloca(_mira * 12f, 0.06, 0.24);
+        Efeitos.Risco(area, Position + _mira * 18f, fim, _arte.Linha * 0.5f, new Color("e8f0ee"));
+        Som.Toca(_jogador, "estocada", Especial ? -3f : -8f, 0.06f);
+        float distancia = Geometry2D.GetClosestPointToSegment(_jogador.Position, Position, fim).DistanceTo(_jogador.Position);
+        if (distancia <= _arte.Linha * 0.5f + 7f && Livre(_jogador.Position - Position))
+            AtaqueSolicitado?.Invoke(this);
+        else if (distancia <= _arte.Linha * 0.5f + 40f)
+            Efeitos.Esquivou(area, _jogador.Position, _jogador.ZoomCamera);
+        if (Especial && Monstro.VidaAtual * 2 < Monstro.VidaMaxima && _repete == 0)
+        {
+            _repete = 1;
+            ComecaAviso(_arte.Aviso * 0.75);
+            return;
+        }
+        _repete = 0;
+        _tonto = _arte.Tonto;
     }
 
     // As mangas (ou o badalo) no chão: fere em volta toda. A Sineira, com o
@@ -752,7 +841,7 @@ public partial class Inimigo2D : CharacterBody2D
         {
             _olha = 0.13;
             var lado = ate.Normalized().Orthogonal() * 9f;
-            _semPassagem = !(Livre(ate, Camadas.Barreiras, lado) && Livre(ate, Camadas.Barreiras, -lado));
+            _semPassagem = !(Livre(ate, CollisionMask, lado) && Livre(ate, CollisionMask, -lado));
         }
         if (_semPassagem && _grupo.Caminho?.Direcao(Position, _jogador.Position) is { } rumo && rumo != Vector2.Zero)
             return rumo;
@@ -763,15 +852,21 @@ public partial class Inimigo2D : CharacterBody2D
     {
         _aviso = duracao;
         _alerta.Visible = true;
-        _alcanceVisivel.Visible = !_leque;
+        _alcanceVisivel.Visible = !_leque && !_reta && _socorro == null;
         if (_areaVisivel != null)
-            _areaVisivel.Visible = !_leque;
+            _areaVisivel.Visible = !_leque && !_reta;
+        if (_linhaVisivel != null)
+            _linhaVisivel.Visible = _reta;
         if (_raiosVisiveis != null)
         {
             _raiosVisiveis.Visible = _leque;
             _raiosVisiveis.Rotation = _passeio % 2 * Mathf.Pi / _arte.Leque;
         }
-        _visual.SelfModulate = new Color(1.45f, 0.8f, 0.72f); // quem vai golpear, no meio do grupo
+        _visual.SelfModulate = _arte is { Surge: true } ? new Color(1f, 1f, 1f, 0.22f)
+            : _socorro != null ? new Color(1.5f, 1.35f, 0.9f)
+            : new Color(1.45f, 0.8f, 0.72f); // quem vai golpear, no meio do grupo
+        if (_arte is { Surge: true })
+            Som.Toca(_jogador, "vidro", -10f, 0.08f);
     }
 
     private void EncerraAviso()
@@ -783,6 +878,11 @@ public partial class Inimigo2D : CharacterBody2D
             _areaVisivel.Visible = false;
         if (_raiosVisiveis != null)
             _raiosVisiveis.Visible = false;
+        if (_linhaVisivel != null)
+            _linhaVisivel.Visible = false;
+        if (_fio != null)
+            _fio.Visible = false;
+        _socorro = null;
         _visual.SelfModulate = Colors.White;
     }
 
@@ -790,6 +890,13 @@ public partial class Inimigo2D : CharacterBody2D
     {
         _alcanceVisivel.Rotation = angulo;
         _alcanceVisivel.Modulate = new Color(1f, 1f, 1f, (AtacaDeLonge ? 0.4f : 0.15f) + 0.6f * andamento);
+        if (_linhaVisivel != null)
+        {
+            _linhaVisivel.Rotation = angulo;
+            _linhaVisivel.Modulate = new Color(1f, 1f, 1f, 0.25f + 0.75f * andamento);
+        }
+        if (_arte is { Surge: true })
+            _areaVisivel.Position = _alcanceVisivel.Position = _surto - Position;
         if (_areaVisivel != null) // enche até a hora da pancada
             _areaVisivel.Scale = Vector2.One * andamento;
         if (_raiosVisiveis != null)
@@ -856,6 +963,11 @@ public partial class Inimigo2D : CharacterBody2D
     // Enche o papo com a mira no jogador, trava a mira e cospe
     private void Dispara(Vector2 ate, double delta)
     {
+        if (Socorrendo)
+        {
+            Acode(delta);
+            return;
+        }
         if (Avisando)
         {
             _aviso -= delta;
@@ -869,19 +981,55 @@ public partial class Inimigo2D : CharacterBody2D
             EncerraAviso();
             _recarga = Monstro.IntervaloAtaque - _arte.Aviso;
             _tempoBote = 0.2;
-            Som.Toca(_jogador, _arte.Flutua ? "onda" : "cuspe", _arte.Flutua ? -12f : -8f, 0.08f);
+            Som.Toca(_jogador, _arte.Socorre ? "faisca" : _arte.Flutua ? "onda" : "cuspe", _arte.Flutua ? -12f : -8f, 0.08f);
             foreach (float angulo in _arte.Leque > 1 ? AngulosDoLeque() : new[] { 0f })
                 DisparoSolicitado?.Invoke(this, _mira.Rotated(angulo));
             return;
         }
 
         _recarga = _percebeu ? _recarga - delta : Reacao + 0.4;
+        if (_arte.Socorre && _recarga <= 0 && _salto <= 0 && _grupo.QuemSocorrer?.Invoke(Monstro) is { } ferido)
+        {
+            _socorro = ferido;
+            ComecaAviso(TempoDeSocorro);
+            Som.Toca(_jogador, "luz", -8f, 0.05f);
+            return;
+        }
         if (_recarga <= 0 && _salto <= 0 && EmPosicao(ate) && _grupo.PodePreparar())
         {
             _mira = ate.Normalized();
             ComecaAviso(_arte.Aviso);
             Som.Toca(_jogador, _arte.Flutua ? "zumbido" : "papo", -12f, 0.08f);
         }
+    }
+
+    // A luz corre do Acendedor ao ferido, e quem o golpeia antes do fim a apaga. Se o
+    // aliado cai no meio, ela se perde
+    private const double TempoDeSocorro = 1.7;
+
+    private void Acode(double delta)
+    {
+        _aviso -= delta;
+        var ferido = GetParent<AreaLocal>().Inimigos.Find(i => i.Monstro == _socorro);
+        if (_aviso > 0 && ferido != null)
+        {
+            _fio.Visible = true;
+            var ate = ferido.Position - Position + new Vector2(0, -16);
+            _fio.Points = new[] { new Vector2(0, -36), new Vector2(0, -36).Lerp(ate, 1f - (float)(_aviso / TempoDeSocorro)) };
+            return;
+        }
+        EncerraAviso();
+        _recarga = ferido != null ? Monstro.IntervaloAtaque : 0.8;
+        if (ferido != null)
+            SocorroSolicitado?.Invoke(this, ferido.Monstro);
+    }
+
+    // O aliado o socorreu
+    public void MostraSocorro(int vida)
+    {
+        Efeitos.Texto(GetParent<Node2D>(), PontoDano, $"+{vida}", new Color("ffd97a"), _jogador.ZoomCamera);
+        Efeitos.Anel(GetParent<Node2D>(), Position, 30f, 0.4, new Color("ffd97a"), 3f);
+        AtualizarHp();
     }
 
     // ---- Obstáculos ----

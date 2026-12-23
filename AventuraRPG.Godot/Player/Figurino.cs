@@ -76,6 +76,13 @@ public static class Figurino
         (Mundo.ITEM_ID_GIBAO_DE_COURO, new("peca_gibao", 0, (Colete, new uint[] { 0x5e3a20, 0x8f5a2c, 0xb67a40 }))),
         (Mundo.ITEM_ID_COTA_REMENDADA, new("peca_cota", 1,
             (Colete, new uint[] { 0x4a5060, 0x77808f, 0xa9b2bf }), (Camisa, new uint[] { 0x77808f, 0xa9b2bf }))),
+        (Mundo.ITEM_ID_BRIGANDINA, new("peca_brigandina", 3,
+            (Colete, new uint[] { 0x39424f, 0x55606e, 0x74808c }), (Camisa, new uint[] { 0x6b4a34, 0x8a6242 }))),
+        (Mundo.ITEM_ID_CASACO_DE_ASAS, new("peca_asas", 4)
+        {
+            SobreOsBracos = true,
+            Rolando = new[] { (Colete, new uint[] { 0x8f785e, 0xc4ad88, 0xe9dcbc }), (Camisa, new uint[] { 0xc4ad88, 0xe9dcbc }) },
+        }),
         (Mundo.ITEM_ID_MANTO_DA_LOBA, new("peca_manto", 2)
         {
             SobreOsBracos = true,

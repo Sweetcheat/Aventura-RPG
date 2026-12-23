@@ -135,12 +135,12 @@ public partial class AreaCampanario : AreaAberta
         Poe("feno", 1392, 330, 40, 12);
         Poe("sacos", 1580, 352, 22, 8);
         Bau(Mundo.ACHADO_ID_CELEIRO, 1500, 336, "Abrir o cofre");
-        // A leste, a vila acaba e a estrada desce para a névoa: o fim desta parte do mundo
+        // A leste, a vila acaba e a estrada desce para a névoa: a Ladeira
         // As traves no chão ficam sob os pés de quem chega; os postes, de pé
         for (int parte = 0; parte < 4; parte++)
             if (Poe("cancela", 1698 + parte * 28, 720, 0, 0, 28, parte) is { } trecho && parte is 1 or 2)
                 trecho.ZIndex = -1;
-        Parede(new Vector2(1812, 700), new Vector2(20, 220));
+        Saida(new Vector2(1830, 700), Local.LocalParaLeste, new Vector2(170, 262));
         Ponto(Mundo.ACHADO_ID_CANCELA, 1756, 700, "Olhar a estrada adiante");
         Poe("barricada", 1770, 600, 66, 12);
         Poe("barricada", 1770, 812, 66, 12, 0, 0, true);

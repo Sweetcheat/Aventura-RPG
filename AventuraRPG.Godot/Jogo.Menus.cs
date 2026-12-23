@@ -200,7 +200,7 @@ public partial class Jogo
         if (_painelAberto == null || _menus.Count > 0 || _emTransicao || evento is InputEventMouseButton)
             return;
         string acao = _painelAberto == _painelInventario ? "abrir_inventario" : _painelAberto == _painelPersonagem ? "abrir_personagem"
-            : _painelAberto == _painelQuests ? "abrir_quests" : _painelAberto == _painelHabilidades ? "abrir_habilidades" : "interagir";
+            : _painelAberto == _painelQuests ? "abrir_quests" : _painelAberto == _painelHabilidades ? "abrir_habilidades" : _painelAberto == _painelMapa ? "abrir_mapa" : "interagir";
         if (!evento.IsActionPressed(acao) || new[] { "ui_accept", "ui_cancel", "ui_up", "ui_down", "ui_left", "ui_right" }.Any(ui => evento.IsAction(ui)))
             return;
         FechaPainelAberto();

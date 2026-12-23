@@ -10,7 +10,8 @@ using Motor;
    em si estão em Motor.Tests; aqui, a ligação com o mundo. Só em modo headless. */
 public partial class Jogo
 {
-    private static readonly int[] AlemDaFloresta = { Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_BREJO_DO_VAU, Mundo.LOCAL_ID_CAMPANARIO };
+    private static readonly int[] AlemDaFloresta = { Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA, Mundo.LOCAL_ID_BREJO_DO_VAU, Mundo.LOCAL_ID_CAMPANARIO,
+        Mundo.LOCAL_ID_LADEIRA, Mundo.LOCAL_ID_FAROL, Mundo.LOCAL_ID_RIBEIRA, Mundo.LOCAL_ID_PONTE_DOS_ARCOS, Mundo.LOCAL_ID_ALTO_DA_VIGIA };
 
     private async Task<int> TestaEstrada()
     {

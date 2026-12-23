@@ -80,8 +80,9 @@ namespace Motor
         // Floresta). 4: v0.4.0-alpha (refúgio, descanso, tempo de jogo, data).
         // 5: Fase 19-A (nome e aparência). 6: Fase 19-B (cada peça diz onde está
         // equipada, e o conjunto de armas em uso). 7: Fase 19-C (habilidades, atalhos,
-        // fôlego e recargas)
-        public const int VersaoAtual = 7;
+        // fôlego e recargas). 8: Fase 20 (lugares visitados; itens e lugares do vale, que uma
+        // versão anterior não conhece)
+        public const int VersaoAtual = 8;
 
         public class EstadoJogo
         {
@@ -109,6 +110,7 @@ namespace Motor
             [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
             public bool? DerrotouAranha { get; set; }
             public List<int> Feitos { get; set; } = new List<int>();
+            public List<int> Visitados { get; set; } = new List<int>(); // ausente até a versão 7
             public int RefugioId { get; set; }  // 0, ou um que não serve mais: a Casa
             public int Descanso { get; set; }
             public int Forca { get; set; } = Jogador.AtributoInicial;
@@ -155,6 +157,7 @@ namespace Motor
                 ConjuntoAtivo = partida.Jogador.ConjuntoAtivo,
                 RecebeuRecompensaPorrete = partida.Jogador.RecebeuRecompensaPorrete,
                 Feitos = partida.Jogador.Feitos.OrderBy(f => f).ToList(),
+                Visitados = partida.Jogador.Visitados.OrderBy(v => v).ToList(),
                 Forca = partida.Jogador.Forca,
                 Agilidade = partida.Jogador.Agilidade,
                 Vigor = partida.Jogador.Vigor,
@@ -292,6 +295,22 @@ namespace Motor
             }
         }
 
+        // Até a versão 7 não se guardava por onde ele andou. Deduz-se do que fez: quem
+        // passou da Floresta conhece o povoado inteiro; antes dela, basta a vizinhança
+        private static void MigraDaVersao7(EstadoJogo estado)
+        {
+            var vistos = estado.Feitos.Select(Mundo.LocalDoFeito).Where(l => l != null).Select(l => l.ID)
+                .Concat(estado.Regioes.Select(r => r.LocalId)).Append(estado.LocalId).Append(Mundo.LOCAL_ID_CASA).ToHashSet();
+            if (vistos.Any(id => id > Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS) || estado.Feitos.Contains(Mundo.FEITO_ID_ARANHA))
+                vistos.UnionWith(Mundo.Locais.Select(l => l.ID).Where(id => id <= Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS));
+            else if (estado.LocalId != Mundo.LOCAL_ID_CASA || estado.Quests.Count > 0)
+                vistos.UnionWith(new[] { Mundo.LOCAL_ID_PRACA }
+                    .Concat(estado.Quests.Select(q => Mundo.Locais.Find(l => l.QuestDisponivelAqui?.ID == q.QuestId)?.ID ?? Mundo.LOCAL_ID_PRACA)));
+            if (vistos.Any(id => id > Mundo.LOCAL_ID_ESTRADA_VELHA))
+                vistos.Add(Mundo.LOCAL_ID_ESTRADA_VELHA);
+            estado.Visitados = vistos.ToList();
+        }
+
         // Cada equipamento é uma peça só, num lugar em que cabe e que ninguém mais ocupa.
         // O que um arquivo editado disser de outro modo vai para a mochila: não se perde
         // a peça nem a aventura
@@ -335,6 +354,7 @@ namespace Motor
                 arrumados.Add(new EstadoAtalhos { Tipo = atalho.Tipo, Habilidades = vagas.ToList() });
             }
             estado.Atalhos = arrumados;
+            estado.Visitados = (estado.Visitados ?? new List<int>()).Where(id => Mundo.LocalPorID(id) != null).Distinct().ToList();
             estado.Recargas = (estado.Recargas ?? new List<EstadoRecarga>()).Where(r => r != null && Mundo.HabilidadePorID(r.HabilidadeId) != null).ToList();
         }
 
@@ -387,6 +407,8 @@ namespace Motor
                 MigraDaVersao2(lido);
             if (lido.Versao < 6)
                 MigraDaVersao5(lido);
+            if (lido.Versao < 8)
+                MigraDaVersao7(lido);
             ArrumaEquipamento(lido);
             ArrumaHabilidades(lido);
             // Um texto que não serve de nome ou um número sem aparência não tiram a

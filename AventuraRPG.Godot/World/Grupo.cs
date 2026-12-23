@@ -38,6 +38,9 @@ public class Grupo
     public bool HaEspera { get; private set; }
     public Inimigo2D Alvo { get; private set; }
 
+    // A quem um monstro acudiria agora (o Motor responde, pelo Jogo)
+    public System.Func<Motor.Monstro, Motor.Monstro> QuemSocorrer { get; set; }
+
     // O caminho em volta dos obstáculos da área
     public Caminho Caminho { get; init; }
 

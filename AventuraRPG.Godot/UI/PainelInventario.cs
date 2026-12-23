@@ -27,7 +27,7 @@ public partial class PainelInventario : PainelJanela
     public event Action<InventarioItem, Lugar> Equipado;
     public event Action<InventarioItem> Guardado;
     public event Action<int> ConjuntoPedido;
-    public event Action PocaoPedida;
+    public event Action<PocaoCura> PocaoPedida;
 
     private Partida _partida;
     private VBoxContainer _ladoEsquerdo, _ladoDireito;
@@ -344,8 +344,8 @@ public partial class PainelInventario : PainelJanela
     private List<(string Texto, Lugar? Onde, Action Fazer)> Acoes(InventarioItem item)
     {
         var acoes = new List<(string, Lugar?, Action)>();
-        if (item?.Detalhes is PocaoCura)
-            acoes.Add(("Beber", null, () => PocaoPedida?.Invoke()));
+        if (item?.Detalhes is PocaoCura pocao)
+            acoes.Add(("Beber", null, () => PocaoPedida?.Invoke(pocao)));
         if (item?.Detalhes is not Equipamento peca)
             return acoes;
 
@@ -353,7 +353,7 @@ public partial class PainelInventario : PainelJanela
             acoes.Add(("Usar agora", null, () => ConjuntoPedido?.Invoke(mao.Conjunto)));
         var padrao = _partida.LugarPadrao(peca);
         foreach (var lugar in Mundo.Lugares.Where(peca.Cabe).Where(l => l != item.Lugar).OrderBy(l => l != padrao))
-            acoes.Add((lugar.NaMao ? $"Pôr no conjunto {lugar.Conjunto}" : "Vestir", lugar, () => Equipa(item, lugar)));
+            acoes.Add((lugar.NaMao ? $"Pôr no conjunto {lugar.Conjunto}" : lugar.Slot is Slot.Anel or Slot.Amuleto ? "Usar" : "Vestir", lugar, () => Equipa(item, lugar)));
         if (item.Lugar != null)
         {
             var guardar = (item.Lugar.Value.NaMao ? "Guardar" : "Tirar", (Lugar?)null, (Action)(() => Guardado?.Invoke(item)));
@@ -393,6 +393,8 @@ public partial class PainelInventario : PainelJanela
         titulos.AddChild(Estilo.Rotulo(Estado(_item), Estilo.TextoSuave));
         Paragrafo(Descricao(_partida, item), Estilo.Pergaminho);
 
+        if (item is Equipamento exigente && Exigencia(_partida.Jogador, exigente) is { } exige)
+            Paragrafo(exige, _partida.Jogador.PodeUsar(exigente) ? Estilo.TextoSuave : Estilo.Dano);
         if (item is Equipamento && _partida.EquipamentoTravado)
             Paragrafo(Partida.AvisoDaTrava, Estilo.Latao);
 
@@ -403,7 +405,11 @@ public partial class PainelInventario : PainelJanela
         {
             var botao = Estilo.FocoComMouse(new Button { Text = texto });
             if (onde != null)
+            {
                 botao.FocusEntered += () => Compara(onde);
+                if (!_partida.Jogador.PodeUsar((Equipamento)item)) // apagado, mas com foco: quem recusa e explica é o Motor
+                    botao.Modulate = new Color(1f, 1f, 1f, 0.5f);
+            }
             botao.Pressed += fazer;
             _acoes.AddChild(botao);
         }
@@ -456,6 +462,13 @@ public partial class PainelInventario : PainelJanela
         }
     }
 
+    // O que a peça pede de quem a usa, com o que ele já tem (nulo: nada)
+    public static string Exigencia(Jogador jogador, Equipamento peca)
+    {
+        var pede = jogador.Requisitos(peca).ToList();
+        return pede.Count == 0 ? null : "Exige " + string.Join(" e ", pede.Select(r => $"{r.Nome} {r.Exige}" + (r.Tem < r.Exige ? $" (você tem {r.Tem})" : ""))) + ".";
+    }
+
     // O que o item é, lido dos dados do Motor. O que ele faz pelo personagem, com os
     // atributos dele, é da Comparacao
     public static string Descricao(Partida partida, Item item)
@@ -467,6 +480,12 @@ public partial class PainelInventario : PainelJanela
             return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}."
                 + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"\nCada ponto conta: {escala}.";
         }
+        if (item is Armadura { Slot: Slot.Anel or Slot.Amuleto } joia)
+        {
+            string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"),
+                (joia.Ritmo, "% de ritmo"), (joia.Critico, "% de crítico"), (joia.Cura, "% de cura das poções") }.Where(b => b.Item1 != 0).Select(b => $"{b.Item1:+0;-0}{b.Item2}"));
+            return (item.Descricao != null ? item.Descricao + "\n" : "") + $"Enquanto se usa: {soma}.";
+        }
         if (item is Armadura armadura)
             return $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
                 + (armadura.Ritmo != 0 ? $" Ritmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
@@ -475,7 +494,7 @@ public partial class PainelInventario : PainelJanela
         if (item.Descricao != null)
             return item.Descricao;
         if (item is PocaoCura pocao)
-            return $"Recupera {pocao.PorcentagemCura}% da vida máxima.";
+            return $"Recupera {pocao.PorcentagemCura}% da vida máxima{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}.";
 
         var local = Mundo.Locais.FirstOrDefault(l => l.ItemNecessarioEntrar?.ID == item.ID);
         if (local != null)

@@ -19,6 +19,8 @@ namespace Motor
         public bool Unico { get; set; }
         // O que ele causa não é um golpe físico: a armadura não ajuda
         public bool IgnoraArmadura { get; set; }
+        // Vida que devolve a um companheiro ferido (0 = não socorre)
+        public int Socorro { get; set; }
         // Grande demais para ficar muito tempo atordoado
         public bool Resistente { get; set; }
 

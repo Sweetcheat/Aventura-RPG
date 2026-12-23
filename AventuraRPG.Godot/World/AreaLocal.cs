@@ -26,6 +26,8 @@ public abstract partial class AreaLocal : Node2D
     public event Action<Inimigo2D> InimigoAtacou;
     // Um inimigo lançou um projétil: o Jogo pede o Disparo ao Motor e o lança
     public event Action<Inimigo2D, Vector2> InimigoDisparou;
+    // Um inimigo completou o socorro a outro: quem cura é o Motor
+    public event Action<Inimigo2D, Monstro> InimigoSocorreu;
 
     // A luta em grupo desta área
     public Grupo Grupo { get; }
@@ -317,7 +319,7 @@ public abstract partial class AreaLocal : Node2D
     // texto pelo estado da quest no Motor (vazio = nada a dizer); aparece
     // acima do personagem com o jogador perto
     private const float DistanciaFala = 120f;
-    private readonly List<(Label Rotulo, Vector2 Falante)> _falas = new();
+    private readonly List<(Label Rotulo, Vector2 Falante, float Altura)> _falas = new();
 
     public string Fala => _falas.Count > 0 ? _falas[0].Rotulo.Text : "";
     public bool FalaVisivel => _falas.Any(f => f.Rotulo.Visible);
@@ -344,7 +346,7 @@ public abstract partial class AreaLocal : Node2D
         fala.ZIndex = 10;
         fala.Visible = false;
         AddChild(fala);
-        _falas.Add((fala, falante));
+        _falas.Add((fala, falante, altura));
     }
 
     public override void _Process(double delta)
@@ -352,8 +354,12 @@ public abstract partial class AreaLocal : Node2D
         // Uma por vez: a de quem está mais perto
         var perto = _falas.Where(f => f.Rotulo.Text != "" && Jogador.Position.DistanceTo(f.Falante) < DistanciaFala)
             .OrderBy(f => Jogador.Position.DistanceSquaredTo(f.Falante)).Select(f => f.Rotulo).FirstOrDefault();
-        foreach (var (rotulo, _) in _falas)
+        float topo = (GetCanvasTransform().AffineInverse() * Vector2.Zero).Y + 6f; // de quem fala do alto, o balão não sai da tela
+        foreach (var (rotulo, falante, altura) in _falas)
+        {
             rotulo.Visible = rotulo == perto;
+            rotulo.Position = new Vector2(rotulo.Position.X, Mathf.Max(falante.Y - altura, topo));
+        }
     }
 
     // Antes dos inimigos (os filhos vêm depois do pai): o grupo decide quem age
@@ -422,6 +428,7 @@ public abstract partial class AreaLocal : Node2D
             var inimigo = new Inimigo2D(monstro, Jogador, Grupo) { Position = lugar, Ordem = proximaPosicao };
             inimigo.AtaqueSolicitado += i => InimigoAtacou?.Invoke(i);
             inimigo.DisparoSolicitado += (i, direcao) => InimigoDisparou?.Invoke(i, direcao);
+            inimigo.SocorroSolicitado += (i, ferido) => InimigoSocorreu?.Invoke(i, ferido);
             AddChild(inimigo);
             Inimigos.Add(inimigo);
             proximaPosicao++;

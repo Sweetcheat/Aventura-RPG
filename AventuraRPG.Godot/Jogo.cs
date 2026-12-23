@@ -38,6 +38,7 @@ public partial class Jogo : Node2D
     private PainelMensagens _mensagens;
     private PainelInventario _painelInventario;
     private PainelQuests _painelQuests;
+    private PainelMapa _painelMapa;
     private PainelPersonagem _painelPersonagem;
     private PainelHabilidades _painelHabilidades;
     private PainelLoja _painelLoja;
@@ -46,6 +47,7 @@ public partial class Jogo : Node2D
     private CanvasLayer _camadaVinheta;
     private CanvasLayer _camadaInterface;
     private Label _atalhos;
+    private Control _canto;
     private DicaInteracao _dica;
     private readonly Ambiencia _ambiencia = new Ambiencia();
     private readonly Musica _musica = new Musica();
@@ -142,7 +144,7 @@ public partial class Jogo : Node2D
         };
         raiz.AddChild(_mensagens);
 
-        var canto = new VBoxContainer
+        var canto = _canto = new VBoxContainer
         {
             AnchorLeft = 1f,
             AnchorRight = 1f,
@@ -186,6 +188,8 @@ public partial class Jogo : Node2D
         raiz.AddChild(_painelInventario);
         _painelQuests = new PainelQuests { Visible = false };
         raiz.AddChild(_painelQuests);
+        _painelMapa = new PainelMapa { Visible = false };
+        raiz.AddChild(_painelMapa);
         _painelPersonagem = new PainelPersonagem { Visible = false };
         _painelPersonagem.PontoGasto += atributo => Pede(() => _partida.DistribuirPonto(atributo));
         _painelPersonagem.HabilidadesPedidas += () => AlternaPainel(_painelHabilidades);
@@ -265,8 +269,14 @@ void fragment() {
         if (!EmPausa)
             _partida.TempoDeJogo += delta;
 
+        // Diante da Cidade, nada mais na tela
+        bool cena = _areaAtiva is AreaAlto { EmCena: true };
+        _hud.Modulate = _canto.Modulate = cena ? Colors.Transparent : Colors.White;
+        if (cena)
+            _mensagens.Visible = false; // volta sozinha com a próxima mensagem
+
         var saida = _areaAtiva?.Saidas.FirstOrDefault(s => s.PodeInteragir);
-        string dica = EmPausa ? null
+        string dica = EmPausa || cena ? null
             : saida != null ? DicaDaSaida(saida)
             : _areaAtiva.PontoPerto is { } ponto ? ponto.Dica
             : PodeNegociar ? (_partida.Jogador.LocalAtual.Loja.Itens.Count > 0 ? "Negociar: " : "Treinar: ") + _partida.Jogador.LocalAtual.Loja.Mercador
@@ -323,6 +333,11 @@ void fragment() {
             Mundo.LOCAL_ID_POUSO_DA_LEGUA         => new AreaPouso(local),
             Mundo.LOCAL_ID_BREJO_DO_VAU           => new AreaBrejo(local),
             Mundo.LOCAL_ID_CAMPANARIO             => new AreaCampanario(local),
+            Mundo.LOCAL_ID_LADEIRA                => new AreaLadeira(local),
+            Mundo.LOCAL_ID_FAROL                  => new AreaFarol(local),
+            Mundo.LOCAL_ID_RIBEIRA                => new AreaRibeira(local),
+            Mundo.LOCAL_ID_PONTE_DOS_ARCOS        => new AreaPonteArcos(local),
+            Mundo.LOCAL_ID_ALTO_DA_VIGIA          => new AreaAlto(local),
             LocalDeTeste                          => new CampoDeTeste(local),
             _ => null, // Local sem área 2D
         };
@@ -356,16 +371,18 @@ void fragment() {
         // as regras (dano, morte, respawn) são todas do Motor
         nova.InimigoAtacou += AoInimigoAtacou;
         nova.InimigoDisparou += AoInimigoDisparou;
+        nova.InimigoSocorreu += AoInimigoSocorreu;
+        nova.Grupo.QuemSocorrer = m => _partida?.QuemSocorrer(m);
         nova.UsouCama += AbreAbrigo;
-        if (nova is AreaPouso pouso)
-            pouso.Descanso += Descansa;
+        if (nova is AreaAberta aberta)
+            aberta.Descanso += Descansa;
     }
 
     // A área antiga (jogador e inimigos são CharacterBody2D) vai para longe e
     // para de ser processada; o Free acontece em timer (fora do passo de
     // física): liberar um corpo físico durante a física deixa o corpo fantasma
     // no espaço físico e novos corpos colidem com ele
-    private void RetiraArea()
+    protected void RetiraArea()
     {
         if (_areaAtiva == null)
             return;
@@ -387,6 +404,14 @@ void fragment() {
             Efeitos.Mordida(_areaAtiva, _areaAtiva.Jogador.Position);
     }
 
+    // Um inimigo terminou de acudir outro: quem ganha vida, e quanta, é do Motor
+    private void AoInimigoSocorreu(Inimigo2D inimigo, Monstro ferido)
+    {
+        var feridos = _areaAtiva.Inimigos.ToDictionary(i => i.Monstro, i => i.Monstro.VidaAtual);
+        if (_partida.Socorrer(inimigo.Monstro, ferido) is { } curado && _areaAtiva.Inimigos.Find(i => i.Monstro == curado) is { } visual)
+            visual.MostraSocorro(curado.VidaAtual - feridos[curado]);
+    }
+
     // O inimigo lançou um projétil: o Motor registra o Disparo, e a área o põe
     // em voo. O que ele causar, o Motor decide quando chegar
     private void AoInimigoDisparou(Inimigo2D inimigo, Vector2 direcao)
@@ -397,7 +422,7 @@ void fragment() {
         _areaAtiva.Lanca(new Projetil2D(disparo, _areaAtiva.Jogador, inimigo.Position + direcao * 12f, direcao)
         {
             Folha = inimigo.FolhaDoProjetil,
-            Cor = new Color(inimigo.FolhaDoProjetil == "onda" ? "8fd8ff" : "ff7ad8"),
+            Cor = new Color(inimigo.FolhaDoProjetil switch { "onda" => "8fd8ff", "faisca" => "ffc85a", _ => "ff7ad8" }),
             AoEncontrar = p =>
             {
                 int aparos = _partida.Aparos; // aparado, também acaba ali
@@ -487,6 +512,8 @@ void fragment() {
             AlternaPainel(_painelHabilidades);
         else if (evento.IsActionPressed("abrir_quests"))
             AlternaPainel(_painelQuests);
+        else if (evento.IsActionPressed("abrir_mapa"))
+            AlternaPainel(_painelMapa);
         else if (evento.IsActionPressed("interagir"))
             Interage();
         else if (evento.IsActionPressed("atacar") && _painelAberto == null)
@@ -498,7 +525,7 @@ void fragment() {
         else if (evento.IsActionPressed(AcaoDoAtalho(1)) && _painelAberto == null)
             PedeHabilidade(1);
         else if (evento.IsActionPressed("usar_pocao"))
-            UsarPocao();
+            UsarPocao(null);
         else if (evento.IsActionPressed("trocar_arma"))
             TrocarConjunto();
         else if (evento.IsActionPressed("salvar_jogo"))
@@ -535,7 +562,7 @@ void fragment() {
 
     // A tecla E: fecha o que ela abriu ou, perto de algo, usa. As saídas cuidam
     // de si (SaidaLocal) e têm a preferência
-    private void Interage()
+    protected void Interage()
     {
         if (_painelAberto == _painelLeitura)
             FechaPainelAberto();
@@ -546,11 +573,13 @@ void fragment() {
     }
 
     // O que está ali, o que impede e o que entrega, tudo é do Motor
-    private bool _vendoAntes; // algo acontece no mundo, e as palavras vêm depois
+    // Nesta área algo acontece, e as palavras vêm depois. Trocada a área, nada espera
+    private AreaLocal _areaDaEspera;
+    private bool VendoAntes => _areaDaEspera != null && _areaDaEspera == _areaAtiva;
 
     private void Examina(PontoInteresse ponto)
     {
-        if (_vendoAntes)
+        if (VendoAntes)
             return;
         if (ponto.Achado is not { } achado)
         {
@@ -577,10 +606,11 @@ void fragment() {
         void LeDepois(double espera)
         {
             var area = _areaAtiva;
-            _vendoAntes = true;
+            _areaDaEspera = area;
             GetTree().CreateTimer(espera, false).Timeout += () =>
             {
-                _vendoAntes = false;
+                if (_areaDaEspera == area)
+                    _areaDaEspera = null;
                 if (_areaAtiva == area && !EmPausa)
                     AlternaPainel(_painelLeitura);
             };
@@ -605,6 +635,24 @@ void fragment() {
                 if (_areaAtiva == vila)
                     Som.Toca(this, "sino_longe", -7f);
             };
+            return;
+        }
+        if (novo && achado.ID == Mundo.ACHADO_ID_TEO && _areaAtiva is AreaRibeira ribeira)
+        {
+            ribeira.ViraEspelho();
+            LeDepois(2.2);
+            return;
+        }
+        if (novo && achado.ID == Mundo.ACHADO_ID_ESPELHO_DA_PONTE && _areaAtiva is AreaPonteArcos ponte)
+        {
+            ponte.ViraEspelho();
+            LeDepois(1.6);
+            return;
+        }
+        if (novo && achado.ID == Mundo.ACHADO_ID_CIDADE && _areaAtiva is AreaAlto alto)
+        {
+            alto.Revela();
+            LeDepois(AreaAlto.Duracao);
             return;
         }
         Som.Toca(this, novo && achado.Ouro > 0 ? "bau" : "papel", -8f);
@@ -639,7 +687,7 @@ void fragment() {
     // entrada (spawn contextual) e segue o fluxo normal.
     private void MoverPara(SaidaLocal saida)
     {
-        if (_vendoAntes)
+        if (VendoAntes)
             return; // o texto do que acaba de se abrir ainda vem
         // Um atalho fechado deste lado se abre dali mesmo
         if (_partida.TrancaDaqui(saida.Destino) is { } tranca)
@@ -801,12 +849,11 @@ void fragment() {
 
     // Usa uma poção de cura: as regras (cura, teto na vida máxima, consumo,
     // vida cheia, sem poção) são todas do Motor (Partida.UsarPocao).
-    // Usar a poção não consome turno: o monstro não contra-ataca.
-    private void UsarPocao()
+    // Usar a poção não consome turno: o monstro não contra-ataca. A tecla bebe a
+    // indicada pelo Motor (sem nenhuma, ele diz que falta a comum); a mochila, a escolhida
+    private void UsarPocao(PocaoCura pocao)
     {
-        var pocao = Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA) as PocaoCura;
-        if (pocao == null)
-            return;
+        pocao ??= _partida.PocaoIndicada ?? (PocaoCura)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
 
         int vidaAntes = _partida.Jogador.VidaAtual;
         foreach (var mensagem in _partida.UsarPocao(pocao))
@@ -889,7 +936,7 @@ void fragment() {
         if (_partida == null)
             return; // chamada adiada, já na tela de título
         _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {Controles.Texto("abrir_inventario")} inventário   " +
-            $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   Esc menu";
+            $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   {Controles.Texto("abrir_mapa")} mapa   Esc menu";
         _vinheta.SetShaderParameter("ritmo", Preferencias.MenosClaroes ? 0f : 0.25f);
         var jogador = _partida.Jogador;
         _hud.Atualizar(_partida);
@@ -964,7 +1011,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -1761,7 +1808,7 @@ void fragment() {
         // Poção durante o combate: cura e consome; o combate continua (sem perda de turno)
         _partida.Jogador.VidaAtual = 5;
         int pocoesAntesF12 = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0;
-        UsarPocao();
+        UsarPocao(null);
         int curadaF12 = 5 + Mathf.CeilToInt(jogador.VidaMaximaEfetiva * 0.4f);
         Verificar(_partida.Jogador.VidaAtual == curadaF12, $"F12: poção durante o combate cura 40% da vida máxima (5 => {curadaF12})");
         Verificar((jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0) == pocoesAntesF12 - 1,
@@ -1794,7 +1841,7 @@ void fragment() {
 
         // Sem poção: o Motor trata (sem cura, com mensagem)
         int vidaSemPocao = _partida.Jogador.VidaAtual;
-        UsarPocao();
+        UsarPocao(null);
         Verificar(_partida.Jogador.VidaAtual == vidaSemPocao, "F12: sem poção o Motor não cura");
         Verificar(_mensagens.Texto.Contains("não tem uma Poção de cura para usar"),
             "F12: mensagem do Motor para uso sem poção");
@@ -1802,7 +1849,7 @@ void fragment() {
         // Vida cheia: a poção não é consumida (regra existente do Motor)
         jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva;
-        UsarPocao();
+        UsarPocao(null);
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: vida cheia => poção não utilizada");
         Verificar(jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA && ii.Quantidade > 0),
@@ -1810,7 +1857,7 @@ void fragment() {
 
         // Teto: a cura não excede a vida máxima
         _partida.Jogador.VidaAtual = _partida.Jogador.VidaMaximaEfetiva - 3;
-        UsarPocao();
+        UsarPocao(null);
         Verificar(_partida.Jogador.VidaAtual == _partida.Jogador.VidaMaximaEfetiva,
             "F12: cura não excede a vida máxima");
         Verificar(_cinta.TextoPocoes == "0", "F12: HUD mostra 0 poções ao final");

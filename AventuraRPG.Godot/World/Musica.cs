@@ -65,6 +65,29 @@ public partial class Musica : Node
             "-:1 D4:2 F4:1 F4:3 -:1 A4:1 G#4:1 A4:2 E4:4 -:2 A#4:2 A4:3 -:1 D5:2 A#4:2 C#5:3 -:1", "nenhum", "flauta", 0.26f),
         // Campanário depois do sino: o tema do povoado, em sinos
         ["campanario"] = new(60, 3, AcordesPovoado, MelodiaPovoado, "nenhum", "sino", 0.14f),
+        // A Ladeira: uma melodia que desce, nota a nota, como a corda
+        ["ladeira"] = new(66, 3, "Am Em F C Dm Am E E Am G F Em Dm F E Am",
+            "E5:2 C5:1 B4:2 G4:1 A4:3 G4:2 -:1 F4:1 A4:1 D5:1 C5:3 B4:2 G#4:1 B4:3 A4:1 " +
+            "C5:1 E5:1 D5:2 B4:1 C5:2 A4:1 G4:3 F4:1 E4:1 D4:1 A4:2 C5:1 B4:3 A4:3", "alaude", "flauta", 0.2f),
+        // O Farol: a luz de Quitéria em notas, curto, curto, comprido
+        ["farol"] = new(72, 3, "G D Em C G D C C Em Bm C G Am D G G",
+            "G4:.5 G4:.5 D5:2 F#4:.5 F#4:.5 D5:2 B4:2 G4:1 E4:3 G4:.5 G4:.5 D5:2 F#5:2 E5:1 E5:1 D5:1 C5:1 G4:3 " +
+            "B4:.5 B4:.5 G5:2 F#5:2 D5:1 E5:1 C5:1 G4:1 B4:3 C5:1 B4:1 A4:1 A4:.5 A4:.5 D5:2 G4:3 -:3", "alaude", "flauta", 0.1f),
+        // A Ribeira: vidro sobre água; a segunda metade é a primeira, refletida
+        ["ribeira"] = new(56, 4, "Dm Bb Gm A Dm F Gm A",
+            "A5:1 F5:1 D5:2 D5:1 F5:1 A#5:2 G5:3 D5:1 E5:4 " +
+            "F5:1 E5:1 D5:2 C5:3 A4:1 A#4:2 D5:2 C#5:4", "sino", "sino", 0.2f),
+        // A Ponte: a marcha de uma guarda que ninguém rendeu
+        ["arcos"] = new(84, 4, "Dm Dm Bb C Dm Gm A A Dm F C Bb Gm Dm A Dm",
+            "D4:2 D4:1 E4:1 F4:3 D4:1 F4:2 A#4:2 G4:4 A4:2 F4:1 A4:1 G4:3 A#4:1 A4:2 C#5:2 " +
+            "A4:4 D5:2 A4:2 C5:3 A4:1 G4:2 E4:2 F4:4 G4:2 A#4:2 A4:2 F4:2 E4:2 C#4:2 D4:4", "alaude", "trompa", 0.18f),
+        // O Alto da Vigia: quase nada, à espera
+        ["alto"] = new(50, 4, "Em C G D",
+            "-:4 B4:2 -:2 -:2 D5:2 -:4", "nenhum", "flauta", 0.24f),
+        // A Cidade: o tema do povoado, do tamanho de um lugar que não acaba
+        ["cidade"] = new(63, 3, "D Bm F#m G D Bm Em A G D Em Bm Em G A D",
+            "A4:2 F#4:1 D4:2 F#4:1 C#5:1.5 B4:.5 A4:1 G4:3 A4:2 D5:1 F#5:2 D5:1 G5:1 E5:1 B4:1 C#5:3 D5:2 " +
+            "B4:1 F#5:2 D5:1 G5:1 F#5:1 E5:1 D5:3 E5:1 B4:1 G4:1 B4:1 D5:1 G5:1 E5:2 C#5:1 D5:3", "sino", "trompa", 0.24f),
     };
 
     public static IEnumerable<string> Nomes => Temas.Keys;
@@ -184,7 +207,7 @@ public partial class Musica : Node
     private static int[] Acorde(string nome)
     {
         bool menor = nome.EndsWith('m');
-        int baixo = Nota(nome[0] + "3") - (nome.Length > 1 && nome[1] == 'b' ? 1 : 0);
+        int baixo = Nota(nome[0] + "3") - (nome.Length < 2 ? 0 : nome[1] == 'b' ? 1 : nome[1] == '#' ? -1 : 0);
         return new[] { baixo, baixo + (menor ? 3 : 4), baixo + 7 };
     }
 
