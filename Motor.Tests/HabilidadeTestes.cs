@@ -31,7 +31,7 @@ static partial class Program
     static UsoDeHabilidade Solta(Partida p, Habilidade h, params Alvo[] alvos)
     {
         var uso = p.Usar(h);
-        while (uso is { Restam: > 0 } && h.Forma != Forma.Guarda)
+        while (uso is { Restam: > 0 } && h.Forma != Forma.Guarda && !h.DeFlechas)
             p.Acertar(uso, alvos);
         p.Encerrar(uso);
         return uso;
@@ -158,7 +158,7 @@ static partial class Program
         }
         int[] Perdas() => p.MonstrosAtuais.Select(m => 100000 - m.VidaAtual).ToArray();
 
-        foreach (var h in Mundo.Habilidades.Where(h => h.Forma != Forma.Guarda))
+        foreach (var h in Mundo.Habilidades.Where(h => h.Forma != Forma.Guarda && !h.DeFlechas)) // as de flechas: ArcoTestes
         {
             Cheios();
             Arma(p, ArmaDe(h));

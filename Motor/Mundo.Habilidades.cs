@@ -16,6 +16,8 @@ namespace Motor
         public const int HABILIDADE_ID_ESTOCADA            = 6;
         public const int HABILIDADE_ID_BADALADA            = 7;
         public const int HABILIDADE_ID_BRADO               = 8;
+        public const int HABILIDADE_ID_LEQUE               = 9;
+        public const int HABILIDADE_ID_FLECHA_PERFURANTE   = 10;
 
         // Na ordem em que a tela as mostra
         public static readonly List<Habilidade> Habilidades = new List<Habilidade>
@@ -76,6 +78,20 @@ namespace Motor
                 Empurra = 2.8, Atordoa = 0.5, Firmeza = 4, Apara = 25, Duracao = 0.15, Recarga = 10, Passo = 0.6,
                 Atributo = Atributo.Vigor, AparaPorPonto = 2, Sinergia = "Vigor: -2% de dano sofrido por ponto", Preco = 30,
             },
+            new Habilidade(HABILIDADE_ID_LEQUE, "Leque de flechas", "Várias flechas de uma vez, abertas à frente. Cada inimigo só é ferido por uma delas.")
+            {
+                Quando = "Contra vários que vêm juntos, de não muito longe. Contra um só, o tiro comum rende o mesmo.",
+                Arma = TipoDeArma.Arco, Forma = Forma.Leque, Alcance = 0.75, Alvos = 1, Abertura = 60,
+                Dano = 130, Cortes = 3, Empurra = 1.4, Preparo = 0.3, Recuperacao = 0.5, Recarga = 5, Passo = 0.5,
+                Atributo = Atributo.Agilidade, PontosPorCorte = 5, Sinergia = "Agilidade: uma flecha a mais a cada 5 pontos", Preco = 30,
+            },
+            new Habilidade(HABILIDADE_ID_FLECHA_PERFURANTE, "Flecha perfurante", "Uma flecha pesada, que atravessa até quatro inimigos e corta o tiro que algum deles preparava. O cenário ainda a detém.")
+            {
+                Quando = "Contra quem atira de longe, durante o aviso dele, ou quando vários se alinham. O preparo é longo.",
+                Arma = TipoDeArma.Arco, Forma = Forma.Tiro, Alcance = 1.1, Alvos = 4, Velocidade = 1.4,
+                Dano = 190, Interrompe = true, Empurra = 1.2, Preparo = 0.6, Recuperacao = 0.6, Recarga = 5, Passo = 0.35,
+                Atributo = Atributo.Agilidade, AlcancePorPonto = 1, Sinergia = "Agilidade: +1% de alcance por ponto", Preco = 60,
+            },
         };
 
         public static Habilidade HabilidadePorID(int id) => Habilidades.FirstOrDefault(x => x.ID == id);
@@ -86,10 +102,10 @@ namespace Motor
         {
             LocalPorID(LOCAL_ID_POSTO_DE_GUARDA).Loja = new Loja("Capitão da guarda", new List<Item>(), false, false)
             {
-                Ensina = new[] { HABILIDADE_ID_CORTE_GIRATORIO, HABILIDADE_ID_PANCADA_ATORDOANTE, HABILIDADE_ID_SEQUENCIA_DE_CORTES, HABILIDADE_ID_BRADO }.Select(HabilidadePorID).ToList(),
+                Ensina = new[] { HABILIDADE_ID_CORTE_GIRATORIO, HABILIDADE_ID_PANCADA_ATORDOANTE, HABILIDADE_ID_SEQUENCIA_DE_CORTES, HABILIDADE_ID_LEQUE, HABILIDADE_ID_BRADO }.Select(HabilidadePorID).ToList(),
             };
             LocalPorID(LOCAL_ID_POUSO_DA_LEGUA).Loja.Ensina =
-                new[] { HABILIDADE_ID_REVIDE, HABILIDADE_ID_PASSO_CORTANTE, HABILIDADE_ID_ESTOCADA, HABILIDADE_ID_BADALADA }.Select(HabilidadePorID).ToList();
+                new[] { HABILIDADE_ID_REVIDE, HABILIDADE_ID_PASSO_CORTANTE, HABILIDADE_ID_ESTOCADA, HABILIDADE_ID_BADALADA, HABILIDADE_ID_FLECHA_PERFURANTE }.Select(HabilidadePorID).ToList();
         }
     }
 }

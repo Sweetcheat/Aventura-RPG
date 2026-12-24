@@ -128,7 +128,7 @@ namespace Motor
             if (mudouDeLocal)
             {
                 MonstrosAtuais.Clear();
-                _disparos.Clear();
+                LimpaDisparos();
                 Encerrar(EmUso);
                 BaixaEscudo();
                 _combate = 0; // a luta ficou para trás
@@ -258,7 +258,7 @@ namespace Motor
             if (achado.DesfazMonstros)
             {
                 MonstrosAtuais.Clear();
-                _disparos.Clear();
+                LimpaDisparos();
             }
             if (achado.Quest != null && !Jogador.TemEstaQuest(achado.Quest))
                 RecebeQuest(achado.Quest, mensagens);
@@ -386,12 +386,18 @@ namespace Motor
         // percentual: quanto do golpe da arma (as habilidades)
         private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens, int percentual = 100)
         {
-            _combate = TempoDeCombate;
             var (minimo, maximo) = Jogador.DanoCom(armaAtual);
+            GolpeiaMonstro(alvo, minimo, maximo, Jogador.CriticoCom(armaAtual), mensagens, percentual);
+        }
+
+        // Com os números já em mãos: os de agora ou os de quando a flecha saiu
+        private void GolpeiaMonstro(Monstro alvo, int minimo, int maximo, int chanceDeCritico, List<string> mensagens, int percentual)
+        {
+            _combate = TempoDeCombate;
             int danoAoMonstro = GeradorNumeroAleatorio.NumeroEntre(minimo, maximo);
 
             // Crítico: dobra o dano
-            bool critico = GeradorNumeroAleatorio.NumeroEntre(1, 100) <= Jogador.CriticoCom(armaAtual);
+            bool critico = GeradorNumeroAleatorio.NumeroEntre(1, 100) <= chanceDeCritico;
             if (critico)
                 danoAoMonstro *= 2;
             if (percentual != 100)
@@ -575,12 +581,17 @@ namespace Motor
             }
         }
 
-        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele); o
-        // escudo, também, salvo se lá a arma pede as duas mãos e no outro não
-        public Lugar LugarPadrao(Equipamento peca) =>
-            peca.Slot == Slot.MaoSecundaria && new Lugar(peca.Slot, 3 - Jogador.ConjuntoAtivo) is var outro && peca.Cabe(outro)
-                && Jogador.Disputados(peca, new Lugar(peca.Slot, Jogador.ConjuntoAtivo)).Any() && Pronto(outro.Conjunto) && !Jogador.Disputados(peca, outro).Any() ? outro
-            : new[] { new Lugar(peca.Slot), new Lugar(peca.Slot, Jogador.ConjuntoAtivo), new Lugar(peca.Slot, 1), new Lugar(peca.Slot, Conjuntos.ADistancia) }.First(peca.Cabe);
+        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele) ou
+        // num vazio; o escudo, também, salvo se lá a arma pede as duas mãos e noutro não
+        public Lugar LugarPadrao(Equipamento peca)
+        {
+            if (new Lugar(peca.Slot) is { NaMao: false } corpo)
+                return corpo;
+            var lugares = Enumerable.Range(1, Conjuntos.Total).Select(c => new Lugar(peca.Slot, c)).Where(peca.Cabe).OrderBy(l => l.Conjunto != Jogador.ConjuntoAtivo).ToList();
+            bool Serve(Lugar l) => peca.Slot == Slot.MaoPrincipal ? l.Conjunto == Jogador.ConjuntoAtivo || Jogador.Em(l) == null
+                : (l.Conjunto == Jogador.ConjuntoAtivo || Pronto(l.Conjunto)) && !Jogador.Disputados(peca, l).Any();
+            return lugares.Where(Serve).Append(lugares[0]).First();
+        }
 
         /*  Põe a peça no lugar. A que estava ali vai para onde esta estava, se servir, ou
             para a mochila: nada some e nada se duplica. */
@@ -1022,7 +1033,7 @@ namespace Motor
             foreach (var recarga in estado.Recargas)
                 DefineRecarga(recarga.HabilidadeId, Math.Min(recarga.Segundos, Mundo.HabilidadePorID(recarga.HabilidadeId).Recarga));
 
-            _disparos.Clear();
+            LimpaDisparos();
             MonstrosAtuais = new List<Monstro>();
             for (int i = 0; i < estado.Monstros.Count; i++)
             {

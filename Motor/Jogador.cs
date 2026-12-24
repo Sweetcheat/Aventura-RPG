@@ -63,6 +63,9 @@ namespace Motor
         // Segundos entre golpes
         public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * AgilidadeTotal + Pecas.Sum(p => p.Ritmo)) / 100.0);
 
+        // A parte dele em que se puxa a corda; o resto é a recuperação
+        public double PuxadaCom(Arco arco) => IntervaloCom(arco) * arco.Puxada / arco.Intervalo;
+
         // Chance de crítico (em %)
         public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * AgilidadeTotal + arma.BonusCritico + Pecas.Sum(p => p.Critico));
 
@@ -186,7 +189,7 @@ namespace Motor
                 outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
             var arma = outro.Arma;
             var (minimo, maximo) = outro.DanoCom(arma);
-            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo, arma as Arco, arma is Arco arco ? outro.PuxadaCom(arco) : 0);
         }
 
         /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se

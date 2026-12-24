@@ -82,8 +82,9 @@ namespace Motor
         // equipada, e o conjunto de armas em uso). 7: Fase 19-C (habilidades, atalhos,
         // fôlego e recargas). 8: Fase 20 (lugares visitados, vagas de consumível; itens e lugares do vale, que uma
         // versão anterior não conhece). 9: Fase 21 (só itens, lugares e quests da Cidade, pelo mesmo
-        // motivo: a v0.7.0-alpha diz "versão futura", e não "corrompido", e o original fica guardado)
-        public const int VersaoAtual = 9;
+        // motivo: a v0.7.0-alpha diz "versão futura", e não "corrompido", e o original fica guardado).
+        // 10: Fase 22-A.2 (só arcos e as habilidades deles, pelo mesmo motivo)
+        public const int VersaoAtual = 10;
 
         public class EstadoJogo
         {

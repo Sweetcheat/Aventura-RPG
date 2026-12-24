@@ -260,7 +260,7 @@ static partial class Program
             Verificar(p.Ruptura > 0 && p.Salvar(caminho), "salva no meio de uma luta, com a guarda rompida");
             var q = NovaPartida();
             q.SeguraEscudo(true);
-            Verificar(q.Carregar(caminho) && Salvamento.VersaoAtual == 9 && Salvamento.ParaTexto(q) == Salvamento.ParaTexto(p) && q.Jogador.Escudo?.ID == Mundo.ITEM_ID_ESCUDO_DE_TABUAS, "carregar traz o escudo no lugar, sem versão nova");
+            Verificar(q.Carregar(caminho) && Salvamento.ParaTexto(q) == Salvamento.ParaTexto(p) && q.Jogador.Escudo?.ID == Mundo.ITEM_ID_ESCUDO_DE_TABUAS, "carregar traz o escudo no lugar");
             Verificar(!q.EscudoErguido && q.Ruptura == 0 && q.UltimaDefesa == null && q.Folego == 0, "mas de escudo baixo, e com o fôlego que tinha");
 
             p.PassaTempo(3);

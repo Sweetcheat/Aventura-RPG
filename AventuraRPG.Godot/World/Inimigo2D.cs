@@ -52,9 +52,13 @@ public partial class Inimigo2D : CharacterBody2D
     public double Pronto { get; private set; }             // há quanto tempo quer golpear e não pode
     // Quem ataca de longe percebe de mais longe do que a distância que mantém
     public float AlcanceDaPercepcao => Desistiu ? 0f
-        : Alerta ? 700f
+        : Alerta || Provocado ? 700f
         : AtacaDeLonge ? Mathf.Max(Monstro.Encontro != null ? 200f : 260f, _grupo.Percepcao) : _grupo.Percepcao;
     public bool Alerta { get; set; }                       // o encontro dele acordou
+    // Ferido de longe, ou perto de quem foi: por um tempo, vai atrás de quem atirou, esteja onde estiver
+    public bool Provocado => _provocado > 0;
+    private double _provocado;
+    public void Provoca() => _provocado = 6;
     public bool Desistiu => _desistencia > 0;              // foi longe demais do seu lugar
     public bool Percebeu => _percebeu;
     public bool Avisando => _aviso > 0;
@@ -409,10 +413,11 @@ public partial class Inimigo2D : CharacterBody2D
     }
 
     // Reação a um golpe que acertou: clarão, tremor e um passo para trás. Quem
-    // ataca de longe perde o tiro que preparava: chegar perto compensa
-    public void MostraGolpe(Vector2 direcao, float forca)
+    // ataca de longe perde o tiro que preparava: chegar perto compensa. Uma flecha comum
+    // (corta: falso) não o faz perder, mas todos em volta acodem
+    public void MostraGolpe(Vector2 direcao, float forca, bool corta = true, bool deLonge = false)
     {
-        _grupo.Golpeou(this);
+        _grupo.Golpeou(this, deLonge);
         if (Monstro.Encontro != null)
             Alerta = true;
         if (Desistiu) // perseguido na volta: luta ali mesmo
@@ -422,7 +427,7 @@ public partial class Inimigo2D : CharacterBody2D
         }
         if (!Especial && !Investindo)
             _empurrao = direcao * forca;
-        if (AtacaDeLonge && Avisando)
+        if (AtacaDeLonge && Avisando && corta)
         {
             EncerraAviso();
             _recarga = 1.2;
@@ -564,6 +569,7 @@ public partial class Inimigo2D : CharacterBody2D
         var ate = _jogador.Position - Position;
         Distancia = ate.Length();
         _desistencia -= delta;
+        _provocado -= delta;
         _relogio += (float)delta;
         if (Alerta && Position.DistanceTo(_posto) > DistanciaDoPosto)
             _desistencia = 4;
@@ -863,8 +869,13 @@ public partial class Inimigo2D : CharacterBody2D
             var lado = ate.Normalized().Orthogonal() * 9f;
             _semPassagem = !(Livre(ate, CollisionMask, lado) && Livre(ate, CollisionMask, -lado));
         }
-        if (_semPassagem && _grupo.Caminho?.Direcao(Position, _jogador.Position) is { } rumo && rumo != Vector2.Zero)
-            return rumo;
+        if (_semPassagem && _grupo.Caminho?.Direcao(Position, _jogador.Position) is { } rumo)
+        {
+            if (rumo != Vector2.Zero)
+                return rumo;
+            if (Provocado && Distancia > 60f)
+                return -ate.Normalized(); // não há por onde chegar (água no meio): sai da mira
+        }
         return ate.Normalized();
     }
 
@@ -965,9 +976,11 @@ public partial class Inimigo2D : CharacterBody2D
         // Escondido, dá a volta sempre pelo mesmo lado; à vista, alterna
         bool escondido = !Livre(ate);
         var volta = escondido ? _grupo.Caminho?.Direcao(Position, _jogador.Position) ?? Vector2.Zero : Vector2.Zero;
+        // Ferido de longe por quem ele não alcança, com água no meio: sai da mira, como os outros
+        bool barrado = !foge && !escondido && Provocado && !EmPosicao(ate) && _grupo.Caminho?.Direcao(Position, _jogador.Position) == Vector2.Zero;
         if (!escondido)
             _giro = -_giro;
-        var rumo = foge ? -direcao
+        var rumo = foge || barrado ? -direcao
             : escondido ? volta != Vector2.Zero ? volta : direcao.Rotated(_giro * 1.2f)
             : Distancia > DistanciaIdeal + 35f ? direcao.Rotated(_giro * 0.35f)
             : direcao.Orthogonal() * _giro;

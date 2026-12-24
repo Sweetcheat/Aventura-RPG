@@ -243,6 +243,7 @@ lhe contou.
 | Um hóspede que saiu "antes de chegar" | Livro de hóspedes | O tempo não anda direito ali | [?] |
 | A ordem de apagar e o sino, da mesma torre | Lina | Quem manda calar também respondeu | [R] |
 | O pavês escorado, com a escala a carvão: "o último turno não tem nome" | Ponte dos Nove Arcos | Mais um sinal de que ninguém foi render a Guarda | [V] o objeto; [?] de quem era o turno |
+| Um arco sem corda, com a corda enrolada ao lado, e três estacas na encosta: "Espere chegar à terceira estaca" | Ladeira da Névoa | Alguém da Guarda esperava voltar àquele posto | [V] o objeto; [?] por que o deixou |
 | "Já não sei de que lado estou olhando" | Banco do vigia | A dúvida sobre quem está preso | [?] |
 
 ## 7. Verdades estabelecidas
@@ -363,3 +364,4 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 | Fase 21-B | **Contradição corrigida**: a quest "O sino pequeno" dizia que Anselmo "nunca soube" dos sete mesmo depois de ele ler a carta de Lina. Com a carta entregue, o diário diz que ele já sabe dela, e que lhe falta o caminho dos sete. Vale nas duas ordens, e não muda a quest |
 | Fase 21-B | O cofre do vidreiro (Ribeira) passa a servir ao Colar de cacos: Mirela pede para ver um molde de vidreiro. O texto do cofre não mudou |
 | Fase 22-A.1 | Dois achados novos (o armeiro do Posto e o pavês da Ponte) e uma fala de receita de Brites. Nenhum texto antigo mudou, e nenhum mistério foi tocado |
+| Fase 22-A.2 | Um achado novo (o arco da sentinela, na Ladeira) e uma fala de receita de Brites, sobre a corda de seda. O capitão e Tomé ensinam a usar o arco, sem fala nova. Nenhum texto antigo mudou, e nenhum mistério foi tocado: o achado não diz quem era a sentinela nem o que ela esperava |

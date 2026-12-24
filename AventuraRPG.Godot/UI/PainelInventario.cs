@@ -14,7 +14,7 @@ using Motor;
     Os lugares vêm de Mundo.Lugares: um slot novo aparece sozinho.
 
     O mouse por cima mostra a peça; um clique a fixa, para se chegar aos botões. Enter, o
-    clique duplo e o botão direito fazem a ação principal; 1 e 2 põem a arma num
+    clique duplo e o botão direito fazem a ação principal; 1, 2 e 3 põem a arma num
     conjunto, ou o consumível numa vaga; e tudo isso se arrasta. Embaixo da mochila, as
     vagas de consumível, com a tecla de cada uma. Aberto com a tecla I (abrir_inventario). */
 public partial class PainelInventario : PainelJanela
@@ -59,7 +59,7 @@ public partial class PainelInventario : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2: pôr no conjunto ou na tecla rápida     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
+        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2, 3: pôr no conjunto ou na tecla rápida     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(linha);
@@ -322,30 +322,32 @@ public partial class PainelInventario : PainelJanela
         var estilo = Estilo.Espaco(ativo ? Estilo.Latao : Estilo.LataoEscuro);
         if (ativo)
             estilo.BgColor = new Color("3a2a17");
-        estilo.SetContentMarginAll(8);
+        estilo.SetContentMarginAll(6);
         placa.AddThemeStyleboxOverride("panel", estilo);
         var coluna = new VBoxContainer();
         coluna.AddThemeConstantOverride("separation", 6);
         placa.AddChild(coluna);
-        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? "À distância" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
+        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? $"{numero}: Arco" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
         coluna.AddChild(titulo);
         var linha = new HBoxContainer();
-        linha.AddThemeConstantOverride("separation", 8);
+        linha.AddThemeConstantOverride("separation", 4);
         coluna.AddChild(linha);
         foreach (var lugar in lugares)
             linha.AddChild(Cria(_partida.Jogador.Em(lugar), lugar, ativo ? Estilo.Latao : Estilo.LataoEscuro));
         if (ativo)
         {
             var emUso = Estilo.Rotulo("Em uso", Estilo.Latao);
-            emUso.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            linha.AddChild(emUso);
+            emUso.HorizontalAlignment = HorizontalAlignment.Center;
+            emUso.SizeFlagsVertical = SizeFlags.ExpandFill;
+            emUso.VerticalAlignment = VerticalAlignment.Center;
+            coluna.AddChild(emUso);
         }
         else
         {
-            var usar = Estilo.FocoComMouse(new Button { Text = $"Usar ({Controles.Texto("trocar_arma")})", SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            var usar = Estilo.FocoComMouse(new Button { Text = $"Usar ({Controles.Texto($"conjunto_{numero}")})", ClipText = true });
             Estilo.Habilita(usar, _partida.Pronto(numero));
             usar.Pressed += () => ConjuntoPedido?.Invoke(numero);
-            linha.AddChild(usar);
+            coluna.AddChild(usar);
         }
         return placa;
     }
@@ -585,10 +587,11 @@ public partial class PainelInventario : PainelJanela
     {
         if (item is Arma arma)
         {
+            string arco = arma is not Arco a ? "" : $"\nPuxar a corda leva {a.Puxada:0.0#} s, a {a.Passo * 100:0}% do passo; {(a.Firme ? "um golpe sofrido não a tira dos dedos" : "um golpe sofrido a desfaz")}. Segurar {Controles.Texto("bloquear")} segura a mira. As flechas não acabam.";
             string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
             return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}, até {arma.AlvosMaximos} {(arma.AlvosMaximos == 1 ? "inimigo" : "inimigos")} por golpe."
-                + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"\nCada ponto conta: {escala}.";
+                + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"{arco}\nCada ponto conta: {escala}.";
         }
         if (item is Escudo escudo)
             return $"Erguido (segure {Controles.Texto("bloquear")}), segura {escudo.Fisico}% do golpe físico e {escudo.Magico}% de som e luz, só pela frente: {escudo.Angulo} graus. Cada carga de fôlego segura {escudo.Sustento} de dano; sem fôlego, a guarda se rompe."

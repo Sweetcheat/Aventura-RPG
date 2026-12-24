@@ -42,7 +42,7 @@ static partial class Program
     static void ReceitasDoMundo()
     {
         Cabecalho("As receitas");
-        Verificar(Mundo.Receitas.Count == 7 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 7 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "sete receitas, cada uma com o seu ID");
+        Verificar(Mundo.Receitas.Count == 8 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 8 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "oito receitas, cada uma com o seu ID");
         Verificar(Mundo.Receitas.All(r => r.Resultado != null && r.Rende >= 1 && r.Preco > 0 && r.Ingredientes.Count is >= 1 and <= 4 && !string.IsNullOrEmpty(r.Descricao)), "todas têm resultado, preço, ingredientes e o que o artesão diz");
         Verificar(Mundo.Receitas.All(r => r.Ingredientes.All(i => i.Detalhes != null && i.Quantidade > 0) && r.Ingredientes.Select(i => i.Detalhes.ID).Distinct().Count() == r.Ingredientes.Count), "ingredientes existem, em quantidade, sem repetição");
         Verificar(Mundo.Receitas.All(r => !Partida.EhEquipamento(r.Resultado) || r.Rende == 1), "equipamento sai um de cada vez");
@@ -248,7 +248,7 @@ static partial class Program
             string antes = Salvamento.ParaTexto(p);
             var q = NovaPartida();
             Verificar(q.Carregar(caminhos[0]) && Salvamento.ParaTexto(q) == antes && q.Jogador.Protecao == 2, "o que se fabricou, o que sobrou e o que está em uso voltam iguais");
-            Verificar(Salvamento.VersaoAtual == 9 && Mundo.Receitas.All(r => q.Conhece(r)), "sem campo novo no save: as receitas vêm do que ele já fez");
+            Verificar(Mundo.Receitas.All(r => q.Conhece(r)), "sem campo novo no save: as receitas vêm do que ele já fez");
             Verificar(File.ReadAllText(caminhos[1]) == outra, "a outra aventura não mudou");
             Verificar(q.Carregar(caminhos[1]) && Mundo.Receitas.All(r => q.VezesPossiveis(r) >= 1) && Tem(q, Mundo.ITEM_ID_GARRA_DA_MATA) == 0, "e, aberta, tem só o que era dela");
         }

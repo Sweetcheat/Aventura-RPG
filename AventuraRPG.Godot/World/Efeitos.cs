@@ -192,6 +192,24 @@ public static class Efeitos
     public static void Faiscas(Node2D area, Vector2 posicao, Vector2 direcao) =>
         Particulas(area, posicao, 14, 0.3, direcao, 70f, 60f, 130f, Estilo.Latao);
 
+    // De onde uma flecha bateu
+    public static void Lascas(Node2D area, Vector2 posicao, Vector2 direcao) =>
+        Particulas(area, posicao, 5, 0.25, direcao, 50f, 30f, 70f, Estilo.Pergaminho);
+
+    // A mira de um arco, na altura em que a flecha voa: para cada flecha, uma linha e o anel nos
+    // pés de quem ela encontraria. Visível também no escuro
+    public static Node2D Mira(int flechas)
+    {
+        var mira = new Node2D { Position = new Vector2(0, -Flecha2D.Altura), ZIndex = 6 };
+        var semLuz = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
+        for (int i = 0; i < flechas; i++)
+        {
+            mira.AddChild(new Line2D { Width = 1.5f, Material = semLuz });
+            mira.AddChild(new Line2D { Width = 1.5f, Material = semLuz, Closed = true, Visible = false, ZIndex = -6, Points = Circulo(13f).Select(p => p * new Vector2(1f, 0.45f)).ToArray() });
+        }
+        return mira;
+    }
+
     // Um escudo riscado, a quem tem escudo: o golpe vem de cima ou de baixo. Fica sob o círculo,
     // longe dos nomes e dos números
     public static readonly Vector2 AlturaDoSemBloqueio = new(0, 46);

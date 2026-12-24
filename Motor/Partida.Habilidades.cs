@@ -86,6 +86,7 @@ namespace Motor
             TipoDeArma.Faca => "faca",
             TipoDeArma.Lanca => "lança",
             TipoDeArma.Martelo => "martelo",
+            TipoDeArma.Arco => "arco",
             _ => "nenhuma arma",
         };
 
@@ -111,7 +112,7 @@ namespace Motor
         public List<string> Acertar(UsoDeHabilidade uso, params Alvo[] alvos)
         {
             var mensagens = new List<string>();
-            if (!Vale(uso) || uso.Restam <= 0 || uso.Habilidade.Forma == Forma.Guarda)
+            if (!Vale(uso) || uso.Restam <= 0 || uso.Habilidade.Forma == Forma.Guarda || uso.Habilidade.DeFlechas)
                 return mensagens;
             uso.Restam--;
             var h = uso.Habilidade;

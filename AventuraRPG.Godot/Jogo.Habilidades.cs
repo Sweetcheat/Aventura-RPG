@@ -21,6 +21,8 @@ public partial class Jogo
         [Mundo.HABILIDADE_ID_ESTOCADA] = "estocada",
         [Mundo.HABILIDADE_ID_BADALADA] = "badalada",
         [Mundo.HABILIDADE_ID_BRADO] = "brado",
+        [Mundo.HABILIDADE_ID_LEQUE] = "leque",
+        [Mundo.HABILIDADE_ID_FLECHA_PERFURANTE] = "perfurante",
     };
 
     protected UsoDeHabilidade _uso;     // nulo: nenhuma em curso
@@ -95,6 +97,7 @@ public partial class Jogo
             return;
         }
 
+        AfrouxaCorda();
         _uso = _partida.Usar(h);
         _agiu = false;
         _fase = _uso.Execucao.Preparo;
@@ -102,7 +105,13 @@ public partial class Jogo
         _rumoDoUso = h.Forma == Forma.Passagem && eu.DirecaoPedida != Vector2.Zero ? eu.DirecaoPedida
             : _alvoDoUso != null ? (_alvoDoUso.Position - eu.Position).Normalized() : eu.Direcao;
         eu.Passo = (float)h.Passo;
-        if (_fase > 0)
+        if (h.DeFlechas)
+        {
+            ComecaMira(alcance);
+            Som.Toca(this, "puxar", -11f, 0.06f);
+            MiraDoUso();
+        }
+        else if (_fase > 0)
             eu.MostraPose(_rumoDoUso, _uso.Arma.ID, 0, _fase + 0.1);
         if (_fase > 0.1 && h.Forma is Forma.EmVolta or Forma.Linha)
         {
@@ -126,7 +135,9 @@ public partial class Jogo
         if (!_agiu)
         {
             // A mira segue o alvo até o golpe sair
-            if (_uso.Habilidade.Forma != Forma.Passagem && _alvoDoUso != null && _areaAtiva.Inimigos.Contains(_alvoDoUso))
+            if (_uso.Habilidade.DeFlechas)
+                MiraDoUso();
+            else if (_uso.Habilidade.Forma != Forma.Passagem && _alvoDoUso != null && _areaAtiva.Inimigos.Contains(_alvoDoUso))
                 _rumoDoUso = (_alvoDoUso.Position - eu.Position).Normalized();
             if (_marcaDoUso != null)
                 _marcaDoUso.Rotation = _rumoDoUso.Angle();
@@ -142,6 +153,12 @@ public partial class Jogo
             _fase = _uso.Execucao.Duracao / _uso.Execucao.Cortes;
         else
             TerminaHabilidade();
+    }
+
+    private void MiraDoUso()
+    {
+        var e = _uso.Execucao;
+        SegueMira(Pixels(e.Alcance), 1f - (float)Math.Max(0, _fase / e.Preparo), _uso.Arma.ID, Leque(e.Cortes, _uso.Habilidade.Abertura));
     }
 
     // Acabou o preparo
@@ -163,6 +180,9 @@ public partial class Jogo
             case Forma.Guarda:
                 eu.MostraPose(eu.TemEscudo ? eu.Frente : eu.Direcao, _uso.Arma.ID, 1, e.Duracao);
                 _marcaDoUso = Efeitos.Guarda(eu, e.Duracao);
+                break;
+            case Forma.Tiro or Forma.Leque:
+                SoltaFlechas();
                 break;
             default:
                 Corta();
@@ -232,6 +252,8 @@ public partial class Jogo
         if (IsInstanceValid(_marcaDoUso))
             ApagaMarca();
         _marcaDoUso = null;
+        if (_uso.Habilidade.DeFlechas && !_agiu)
+            LargaMira();
         if (_areaAtiva != null)
             _areaAtiva.Jogador.Passo = 1f;
         _partida?.Encerrar(_uso);
@@ -274,7 +296,7 @@ public partial class Jogo
         && (i.Position - de).Dot(rumo) > 0f;
 
     // Nenhuma parede no meio
-    private bool Avista(Inimigo2D i) =>
+    protected bool Avista(Inimigo2D i) =>
         GetWorld2D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters2D.Create(_areaAtiva.Jogador.GlobalPosition, i.GlobalPosition, Camadas.Cenario)).Count == 0;
 
     // Quem a habilidade toca agora: o corpo encosta na área desenhada, sem parede no meio

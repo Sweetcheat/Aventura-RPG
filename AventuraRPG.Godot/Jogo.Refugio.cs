@@ -18,6 +18,7 @@ public partial class Jogo
     private void Cai(Morte morte, int levelAntes, int concluidasAntes)
     {
         _golpePedido = _habilidadePedida = 0;
+        AfrouxaCorda();
         if (!ApresentaMorte)
         {
             // Sai do _PhysicsProcess do inimigo: liberar a área agora seria inseguro

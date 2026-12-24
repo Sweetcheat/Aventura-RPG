@@ -61,6 +61,7 @@ namespace Motor
             ColoqueItensDaCidade();
             ColoqueItensDasOficinas();
             ColoqueEscudos();
+            ColoqueArcos();
             ColoqueReceitas();
             ColoqueMonstros();
             ColoqueMonstrosDaEstrada();
@@ -78,6 +79,7 @@ namespace Motor
             ColoqueAchadosDoVale();
             ColoqueAchadosDaCidade();
             ColoqueAchadosDosEscudos();
+            ColoqueAchadosDosArcos();
             ColoqueMestres();
         }
 
@@ -160,7 +162,7 @@ namespace Motor
 
             // Comércio: a alquimista cuida do corpo; o feirante negocia coisas
             cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA) }, false, true);
-            praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA) }, true, false);
+            praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA), ItemPorID(ITEM_ID_ARCO_CURTO) }, true, false);
 
             // Liga os locais pelo mapa (desenhado à mão para não errar as conexões)
             casa.LocalParaNorte              = praca;

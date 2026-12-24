@@ -152,7 +152,7 @@ namespace Motor
                 TemCama = true,
                 PodeSerRefugio = true,
                 FeitoDaChegada = FEITO_ID_CHEGOU_AO_POUSO,
-                Loja = new Loja("Tomé, ferreiro", new List<Item> { ItemPorID(ITEM_ID_GIBAO_DE_COURO), ItemPorID(ITEM_ID_COTA_REMENDADA), ItemPorID(ITEM_ID_BROQUEL), ItemPorID(ITEM_ID_POCAO_DE_CURA) }, true, false),
+                Loja = new Loja("Tomé, ferreiro", new List<Item> { ItemPorID(ITEM_ID_GIBAO_DE_COURO), ItemPorID(ITEM_ID_COTA_REMENDADA), ItemPorID(ITEM_ID_BROQUEL), ItemPorID(ITEM_ID_ARCO_DE_CACA), ItemPorID(ITEM_ID_POCAO_DE_CURA) }, true, false),
             };
 
             var brejo = new Local(LOCAL_ID_BREJO_DO_VAU, "Brejo do Vau", "A água subiu sobre a estrada do sul.", null, null, null) { RepovoaNoDescanso = true };

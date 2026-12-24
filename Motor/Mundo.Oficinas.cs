@@ -25,6 +25,7 @@ namespace Motor
         public const int RECEITA_ID_ANEL_DE_ESCAMAS   = 5;
         public const int RECEITA_ID_COLAR_DE_CACOS    = 6;
         public const int RECEITA_ID_ESCUDO_DE_CACOS   = 7;
+        public const int RECEITA_ID_ARCO_DE_SEDA     = 8;
 
         public static readonly Oficina Forja = new Oficina("Forja de Brites", "Brites", "Forjar", ACHADO_ID_BRITES);
         public static readonly Oficina Caldeirao = new Oficina("Caldeirão de Olavo", "Olavo", "Preparar", ACHADO_ID_OLAVO);
@@ -65,6 +66,9 @@ namespace Motor
             Receitas.Add(new Receita(RECEITA_ID_ESCUDO_DE_CACOS, Forja, ITEM_ID_ESCUDO_DE_CACOS, 1, 190,
                 "\"Vidro por fora, couro por dentro, fivela no meio. O que vem de luz bate aí e se perde. O que vem de ferro continua a ser ferro.\"")
                 .Com(ITEM_ID_CACO_DE_ESPELHO, 8).Com(ITEM_ID_PELE_DE_LOBO, 3).Com(ITEM_ID_FIVELA_DE_GUARDA, 4));
+            Receitas.Add(new Receita(RECEITA_ID_ARCO_DE_SEDA, Forja, ITEM_ID_ARCO_DE_SEDA, 1, 180,
+                "\"Não é ferro, mas a corda é minha: seda de aranha, torcida três vezes. Podem sacudir você à vontade, que ela não sai do dedo.\"")
+                .Com(ITEM_ID_SEDA_DE_ARANHA, 2).Com(ITEM_ID_PRESA_DE_COBRA, 6).Com(ITEM_ID_PELE_DE_LOBO, 3));
 
             Receitas.Add(new Receita(RECEITA_ID_POCAO_DE_CURA, Caldeirao, ITEM_ID_POCAO_DE_CURA, 2, 8,
                 "\"Sim, é cauda de rato. Não, não dá gosto. Quer dizer, dá.\"")

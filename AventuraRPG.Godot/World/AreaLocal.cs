@@ -372,6 +372,8 @@ public abstract partial class AreaLocal : Node2D
     {
         foreach (var projetil in Projeteis.ToList())
             projetil.QueueFree();
+        foreach (var flecha in GetChildren().OfType<Flecha2D>())
+            flecha.QueueFree();
         foreach (var campanula in GetChildren().OfType<Campanula2D>())
             campanula.QueueFree();
     }

@@ -54,6 +54,8 @@ public partial class Jogador2D : CharacterBody2D
 
 	// Fração do passo normal: preparar um golpe pesado prende os pés
 	public float Passo { get; set; } = 1f;
+	// E puxar um arco também (Jogo.Arco)
+	public float PassoDoArco { get; set; } = 1f;
 	private double _avanca;
 	private Vector2 _velocidadeDoAvanco;
 	public bool Avancando => _avanca > 0;
@@ -76,7 +78,7 @@ public partial class Jogador2D : CharacterBody2D
 			if (_armaEmPunho == value)
 				return;
 			_armaEmPunho = value;
-			if (!Esquivando && _tempoAcao <= 0 && _tempoTroca <= 0)
+			if (!Esquivando && _tempoAcao <= 0 && _tempoTroca <= 0 && _mira == null)
 				_sprite.Empunha(value);
 		}
 	}
@@ -101,6 +103,11 @@ public partial class Jogador2D : CharacterBody2D
 	// momento não vira o escudo
 	private void AtualizaFrente(double delta)
 	{
+		if (_mira is { } mira) // quem mira anda para um lado e olha para outro
+		{
+			Frente = mira;
+			return;
+		}
 		bool sobra = DirecaoPedida != Vector2.Zero && DirecaoPedida.X * DirecaoPedida.Y == 0 && Mathf.Abs(Frente.X * Frente.Y) > 0.1f && Frente.Dot(DirecaoPedida) > 0.6f;
 		_soltando = sobra ? _soltando + delta : 0;
 		if (DirecaoPedida != Vector2.Zero && (!sobra || _soltando > 0.07))
@@ -111,6 +118,49 @@ public partial class Jogador2D : CharacterBody2D
 	{
 		if (rumo != Vector2.Zero)
 			Vira(rumo.Normalized());
+	}
+
+	// ---- Mirando (Jogo.Arco) ----
+
+	private Vector2? _mira;
+	private double _fimDaMira;   // depois do tiro, o gesto ainda se vê por um instante
+	public bool Mirando => _mira != null && _fimDaMira <= 0;
+	public bool ComCordaPuxada => _sprite.ArcoPuxado;
+
+	// O corpo de frente para o tiro, o arco à frente dele, a corda puxada
+	public void Mira(Vector2 rumo, int arcoId) => Aponta(rumo, arcoId, true, 0);
+
+	// A corda se soltou
+	public void MostraTiro(Vector2 rumo, int arcoId)
+	{
+		Aponta(rumo, arcoId, false, 0.18);
+		_avanco?.Kill();
+		_sprite.Position = Repouso - (rumo * 2f).Round();
+		_avanco = CreateTween();
+		_avanco.TweenProperty(_sprite, "position", Repouso, 0.12);
+	}
+
+	private void Aponta(Vector2 rumo, int arcoId, bool puxado, double fim)
+	{
+		_mira = Frente = rumo;
+		_fimDaMira = fim;
+		_tempoTroca = 0;
+		if (_sprite.ArmaNaMao != arcoId)
+			_sprite.Empunha(arcoId);
+		_sprite.Aponta(rumo, puxado);
+	}
+
+	public void LargaMira()
+	{
+		if (_mira == null)
+			return;
+		_mira = null;
+		_fimDaMira = 0;
+		_sprite.Aponta(null, false);
+		if (Esquivando || _tempoAcao > 0)
+			return;
+		_sprite.Empunha(_armaEmPunho);
+		_sprite.Mostra(Animacao = "idle_" + LadoDe(Frente));
 	}
 
 	// Nulo: escudo baixo. folego: o da carga em uso (0 a 1), que o arco mostra ao acabar
@@ -328,6 +378,8 @@ public partial class Jogador2D : CharacterBody2D
 	{
 		_tremor?.Kill();
 		_camera.Offset = Vector2.Zero;
+		_mira = null;
+		_sprite.Aponta(null, false);
 		_sprite.Empunha(0);
 		_rolando.Visible = false;
 		_sprite.Visible = true;
@@ -387,6 +439,7 @@ public partial class Jogador2D : CharacterBody2D
 	// instante, sem interromper nada
 	public void MostraTroca(int armaId)
 	{
+		LargaMira();
 		if (Esquivando || _tempoAcao > 0)
 			return;
 		_tempoTroca = DuracaoTroca;
@@ -399,7 +452,8 @@ public partial class Jogador2D : CharacterBody2D
 	{
 		_tempoAcao = duracao;
 		_tempoTroca = 0;
-		_sprite.Empunha(_armaEmPunho);
+		if (_mira == null)
+			_sprite.Empunha(_armaEmPunho);
 		_sprite.Mostra(gesto + "_" + Lado);
 	}
 
@@ -416,6 +470,8 @@ public partial class Jogador2D : CharacterBody2D
 			direcao.X += 1f;
 
 		DirecaoPedida = direcao.Normalized();
+		if (_fimDaMira > 0 && (_fimDaMira -= delta) <= 0)
+			LargaMira();
 		AtualizaFrente(delta);
 
 		_esperaEsquiva = Math.Max(0, _esperaEsquiva - delta);
@@ -438,7 +494,7 @@ public partial class Jogador2D : CharacterBody2D
 			return;
 		}
 
-		Velocity = DirecaoPedida * Velocidade * Passo * _passoDaGuarda * (Contido() ? PesoDoContato : 1f);
+		Velocity = DirecaoPedida * Velocidade * Passo * PassoDoArco * _passoDaGuarda * (Contido() ? PesoDoContato : 1f);
 		MoveAndSlide();
 		AtualizaAnimacao(direcao, delta);
 		_luz.Energy = Lanterna;
@@ -474,6 +530,7 @@ public partial class Jogador2D : CharacterBody2D
 	// Para onde o jogador anda; parado, para trás, longe do que ele encara
 	private void ComecaEsquiva()
 	{
+		LargaMira();
 		Esquivando = true;
 		_esquiva = 0;
 		_esquivaPedida = 0;
@@ -540,7 +597,7 @@ public partial class Jogador2D : CharacterBody2D
 			alvo = direcao.X > 0 ? "run_right" : "run_left";
 		else
 			alvo = direcao.Y > 0 ? "run_down" : "run_up";
-		if (EmGuarda)
+		if (EmGuarda || _mira != null)
 			alvo = alvo[..(alvo.IndexOf('_') + 1)] + LadoDe(Frente);
 
 		bool emAcao = _tempoAcao > 0;
@@ -549,7 +606,8 @@ public partial class Jogador2D : CharacterBody2D
 			_tempoAcao -= delta;
 			if (_tempoAcao > 0)
 				return; // vira-se para onde anda só depois do gesto
-			_sprite.Empunha(_armaEmPunho);
+			if (_mira == null)
+				_sprite.Empunha(_armaEmPunho);
 		}
 		else if (_tempoTroca > 0 && (_tempoTroca -= delta) <= 0)
 			_sprite.Empunha(_armaEmPunho);

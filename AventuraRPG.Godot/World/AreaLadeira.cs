@@ -62,6 +62,7 @@ public partial class AreaLadeira : AreaAberta
         CriaPedreira();
         CriaErmida();
         CriaPedagio();
+        CriaMirante();
         CriaVegetacao();
 
         // Densa em cima, rala embaixo
@@ -171,6 +172,15 @@ public partial class AreaLadeira : AreaAberta
         Reserva(new Vector2(1350, 1770), 24);
         Ambiente.Luz(this, new Vector2(1350, 1754), 110f, new Color(1f, 0.72f, 0.4f), 0.8f);
         Poe("placa_estrada", 1590, 1760, 8, 6, 38, 0);
+    }
+
+    // À beira do degrau, de onde se atira na estrada: o poste do arco e três estacas
+    private void CriaMirante()
+    {
+        var poste = Poe("posto_arco", 780, 936, 10, 6, 26);
+        foreach (float x in new[] { 690f, 590f, 480f })
+            Poe("posto_arco", x, 940, 0, 0, 26, 2);
+        Ponto(Mundo.ACHADO_ID_ARCO_DA_SENTINELA, 780, 950, "Examinar o arco", aoRefletir: feito => poste.RegionRect = new Rect2(feito ? 26 : 0, 0, 26, 46));
     }
 
     private void CriaVegetacao()

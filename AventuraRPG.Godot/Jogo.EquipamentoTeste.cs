@@ -196,14 +196,14 @@ public partial class Jogo
         Confere(Peca(Mundo.ITEM_ID_PORRETE).Lugar == mao2 && jogador.ConjuntoAtivo == 1 && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA, "2 põe a arma no conjunto 2, sem trocar a que está em uso");
         De(Mundo.ITEM_ID_FACA_DE_CACA).GrabFocus();
         Tecla(Key.Key3);
-        Confere(Peca(Mundo.ITEM_ID_FACA_DE_CACA).Lugar == null, "não há conjunto à distância enquanto não houver o que pôr nele");
+        Confere(Peca(Mundo.ITEM_ID_FACA_DE_CACA).Lugar == null, "o terceiro conjunto é só do arco");
         De(Mundo.ITEM_ID_MARTELO_DAS_HORAS).GrabFocus();
         Confere(_painelInventario.Textos.Contains("em grupo") && _painelInventario.Textos.Contains("no conjunto 1, em troca de: Espada Enferrujada"), "uma arma se compara com a do conjunto em uso");
         _painelInventario.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "Pôr no conjunto 2").GrabFocus();
         Confere(_painelInventario.Textos.Contains("no conjunto 2, em troca de: Porrete"), "e, na ação de pôr no 2, com a do 2");
         Tecla(Key.F);
         await Quadros(2);
-        Confere(jogador.ConjuntoAtivo == 2 && _painelInventario.Textos.IndexOf("Usar (F)") is > 0 and var usar && usar < _painelInventario.Textos.IndexOf("Conjunto 2") && _cinta.TextoArma == "Porrete", "a tecla de trocar vale com o inventário aberto");
+        Confere(jogador.ConjuntoAtivo == 2 && _painelInventario.Textos.IndexOf("Usar (Z)") is > 0 and var usar && usar < _painelInventario.Textos.IndexOf("Conjunto 2") && _cinta.TextoArma == "Porrete", "a tecla de trocar vale com o inventário aberto");
         int vida = jogador.VidaAtual = 10;
         De(Mundo.ITEM_ID_POCAO_DE_CURA).GrabFocus();
         Tecla(Key.Enter);
@@ -326,7 +326,7 @@ public partial class Jogo
         jogador.AdicioneItemAoInventario(arco);
         Tecla(Key.I);
         await Quadros(2);
-        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("À distância") && Espacos().Any(e => e.Lugar == new Lugar(Slot.MaoPrincipal, 3)), "um elmo e um arco, só com dados, ganham os seus lugares na tela");
+        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("3: Arco") && Espacos().Any(e => e.Lugar == new Lugar(Slot.MaoPrincipal, 3)), "um elmo e um arco, só com dados, ganham os seus lugares na tela");
         Mundo.Itens.RemoveAll(i => i == elmo || i == arco);
         jogador.Inventario.RemoveAll(ii => ii.Detalhes == elmo || ii.Detalhes == arco);
         FechaPainelAberto();

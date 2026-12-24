@@ -2,13 +2,13 @@ using System.Linq;
 using Godot;
 using Motor;
 
-/* Cinta: a arma em uso (e, menor, a do outro conjunto) e as vagas de consumível, no canto inferior direito, cada
+/* Cinta: a arma em uso (e, menores, as dos outros conjuntos prontos) e as vagas de consumível, no canto inferior direito, cada
    uma com a tecla que a usa. Só exibe o estado do Motor. */
 public partial class CintaItens : HBoxContainer
 {
     private Control _iconeArma;
-    private PanelContainer _reserva;  // o conjunto que a tecla de trocar traria
-    private TextureRect _iconeReserva;
+    // Os outros conjuntos prontos, cada um com a sua tecla
+    private readonly (PanelContainer Espaco, TextureRect Icone, Label Tecla)[] _reservas = new (PanelContainer, TextureRect, Label)[Conjuntos.Total];
     private Label _conjunto;
     private TextureRect _iconeEsquiva;
     private PanelContainer _espacoArma;
@@ -46,6 +46,7 @@ public partial class CintaItens : HBoxContainer
     public string TextoPocoes => _vagas[0].Quantidade.Text;
     public string TextoRecargaPocao => _vagas[0].Segundos.Text;
     public string TextoVagas => string.Join(" ", _vagas.Where(v => v.Espaco.Visible).Select(v => $"{v.Tecla.Text}:{(v.Icone.Visible ? v.Auto.Text + v.Quantidade.Text : "vazia")}{(v.Segundos.Text != "" ? $"({v.Segundos.Text})" : "")}"));
+    public string TextoReservas => string.Join(" ", _reservas.Where(r => r.Espaco.Visible).Select(r => r.Tecla.Text));
     public string TextoTeclas => _teclaArma.Text + " " + _vagas[0].Tecla.Text;
     public bool MostrandoHabilidades => _habilidades.Visible && _atalhos[0].Espaco.Visible;
     public bool MostrandoFolego => _habilidades.Visible;
@@ -62,11 +63,22 @@ public partial class CintaItens : HBoxContainer
         _nomeArma = Estilo.RotuloSolto("", Estilo.Pergaminho);
         _nomeArma.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         AddChild(_nomeArma);
-        _reserva = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkEnd, MouseFilter = MouseFilterEnum.Ignore };
-        _reserva.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
-        _reserva.AddChild(_iconeReserva = Estilo.IconeItem(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1));
-        _iconeReserva.Modulate = new Color(1f, 1f, 1f, 0.6f);
-        AddChild(_reserva);
+        for (int i = 0; i < _reservas.Length; i++)
+        {
+            var espaco = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkEnd, MouseFilter = MouseFilterEnum.Ignore };
+            espaco.AddThemeStyleboxOverride("panel", Estilo.Espaco(Estilo.LataoEscuro));
+            var coluna = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            coluna.AddThemeConstantOverride("separation", -2);
+            espaco.AddChild(coluna);
+            var tecla = Estilo.Rotulo("", Estilo.TextoSuave);
+            tecla.HorizontalAlignment = HorizontalAlignment.Center;
+            coluna.AddChild(tecla);
+            var icone = Estilo.IconeItem(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1);
+            icone.Modulate = new Color(1f, 1f, 1f, 0.7f);
+            coluna.AddChild(icone);
+            AddChild(espaco);
+            _reservas[i] = (espaco, icone, tecla);
+        }
         _espacoArma = CriaEspaco(out _teclaArma);
         _conjunto = Canto(_espacoArma, "", Estilo.TextoSuave, HorizontalAlignment.Right, SizeFlags.ShrinkEnd);
         _recarga = CriaRecarga(_espacoArma);
@@ -253,9 +265,15 @@ public partial class CintaItens : HBoxContainer
         MostraHabilidades(partida);
         int proximo = partida.ProximoConjunto;
         _conjunto.Text = proximo != 0 ? $"{partida.Jogador.ConjuntoAtivo}" : "";
-        _reserva.Visible = proximo != 0;
-        if (proximo != 0)
-            _iconeReserva.Texture = Estilo.Recorte("itens", 24, partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, proximo)).Detalhes.ID - 1);
+        for (int i = 0; i < _reservas.Length; i++)
+        {
+            var (espaco, icone, tecla) = _reservas[i];
+            espaco.Visible = i + 1 != partida.Jogador.ConjuntoAtivo && partida.Pronto(i + 1);
+            if (!espaco.Visible)
+                continue;
+            icone.Texture = Estilo.Recorte("itens", 24, partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, i + 1)).Detalhes.ID - 1);
+            tecla.Text = Controles.Texto($"conjunto_{i + 1}");
+        }
 
         // O que cada tecla usaria agora, e quantos há
         for (int i = 0; i < _vagas.Length; i++)

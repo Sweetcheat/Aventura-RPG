@@ -150,7 +150,7 @@ public partial class PainelHabilidades : PainelJanela
         Paragrafo(h.Quando, Estilo.TextoSuave);
         var numeros = new List<string>();
         if (h.Dano > 0)
-            numeros.Add($"Dano: {e.DanoMinimo} a {e.DanoMaximo}" + (e.Cortes > 1 ? $", {e.Cortes} vezes" : ""));
+            numeros.Add($"Dano: {e.DanoMinimo} a {e.DanoMaximo}" + (h.DeFlechas ? e.Cortes > 1 ? $", {e.Cortes} flechas, uma por inimigo" : $", até {e.Alvos} inimigos em linha" : e.Cortes > 1 ? $", {e.Cortes} vezes" : ""));
         if (h.DanoPorAlvo > 0)
             numeros.Add($"+{100 * h.DanoPorAlvo / h.Dano}% por inimigo além do primeiro");
         if (h.DanoEmAberto > 0)
@@ -211,7 +211,7 @@ public partial class PainelHabilidades : PainelJanela
         {
             if (_h == null)
                 return;
-            bool frente = _h.Forma is Forma.Linha or Forma.Passagem;
+            bool frente = _h.Forma is Forma.Linha or Forma.Passagem or Forma.Tiro or Forma.Leque;
             // Tudo cabe: 1 = o alcance de uma espada
             float maior = Mathf.Max((float)_e.Alcance, (float)_arma.Alcance);
             float escala = frente ? Mathf.Min(44f, (Size.X - 30f) / maior) : Mathf.Min(44f, (Size.Y / 2f - 3f) / maior);
@@ -233,11 +233,21 @@ public partial class PainelHabilidades : PainelJanela
                     DrawLine(eu, eu + new Vector2(r, 0), Estilo.Latao, 1.5f);
                     DrawCircle(eu + new Vector2(r, 0), 6f, Estilo.Dano);
                     break;
+                case Forma.Tiro or Forma.Leque: // uma linha por flecha; os pontos, quem ela atravessa
+                    for (int i = 0; i < _e.Cortes; i++)
+                    {
+                        float meio = Mathf.DegToRad((float)_h.Abertura) / 2f;
+                        var rumo = Vector2.FromAngle(_e.Cortes > 1 ? Mathf.Lerp(-meio, meio, i / (_e.Cortes - 1f)) : 0f);
+                        DrawLine(eu, eu + rumo * r, Estilo.Latao, 2f);
+                        for (int a = 1; a <= _e.Alvos; a++)
+                            DrawCircle(eu + rumo * r * a / _e.Alvos, 4f, Estilo.Dano);
+                    }
+                    break;
                 case Forma.Guarda:
                     DrawArc(eu, 14f, 0, Mathf.Tau, 24, Estilo.Latao, 3f);
                     break;
             }
-            if (_h.Forma != Forma.Guarda)
+            if (_h.Forma != Forma.Guarda && !_h.DeFlechas)
                 DrawArc(eu, (float)_arma.Alcance * escala, -1f, 1f, 16, new Color(Estilo.TextoSuave, 0.8f), 1.5f);
             DrawCircle(eu, 4f, Estilo.Pergaminho);
         }

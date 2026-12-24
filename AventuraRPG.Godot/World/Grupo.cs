@@ -59,8 +59,11 @@ public class Grupo
     private Vector2[] _posicoes = System.Array.Empty<Vector2>();
     private readonly List<Inimigo2D> _perto = new();
 
+    private List<Inimigo2D> _todos = new();
+
     public void Atualiza(List<Inimigo2D> inimigos, Jogador2D jogador, double delta)
     {
+        _todos = inimigos;
         int n = inimigos.Count;
         if (_posicoes.Length < n)
             _posicoes = new Vector2[n * 2];
@@ -130,7 +133,7 @@ public class Grupo
             var inimigo = inimigos[i];
             inimigo.Distancia = _posicoes[i].DistanceTo(centro);
             if (inimigo.Monstro.Encontro != null && !inimigo.Desistiu
-                && inimigo.Distancia <= (inimigo.Alerta ? DistanciaDaDesistencia : inimigo.AlcanceDaPercepcao))
+                && (inimigo.Provocado || inimigo.Distancia <= (inimigo.Alerta ? DistanciaDaDesistencia : inimigo.AlcanceDaPercepcao)))
                 _despertos.Add(inimigo.Monstro.Encontro);
         }
         foreach (var inimigo in inimigos)
@@ -192,10 +195,19 @@ public class Grupo
         return true;
     }
 
-    public void Golpeou(Inimigo2D inimigo)
+    private const float VizinhosDoFerido = 130f;
+
+    // De longe, quem foi ferido e os que estão junto dele vêm atrás de quem atirou
+    public void Golpeou(Inimigo2D inimigo, bool deLonge = false)
     {
         _golpeado = inimigo;
         _lembraGolpeado = 2.5;
+        if (!deLonge)
+            return;
+        inimigo.Provoca();
+        foreach (var vizinho in _todos)
+            if (GodotObject.IsInstanceValid(vizinho) && vizinho.Monstro.Encontro == inimigo.Monstro.Encontro && vizinho.Position.DistanceTo(inimigo.Position) <= VizinhosDoFerido)
+                vizinho.Provoca();
     }
 
     // Nome e barra: de todos quando são poucos; em grupo, do alvo (o último

@@ -19,8 +19,8 @@ public static class Controles
     {
         ("mover_cima", "Mover para cima"), ("mover_baixo", "Mover para baixo"),
         ("mover_esquerda", "Mover à esquerda"), ("mover_direita", "Mover à direita"),
-        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("bloquear", "Bloquear (escudo)"), ("interagir", "Interagir"), ("usar_pocao", "Consumível 1"), ("usar_consumivel_2", "Consumível 2"),
-        ("trocar_arma", "Trocar conjunto de armas"), ("habilidade_1", "Habilidade 1"), ("habilidade_2", "Habilidade 2"),
+        ("atacar", "Atacar"), ("esquivar", "Esquivar"), ("bloquear", "Bloquear / segurar a mira"), ("interagir", "Interagir"), ("usar_pocao", "Consumível 1"), ("usar_consumivel_2", "Consumível 2"),
+        ("trocar_arma", "Trocar conjunto de armas"), ("conjunto_1", "Conjunto 1"), ("conjunto_2", "Conjunto 2"), ("conjunto_3", "Conjunto 3 (arco)"), ("habilidade_1", "Habilidade 1"), ("habilidade_2", "Habilidade 2"),
         ("abrir_inventario", "Inventário"), ("abrir_personagem", "Personagem"), ("abrir_habilidades", "Habilidades"), ("abrir_quests", "Diário"), ("abrir_mapa", "Mapa"),
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
     };

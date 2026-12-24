@@ -54,7 +54,7 @@ static partial class Program
         var j = p.Jogador;
         string posses = Posses(p);
         var (gibao, cota) = (Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Da(p, Mundo.ITEM_ID_COTA_REMENDADA));
-        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }), "só existem os lugares que alguma peça ocupa: torso, dois conjuntos com as suas duas mãos, amuleto e anel");
+        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }), "só existem os lugares que alguma peça ocupa: torso, dois conjuntos com as suas duas mãos, o do arco, amuleto e anel");
 
         p.Equipar(gibao, Torso);
         Verificar(j.Armadura == gibao.Detalhes && j.Protecao == 2, "vestida, protege");
@@ -169,6 +169,7 @@ static partial class Program
         j.PontosExperiencia = Jogador.ExperienciaParaLevel(20); // para poder usar tudo
         j.Forca = j.Agilidade = j.Vigor = 15;
         p.Equipar(Da(p, Mundo.ITEM_ID_MARTELO_DAS_HORAS), Mao(2));
+        p.Equipar(Da(p, Mundo.ITEM_ID_ARCO_CURTO), Mao(3));
         p.Equipar(Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Torso);
         bool certo = true;
         foreach (var item in j.Inventario.Where(ii => ii.Detalhes is Equipamento).ToList())

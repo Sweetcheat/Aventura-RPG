@@ -26,6 +26,12 @@ public static class Som
         ["bloqueio_vidro"] = 0.36f,
         ["bloqueio_magico"] = 0.4f, // luz ou som que se abre em volta dele
         ["guarda_rompida"] = 0.55f,
+        ["puxar"] = 0.3f,    // arcos (Fase 22-A.2): a madeira que verga
+        ["flecha"] = 0.24f,  // a corda se solta
+        ["flecha_corpo"] = 0.12f,
+        ["cravou"] = 0.2f,   // na madeira ou na pedra
+        ["leque"] = 0.32f,   // três cordas numa
+        ["perfurante"] = 0.42f,
         ["badalada"] = 0.9f, // o martelo no chão, e o bronze que responde
         ["brado"] = 0.6f,    // um grito, sem palavra
         ["acerto"] = 0.14f,  // o golpe acertou
@@ -274,6 +280,28 @@ public static class Som
                 case "matraca": // seis estalos secos, cada vez mais juntos
                     float estala = Mathf.Sqrt(u) * 6f % 1f;
                     v = (branco * 0.5f + Mathf.Sin(Mathf.Tau * 760f * t)) * 0.55f * Mathf.Exp(-estala * 14f) * (1f - 0.5f * u);
+                    break;
+                case "puxar": // rangido baixo que sobe, em estalos miúdos
+                    filtrado += (branco - filtrado) * 0.2f;
+                    fase += Mathf.Tau * Mathf.Lerp(90f, 170f, u) / Taxa;
+                    v = (filtrado * 0.8f * Mathf.Exp(-(t * 38f % 1f) * 5f) + Mathf.Sin(fase + 2f * Mathf.Sin(fase * 0.5f)) * 0.25f) * Mathf.Sin(Mathf.Pi * u);
+                    break;
+                case "flecha": // a corda que vibra e o sopro que se afasta
+                case "leque":
+                case "perfurante":
+                    float corda = nome == "perfurante" ? 110f : 165f;
+                    filtrado += (branco - filtrado) * (nome == "perfurante" ? 0.35f : 0.5f) * (1f - 0.7f * u);
+                    float toque = nome == "leque" ? t % 0.045f : t;
+                    v = Mathf.Sin(Mathf.Tau * corda * t + 1.6f * Mathf.Sin(Mathf.Tau * corda * 2f * t)) * 0.45f * Mathf.Exp(-t * 20f)
+                        + filtrado * 0.5f * Mathf.Exp(-toque * 14f) * (1f - u)
+                        + (nome == "perfurante" ? Mathf.Sin(Mathf.Tau * Mathf.Lerp(1500f, 700f, u) * t) * 0.12f * (1f - u) : 0f);
+                    break;
+                case "flecha_corpo": // ponta em couro
+                    filtrado += (branco - filtrado) * 0.3f;
+                    v = Mathf.Sin(Mathf.Tau * (240f - 700f * t) * t) * 0.55f * Mathf.Exp(-t * 34f) + filtrado * 0.6f * Mathf.Exp(-t * 60f);
+                    break;
+                case "cravou": // estalo seco, e a haste que treme
+                    v = branco * 0.4f * Mathf.Exp(-t * 130f) + Mathf.Sin(Mathf.Tau * 410f * t) * 0.5f * Mathf.Exp(-t * 22f) * (0.6f + 0.4f * Mathf.Sin(Mathf.Tau * 46f * t));
                     break;
                 case "badalada": // pancada funda e um sino abafado
                     filtrado += (branco - filtrado) * 0.1f;

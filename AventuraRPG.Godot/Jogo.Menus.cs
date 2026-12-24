@@ -123,6 +123,7 @@ public partial class Jogo
         MostraDeBaixo(false);
         _menus.Push(menu);
         _golpePedido = _habilidadePedida = 0;
+        AfrouxaCorda();
         AtualizaPausa();
         menu.Mostra(_partida);
     }
@@ -298,6 +299,7 @@ public partial class Jogo
     protected void ComecaPartida(Partida partida, int espaco, bool salva)
     {
         FechaTudo();
+        AfrouxaCorda();
         RetiraArea();
         _spawnDestino = null;
         TerminaHabilidade();

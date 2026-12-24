@@ -4,9 +4,8 @@ namespace Motor
     // um. Só aparecem na tela os que alguma peça do Mundo ocupa (Mundo.Lugares)
     public enum Slot { Cabeca = 1, Torso = 2, Maos = 3, Pes = 4, Costas = 5, MaoPrincipal = 6, MaoSecundaria = 7, Amuleto = 8, Anel = 9 }
 
-    /*  Os conjuntos de armas: dois corpo a corpo e um à distância, que existe só no
-        papel enquanto não houver arco ou cajado. Um está em uso de cada vez; o que
-        está nos outros não vale nada. */
+    /*  Os conjuntos de armas: dois corpo a corpo e um à distância, em que só entram
+        arcos. Um está em uso de cada vez; o que está nos outros não vale nada. */
     public static class Conjuntos
     {
         public const int ADistancia = 3;

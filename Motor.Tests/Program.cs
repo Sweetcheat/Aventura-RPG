@@ -1334,6 +1334,12 @@ static partial class Program
         EscudoEOsGolpes();
         EscudoNasMaos();
         EscudoNoSave();
+        ArcosDoMundo();
+        FlechasEAlvos();
+        FlechasJaSoltas();
+        HabilidadesDeArco();
+        TerceiroConjunto();
+        ArcoNoSave();
         RegrasDosLugares();
         RegrasDosConjuntos();
         RegrasDaComparacao();

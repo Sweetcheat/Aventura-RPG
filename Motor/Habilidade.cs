@@ -3,7 +3,7 @@ namespace Motor
     // O jeito de lutar de uma arma: diz que habilidades servem nela. Uma espada nova é do
     // tipo Espada e já aproveita todas as da Espada. O número vai para o save (atalhos):
     // nunca reaproveitar um
-    public enum TipoDeArma { Nenhum = 0, Espada = 1, Porrete = 2, Faca = 3, Lanca = 4, Martelo = 5 }
+    public enum TipoDeArma { Nenhum = 0, Espada = 1, Porrete = 2, Faca = 3, Lanca = 4, Martelo = 5, Arco = 6 }
 
     // Onde a habilidade age. Quem está dentro é a apresentação que diz (o espaço é dela)
     public enum Forma
@@ -13,6 +13,8 @@ namespace Motor
         Linha,    // uma faixa reta à frente
         Passagem, // o caminho de um avanço do próprio jogador
         Guarda,   // ninguém: espera o golpe que vier
+        Tiro,     // uma flecha, que atravessa tantos quantos são os Alvos
+        Leque,    // várias flechas abertas à frente, tantas quantos são os Cortes
     }
 
     /*  Uma habilidade ativa: só dados, iguais para todos. O que ela vira nas mãos de um
@@ -53,6 +55,10 @@ namespace Motor
         public double Alcance { get; init; } = 1; // com arma, multiplica o alcance dela
         public double Largura { get; init; }      // da Linha e da Passagem
         public int Alvos { get; init; } = 1;
+        // Das flechas: quanto o leque se abre (graus) e quanto correm mais que as comuns
+        public double Abertura { get; init; }
+        public double Velocidade { get; init; } = 1;
+        public bool DeFlechas => Forma is Forma.Tiro or Forma.Leque;
 
         // ---- O que causa ----
         public int Dano { get; init; }            // % do golpe da arma, em cada corte
@@ -60,6 +66,7 @@ namespace Motor
         public int DanoEmAberto { get; init; }    // % a mais em quem está tonto ou atordoado
         public int DanoPorAlvo { get; init; }     // % a mais por inimigo além do primeiro
         public double Atordoa { get; init; }
+        public bool Interrompe { get; init; }     // a flecha: quem preparava um tiro o perde
         public double Empurra { get; init; }      // 1 = o golpe de um Porrete
         public double Firmeza { get; init; }      // por quanto tempo se sofre menos dano...
         public int Apara { get; init; }           // ...e quanto (%)
