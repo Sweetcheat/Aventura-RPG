@@ -603,11 +603,11 @@ depois (seção seguinte), e as medições daqui são de antes disso.
 
 ### Quantas idas
 
-Material médio por ida, com tudo de volta depois do descanso. Nada pede mais do que três idas a um lugar bem escolhido:
+Material médio por ida, com tudo de volta depois do descanso. Nada pede muito mais do que três idas a um lugar bem escolhido:
 
 | Material | Melhor lugar | Por ida |
 |---|---|---|
-| Presa de aranha / seda | Floresta | 1 / 0,35 (a seda pede umas 3 idas; é o item mais raro das receitas) |
+| Presa de aranha / seda | Floresta | 1 / 0,6 (uma seda, menos de 2 idas; as duas do Arco de seda, 3,3 em média; ainda o material mais raro) |
 | Presa / pele de cobra | Brejo do Vau | 15 / 7,5 |
 | Pele de lobo, cauda e pelo de rato | Estrada Velha | 18, 18 e 9 |
 | Glândula de sapo | Brejo do Vau | 10 |
@@ -847,7 +847,7 @@ Com o escudo de tábuas, 4 sementes, antes do último ajuste de para onde ele se
 
 Repetir: `--medir=combate "--filtro=Aranha | Campo+Espada (4)+Alterna" --sementes=6 --escudo=53 [--reacao=36] [--variante=60,15,120,12]`, na Arena.
 
-## Arcos (Fase 22-A.2, à espera de validação)
+## Arcos (Fase 22-A.2; 34 de 37 itens aprovados, faltam os três do Arco de seda)
 
 Nenhum número de arma, escudo, monstro ou poção que já existia mudou. A régua é o piloto da Arena, que não se cansa nem erra a tecla: compara, e não diz
 se atirar é bom de jogar.
@@ -921,6 +921,24 @@ Muito além do que um arco solta (o de seda, menos de 2 por segundo). Sem janela
 | 25 | 20 | 13,38 | 1375 | 0 |
 
 Cabe em 16,6 ms até com 1375 flechas; o pior quadro isolado chegou a 102 ms nesse caso. Medido num PC potente.
+
+### A seda da Aranha: de 35% para 60%
+
+O proprietário venceu umas cinco Aranhas sem ver uma seda, e não chegou a fabricar o Arco de seda. Não era defeito: com 35%, cinco
+seguidas sem nada acontecem em 11,6% das vezes. O teste `SaqueDaAranha` confere, com porrete, faca e arco, que ela volta a cada visita, que a
+seda continua a cair depois da primeira vitória e a quem já tem uma, que tudo o que se anuncia chega à mochila e que o save a guarda.
+Com 35%, saíram 403 em 1200 vitórias; com 60%, 694.
+
+O que mudou desde que os 35% foram escolhidos: a seda entrou em duas receitas, uma delas a pedir duas, e só cai de uma Aranha por ida.
+
+| | 35% | 60% |
+|---|---|---|
+| Idas para uma seda, em média | 2,9 | 1,7 |
+| Idas para as duas do arco, em média | 5,7 | 3,3 |
+| Cinco idas sem nenhuma | 11,6% | 1,0% |
+| Cinco idas sem chegar às duas | 42,8% | 8,7% |
+
+Continua ao acaso e a pedir viagem. Presa, preço, receitas e os outros saques não mudaram.
 
 ## A observar
 

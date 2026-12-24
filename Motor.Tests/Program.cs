@@ -1340,6 +1340,7 @@ static partial class Program
         HabilidadesDeArco();
         TerceiroConjunto();
         ArcoNoSave();
+        SaqueDaAranha();
         RegrasDosLugares();
         RegrasDosConjuntos();
         RegrasDaComparacao();

@@ -113,7 +113,7 @@ namespace Motor
 
             var aranhaGigante = new Monstro(MONSTRO_ID_ARANHA_GIGANTE, "Aranha gigante", 16, 24, 1.8, 120, 60, 300, 300) { FeitoDaDerrota = FEITO_ID_ARANHA, Resistente = true };
             aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_PRESA_DE_ARANHA), 100, true));
-            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  35, false));
+            aranhaGigante.LootTable.Add(new ItemLoot(ItemPorID(ITEM_ID_SEDA_DE_ARANHA),  60, false));
 
             Monstros.Add(rato);
             Monstros.Add(cobra);
