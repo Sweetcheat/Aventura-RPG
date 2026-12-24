@@ -120,12 +120,12 @@ arena não toca no save e não vai na exportação.
 
 ## Laboratório de efeitos visuais
 
-Experimental (Fase 22-B.0): compara os efeitos do jogo com candidatos feitos no [PixelFX](https://github.com/patch-gg/pixelfx),
-parados ou no meio de uma luta. A magia que se vê ali não fere: o jogo ainda não tem magia.
+Experimental (Fase 22-B.0): os efeitos do jogo, os de antes deles e os ainda em estudo, feitos no
+[PixelFX](https://github.com/patch-gg/pixelfx), parados ou no meio de uma luta. A magia que se vê ali não fere: o jogo ainda não tem magia.
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/LaboratorioVFX.tscn
 
-F2 e F3 passam os efeitos, F4 toca, F7 alterna entre candidatos e os do jogo, F8 troca o fundo, F10 vai ao combate; o resto está no
+F2 e F3 passam os efeitos, F4 toca, F7 alterna entre os novos e os de antes, F8 troca o fundo, F10 vai ao combate; o resto está no
 painel. Não toca no save nem nas preferências, e não vai na exportação. Como os efeitos são feitos: [ASSETS.md](ASSETS.md).
 
 ## Verificação

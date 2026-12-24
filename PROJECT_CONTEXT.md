@@ -12,8 +12,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. A 22-B.0, avaliação experimental do PixelFX para os efeitos visuais, está feita e
-**à espera da aprovação do proprietário**. A próxima, **não iniciada**: a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. A 22-B.0, os efeitos visuais feitos com o PixelFX, tem seis deles no jogo,
+**à espera da validação do proprietário**. A próxima, **não iniciada**: a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -41,6 +41,7 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
   `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0.
+- `Jogo.Apresenta` (em `Jogo.cs`): o efeito visual de cada momento do combate. `World/EfeitoVisual.cs`: toca uma folha de `assets/efeitos`.
 - `Jogo.Arco.cs`: o arco no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
@@ -577,8 +578,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (1025 checks).
-- AutoTests: rodam sozinhos em modo headless (1632 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (1055 checks).
+- AutoTests: rodam sozinhos em modo headless (1676 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -860,20 +861,45 @@ Arco de seda fabricado, que não se interrompe na puxada e volta equipado do sav
 mochila reorganizada; e as regras de fabricação e a economia, preservadas. As limitações estão em "Pendências conhecidas". A tag
 `v0.10.0-alpha` marca esta fase.
 
-## Fase 22-B.0 — PixelFX e laboratório de efeitos (feita, à espera de aprovação)
+## Fase 22-B.0 — Efeitos visuais com o PixelFX (integrada, à espera de validação)
 
-Uma experiência: a campanha não mudou. Regras, números, saves e efeitos do jogo são os de antes, e tudo o que é novo está em
-`Experimentos/` e `ferramentas/vfx`, fora da exportação. Origem, licença e como fazer um efeito: [ASSETS.md](ASSETS.md).
+O laboratório comparou os efeitos, e o proprietário aprovou seis para a campanha: corte, crítico, martelo, martelo em área, bloqueio e cura. A flecha
+fica como era; a magia continua experimental até a 22-B, em violeta; o item raro espera a 23. Só apresentação: regras, números e saves são os
+mesmos. Origem, licença e como fazer um efeito: [ASSETS.md](ASSETS.md).
 
-- **O caminho**: PixelFX (Node, só ferramenta) → PNG e `efeitos.json` → `EfeitoVisual` (um `Node2D` com até três `Sprite2D`). `SpriteFrames` foi
-  dispensado: cada camada e cada rumo têm o seu recorte, e com ele seriam centenas de quadros escritos à mão no editor.
-- **O gancho**: `Jogo.ApresentaOutro(Momento, ...)`, chamado depois de o Motor resolver o golpe, o bloqueio, a flecha ou a cura. No jogo devolve
-  sempre falso, e vale o efeito de sempre; só `LaboratorioVFX` o troca. Adotar um efeito é passá-lo para `World/` e `assets/` e chamá-lo ali.
+- **O caminho**: PixelFX (Node, só ferramenta) → PNG e `efeitos.json` → `EfeitoVisual` (um `Node2D` com até três `Sprite2D`). Os do jogo em
+  `assets/efeitos`, os experimentais em `Experimentos/vfx`, fora da exportação; só o laboratório os inclui (`EfeitoVisual.Inclui`).
+- **O que o Motor diz**: `Partida.Golpes`, a lista de `Golpe(Alvo, Dano, Critico)` da última ação do jogador (ataque, corte de habilidade, flecha,
+  troco do Revide). A tela já não deduz nada da vida perdida. O tipo do dano, a mitigação e os efeitos aplicados entram ali quando existirem.
+- **O que se mostra**: `Jogo.ApresentaImpactos` escolhe pela arma. Lâminas e lança: um corte em cada atingido. Martelo e porretes: um impacto no
+  chão por golpe, por mais que atinja. Badalada: uma folha só, em dois tamanhos (raio 80 e 108), e o anel no alcance exato. Crítico: em quem o
+  levou. Mãos vazias: nada além do arco. O escudo que não segurou nada não mostra bloqueio. A cura acompanha quem bebeu.
+- **O gancho**: `Jogo.Apresenta(Momento, ...)`, depois de o Motor resolver. `LaboratorioVFX` o troca para mostrar os efeitos de antes.
 - **Camadas**: chão em -2, sob os avisos dos inimigos (-1); cor e luz em 6, sob projéteis (7 e 8), alertas (9) e números (10).
-- **Preferências**: clarões reduzidos baixam a camada de luz a 35% e apagam a que cai no cenário; o tremor obedece ao ajuste.
-- **Memória**: quem toca os efeitos guarda `EfeitoVisual.Carrega()`; sem isso, cada folha é relida do disco quando ninguém a usa.
-- **Limites**: um crítico é deduzido do dano, porque o Motor não o diz; a pancada em área tem uma folha de tamanho fixo, com o anel no alcance
-  verdadeiro; a folha é desenhada na frente de todos, sem se ordenar por Y com quem está nela.
+- **Preferências**: clarões reduzidos baixam a camada de luz a 35% e apagam a que cai no cenário; o tremor do crítico obedece ao ajuste.
+- **Memória**: `Jogo._efeitos` guarda as folhas desde a abertura; sem dono, cada uma seria relida do disco (2 a 10 ms) no meio da luta.
+- **Limite**: a folha é desenhada na frente de todos, sem se ordenar por Y com quem está nela.
+
+### O pico de 24 ms
+
+O que se achou foi a coleta de lixo do .NET, e não os efeitos: ela para o jogo por 15 a 67 ms, também sem nenhum efeito. O .NET decide quanto acumular pelo tamanho da cache do processador
+(96 MB neste); numa luta, juntava uns 48 MB e mais de cem mil objetos do Godot a finalizar, e então parava tudo de uma vez. Os limites que o projeto poderia pôr
+no `.csproj` (`System.GC.Gen0Size`, `GCgen0size`) o .NET 8 ignora. `Jogo.RecolheLixo` recolhe a cada 2 MB, com a API pública.
+`LaboratorioVFX.tscn -- --vfx=coletas` (e `coletas,sem`), em cinco minutos de luta:
+
+| | Coletas | Pausa média | Pior | De mais de um quadro |
+|---|---|---|---|---|
+| Como era | 11 | 14,4 ms | 45,1 ms | 4 |
+| Recolhendo aos poucos | 126 | 1,7 ms | 5,3 ms | 0 |
+
+Em doze minutos, sem a correção, a pior chegou a 67 ms. A soma das pausas sobe um pouco (de 159 para 214 ms): troca-se um tranco que se vê por muitos que
+não se veem. A causa de fundo, os objetos pequenos que a cada passo se criam (nomes de ações convertidos, consultas de física), continua lá.
+
+A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primeiro de todos, entre compilar o C# e preparar dois desenhos na placa. Cabe num
+quadro, e não se fez nada mais além de carregar as folhas antes.
+
+**O que não se sabe**: a medição que deu 24 ms não registrava as coletas, e por isso atribuí-la a uma é o mais provável, e não uma prova. E em 120 séries de
+`--vfx=primeira` houve um quadro de 28 ms sem coleta nem desenho a preparar, na segunda vez de um efeito; não se repetiu, e a causa não foi achada.
 
 ### Custo
 
@@ -881,20 +907,17 @@ Uma experiência: a campanha não mudou. Regras, números, saves e efeitos do jo
 
 | Efeitos vivos | Mediana | 99% | Pior | GPU | Desenhos | Nós |
 |---|---|---|---|---|---|---|
-| nenhum | 0,49 | 0,68 | 1,7 | 0,04 | 152 | 1766 |
-| 10 do jogo (arco do golpe) | 0,50 | 0,67 | 2,8 | 0,04 | 162 | 1776 |
-| 50 do jogo | 0,55 | 0,81 | 2,6 | 0,05 | 201 | 1816 |
-| 10 candidatos | 0,55 | 0,78 | 24,2 | 0,05 | 177 | 1802 |
-| 25 candidatos | 0,64 | 0,84 | 1,0 | 0,05 | 214 | 1852 |
-| 50 candidatos | 0,79 | 1,00 | 1,6 | 0,05 | 276 | 1940 |
-| 100 candidatos | 1,07 | 1,43 | 2,3 | 0,07 | 397 | 2109 |
-| 50, com luz no cenário (até 8) | 0,79 | 1,04 | 1,6 | 0,09 | 277 | 1948 |
+| nenhum | 0,61 | 1,49 | 2,3 | 0,05 | 154 | 1766 |
+| 10 de antes (arco do golpe) | 0,56 | 1,61 | 2,4 | 0,05 | 164 | 1776 |
+| 50 de antes | 0,58 | 0,96 | 3,8 | 0,05 | 203 | 1816 |
+| 10 novos | 0,59 | 0,97 | 1,7 | 0,05 | 180 | 1799 |
+| 25 novos | 0,69 | 1,10 | 4,9 | 0,06 | 218 | 1854 |
+| 50 novos | 0,82 | 1,15 | 2,9 | 0,06 | 281 | 1941 |
+| 100 novos | 1,11 | 1,56 | 3,2 | 0,07 | 403 | 2112 |
+| 50, com luz no cenário (até 8) | 0,82 | 1,22 | 2,5 | 0,12 | 281 | 1949 |
 
-Três segundos depois de cada linha não sobra nenhum nó. Um candidato custa por volta de 0,006 ms, umas cinco vezes um efeito do jogo. Os
-24 ms são um quadro só, na primeira vez em que muitos aparecem, e repetiram-se em duas medições; a causa não foi apurada, e convém fazê-lo
-antes de adotar. É um PC potente (Ryzen 7 5800X3D, RTX 4090): a proporção vale em outros, os milissegundos não. As folhas somam cerca de
-41 MB de textura e 1,5 MB no disco.
-
+Três segundos depois de cada linha não sobra nenhum nó. É um PC potente (Ryzen 7 5800X3D, RTX 4090): a proporção vale em outros, os milissegundos não. A
+janela tem de ficar à vista: coberta, o Windows a segura. As folhas do jogo somam cerca de 28 MB de textura.
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -944,8 +967,8 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
   Posto) usa o mesmo balão e comenta o passe e a vitória sobre a Aranha.
 - Texto no mundo usa `Estilo.RotuloMundo` (fonte de 16 px com escala 1/zoom:
   nítido). Dicas e HUD ficam na interface, em pixels da tela.
-- Efeitos de combate (`World/Efeitos.cs`) só mostram a diferença de HP que o
-  Motor produziu.
+- Efeitos de combate (`World/Efeitos.cs`, `World/EfeitoVisual.cs`) só mostram o que o Motor diz que houve
+  (`Partida.Golpes`, `Partida.UltimaDefesa`).
 
 Convenções em uso:
 

@@ -1,9 +1,9 @@
 # Assets e licenças
 
-Toda a arte, a fonte, os sons e a música do jogo são originais do Aventura RPG e
-versionados. O jogo não usa nenhum asset de terceiros desde a Fase 15-F: a
-aparência é a mesma em qualquer clone. À parte dele, o laboratório da Fase 22-B.0 tem efeitos visuais feitos com o
-PixelFX (MIT): ver "Os efeitos visuais experimentais".
+A arte, a fonte, os sons e a música do jogo são originais do Aventura RPG e versionados: a aparência é a mesma em
+qualquer clone. **A exceção são sete folhas de efeitos visuais** (corte, crítico, martelo, bloqueio e cura), desenhadas
+para o jogo com o PixelFX (MIT) e derivadas dele, desde a Fase 22-B.0: ver "Os efeitos visuais". Nenhum pack de arte de
+terceiros é usado desde a Fase 15-F.
 
 ## Fontes editáveis
 
@@ -102,13 +102,22 @@ os trios de trás e de movimento, como o Manto; quadros próprios para cada gest
 tem. A esquiva só muda de cor: a das `Tintas` ou,
 se a peça não tinge o corpo, a de `Rolando`.
 
-## Os efeitos visuais experimentais
+## Os efeitos visuais
 
-Fase 22-B.0. Só o laboratório (`Experimentos/LaboratorioVFX.tscn`) os usa: nada disto vai na exportação.
+Três grupos, que não se confundem:
+
+- **Arte original do Aventura RPG**: os efeitos desenhados por código em `World/Efeitos.cs` (o arco do golpe, os anéis, as lascas da
+  flecha, as faíscas do Revide, a poeira). Não devem nada ao PixelFX.
+- **Do jogo, derivados do PixelFX** (aprovados pelo proprietário na Fase 22-B.0): `corte`, `corte_critico`, `martelo`, `martelo_area`,
+  `martelo_area_maior`, `bloqueio` e `cura`. Adaptados especificamente para o projeto: o desenho e o movimento são nossos, feitos com o
+  pintor e as receitas de partículas dele. Ficam em `assets/efeitos` e vão na exportação.
+- **Experimentais, derivados do PixelFX**: a magia, a flecha e o item raro. Ficam em `Experimentos/vfx`, só o laboratório
+  (`Experimentos/LaboratorioVFX.tscn`) os usa, e não vão na exportação. A flecha não foi adotada: o jogo mantém as lascas. O item raro
+  está reservado para a Fase 23.
 
 | O quê | Fonte | Gerador | Resultado |
 |---|---|---|---|
-| Folhas de quadros | `ferramentas/vfx/efeitos.mjs` (o catálogo) e `ferramentas/vfx/efeitos/*.js` | `ferramentas/gerar-vfx.ps1` | `AventuraRPG.Godot/Experimentos/vfx/*.png` e `efeitos.json` |
+| Folhas de quadros | `ferramentas/vfx/efeitos.mjs` (o catálogo) e `ferramentas/vfx/efeitos/*.js` | `ferramentas/gerar-vfx.ps1` | `*.png` e `efeitos.json`, em `AventuraRPG.Godot/assets/efeitos` (os que têm `jogo: true` no catálogo) ou `Experimentos/vfx` |
 | Raio em cadeia, projétil de mostra | `Experimentos/MagiaVisual.cs` | o próprio laboratório | — |
 
 O [PixelFX](https://github.com/patch-gg/pixelfx) é uma biblioteca JavaScript que desenha efeitos em pixel art. Aqui é só
@@ -130,14 +139,15 @@ recusa outra revisão ou uma cópia alterada. O mesmo comando dá sempre as mesm
 
 Licença MIT, © 2026 Patch e © 2026 Hugo Duprez. Várias receitas vêm dos efeitos do Sprite Fusion, por meio dele. O aviso completo
 acompanha o código e as imagens (`LICENCA-PIXELFX.txt`, nas duas pastas). A fonte Patch Pixel, da galeria dele, **não** é MIT e não se
-usa. **Se algum destes efeitos entrar no jogo, esse aviso tem de entrar em `LICENCAS.txt`.**
+usa. O aviso está também em `LICENCAS.txt`, que acompanha o jogo exportado: enquanto houver um efeito destes no jogo, não o tire dali.
 
 ### Um efeito novo, do começo ao fim
 
 1. `ferramentas/vfx/efeitos/nome.js`: exporta `meta` (duração, laço, opções) e `draw(p, t, o)`, para um laço, ou `create(o)`, para o que
    nasce e acaba. A origem (0, 0) são os pés; para cima é negativo. `_nosso.js` tem as cores (`COR`) e as partículas que correm pelo
    chão. O que está deitado no chão vai em `drawBack`.
-2. Uma linha em `efeitos.mjs`: título, família, origem, quadros por segundo e a cor da luz.
+2. Uma linha em `efeitos.mjs`: título, família, origem, quadros por segundo e a cor da luz. Para passar ao jogo um já aprovado, `jogo: true`,
+   gerar de novo, apagar as imagens da pasta antiga e tocá-lo em `Jogo.Apresenta`.
 3. `gerar-vfx.ps1 nome -Amostras`, e olhar a folha: cada quadro sobre relva de dia e sobre a mata à noite.
 4. Importar (`verificar.ps1` ou o editor) e ver no laboratório, primeiro parado e depois no meio de um grupo.
 5. Direcional: o gerador faz nove rumos, e o espelho dá os outros sete. Um impacto recebe o rumo em `o.rumo` e não gira, para as faíscas
@@ -153,7 +163,7 @@ O que a experiência ensinou:
 
 ## Componentes de terceiros no jogo distribuído
 
-Godot Engine (MIT) e o runtime .NET 8 (MIT), com os componentes que trazem.
+Godot Engine (MIT) e o runtime .NET 8 (MIT), com os componentes que trazem, e as folhas de efeitos derivadas do PixelFX (MIT).
 `exportar.ps1` põe os avisos exigidos junto do jogo: `LICENCAS.txt` (versionado;
 atualizar ao mudar a versão do Godot) e `LICENCAS-DOTNET.txt` (copiado do .NET
 instalado).

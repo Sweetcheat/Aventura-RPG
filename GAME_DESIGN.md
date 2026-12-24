@@ -652,11 +652,17 @@ quando ajudam.
 
 ### Os efeitos da magia: recomendações da Fase 22-B.0
 
-**[F]** Do laboratório de efeitos, para a Fase 22-B. São propostas, à espera do proprietário; nenhuma regra de magia foi decidida nem escrita.
+**[D]** Decidido pelo proprietário, ao avaliar o laboratório:
 
-- **De quem é, pela cor.** O perigo já é vermelho no chão e magenta, azul-claro ou âmbar no ar. A magia do jogador fica melhor em
-  verdete, com o miolo claro. O violeta, comum na magia arcana, chega perto demais do magenta do Sapo; o gelo chega perto da onda azul.
-  Fogo e gelo se distinguem também pela forma (a cauda, a ponta), e não só pela cor.
+- **No jogo**: corte, crítico, martelo, martelo em área, bloqueio e cura. A flecha fica com o efeito que tinha.
+- **O violeta é a cor da magia arcana do jogador.** Como o Sapo ameaça em magenta, ela tem de se distinguir também por forma, contorno,
+  luz e movimento, e nunca só pela cor: o orbe do jogador tem contorno escuro, miolo claro e cauda; a ameaça é um pingo cheio, sem rastro de luz.
+- **Os efeitos de magia continuam experimentais** até a 22-B. O brilho de item raro espera a Fase 23.
+
+**[F]** Do laboratório, para a Fase 22-B. São propostas; nenhuma regra de magia foi decidida nem escrita.
+
+- **De quem é, à primeira vista.** O perigo já é vermelho no chão e magenta, azul-claro ou âmbar no ar. O gelo chega perto da onda azul, como o
+  violeta do magenta: a cauda e a ponta têm de dizer o que a cor não diz.
 - **O símbolo já existe.** O círculo de conjuração é o sigilo do piso da Cabana. Se a magia vem dos Alquimistas é decisão de história, e não está tomada.
 - **Preparar, voar, acertar.** Três efeitos pequenos lêem-se melhor do que um grande. O círculo sob os pés dá o tempo de preparo que uma magia
   forte deve ter, como a marca de latão já faz com a pancada do Martelo.
@@ -664,7 +670,7 @@ quando ajudam.
   alcance, convém fazê-lo em poucos degraus, com uma folha para cada.
 - **Sempre abaixo do perigo.** Chão da magia sob os avisos; o corpo dela sob projéteis, alertas e números.
 - **Menos em grupo.** Num acerto em vários inimigos, um efeito só, no centro, e não um por inimigo.
-- **O Motor podia dizer mais.** Hoje a tela só vê a diferença de vida: não sabe se o golpe foi crítico, e a magia precisará também do tipo de dano.
+- **O Motor diz o que houve** (`Partida.Golpes`: em quem, quanto e se foi crítico). O tipo de dano da magia, o que se resistiu e os efeitos aplicados entram ali.
 - **A pausa de impacto** (congelar um instante no acerto) ficou de fora: pararia também os avisos e as esquivas.
 
 ## 13. Princípios de expansão
@@ -841,7 +847,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
-| **22-B.0 — Avaliação do PixelFX** (feita, à espera da aprovação do proprietário) | Etapa intermediária e experimental: um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx), ao lado dos do jogo. Nada mudou na campanha. O que se aprendeu está na seção 12 |
+| **22-B.0 — Efeitos visuais e PixelFX** (adoção parcial decidida e integrada, à espera da validação do proprietário) | Um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx); seis deles no jogo, sem mudar regra nenhuma. As decisões e o que se aprendeu estão na seção 12 |
 | **22-B — Magia** (não iniciada) | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
