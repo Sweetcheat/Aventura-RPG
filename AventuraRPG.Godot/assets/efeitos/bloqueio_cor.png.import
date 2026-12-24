@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sbuswpe854k3"
-path="res://.godot/imported/martelo_area_cor.png-19964a7d95ee33c44338134bbc429675.ctex"
+uid="uid://badmd717s7ns1"
+path="res://.godot/imported/bloqueio_cor.png-61cb62a2d9c75c8dbec7235981a96057.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/martelo_area_cor.png"
-dest_files=["res://.godot/imported/martelo_area_cor.png-19964a7d95ee33c44338134bbc429675.ctex"]
+source_file="res://assets/efeitos/bloqueio_cor.png"
+dest_files=["res://.godot/imported/bloqueio_cor.png-61cb62a2d9c75c8dbec7235981a96057.ctex"]
 
 [params]
 

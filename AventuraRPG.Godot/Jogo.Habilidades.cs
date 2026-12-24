@@ -204,11 +204,7 @@ public partial class Jogo
                 break;
             case Forma.EmVolta when h.Atordoa > 0: // uma pancada no chão
                 eu.MostraAtaque(Vector2.Down, _uso.Arma.ID);
-                if (!ApresentaOutro(Momento.Pancada, eu.Position, Vector2.Down, alcance))
-                {
-                    Efeitos.Anel(_areaAtiva, eu.Position, alcance, 0.25, Estilo.Latao, 6f);
-                    Efeitos.Rachas(_areaAtiva, eu.Position, alcance);
-                }
+                Apresenta(Momento.Pancada, eu.Position, Vector2.Down, alcance);
                 eu.Treme(1.6f);
                 break;
             case Forma.EmVolta:

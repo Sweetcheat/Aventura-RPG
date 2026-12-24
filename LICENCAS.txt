@@ -1,7 +1,39 @@
 AVENTURA RPG - LICENCAS DOS COMPONENTES DISTRIBUIDOS
 
-Arte, fonte (Aventura), sons e musica: criacao original do projeto Aventura RPG.
+Arte, fonte (Aventura), sons e musica: criacao original do projeto Aventura RPG,
+salvo os efeitos visuais de combate e de cura, descritos abaixo.
 Nenhum pack de arte de terceiros acompanha o jogo.
+
+Os efeitos visuais de corte, critico, martelo, bloqueio e cura foram desenhados
+para o Aventura RPG com o PixelFX 0.3.1 (https://github.com/patch-gg/pixelfx,
+revisao 5294518ce7c72e48b6100a744596e0acf57f2826) e derivam do pintor e das
+receitas dele, sob a licenca abaixo. O PixelFX declara que o seu simulador e
+varias receitas adaptam os efeitos de codigo aberto do Sprite Fusion
+(https://www.spritefusion.com/pixel-art-vfx), de Hugo Duprez:
+
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 
 Este jogo usa o Godot Engine, sob a licenca abaixo:
 

@@ -72,6 +72,7 @@ public partial class Jogo : Node2D
         }
 
         Preferencias.Carrega();
+        _efeitos = EfeitoVisual.Carrega();
         CriaInterface();
         CriaMenus();
         AddChild(_ambiencia);
@@ -94,6 +95,7 @@ public partial class Jogo : Node2D
     {
         Preferencias.Salva();
         Figurino.Esquece();
+        _efeitos = null;
         GC.Collect();
         GC.WaitForPendingFinalizers();
     }
@@ -299,10 +301,23 @@ void fragment() {
     COLOR = vec4(mix(vec3(0.07, 0.04, 0.03), vec3(0.5, 0.05, 0.03), pulso), smoothstep(0.30, 0.75, length(d)) * (0.55 + 0.25 * pulso));
 }";
 
+    /*  Sozinho, o .NET espera juntar dezenas de MB (o tamanho da cache do processador) para recolher o que
+        o jogo largou, e então para tudo por 40 a 65 ms, no meio de uma luta. De pouco em pouco, são uns 3 ms */
+    private const long LixoPorVez = 2 << 20;
+    private long _recolhido;
+    protected virtual void RecolheLixo()
+    {
+        if (GC.GetTotalAllocatedBytes() - _recolhido < LixoPorVez)
+            return;
+        GC.Collect(0, GCCollectionMode.Forced, true);
+        _recolhido = GC.GetTotalAllocatedBytes();
+    }
+
     // O som ambiente e a música da área, e a dica "E  Ir para ...", que acompanha o personagem enquanto há uma saída
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
     public override void _Process(double delta)
     {
+        RecolheLixo();
         _ambiencia.Atualiza(_areaAtiva?.SonsAmbiente ?? TelaTitulo.Sons, delta);
         _musica.Atualiza(_areaAtiva?.Musica ?? TelaTitulo.Musica, delta);
         Som.Abafa(_areaAtiva is { Abafada: true } || _telaMorte.Visible);
@@ -872,33 +887,92 @@ void fragment() {
         ApresentaGolpe(alvos, () => _partida.AtaqueDoJogador(arma, alvos.Select(i => i.Monstro).ToArray()), 140f * (float)arma.Intervalo);
     }
 
-    // Os momentos do combate que o laboratório de efeitos (Experimentos/LaboratorioVFX) mostra
-    // de outro jeito. No jogo, ninguém os troca: verdadeiro seria "já mostrei, no lugar do de sempre".
-    // medida: o dano, a cura ou o alcance em pixels. Só apresentação: chega depois do que o Motor decidiu
-    protected enum Momento { Acerto, Cura, Pancada, Bloqueio, BloqueioMagico, Flecha }
-    protected virtual bool ApresentaOutro(Momento momento, Vector2 onde, Vector2 rumo, float medida) => false;
+    // As folhas ficam carregadas: lidas do disco no meio da luta, cada uma custaria de 2 a 10 ms
+    private List<Resource> _efeitos;
+
+    // Os momentos do combate que têm um efeito visual. Sempre depois de o Motor decidir: aqui só
+    // se mostra. O laboratório (Experimentos/LaboratorioVFX) troca alguns, para comparar
+    protected enum Momento { Corte, Critico, Impacto, Pancada, Bloqueio, BloqueioMagico, Flecha, Cura }
+
+    protected virtual EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default) => new(nome, onde, rumo);
+
+    // onde: os pés de quem recebe. rumo: para onde vai o golpe ou, no bloqueio, de onde ele veio
+    protected virtual void Apresenta(Momento momento, Vector2 onde, Vector2 rumo, float alcance = 0f)
+    {
+        var eu = _areaAtiva.Jogador;
+        switch (momento)
+        {
+            case Momento.Corte:
+                _areaAtiva.AddChild(Efeito("corte", onde, rumo));
+                break;
+            case Momento.Critico:
+                _areaAtiva.AddChild(Efeito("corte_critico", onde, rumo));
+                if (_uso is not { Habilidade: { Atordoa: > 0, Forma: Forma.EmVolta or Forma.Alvo } }) // estas já tremem, e mais
+                    eu.Treme(0.6f);
+                break;
+            case Momento.Impacto:
+                _areaAtiva.AddChild(Efeito("martelo", onde));
+                break;
+            case Momento.Pancada: // a folha tem dois tamanhos; até onde o golpe vai, quem diz é o anel
+                Efeitos.Anel(_areaAtiva, onde, alcance, 0.25, Estilo.Latao, 4f);
+                _areaAtiva.AddChild(Efeito(alcance < 98f ? "martelo_area" : "martelo_area_maior", onde));
+                break;
+            case Momento.Bloqueio or Momento.BloqueioMagico:
+                _areaAtiva.AddChild(Efeito("bloqueio", onde, rumo));
+                if (momento == Momento.BloqueioMagico)
+                    Efeitos.Respingo(_areaAtiva, onde + new Vector2(0, -12) + rumo * 14f, new Color("b9e2ff"));
+                break;
+            case Momento.Flecha:
+                Efeitos.Lascas(_areaAtiva, onde + new Vector2(0, -Flecha2D.Altura), -rumo);
+                break;
+            case Momento.Cura: // acompanha quem bebeu
+                eu.AddChild(Efeito("cura", Vector2.Zero));
+                break;
+        }
+    }
+
+    // O impacto de cada golpe corpo a corpo, conforme a arma. O crítico, só quando o Motor diz
+    private void ApresentaImpactos(IEnumerable<(Golpe Golpe, Vector2 Onde, Vector2 Rumo)> golpes)
+    {
+        var tipo = _partida.ArmaSelecionada.Tipo;
+        // O que é de peso bate uma vez só, por mais que atinja; e, na pancada em área, já bateu
+        bool bateu = _uso is { Habilidade: { Forma: Forma.EmVolta, Atordoa: > 0 } };
+        foreach (var (golpe, onde, rumo) in golpes)
+        {
+            if (!bateu && tipo is (TipoDeArma.Martelo or TipoDeArma.Porrete))
+            {
+                bateu = true;
+                Apresenta(Momento.Impacto, onde, rumo);
+            }
+            if (golpe.Critico)
+                Apresenta(Momento.Critico, onde, rumo);
+            else if (tipo is TipoDeArma.Espada or TipoDeArma.Faca or TipoDeArma.Lanca)
+                Apresenta(Momento.Corte, onde, rumo);
+        }
+    }
 
     // Um golpe do jogador, comum ou de uma habilidade: o Motor resolve, e aqui se mostra o
     // que mudou. semFerir: empurra mesmo quem não sofreu dano
     private void ApresentaGolpe(List<Inimigo2D> alvos, Func<List<string>> golpe, float empurrao, bool semFerir = false, Flecha2D daFlecha = null)
     {
         var jogador2d = _areaAtiva.Jogador;
-        var vidasAntes = alvos.Select(i => i.Monstro.VidaAtual).ToList();
         int ouroAntes = _partida.Jogador.Ouro;
         int levelAntes = _partida.Jogador.Level;
         var itensAntes = _partida.Jogador.Inventario.GroupBy(ii => ii.Detalhes.ID).ToDictionary(g => g.Key, g => g.Sum(ii => ii.Quantidade));
         foreach (var mensagem in golpe())
             _mensagens.AdicionaMensagem(mensagem);
 
-        // Apresentação do resultado decidido pelo Motor (diferença de HP)
+        // Apresentação do resultado decidido pelo Motor
+        var golpes = _partida.Golpes;
         float zoom = jogador2d.ZoomCamera;
-        if (alvos.Where((a, i) => a.Monstro.VidaAtual < vidasAntes[i]).Any())
+        if (golpes.Any(g => g.Dano > 0))
             Som.Toca(this, "acerto", -6f, 0.1f);
         Inimigo2D derrotado = null;
-        for (int i = 0; i < alvos.Count; i++)
+        var impactos = new List<(Golpe, Vector2, Vector2)>();
+        foreach (var alvo in alvos)
         {
-            var alvo = alvos[i];
-            int dano = vidasAntes[i] - alvo.Monstro.VidaAtual;
+            var levou = golpes.FirstOrDefault(g => g.Alvo == alvo.Monstro);
+            int dano = levou?.Dano ?? 0;
             var lado = daFlecha?.Direcao ?? (alvo.Position - jogador2d.Position).Normalized();
             if (dano <= 0)
             {
@@ -910,7 +984,7 @@ void fragment() {
             // Claro o que ele causa, vermelho o que ele sofre
             Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Pergaminho, zoom);
             if (daFlecha == null)
-                ApresentaOutro(Momento.Acerto, alvo.Position, lado, dano);
+                impactos.Add((levou, alvo.Position, lado));
             if (alvo.Monstro.VidaAtual > 0)
                 alvo.MostraGolpe(lado, empurrao, daFlecha == null || daFlecha.Flecha.Habilidade is { Interrompe: true }, daFlecha != null);
             else // derrotado, ele some na poeira
@@ -922,6 +996,8 @@ void fragment() {
                     _areaAtiva.Grupo.Golpeou(alvo, true);
             }
         }
+
+        ApresentaImpactos(impactos);
 
         if (derrotado != null)
         {
@@ -972,7 +1048,7 @@ void fragment() {
             var jogador2d = _areaAtiva.Jogador;
             Som.Toca(this, "gole", -8f);
             Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
-            ApresentaOutro(Momento.Cura, jogador2d.Position, Vector2.Zero, cura);
+            Apresenta(Momento.Cura, jogador2d.Position, Vector2.Zero);
         }
         else if (precisa && _painelAberto == null && (acabou || falta > 0)) // na mochila, a ficha já diz
             Recusa(acabou ? $"sem {item.Nome}" : $"poção em {Math.Ceiling(falta)} s");

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://biei2mhsi7ab5"
-path="res://.godot/imported/cura_chao.png-d508da69e294a9adc581268326002925.ctex"
+uid="uid://61w04v0rqc5b"
+path="res://.godot/imported/corte_critico_luz.png-e3f514820cc0004e167575e5731fd598.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/cura_chao.png"
-dest_files=["res://.godot/imported/cura_chao.png-d508da69e294a9adc581268326002925.ctex"]
+source_file="res://assets/efeitos/corte_critico_luz.png"
+dest_files=["res://.godot/imported/corte_critico_luz.png-e3f514820cc0004e167575e5731fd598.ctex"]
 
 [params]
 

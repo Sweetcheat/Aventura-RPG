@@ -376,6 +376,8 @@ public abstract partial class AreaLocal : Node2D
             flecha.QueueFree();
         foreach (var campanula in GetChildren().OfType<Campanula2D>())
             campanula.QueueFree();
+        foreach (var efeito in GetChildren().Concat(Jogador.GetChildren()).OfType<EfeitoVisual>())
+            efeito.QueueFree();
     }
     public IEnumerable<Projetil2D> Projeteis => GetChildren().OfType<Projetil2D>().Where(p => !p.IsQueuedForDeletion());
 

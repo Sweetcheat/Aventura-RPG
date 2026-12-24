@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://badmd717s7ns1"
-path="res://.godot/imported/bloqueio_cor.png-b736c0fe6a0468010ad217245ae54ad6.ctex"
+uid="uid://dfqmwo2tqocxy"
+path="res://.godot/imported/corte_luz.png-a0ce25cf8f297babe2c91211caf4cf51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/bloqueio_cor.png"
-dest_files=["res://.godot/imported/bloqueio_cor.png-b736c0fe6a0468010ad217245ae54ad6.ctex"]
+source_file="res://assets/efeitos/corte_luz.png"
+dest_files=["res://.godot/imported/corte_luz.png-a0ce25cf8f297babe2c91211caf4cf51.ctex"]
 
 [params]
 

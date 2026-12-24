@@ -1,7 +1,7 @@
-Efeitos visuais experimentais: origem e licença
+Efeitos visuais: origem e licença
 
-As imagens de AventuraRPG.Godot/Experimentos/vfx e o código de ferramentas/vfx são gerados com o PixelFX ou derivam
-dele (https://github.com/patch-gg/pixelfx, 0.3.1, revisão 5294518ce7c72e48b6100a744596e0acf57f2826).
+As imagens de AventuraRPG.Godot/assets/efeitos (as do jogo), as de AventuraRPG.Godot/Experimentos/vfx (as experimentais)
+e o código de ferramentas/vfx são gerados com o PixelFX ou derivam dele (https://github.com/patch-gg/pixelfx, 0.3.1, revisão 5294518ce7c72e48b6100a744596e0acf57f2826).
 O que cada efeito deve a ele está em ASSETS.md e no topo de cada arquivo de ferramentas/vfx/efeitos.
 
 O PixelFX declara que o seu simulador (src/core/sim.js) e os efeitos que o dizem no topo adaptam os efeitos de

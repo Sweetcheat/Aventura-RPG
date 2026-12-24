@@ -115,8 +115,7 @@ public partial class Jogo
             {
                 if (_emTransicao || area != _areaAtiva || _partida?.Fere(f.Flecha, inimigo.Monstro) != true)
                     return false;
-                if (!ApresentaOutro(Momento.Flecha, inimigo.Position, f.Direcao, 0f))
-                    Efeitos.Lascas(area, inimigo.Position + new Vector2(0, -Flecha2D.Altura), -f.Direcao);
+                Apresenta(Momento.Flecha, inimigo.Position, f.Direcao);
                 Som.Toca(this, "flecha_corpo", -9f, 0.1f);
                 ApresentaGolpe(new List<Inimigo2D> { inimigo }, () => _partida.AcertoDaFlecha(f.Flecha, inimigo.Monstro), empurrao, daFlecha: f);
                 AoAcertarFlecha(f);

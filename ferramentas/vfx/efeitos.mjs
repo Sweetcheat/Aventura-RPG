@@ -1,6 +1,7 @@
 // O catálogo: o que cada folha é, de onde veio e com que números sai. Ver ASSETS.md, "Os efeitos visuais experimentais".
 //   origem: "pixelfx", o efeito da biblioteca com outras cores e medidas; "adaptado", nosso, com receitas dela;
 //   direcional: nove rumos, e o espelho dá os outros; brilho: a cor da luz que cai no cenário;
+//   jogo: true, aprovado: vai para AventuraRPG.Godot/assets/efeitos, e na exportação; os outros, só para o laboratório;
 //   aceso: false, recebe a luz do lugar (poeira e pedra não brilham no escuro).
 import * as bola from "./pixelfx/src/fx/fire/fireball.js";
 import * as lanca from "./pixelfx/src/fx/ice/ice-lance.js";
@@ -32,12 +33,13 @@ export const efeitos = {
   arcano_impacto: { titulo: "Impacto arcano", familia: "Arcano", origem: "adaptado", modulo: estilhaco, fps: 24, brilho: "7fe0b8" },
   arcano_impacto_violeta: { titulo: "Impacto arcano, violeta", familia: "Arcano", origem: "adaptado", modulo: estilhaco, opcoes: { cores: PAL.arcane }, fps: 24, brilho: "b884ff" },
   arcano_circulo: { titulo: "Círculo de conjuração", familia: "Arcano", origem: "adaptado", modulo: circulo, fps: 15, brilho: "7fe0b8" },
-  corte: { titulo: "Impacto de espada", familia: "Combate físico", origem: "adaptado", modulo: corte, fps: 30, direcional: true, brilho: "f8e6b4" },
-  corte_critico: { titulo: "Impacto crítico", familia: "Combate físico", origem: "adaptado", modulo: corte, opcoes: { forte: true }, dura: 0.44, fps: 30, direcional: true, brilho: "f8e6b4" },
-  martelo: { titulo: "Impacto de martelo", familia: "Combate físico", origem: "adaptado", modulo: martelo, fps: 24, aceso: false, brilho: "eecb7a" },
-  martelo_area: { titulo: "Martelo, em área", familia: "Combate físico", origem: "adaptado", modulo: martelo, opcoes: { raio: 80 }, fps: 24, aceso: false, brilho: "eecb7a" },
-  bloqueio: { titulo: "Bloqueio de escudo", familia: "Combate físico", origem: "adaptado", modulo: bloqueio, fps: 30, direcional: true, brilho: "a9cdf0" },
+  corte: { jogo: true, titulo: "Impacto de espada", familia: "Combate físico", origem: "adaptado", modulo: corte, fps: 30, direcional: true, brilho: "f8e6b4" },
+  corte_critico: { jogo: true, titulo: "Impacto crítico", familia: "Combate físico", origem: "adaptado", modulo: corte, opcoes: { forte: true }, dura: 0.44, fps: 30, direcional: true, brilho: "f8e6b4" },
+  martelo: { jogo: true, titulo: "Impacto de martelo", familia: "Combate físico", origem: "adaptado", modulo: martelo, fps: 24, aceso: false, brilho: "eecb7a" },
+  martelo_area: { jogo: true, titulo: "Martelo, em área", familia: "Combate físico", origem: "adaptado", modulo: martelo, opcoes: { raio: 80 }, fps: 24, aceso: false, brilho: "eecb7a" },
+  martelo_area_maior: { jogo: true, titulo: "Martelo, em área maior", familia: "Combate físico", origem: "adaptado", modulo: martelo, opcoes: { raio: 108 }, fps: 24, aceso: false, brilho: "eecb7a" },
+  bloqueio: { jogo: true, titulo: "Bloqueio de escudo", familia: "Combate físico", origem: "adaptado", modulo: bloqueio, fps: 30, direcional: true, brilho: "a9cdf0" },
   flecha: { titulo: "Impacto de flecha", familia: "Combate físico", origem: "adaptado", modulo: flecha, fps: 30, direcional: true, brilho: "f8e6b4" },
-  cura: { titulo: "Recuperação de vida", familia: "Recuperação", origem: "adaptado", modulo: cura, fps: 24, brilho: "a8f08a" },
+  cura: { jogo: true, titulo: "Recuperação de vida", familia: "Recuperação", origem: "adaptado", modulo: cura, fps: 24, brilho: "a8f08a" },
   achado_raro: { titulo: "Item raro", familia: "Recuperação", origem: "adaptado", modulo: achado, fps: 15, brilho: "eecb7a" },
 };

@@ -64,15 +64,10 @@ public partial class Jogo
         }
         bool rompeu = defesa.Desfecho == Desfecho.Rompeu;
         var rumo = origem == eu.Position ? eu.Frente : (origem - eu.Position).Normalized();
-        var onde = eu.Position + new Vector2(0, -12) + rumo * 14f;
         if (defesa.Natureza == Natureza.Magico)
-        {
             Som.Toca(this, "bloqueio_magico", -7f, 0.05f);
-            if (!ApresentaOutro(Momento.BloqueioMagico, eu.Position, rumo, defesa.Seguro))
-                Efeitos.Respingo(_areaAtiva, onde, new Color("b9e2ff"));
-        }
-        else if (!ApresentaOutro(Momento.Bloqueio, eu.Position, rumo, defesa.Seguro))
-            Efeitos.Faiscas(_areaAtiva, onde, rumo);
+        if (defesa.Seguro > 0) // sem fôlego nenhum, a guarda se rompe sem segurar nada
+            Apresenta(defesa.Natureza == Natureza.Magico ? Momento.BloqueioMagico : Momento.Bloqueio, eu.Position, rumo);
         Som.Toca(this, _partida.Jogador.Escudo?.Material switch { Motor.Material.Metal => "bloqueio_metal", Motor.Material.Vidro => "bloqueio_vidro", _ => "bloqueio_madeira" }, defesa.Seguro >= 10 ? -3f : -8f, 0.06f);
         eu.SenteOBloqueio(rumo, rompeu);
         if (rompeu)

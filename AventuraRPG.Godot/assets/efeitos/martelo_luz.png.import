@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpi1xfleiwy3d"
-path="res://.godot/imported/bloqueio_luz.png-fd9b44c729866e245ddd439abc700da4.ctex"
+uid="uid://c5jmu3mgyy8y2"
+path="res://.godot/imported/martelo_luz.png-1ede1b02fcfa274a843f20e05e0eb897.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/bloqueio_luz.png"
-dest_files=["res://.godot/imported/bloqueio_luz.png-fd9b44c729866e245ddd439abc700da4.ctex"]
+source_file="res://assets/efeitos/martelo_luz.png"
+dest_files=["res://.godot/imported/martelo_luz.png-1ede1b02fcfa274a843f20e05e0eb897.ctex"]
 
 [params]
 

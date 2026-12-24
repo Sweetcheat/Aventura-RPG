@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfdac5bjfknuo"
-path="res://.godot/imported/martelo_area_chao.png-27f51134bd7b2cdb5c839a8eaca5b0ab.ctex"
+uid="uid://dpi1xfleiwy3d"
+path="res://.godot/imported/bloqueio_luz.png-045d122b4a12ee4b97b7d81e7c6e23fb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/martelo_area_chao.png"
-dest_files=["res://.godot/imported/martelo_area_chao.png-27f51134bd7b2cdb5c839a8eaca5b0ab.ctex"]
+source_file="res://assets/efeitos/bloqueio_luz.png"
+dest_files=["res://.godot/imported/bloqueio_luz.png-045d122b4a12ee4b97b7d81e7c6e23fb.ctex"]
 
 [params]
 

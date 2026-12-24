@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2ef6eno5kcwi"
-path="res://.godot/imported/martelo_chao.png-3b92f097187270ca72703bb7cb874311.ctex"
+uid="uid://dcyjs3nufm36g"
+path="res://.godot/imported/corte_critico_cor.png-f5d2ed9a6081f3a7224a617dfe1aa2e3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/martelo_chao.png"
-dest_files=["res://.godot/imported/martelo_chao.png-3b92f097187270ca72703bb7cb874311.ctex"]
+source_file="res://assets/efeitos/corte_critico_cor.png"
+dest_files=["res://.godot/imported/corte_critico_cor.png-f5d2ed9a6081f3a7224a617dfe1aa2e3.ctex"]
 
 [params]
 

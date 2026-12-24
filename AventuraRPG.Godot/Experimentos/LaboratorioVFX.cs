@@ -5,19 +5,19 @@ using System.Threading.Tasks;
 using Godot;
 using Motor;
 
-/* Laboratório de efeitos visuais (Fase 22-B.0; fora do jogo e da exportação). Compara os efeitos do jogo com
-   os candidatos de Experimentos/vfx, sem mudar regra nenhuma.
+/* Laboratório de efeitos visuais (Fase 22-B.0; fora do jogo e da exportação). Mostra os efeitos do jogo
+   (assets/efeitos), os ainda experimentais (Experimentos/vfx) e os de antes da adoção, sem mudar regra nenhuma.
      Abrir:  <godot> --path AventuraRPG.Godot res://Experimentos/LaboratorioVFX.tscn
      Vitrine: inimigos parados; o painel escolhe o efeito, onde, quantos, a luz e o fundo. Clicar no chão o toca ali.
      Combate: o jogo de verdade, com espada e escudo, martelo ou arco; F7 troca o conjunto de efeitos no meio
               da luta. F4 lança o efeito escolhido como magia, que não fere.
-     F1 recomeça   F2/F3 efeito   F4 toca   F6 repete   F7 candidatos/atuais/alternados   F8 fundo   F10 vitrine/combate
+     F1 recomeça   F2/F3 efeito   F4 toca   F6 repete   F7 novos/de antes/alternados   F8 fundo   F10 vitrine/combate
      F11 esconde o painel   Tab: o painel da Arena (encontro, mapa, personagem)
-     Depois de --:  --vfx=medir (o custo; em janela)   --vfx=fotos,<pasta>   --vfx=roteiro (todos, um a um)   --vfx=lutas (os do jogo e os candidatos)
+     Depois de --:  --vfx=medir (o custo) e --vfx=primeira (a primeira vez de cada um), em janela   --vfx=coletas (as pausas do .NET em cinco minutos de luta; com --headless --fixed-fps 60; --vfx=coletas,sem: como eram)   --vfx=fotos,<pasta>   --vfx=roteiro (todos, um a um)   --vfx=lutas (os de antes e os novos)
    Joga num save e em preferências temporários: os de verdade nunca são abertos. */
 public partial class LaboratorioVFX : Arena
 {
-    private enum Conjunto { Candidatos, Atuais, Alternados }
+    private enum Conjunto { Novos, DeAntes, Alternados }
     private enum Lugar { NoAlvo, EmQuemConjura, EmVolta }
 
     private static readonly (string Nome, Color Luz)[] Fundos =
@@ -28,37 +28,41 @@ public partial class LaboratorioVFX : Arena
     private static readonly int[] Locais = { 0, Mundo.LOCAL_ID_PRACA, Mundo.LOCAL_ID_CASA, Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS, Mundo.LOCAL_ID_RUA_DAS_CANDEIAS };
     private static readonly (string Nome, int Personagem, int Escudo)[] Lutas =
     {
-        ("Espada e escudo", 13, Mundo.ITEM_ID_ESCUDO_DE_TABUAS), ("Martelo", 12, 0), ("Arco", 29, 0),
+        ("Espada e escudo", 13, Mundo.ITEM_ID_ESCUDO_DE_TABUAS), ("Martelo", 12, 0), ("Arco", 29, 0), ("Porrete", 5, 0),
     };
     private static readonly Dictionary<string, string> Impactos = new()
     {
         ["fogo_projetil"] = "fogo_explosao", ["gelo_lanca"] = "gelo_impacto", ["arcano_orbe"] = "arcano_impacto", ["arcano_orbe_violeta"] = "arcano_impacto_violeta",
     };
     private const string Cadeia = "raio_em_cadeia"; // desenhado na hora, e não de uma folha
-    private static readonly string[] Nomes = EfeitoVisual.Folhas.Keys.Append(Cadeia).ToArray();
+    private const string Experimentais = "res://Experimentos/vfx/";
+    private static readonly string[] Nomes = TodosOsNomes();
+    private static string[] TodosOsNomes()
+    {
+        EfeitoVisual.Inclui(Experimentais);
+        return EfeitoVisual.Folhas.Keys.Append(Cadeia).ToArray();
+    }
 
     private int _efeito, _fundo, _local, _luta, _quantos = 1, _protagonista;
     private Conjunto _conjunto;
     private Lugar _lugar;
-    private bool _repete = true, _combate, _ilumina, _vezDosAtuais;
+    private bool _repete = true, _combate, _ilumina, _vezDosDeAntes;
     private bool _sozinho; // sem o painel, para gravar
-    private ulong _golpeDoMartelo;
     private float _brilho = 1f;
     private double _relogio, _espera = 0.6;
-    private List<Resource> _carregados;
     private CanvasLayer _camada;
     private Label _ficha;
     private readonly List<Action> _textos = new();
 
     private string Escolhido => Nomes[_efeito];
-    private bool UsaCandidatos => _conjunto == Conjunto.Candidatos || _conjunto == Conjunto.Alternados && !_vezDosAtuais;
+    private bool UsaNovos => _conjunto == Conjunto.Novos || _conjunto == Conjunto.Alternados && !_vezDosDeAntes;
 
     public override void _Ready()
     {
         // Antes de tudo: as preferências são as de fábrica, num arquivo temporário: o que se muda aqui não sai daqui
         Preferencias.Caminho = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"aventura_vfx_{OS.GetProcessId()}.cfg");
-        _carregados = EfeitoVisual.Carrega();
-        base._Ready();
+        EfeitoVisual.Inclui(Experimentais);
+        base._Ready(); // que carrega todas as folhas
         CriaPainelDeEfeitos();
         Recomeca();
         string pedido = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--vfx="))?[6..];
@@ -128,9 +132,9 @@ public partial class LaboratorioVFX : Arena
         if (_areaAtiva == null) // no título: F1 volta
             return;
         if (_conjunto == Conjunto.Alternados)
-            _vezDosAtuais = !_vezDosAtuais;
+            _vezDosDeAntes = !_vezDosDeAntes;
         var onde = _lugar == Lugar.NoAlvo && !_combate ? Alvo : Eu;
-        if (Escolhido is "cura" or "arcano_circulo" or "bloqueio" or "martelo_area")
+        if (Escolhido is "cura" or "arcano_circulo" or "bloqueio" or "martelo_area" or "martelo_area_maior")
             onde = Eu; // estes são sempre de quem os faz
         if (_combate && Escolhido is "raio_queda" or "fogo_explosao" or "gelo_impacto" && _areaAtiva.Inimigos.Count > 0)
             onde = _areaAtiva.Inimigos.MinBy(i => i.Position.DistanceSquaredTo(Eu)).Position;
@@ -139,15 +143,16 @@ public partial class LaboratorioVFX : Arena
         Escreve();
     }
 
-    private EfeitoVisual Candidato(string nome, Vector2 onde, Vector2 rumo = default) =>
+    // Também os do combate passam por aqui, com os ajustes do painel
+    protected override EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default) =>
         new(nome, onde, rumo) { Brilho = _brilho, Ilumina = _ilumina, Dura = 2.4 };
 
     private void TocaEm(Vector2 onde)
     {
         var rumo = _combate ? _areaAtiva.Jogador.Frente : onde == Eu ? Vector2.Right : (onde - Eu).Normalized();
-        if (!UsaCandidatos)
+        if (!UsaNovos)
         {
-            TocaAtual(onde, rumo);
+            TocaDeAntes(onde, rumo);
             return;
         }
         if (Escolhido == Cadeia)
@@ -155,7 +160,7 @@ public partial class LaboratorioVFX : Arena
         else if (Impactos.TryGetValue(Escolhido, out string impacto))
             Lanca(Escolhido, impacto, rumo, _combate ? 260f : Mathf.Max(40f, onde.DistanceTo(Eu)));
         else
-            _areaAtiva.AddChild(Candidato(Escolhido, onde, rumo));
+            _areaAtiva.AddChild(Efeito(Escolhido, onde, rumo));
     }
 
     private void Lanca(string projetil, string impacto, Vector2 rumo, float alcance)
@@ -163,8 +168,8 @@ public partial class LaboratorioVFX : Arena
         var area = _areaAtiva;
         area.AddChild(new ProjetilVisual(projetil, Eu, rumo, alcance)
         {
-            Cria = Candidato,
-            AoChegar = onde => area.AddChild(Candidato(impacto, onde + (impacto.StartsWith("arcano_impacto") ? Vector2.Down : Vector2.Zero))),
+            Cria = Efeito,
+            AoChegar = onde => area.AddChild(Efeito(impacto, onde + (impacto.StartsWith("arcano_impacto") ? Vector2.Down : Vector2.Zero))),
         });
     }
 
@@ -180,15 +185,15 @@ public partial class LaboratorioVFX : Arena
         }
     }
 
-    // O que o jogo mostra hoje no mesmo momento. Magia, ele ainda não tem
-    private void TocaAtual(Vector2 onde, Vector2 rumo)
+    // O que o jogo mostrava no mesmo momento. Magia, ele ainda não tem
+    private void TocaDeAntes(Vector2 onde, Vector2 rumo)
     {
         var corpo = onde + new Vector2(0, -12);
         switch (Escolhido)
         {
             case "corte" or "corte_critico": Efeitos.Golpe(_areaAtiva, onde - rumo * 18f, rumo); break;
-            case "martelo" or "martelo_area":
-                float alcance = Escolhido == "martelo" ? 30f : 80f;
+            case "martelo" or "martelo_area" or "martelo_area_maior":
+                float alcance = Escolhido switch { "martelo" => 30f, "martelo_area" => 80f, _ => 108f };
                 Efeitos.Anel(_areaAtiva, onde, alcance, 0.25, Estilo.Latao, 6f);
                 Efeitos.Rachas(_areaAtiva, onde, alcance);
                 break;
@@ -201,39 +206,25 @@ public partial class LaboratorioVFX : Arena
     // ---- No combate ----
 
     // O golpe já foi resolvido pelo Motor: aqui só se escolhe como ele aparece
-    protected override bool ApresentaOutro(Momento momento, Vector2 onde, Vector2 rumo, float medida)
+    protected override void Apresenta(Momento momento, Vector2 onde, Vector2 rumo, float alcance = 0f)
     {
         if (_conjunto == Conjunto.Alternados) // um de cada
-            _vezDosAtuais = !_vezDosAtuais;
-        if (!UsaCandidatos)
-            return false;
-        var arma = _partida.ArmaSelecionada;
-        bool martelo = arma.Tipo == TipoDeArma.Martelo;
-        // O Motor não diz à tela qual golpe foi crítico: passar do máximo comum da arma é um sinal quase igual
-        bool forte = momento == Momento.Acerto && medida > _partida.Jogador.DanoCom(arma).Maximo;
-        string nome = momento switch
+            _vezDosDeAntes = !_vezDosDeAntes;
+        var corpo = onde + new Vector2(0, -12) + rumo * 14f;
+        if (UsaNovos && momento == Momento.Flecha) // não foi adotada: o jogo mostra as lascas
+            _areaAtiva.AddChild(Efeito("flecha", onde, rumo));
+        else if (UsaNovos || momento == Momento.Flecha)
+            base.Apresenta(momento, onde, rumo, alcance);
+        else if (momento == Momento.Pancada)
         {
-            Momento.Acerto => martelo ? "martelo" : forte ? "corte_critico" : "corte",
-            Momento.Pancada => "martelo_area",
-            Momento.Bloqueio or Momento.BloqueioMagico => "bloqueio",
-            Momento.Flecha => "flecha",
-            _ => "cura",
-        };
-        if (momento == Momento.Acerto && _uso is { Habilidade.Atordoa: > 0, Habilidade.Forma: Forma.EmVolta })
-            return false; // a pancada no chão já diz tudo: um impacto por inimigo seria lama
-        if (martelo && momento == Momento.Acerto)
-        {
-            // Um só por golpe, e não um por inimigo: três impactos juntos escondem os três
-            if (_golpeDoMartelo == Engine.GetPhysicsFrames())
-                return false;
-            _golpeDoMartelo = Engine.GetPhysicsFrames();
+            Efeitos.Anel(_areaAtiva, onde, alcance, 0.25, Estilo.Latao, 6f);
+            Efeitos.Rachas(_areaAtiva, onde, alcance);
         }
-        if (momento == Momento.Pancada) // a folha tem um tamanho só; quem diz até onde o golpe vai é o anel
-            Efeitos.Anel(_areaAtiva, onde, medida, 0.25, Estilo.Latao, 2f);
-        _areaAtiva.AddChild(Candidato(nome, onde, rumo));
-        if (forte)
-            _areaAtiva.Jogador.Treme(0.6f); // e obedece à preferência de tremor
-        return true;
+        else if (momento == Momento.Bloqueio)
+            Efeitos.Faiscas(_areaAtiva, corpo, rumo);
+        else if (momento == Momento.BloqueioMagico)
+            Efeitos.Respingo(_areaAtiva, corpo, new Color("b9e2ff"));
+        // o corte, o crítico, o martelo e a cura não tinham nada seu
     }
 
     // ---- O relógio e a ficha ----
@@ -263,8 +254,10 @@ public partial class LaboratorioVFX : Arena
         _ficha.Text = Escolhido == Cadeia
             ? "Raio em cadeia\nDesenhado na hora pelo Godot, porque liga\ndois pontos quaisquer. 0,26 s"
             : EfeitoVisual.Folhas[Escolhido] is var f ? $"{f.Titulo}\n{(f.Origem == "pixelfx" ? "Do PixelFX, com as nossas cores e medidas" : "Nosso, com o motor de desenho do PixelFX")}\n{f.Quadros} quadros a {f.Fps}/s: {f.Duracao:0.00} s{(f.Loop ? ", em laço" : "")}\n{(f.Direcional ? "16 rumos" : "Sem rumo")}, {f.Memoria / 1048576.0:0.0} MB de textura" : "";
-        if (_conjunto != Conjunto.Candidatos)
-            _ficha.Text += UsaCandidatos ? "\nAgora: o candidato" : Escolhido is "corte" or "corte_critico" or "martelo" or "martelo_area" or "bloqueio" or "flecha" or "cura" ? "\nAgora: o do jogo" : "\nO jogo ainda não tem um equivalente";
+        bool noJogo = EfeitoVisual.Folhas.TryGetValue(Escolhido, out var folha) && folha.Pasta == EfeitoVisual.Pasta;
+        _ficha.Text += noJogo ? "\nNo jogo" : "\nExperimental";
+        if (_conjunto != Conjunto.Novos)
+            _ficha.Text += UsaNovos ? ". Agora: o novo" : noJogo || Escolhido == "flecha" ? ". Agora: o de antes" : ". Não há equivalente";
     }
 
     private void CriaPainelDeEfeitos()
@@ -293,7 +286,7 @@ public partial class LaboratorioVFX : Arena
         Botao(() => $"F3  Efeito {_efeito + 1} de {Nomes.Length}", () => Passa(1));
         Botao(() => "F4  Tocar", Toca);
         Botao(() => "F6  Repetir: " + (_repete ? "sim" : "não"), () => _repete = !_repete);
-        Botao(() => "F7  Conjunto: " + _conjunto switch { Conjunto.Candidatos => "candidatos", Conjunto.Atuais => "os do jogo", _ => "alternados" }, AlternaConjunto);
+        Botao(() => "F7  Conjunto: " + _conjunto switch { Conjunto.Novos => "os novos", Conjunto.DeAntes => "os de antes", _ => "alternados" }, AlternaConjunto);
         Botao(() => "F8  Fundo: " + Fundos[_fundo].Nome, () => _fundo = (_fundo + 1) % Fundos.Length, true);
         Botao(() => "F10 Modo: " + (_combate ? "combate" : "vitrine"), () => _combate = !_combate, true);
         Botao(() => "Luta: " + Lutas[_luta].Nome, () => _luta = (_luta + 1) % Lutas.Length, true);
@@ -326,7 +319,7 @@ public partial class LaboratorioVFX : Arena
     private void AlternaConjunto()
     {
         _conjunto = (Conjunto)(((int)_conjunto + 1) % 3);
-        _vezDosAtuais = false;
+        _vezDosDeAntes = false;
         Escreve();
     }
 
@@ -384,6 +377,10 @@ public partial class LaboratorioVFX : Arena
         {
             if (pedido == "medir")
                 await Mede();
+            else if (pedido == "primeira")
+                await MedePrimeiraVez();
+            else if (pedido.StartsWith("coletas"))
+                await MedeColetas(pedido == "coletas,sem");
             else if (pedido.StartsWith("fotos,"))
                 await Fotografa(pedido[6..]);
             else if (pedido == "roteiro")
@@ -444,13 +441,13 @@ public partial class LaboratorioVFX : Arena
         }
     }
 
-    // As mesmas lutas, com os efeitos do jogo e com os candidatos
+    // As mesmas lutas, com os efeitos de antes e com os novos
     private async Task DemonstraLutas()
     {
         _repete = false;
         _sozinho = true;
         for (int luta = 0; luta < Lutas.Length; luta++)
-            foreach (var conjunto in new[] { Conjunto.Atuais, Conjunto.Candidatos })
+            foreach (var conjunto in new[] { Conjunto.DeAntes, Conjunto.Novos })
             {
                 _conjunto = conjunto;
                 await Luta(luta, 7);
@@ -492,19 +489,85 @@ public partial class LaboratorioVFX : Arena
             Input.ActionRelease(acao);
     }
 
+    // O que pode ter custado um quadro: a coleta de lixo do .NET, desenhos preparados pela placa e métodos compilados
+    private static string Contexto() => $"coletas {GC.CollectionCount(0)} ({GC.GetTotalPauseDuration().TotalMilliseconds:0.0} ms), desenhos preparados {Performance.GetMonitor(Performance.Monitor.PipelineCompilationsCanvas) + Performance.GetMonitor(Performance.Monitor.PipelineCompilationsDraw)}, métodos {System.Runtime.JitInfo.GetCompiledMethodCount()} ({System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds:0.0} ms)";
+
+    private void SemLimiteDeQuadros()
+    {
+        _repete = false;
+        DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.AlwaysOnTop, true); // coberta, o Windows a segura
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        Engine.MaxFps = 0;
+    }
+
+    // A primeira vez de cada efeito, num processo novo, e a segunda: o pior dos 60 quadros seguintes
+    private async Task MedePrimeiraVez()
+    {
+        SemLimiteDeQuadros();
+        Monta(10, 0, 5, 1);
+        _imortal = true;
+        foreach (var i in _areaAtiva.Inimigos)
+            i.ProcessMode = ProcessModeEnum.Disabled;
+        await Espera(2);
+        GD.Print("efeito | criar, ms | pior quadro, ms | antes -> depois");
+        foreach (string nome in Nomes.Where(n => n != Cadeia))
+            for (int vez = 1; vez <= 2; vez++)
+            {
+                string antesDisso = Contexto();
+                ulong antes = Time.GetTicksUsec();
+                _areaAtiva.AddChild(Efeito(nome, Eu, Vector2.Right));
+                double criar = (Time.GetTicksUsec() - antes) / 1000.0, pior = 0;
+                for (int q = 0; q < 60; q++)
+                {
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    ulong agora = Time.GetTicksUsec();
+                    pior = Math.Max(pior, (agora - antes) / 1000.0);
+                    antes = agora;
+                }
+                GD.Print($"{nome}, {vez}a vez | {criar:0.00} | {pior:0.00} | {antesDisso} -> {Contexto()}");
+                await Espera(0.3);
+            }
+    }
+
+    private bool _semRecolher;
+    protected override void RecolheLixo()
+    {
+        if (!_semRecolher)
+            base.RecolheLixo();
+    }
+
+    // Quanto o .NET para o jogo ao recolher o que ele largou, numa luta comprida
+    private async Task MedeColetas(bool semRecolher)
+    {
+        (_semRecolher, _sozinho) = (semRecolher, true);
+        int coletas = GC.CollectionCount(0);
+        var pausas = new List<double>();
+        for (int rodada = 0; rodada < 38; rodada++)
+        {
+            var luta = Luta(rodada % Lutas.Length, 8);
+            while (!luta.IsCompleted)
+            {
+                await Espera(1.0 / 60);
+                if (GC.CollectionCount(0) == coletas)
+                    continue;
+                coletas = GC.CollectionCount(0);
+                pausas.Add(GC.GetGCMemoryInfo(GCKind.Any).PauseDurations[0].TotalMilliseconds);
+            }
+        }
+        GD.Print($"{(semRecolher ? "como era" : "recolhendo aos poucos")}: {pausas.Count} coletas em 5 minutos; pausa média {pausas.Average():0.0} ms, pior {pausas.Max():0.0} ms; {pausas.Count(p => p > 16)} de mais de um quadro; no total, {pausas.Sum():0} ms");
+    }
+
     // O custo de manter N efeitos vivos sobre um grupo de 25 inimigos. Sem limite de quadros
     private async Task Mede()
     {
-        _repete = false;
-        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
-        Engine.MaxFps = 0;
+        SemLimiteDeQuadros();
         var tela = GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(tela, true);
         GD.Print("efeitos vivos | ms por quadro (mediana) | 99% | pior | GPU ms | desenhos | nós | sobraram");
-        foreach (var (titulo, n, atuais, luz) in new[]
+        foreach (var (titulo, n, deAntes, luz) in new[]
         {
-            ("nenhum", 0, false, false), ("10 do jogo", 10, true, false), ("50 do jogo", 50, true, false), ("1 candidato", 1, false, false), ("10 candidatos", 10, false, false), ("25 candidatos", 25, false, false),
-            ("50 candidatos", 50, false, false), ("100 candidatos", 100, false, false), ("10 e luz no cenário", 10, false, true), ("50 e luz no cenário", 50, false, true),
+            ("nenhum", 0, false, false), ("10 de antes", 10, true, false), ("50 de antes", 50, true, false), ("1 novos", 1, false, false), ("10 novos", 10, false, false), ("25 novos", 25, false, false),
+            ("50 novos", 50, false, false), ("100 novos", 100, false, false), ("10 e luz no cenário", 10, false, true), ("50 e luz no cenário", 50, false, true),
         })
         {
             Monta(10, 0, 5, 1);
@@ -518,6 +581,7 @@ public partial class LaboratorioVFX : Arena
             var tempos = new List<double>();
             double gpu = 0, desenhos = 0;
             ulong antes = Time.GetTicksUsec();
+            string antesDisso = Contexto();
             for (int q = 0; q < 1500; q++)
             {
                 vivos.RemoveAll(v => !IsInstanceValid(v) || v.IsQueuedForDeletion());
@@ -525,19 +589,22 @@ public partial class LaboratorioVFX : Arena
                 {
                     vez++;
                     var onde = Eu + Vector2.FromAngle(vez * 2.4f) * (20f + vez * 7 % 150);
-                    if (atuais)
+                    if (deAntes)
                     {
                         int filhos = _areaAtiva.GetChildCount();
                         Efeitos.Golpe(_areaAtiva, onde, Vector2.FromAngle(vez));
                         vivos.Add(_areaAtiva.GetChild(filhos));
                         continue;
                     }
-                    var efeito = Candidato(Nomes[vez % (Nomes.Length - 1)], onde, Vector2.FromAngle(vez));
+                    var efeito = Efeito(Nomes[vez % (Nomes.Length - 1)], onde, Vector2.FromAngle(vez));
                     _areaAtiva.AddChild(efeito);
                     vivos.Add(efeito);
                 }
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 ulong agora = Time.GetTicksUsec();
+                if (agora - antes > 8000)
+                    GD.Print($"   quadro {q}: {(agora - antes) / 1000.0:0.0} ms; {antesDisso} -> {Contexto()}");
+                antesDisso = Contexto();
                 if (q >= 100)
                 {
                     tempos.Add((agora - antes) / 1000.0);

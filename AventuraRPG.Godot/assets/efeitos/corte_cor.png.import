@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcyjs3nufm36g"
-path="res://.godot/imported/corte_critico_cor.png-9e057d57b842e9e6790fa7407fb5741e.ctex"
+uid="uid://dpicmqip6hxn5"
+path="res://.godot/imported/corte_cor.png-4465e1b1693a0fdcf3ccfce1a8fd66fa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/corte_critico_cor.png"
-dest_files=["res://.godot/imported/corte_critico_cor.png-9e057d57b842e9e6790fa7407fb5741e.ctex"]
+source_file="res://assets/efeitos/corte_cor.png"
+dest_files=["res://.godot/imported/corte_cor.png-4465e1b1693a0fdcf3ccfce1a8fd66fa.ctex"]
 
 [params]
 

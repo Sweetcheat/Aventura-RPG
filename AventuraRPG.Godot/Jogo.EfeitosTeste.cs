@@ -1,15 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Motor;
 
-/* AutoTests da Fase 22-B.0: os efeitos visuais experimentais e o laboratório. O que se cobra é
-   que não deixem nada para trás e que não toquem em regra nenhuma; se são bonitos, só vendo.
+/* AutoTests da Fase 22-B.0: os efeitos visuais, os do jogo e os experimentais, e o laboratório. O que se
+   cobra é que apareça o certo na hora certa, que não deixem nada para trás e que não toquem em regra
+   nenhuma; se são bonitos, só vendo.
    Só em modo headless. */
 public partial class Jogo
 {
-    private EfeitoVisual[] EfeitosVivos() => _areaAtiva.GetChildren().OfType<EfeitoVisual>().Where(e => !e.IsQueuedForDeletion()).ToArray();
+    private const string Experimentais = "res://Experimentos/vfx/";
+    private EfeitoVisual[] EfeitosVivos() => _areaAtiva.GetChildren().Concat(_areaAtiva.Jogador.GetChildren()).OfType<EfeitoVisual>().Where(e => !e.IsQueuedForDeletion()).ToArray();
 
     private async Task<int> TestaEfeitos()
     {
@@ -17,14 +20,342 @@ public partial class Jogo
         _prefixo = "F22-B.0";
         LimpaAventuras();
         NovaAventura();
-        TestaFolhas();
-        await TestaUmEfeito();
-        await TestaMuitosEfeitos();
-        await TestaEfeitosSemRegra();
-        await TestaLaboratorio();
+        // Primeiro, só com o que o jogo carrega
+        TestaFolhasDoJogo();
+        await TestaImpactos();
+        await TestaImpactosEmGrupo();
+        await TestaBloqueiosVisiveis();
+        await TestaCuraVisivel();
+        await TestaFimDosEfeitos();
+        TestaColeta();
+        if (FileAccess.FileExists(Experimentais + "efeitos.json")) // no jogo exportado, o laboratório não existe
+        {
+            EfeitoVisual.Inclui(Experimentais);
+            TestaFolhas();
+            await TestaUmEfeito();
+            await TestaMuitosEfeitos();
+            await TestaEfeitosSemRegra();
+            await TestaLaboratorio();
+        }
         LimpaAventuras();
         NovaAventura();
         return _falhasMenus;
+    }
+
+    private static readonly string[] Aprovados = { "corte", "corte_critico", "martelo", "martelo_area", "martelo_area_maior", "bloqueio", "cura" };
+    private string[] Vistos() => EfeitosVivos().Select(e => e.Nome).OrderBy(n => n).ToArray();
+    private bool Viu(params string[] nomes) => Vistos().SequenceEqual(nomes.OrderBy(n => n));
+    private void LimpaEfeitos()
+    {
+        foreach (var efeito in EfeitosVivos())
+            efeito.QueueFree();
+    }
+
+    private void TestaFolhasDoJogo()
+    {
+        Confere(EfeitoVisual.Folhas.Keys.OrderBy(n => n).SequenceEqual(Aprovados.OrderBy(n => n)) && EfeitoVisual.Folhas.Values.All(f => f.Pasta == EfeitoVisual.Pasta && f.Duracao <= 1.1),
+            "o jogo tem as folhas aprovadas, e nenhuma experimental");
+        Confere(_efeitos.Count == 2 + EfeitoVisual.Folhas.Values.Sum(f => f.Camadas.Count) && _efeitos.All(r => r != null && !r.ResourcePath.Contains("Experimentos")), "carregadas antes da primeira luta, sem nada do laboratório");
+        string licencas = System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "LICENCAS.txt");
+        Confere(!System.IO.File.Exists(licencas) || System.IO.File.ReadAllText(licencas) is var t && t.Contains("Copyright (c) 2026 Patch") && t.Contains("Copyright (c) 2026 Hugo Duprez"), "o aviso do PixelFX acompanha o jogo");
+    }
+
+    // Golpeia o alvo 0 com esta arma e esta chance de crítico (0 ou 100), e diz o que apareceu
+    private void GolpeiaCom(int arma, bool critico)
+    {
+        LimpaEfeitos();
+        var a = (Arma)Mundo.ItemPorID(arma);
+        _partida.PassaTempo(100); // em combate, não se troca de arma
+        _partida.SelecionarArma(a);
+        int bonus = a.BonusCritico;
+        a.BonusCritico = critico ? 1000 : -1000;
+        _recargaGolpe = 0;
+        AtacarInimigo();
+        a.BonusCritico = bonus;
+    }
+
+    private async Task<Jogador2D> ComTudoNoCampo(params int[] monstros)
+    {
+        var eu = await ComHabilidade(Mundo.HABILIDADE_ID_BADALADA, monstros);
+        _partida.Jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(12);
+        _partida.Jogador.Forca = _partida.Jogador.Agilidade = 15; // para usar qualquer arma
+        foreach (var i in _areaAtiva.Inimigos)
+            i.ProcessMode = ProcessModeEnum.Disabled;
+        return eu;
+    }
+
+    private async Task TestaImpactos()
+    {
+        for (int quem = 0; quem < 2; quem++) // ele e ela
+        {
+            NovaAventura(aparencia: (Aparencia)quem);
+            var eu = await ComTudoNoCampo(Rato);
+            string nome = quem == 0 ? "ele" : "ela";
+            bool certo = _partida.Jogador.Aparencia == (Aparencia)quem;
+            foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => a is not Arco))
+            {
+                Dispoe(new Vector2(28, 0));
+                string normal = arma.Tipo is TipoDeArma.Martelo or TipoDeArma.Porrete ? "martelo" : "corte";
+                GolpeiaCom(arma.ID, false);
+                certo &= _partida.ArmaSelecionada == arma && Viu(normal) && EfeitosVivos()[0].Position == Alvo(0).Position.Round();
+                GolpeiaCom(arma.ID, true);
+                certo &= (normal == "martelo" ? Viu("martelo", "corte_critico") : Viu("corte_critico")) && EfeitosVivos().All(e => e.Position == Alvo(0).Position.Round());
+            }
+            Confere(certo, $"{nome}: o corte das lâminas e da lança, o impacto do que é pesado, e o crítico, no inimigo, com cada arma");
+
+            // Nos 16 rumos
+            certo = true;
+            for (int i = 0; i < 16; i++)
+            {
+                var rumo = Vector2.FromAngle(Mathf.Tau * i / 16);
+                Dispoe(rumo * 30f);
+                GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, false);
+                var efeito = EfeitosVivos().Single();
+                var (linha, espelha) = EfeitoVisual.RumoDaFolha(rumo);
+                var cor = efeito.GetChildren().OfType<Sprite2D>().First();
+                certo &= cor.FlipH == espelha && (int)cor.RegionRect.Position.Y == efeito.Dados.Camadas["cor"].Rumos[linha].Topo && efeito.Position.DistanceTo(Alvo(0).Position) < 1f;
+            }
+            Confere(certo, $"{nome}: o corte segue os 16 rumos do golpe");
+        }
+        NovaAventura();
+
+        // O tamanho do dano não decide nada
+        await ComTudoNoCampo(Rato);
+        Dispoe(new Vector2(28, 0));
+        int VidaPerdida(bool critico, int forca)
+        {
+            _partida.Jogador.Forca = forca;
+            int antes = Alvo(0).Monstro.VidaAtual;
+            GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, critico);
+            return antes - Alvo(0).Monstro.VidaAtual;
+        }
+        int forte = VidaPerdida(false, 120);
+        bool semAlarme = Viu("corte");
+        int fraco = VidaPerdida(true, 5);
+        Confere(semAlarme && Viu("corte_critico") && fraco < forte, $"um golpe normal de {forte} é um corte; um crítico de {fraco}, um crítico");
+
+        // Cada corte de uma sequência diz o seu; a flecha continua como era
+        await ComHabilidade(Mundo.HABILIDADE_ID_SEQUENCIA_DE_CORTES, Rato);
+        Alvo(0).ProcessMode = ProcessModeEnum.Disabled;
+        Dispoe(new Vector2(28, 0));
+        int nasceram = 0;
+        void Conta(Node no) => nasceram += no is EfeitoVisual ? 1 : 0;
+        _areaAtiva.ChildEnteredTree += Conta;
+        int cortes = _partida.Jogador.Com(Hab(Mundo.HABILIDADE_ID_SEQUENCIA_DE_CORTES), _partida.ArmaSelecionada).Cortes;
+        await UsaAteOFim();
+        Confere(nasceram == cortes, $"a Sequência mostra os seus {cortes} cortes");
+        await ComArco(Mundo.ITEM_ID_ARCO_CURTO, Rato);
+        LimpaEfeitos();
+        _areaAtiva.ChildEnteredTree += Conta;
+        nasceram = 0;
+        Alvo(0).Position = _areaAtiva.Jogador.Position + new Vector2(60, 0);
+        int lascas = 0;
+        _areaAtiva.ChildEnteredTree += no => lascas += no is CpuParticles2D ? 1 : 0;
+        PoeEmVoo(_partida.SoltarFlecha(), Vector2.Right, 0f);
+        Confere(await Ate(() => Alvo(0).Monstro.VidaAtual < 100000, 60) && lascas > 0 && nasceram == 0, "a flecha bate como sempre, com as lascas");
+
+        // Aparar não é bloquear, mas o troco é um golpe
+        await ComHabilidade(Mundo.HABILIDADE_ID_REVIDE, Rato);
+        Alvo(0).ProcessMode = ProcessModeEnum.Disabled;
+        Dispoe(new Vector2(30, 0));
+        Aciona("habilidade_1");
+        await Quadros(2);
+        LimpaEfeitos();
+        AoInimigoAtacou(Alvo(0));
+        Confere(Feriu(0) && Vistos() is ["corte"] or ["corte_critico"], "o troco do Revide mostra o golpe, e nenhum bloqueio");
+        await Ate(() => _uso == null, 120);
+        SoltaTudo();
+    }
+
+    private async Task TestaImpactosEmGrupo()
+    {
+        var eu = await ComTudoNoCampo(Enumerable.Repeat(Rato, 8).ToArray());
+        Dispoe(new Vector2(26, 0), new Vector2(28, 14), new Vector2(28, -14), new Vector2(34, 6), new Vector2(-30, 0), new Vector2(0, 40), new Vector2(0, -40), new Vector2(60, 0));
+        int Feridos() => _areaAtiva.Inimigos.Count(i => i.Monstro.VidaAtual < 100000);
+        void Cura()
+        {
+            foreach (var i in _areaAtiva.Inimigos)
+                i.Monstro.VidaAtual = 100000;
+        }
+        GolpeiaCom(Mundo.ITEM_ID_MARTELO_DAS_HORAS, false);
+        Confere(Feridos() > 1 && Viu("martelo"), $"o martelo fere {Feridos()} e bate no chão uma vez só");
+        Cura();
+        GolpeiaCom(Mundo.ITEM_ID_MARTELO_DAS_HORAS, true);
+        Confere(Vistos().Count(n => n == "martelo") == 1 && Vistos().Count(n => n == "corte_critico") == Feridos(), "num golpe todo crítico também, com o sinal em cada um que o levou");
+        Cura();
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, false);
+        Confere(Feridos() == 2 && Viu("corte", "corte"), "a espada corta dois, um corte em cada");
+
+        // A Badalada: uma folha só, do tamanho mais próximo, e o anel no alcance de verdade
+        foreach (int forca in new[] { Jogador.AtributoInicial, 40 })
+        {
+            Cura();
+            _partida.Jogador.Forca = forca;
+            _partida.PassaTempo(100);
+            _partida.SelecionarArma((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_MARTELO_DAS_HORAS));
+            var arma = _partida.ArmaSelecionada;
+            float alcance = Pixels(_partida.Jogador.Com(Hab(Mundo.HABILIDADE_ID_BADALADA), arma).Alcance);
+            int bonus = arma.BonusCritico;
+            arma.BonusCritico = -1000;
+            _partida.PassaTempo(100);
+            _recargaGolpe = 0;
+            LimpaEfeitos();
+            await Quadros(2);
+            var nomes = new List<string>();
+            var aneis = new List<float>();
+            void Ve(Node no)
+            {
+                if (no is EfeitoVisual e)
+                    nomes.Add(e.Nome);
+                else if (no is Line2D { Closed: true } anel)
+                    aneis.Add(anel.Points[0].Length());
+            }
+            _areaAtiva.ChildEnteredTree += Ve;
+            bool usou = await UsaAteOFim();
+            _areaAtiva.ChildEnteredTree -= Ve;
+            arma.BonusCritico = bonus;
+            Confere(usou && Feridos() == 8 && nomes.SequenceEqual(new[] { alcance < 98f ? "martelo_area" : "martelo_area_maior" }) && aneis.Any(a => Mathf.Abs(a - alcance) < 0.5f),
+                $"a Badalada de {alcance:0} px fere oito com um efeito só, e o anel mostra até onde vai");
+        }
+        _partida.Jogador.Forca = Jogador.AtributoInicial;
+
+        // Nada do que enfeita passa por cima de um aviso
+        Confere(Aprovados.All(n =>
+        {
+            var efeito = EfeitoVisual.Toca(_areaAtiva, n, eu.Position, Vector2.Right);
+            bool sob = efeito.GetChildren().OfType<Sprite2D>().All(s => s.ZIndex is < -1 or (> 0 and < 7));
+            efeito.QueueFree();
+            return sob;
+        }), "o chão fica sob os avisos de perigo; o resto, sob projéteis, alertas e números");
+        await Quadros(2);
+    }
+
+    // O que o jogo larga é recolhido de pouco em pouco, e não de uma vez no meio da luta
+    private void TestaColeta()
+    {
+        RecolheLixo();
+        int antes = GC.CollectionCount(0);
+        RecolheLixo();
+        bool espera = GC.CollectionCount(0) == antes;
+        for (int i = 0; i < 40; i++)
+            _ = new byte[60000];
+        antes = GC.CollectionCount(0);
+        RecolheLixo();
+        Confere(espera && GC.CollectionCount(0) == antes + 1, "dois MB largados, uma coleta; menos do que isso, nenhuma");
+    }
+
+    private async Task TestaBloqueiosVisiveis()
+    {
+        var eu = await ComEscudo(Mundo.ITEM_ID_ESCUDO_DE_TABUAS, Rato);
+        var rato = Alvo(0);
+        rato.Position = eu.Position + new Vector2(40, 0);
+        eu.Encara(Vector2.Right);
+        Input.ActionPress("bloquear");
+        await Quadros(3);
+        string[] Defende(Vector2 lado, Natureza natureza, double folego = Partida.FolegoMaximo)
+        {
+            LimpaEfeitos();
+            rato.Position = eu.Position + lado * 40f;
+            rato.Monstro.Natureza = natureza;
+            _partida.Folego = folego;
+            AoInimigoAtacou(rato);
+            rato.Monstro.Natureza = Natureza.Fisico;
+            return Vistos();
+        }
+        var fisico = Defende(Vector2.Right, Natureza.Fisico);
+        Confere(fisico is ["bloqueio"] && EfeitosVivos()[0].Position == eu.Position.Round() && !EfeitosVivos()[0].GetChildren().OfType<Sprite2D>().First().FlipH, "um golpe segurado mostra o bloqueio, do lado de onde veio");
+        Confere(Defende(Vector2.Right, Natureza.Magico) is ["bloqueio"], "também o mágico");
+        Confere(Defende(Vector2.Left, Natureza.Fisico).Length == 0, "pelas costas, nenhum bloqueio");
+        Confere(Defende(Vector2.Right, Natureza.Fisico, 0.1) is ["bloqueio"] && _partida.Ruptura > 0, "a guarda que se rompe ainda segurou uma parte");
+        Confere(Defende(Vector2.Right, Natureza.Fisico).Length == 0, "rompida, nada");
+        _partida.PassaTempo(10);
+        Input.ActionRelease("bloquear");
+        await Quadros(3);
+        Confere(Defende(Vector2.Right, Natureza.Fisico).Length == 0, "de escudo baixo, nada");
+        SoltaEscudo();
+    }
+
+    private async Task TestaCuraVisivel()
+    {
+        var eu = await NoCampo();
+        var jogador = _partida.Jogador;
+        foreach (var pocao in Mundo.Itens.OfType<PocaoCura>())
+        {
+            jogador.AdicioneItemAoInventario(pocao);
+            jogador.AdicioneItemAoInventario(pocao);
+            _partida.PassaTempo(100);
+            LimpaEfeitos();
+            jogador.VidaAtual = 1;
+            Consome(pocao);
+            bool viu = Viu("cura") && eu.GetChildren().OfType<EfeitoVisual>().Count() == 1;
+            Consome(pocao); // cedo demais
+            bool uma = Viu("cura");
+            await Ate(() => EfeitosVivos().Length == 0, 90);
+            _partida.PassaTempo(100);
+            jogador.VidaAtual = jogador.VidaMaximaEfetiva;
+            Consome(pocao); // já inteiro
+            Confere(viu && uma && EfeitosVivos().Length == 0, $"{pocao.Nome}: a cura acompanha quem bebeu, e só quando curou");
+        }
+    }
+
+    // Pausa, clarões e tremor, mudança de área, carregar e morrer
+    private async Task TestaFimDosEfeitos()
+    {
+        var eu = await ComTudoNoCampo(Rato);
+        Dispoe(new Vector2(28, 0));
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, false);
+        await Quadros(4);
+        GetTree().Paused = true;
+        int quadro = EfeitosVivos().Single().Quadro;
+        await Quadros(60);
+        Confere(EfeitosVivos().Single().Quadro == quadro, "a pausa congela o efeito de um golpe");
+        GetTree().Paused = false;
+        Confere(await Ate(() => EfeitosVivos().Length == 0, 60), "e ele acaba depois dela");
+
+        float Luz() => EfeitosVivos().Single().GetChildren().OfType<Sprite2D>().Last().SelfModulate.A;
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, true);
+        float cheia = Luz();
+        Preferencias.MenosClaroes = true;
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, true);
+        Confere(Luz() < cheia * 0.5f, "clarões reduzidos valem para o crítico");
+        Preferencias.MenosClaroes = false;
+        async Task<float> Treme(float forca)
+        {
+            float antes = Preferencias.Tremor, maior = 0;
+            Preferencias.Tremor = forca;
+            GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, true);
+            for (int i = 0; i < 12; i++)
+            {
+                await Quadros(1);
+                maior = Mathf.Max(maior, GetViewport().GetCamera2D().Offset.Length());
+            }
+            Preferencias.Tremor = antes;
+            return maior;
+        }
+        Confere(await Treme(1f) > 0.5f && await Treme(0f) == 0f, "o tremor do crítico obedece à preferência");
+
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, false);
+        var vivo = EfeitosVivos().Single();
+        eu.AddChild(Efeito("cura", Vector2.Zero));
+        _areaAtiva.LimpaProjeteis(); // o que carregar faz no mesmo Local
+        Confere(EfeitosVivos().Length == 0, "carregar no mesmo Local não deixa efeitos da luta de antes");
+        await Quadros(2);
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, false);
+        vivo = EfeitosVivos().Single();
+        _partida.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_CASA));
+        AtualizaInterface();
+        Confere(await Ate(() => !IsInstanceValid(vivo), 90) && EfeitosVivos().Length == 0, "mudar de área os leva junto");
+
+        // Cair no mesmo instante em que se golpeia
+        await ComTudoNoCampo(Rato);
+        Dispoe(new Vector2(28, 0));
+        GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, true);
+        vivo = EfeitosVivos().Single();
+        _partida.Jogador.VidaAtual = 1;
+        Alvo(0).Monstro.DanoMinimo = Alvo(0).Monstro.DanoMaximo = 1000;
+        AoInimigoAtacou(Alvo(0));
+        Confere(_partida.UltimaMorte != null && await Ate(() => !IsInstanceValid(vivo) && !_emTransicao, 900) && EfeitosVivos().Length == 0, "cair no meio de um efeito não deixa nada no refúgio");
+        SoltaTudo();
     }
 
     private void TestaFolhas()
@@ -34,7 +365,7 @@ public partial class Jogo
         // Cada quadro de cada rumo cabe na imagem que existe
         Confere(folhas.All(f => f.Value.Camadas.Count > 0 && f.Value.Camadas.All(c =>
         {
-            var folha = GD.Load<Texture2D>($"{EfeitoVisual.Pasta}{f.Key}_{c.Key}.png");
+            var folha = GD.Load<Texture2D>($"{f.Value.Pasta}{f.Key}_{c.Key}.png");
             int linhas = Mathf.CeilToInt(f.Value.Quadros / (float)c.Value.Colunas);
             return folha != null && c.Value.Rumos.Length == (f.Value.Direcional ? 9 : 1)
                 && c.Value.Rumos.All(r => r.W * c.Value.Colunas <= folha.GetWidth() && r.Topo + r.H * linhas <= folha.GetHeight());
@@ -45,7 +376,7 @@ public partial class Jogo
             && EfeitoVisual.RumoDaFolha(new Vector2(-1, 1)) == (6, true) && EfeitoVisual.RumoDaFolha(new Vector2(1, -1)) == (2, false), "cada rumo acha a sua linha, e a esquerda é o espelho");
 
         string exporta = FileAccess.GetFileAsString("res://export_presets.cfg");
-        Confere(exporta.Contains("Experimentos/*") && (string)ProjectSettings.GetSetting("application/run/main_scene") == "res://Jogo.tscn", "o laboratório e as folhas ficam fora do jogo exportado");
+        Confere(exporta.Contains("Experimentos/*") && (string)ProjectSettings.GetSetting("application/run/main_scene") == "res://Jogo.tscn", "o laboratório e as folhas experimentais ficam fora do jogo exportado");
     }
 
     private async Task TestaUmEfeito()
@@ -117,11 +448,13 @@ public partial class Jogo
         Confere(_partida.MonstrosAtuais.All(m => m.VidaAtual == 100000) && _partida.Jogador.VidaAtual == vida, "e não fere ninguém");
         Confere(GeradorNumeroAleatorio.NumeroEntre(1, 1000000) == sorteio, "nem gasta um sorteio do combate");
 
-        // O jogo de sempre continua com os efeitos de sempre
-        Confere(Enum.GetValues<Momento>().All(m => !ApresentaOutro(m, eu.Position, Vector2.Right, 10f)), "no jogo, ninguém troca os efeitos");
-        _recargaGolpe = 0;
-        AtacarInimigo();
-        Confere(Alvo(1).Monstro.VidaAtual < 100000 && EfeitosVivos().Length == 0, "um golpe da campanha não toca nenhum candidato");
+        // Os da campanha também não gastam sorteios
+        GeradorNumeroAleatorio.Semear(5);
+        foreach (var momento in Enum.GetValues<Momento>())
+            Apresenta(momento, eu.Position, Vector2.Right, 80f);
+        Confere(GeradorNumeroAleatorio.NumeroEntre(1, 1000000) == sorteio, "nem os do jogo");
+        Confere(EfeitosVivos().All(e => e.Dados.Pasta == EfeitoVisual.Pasta), "e a campanha não toca nenhum experimental");
+        GeradorNumeroAleatorio.Semear(null);
     }
 
     // A cena inteira, ao lado deste jogo: com arquivos só dela, sem deixar rastro
@@ -152,15 +485,15 @@ public partial class Jogo
         await Quadros(120);
         Confere(tocados is > 0 and <= 3, $"voltar do combate não muda o ritmo da repetição ({tocados} em dois segundos)");
 
-        // Uma pancada na mesma luta, com os candidatos: o Motor resolve, e o efeito novo aparece
+        // Uma pancada na mesma luta, com os efeitos novos: o Motor resolve, e o efeito novo aparece
         lab.Prepara("cura", 0, true, 0);
         var alvo = lab._areaAtiva.Inimigos[0];
         alvo.Position = lab._areaAtiva.Jogador.Position + new Vector2(30, 0);
         lab._partida.Jogador.VidaAtual /= 2;
         lab._UnhandledInput(new InputEventAction { Action = "usar_pocao", Pressed = true });
         lab.AtacarInimigo();
-        var nomes = lab._areaAtiva.GetChildren().OfType<EfeitoVisual>().Select(e => e.Nome).ToArray();
-        Confere(nomes.Contains("cura") && nomes.Any(n => n.StartsWith("corte")) && alvo.Monstro.VidaAtual < alvo.Monstro.VidaMaxima, "na luta, o golpe e a poção mostram os candidatos");
+        var nomes = lab.EfeitosVivos().Select(e => e.Nome).ToArray();
+        Confere(nomes.Contains("cura") && nomes.Any(n => n.StartsWith("corte")) && alvo.Monstro.VidaAtual < alvo.Monstro.VidaMaxima, "na luta, o golpe e a poção mostram os efeitos do jogo");
         Preferencias.Tremor = Preferencias.Tremor > 0.5f ? 0.25f : 1f; // mudou: ao sair, grava
         lab.QueueFree();
         await Quadros(3);

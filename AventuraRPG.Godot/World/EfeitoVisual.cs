@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Godot;
 
-/* Um efeito visual tocado de uma folha pronta (Experimentos/vfx, gerada por ferramentas/gerar-vfx.ps1).
+/* Um efeito visual tocado de uma folha pronta (assets/efeitos, gerada por ferramentas/gerar-vfx.ps1).
    Só apresentação: não conhece inimigos, dano nem tempo de jogo, e o jogo não espera por ele.
    Três camadas, cada uma no seu lugar entre o que já existe:
      chao  -2, abaixo dos avisos de perigo dos inimigos (-1), que nunca podem sumir;
@@ -12,19 +12,27 @@ using Godot;
    Vive na área: para com a pausa, some com ela e, acabado, se libera sozinho. */
 public partial class EfeitoVisual : Node2D
 {
-    public const string Pasta = "res://Experimentos/vfx/";
+    public const string Pasta = "res://assets/efeitos/";
 
     // O que efeitos.json diz de cada folha. Rumo: o recorte de um quadro, a partir da origem do efeito
     public record Rumo(int Topo, int X, int Y, int W, int H);
     public record Camada(int Colunas, Rumo[] Rumos);
     public record Folha(string Titulo, string Familia, string Origem, int Quadros, int Fps, bool Loop, bool Direcional, bool Aceso, string Cor, long Memoria, float[] Energia, Dictionary<string, Camada> Camadas)
     {
+        public string Pasta { get; init; }
         public double Duracao => Quadros / (double)Fps;
     }
 
-    private static Dictionary<string, Folha> _folhas;
-    public static IReadOnlyDictionary<string, Folha> Folhas => _folhas ??= JsonSerializer.Deserialize<Dictionary<string, Folha>>(
-        FileAccess.GetFileAsString(Pasta + "efeitos.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    private static readonly Dictionary<string, Folha> _folhas = new();
+    public static IReadOnlyDictionary<string, Folha> Folhas => _folhas;
+    static EfeitoVisual() => Inclui(Pasta);
+
+    // Também as de outra pasta (as experimentais, para o laboratório)
+    public static void Inclui(string pasta)
+    {
+        foreach (var (nome, folha) in JsonSerializer.Deserialize<Dictionary<string, Folha>>(FileAccess.GetFileAsString(pasta + "efeitos.json"), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }))
+            _folhas[nome] = folha with { Pasta = pasta };
+    }
 
     // Tudo o que os efeitos usam, já carregado. Quem os toca guarda a lista: sem dono, o Godot libera cada
     // folha com o último efeito, e a próxima vez a leria de novo do disco, no meio da luta (2 a 10 ms)
@@ -33,7 +41,7 @@ public partial class EfeitoVisual : Node2D
         var tudo = new List<Resource> { GD.Load<Material>(Pasta + "aceso.tres"), GD.Load<Material>(Pasta + "somado.tres") };
         foreach (var (nome, folha) in Folhas)
             foreach (string camada in folha.Camadas.Keys)
-                tudo.Add(GD.Load<Texture2D>($"{Pasta}{nome}_{camada}.png"));
+                tudo.Add(GD.Load<Texture2D>($"{folha.Pasta}{nome}_{camada}.png"));
         return tudo;
     }
 
@@ -91,7 +99,7 @@ public partial class EfeitoVisual : Node2D
             var rumo = camada.Rumos[linha];
             var sprite = new Sprite2D
             {
-                Texture = GD.Load<Texture2D>($"{Pasta}{Nome}_{nome}.png"),
+                Texture = GD.Load<Texture2D>($"{Dados.Pasta}{Nome}_{nome}.png"),
                 RegionEnabled = true,
                 Centered = false,
                 FlipH = espelha,

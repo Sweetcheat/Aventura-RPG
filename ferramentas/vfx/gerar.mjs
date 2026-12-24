@@ -11,7 +11,7 @@ import { encodePNG } from "./pixelfx/tools/lib/png.mjs";
 import { efeitos } from "./efeitos.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const SAIDA = join(AQUI, "../../AventuraRPG.Godot/Experimentos/vfx"), AMOSTRAS = join(AQUI, "amostras");
+const JOGO = join(AQUI, "../../AventuraRPG.Godot/assets/efeitos"), LABORATORIO = join(AQUI, "../../AventuraRPG.Godot/Experimentos/vfx"), AMOSTRAS = join(AQUI, "amostras");
 const args = process.argv.slice(2), amostras = args.includes("--amostras"), padrao = args.find((a) => !a.startsWith("--")) ?? "*";
 const serve = (nome) => new RegExp("^" + padrao.replace(/\*/g, ".*") + "$").test(nome);
 const M = 170; // meia tela de rascunho; o recorte vem depois
@@ -86,12 +86,18 @@ function pinta(destino, W, ox, oy, q, camada, r) {
     }
 }
 
-mkdirSync(SAIDA, { recursive: true });
-copyFileSync(join(AQUI, "LICENCA-PIXELFX.txt"), join(SAIDA, "LICENCA-PIXELFX.txt")); // a licença anda com as imagens
-const indice = join(SAIDA, "efeitos.json"), dados = existsSync(indice) ? JSON.parse(readFileSync(indice, "utf8")) : {};
-for (const nome of Object.keys(dados)) if (!efeitos[nome]) delete dados[nome];
+// Os aprovados e os experimentais, cada grupo com a sua pasta e o seu índice
+const daqui = (nome, pasta) => efeitos[nome] && !!efeitos[nome].jogo === (pasta === JOGO), indices = {};
+for (const pasta of [JOGO, LABORATORIO]) {
+  mkdirSync(pasta, { recursive: true });
+  copyFileSync(join(AQUI, "LICENCA-PIXELFX.txt"), join(pasta, "LICENCA-PIXELFX.txt")); // a licença anda com as imagens
+  const indice = join(pasta, "efeitos.json");
+  indices[pasta] = existsSync(indice) ? JSON.parse(readFileSync(indice, "utf8")) : {};
+  for (const nome of Object.keys(indices[pasta])) if (!daqui(nome, pasta)) delete indices[pasta][nome];
+}
 for (const [nome, e] of Object.entries(efeitos)) {
   if (!serve(nome)) continue;
+  const SAIDA = e.jogo ? JOGO : LABORATORIO, dados = indices[SAIDA];
   // direcional: de cima (-90°) para baixo (90°), de 22,5 em 22,5; a outra metade é o espelho
   const angulos = e.direcional ? Array.from({ length: 9 }, (_, i) => ((i - 4) * Math.PI) / 8) : [0];
   const linhas = angulos.map((a) => quadros(e, a)), loop = !!e.modulo.meta.loop, camadas = {};
@@ -146,4 +152,6 @@ for (const [nome, e] of Object.entries(efeitos)) {
   const f = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${w * 2}x${h}`, "-r", String(e.fps), "-i", "-", "-vf", "scale=iw*3:ih*3:flags=neighbor,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none", join(AMOSTRAS, `${nome}.gif`)], { input: filme });
   if (f.error) console.log("  (sem ffmpeg: só a folha de quadros)");
 }
-writeFileSync(indice, JSON.stringify(dados, null, 1) + "\n");
+// na ordem do catálogo, tenha-se gerado tudo ou só um
+for (const pasta of [JOGO, LABORATORIO])
+  writeFileSync(join(pasta, "efeitos.json"), JSON.stringify(Object.fromEntries(Object.keys(efeitos).filter((n) => indices[pasta][n]).map((n) => [n, indices[pasta][n]])), null, 1) + "\n");

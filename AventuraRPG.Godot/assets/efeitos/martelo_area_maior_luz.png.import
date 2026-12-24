@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dm4bsaqnyd60o"
-path="res://.godot/imported/cura_cor.png-760492fc4afd8264181410db86bb82e8.ctex"
+uid="uid://c8je3yup75ygi"
+path="res://.godot/imported/martelo_area_maior_luz.png-492a845ddfe9ccb96cc69211b0f4baa9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/cura_cor.png"
-dest_files=["res://.godot/imported/cura_cor.png-760492fc4afd8264181410db86bb82e8.ctex"]
+source_file="res://assets/efeitos/martelo_area_maior_luz.png"
+dest_files=["res://.godot/imported/martelo_area_maior_luz.png-492a845ddfe9ccb96cc69211b0f4baa9.ctex"]
 
 [params]
 
