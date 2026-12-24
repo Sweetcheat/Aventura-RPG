@@ -847,6 +847,81 @@ Com o escudo de tábuas, 4 sementes, antes do último ajuste de para onde ele se
 
 Repetir: `--medir=combate "--filtro=Aranha | Campo+Espada (4)+Alterna" --sementes=6 --escudo=53 [--reacao=36] [--variante=60,15,120,12]`, na Arena.
 
+## Arcos (Fase 22-A.2, à espera de validação)
+
+Nenhum número de arma, escudo, monstro ou poção que já existia mudou. A régua é o piloto da Arena, que não se cansa nem erra a tecla: compara, e não diz
+se atirar é bom de jogar.
+
+| Arco | Dano | Intervalo | Puxada | Passo | Alcance | Flecha | Mais |
+|---|---|---|---|---|---|---|---|
+| curto | 4 a 7 | 0,85 s | 0,45 s | 60% | 4,4 | 8,5 | 90 de ouro |
+| de caça | 7 a 11 | 1,05 s | 0,6 s | 50% | 5,4 | 9,5 | 260 de ouro |
+| da Sentinela | 14 a 20 | 1,6 s | 1,0 s | 30% | 6,2 | 12 | achado; nível 8, Agilidade 12 |
+| de seda | 8 a 11 | 0,9 s | 0,5 s | 75% | 4,6 | 9,5 | crítico +8, Firme; nível 10, Agilidade 15; 180 de ouro, 2 sedas, 6 presas, 3 peles |
+
+Alcance 1 = 50 px; a flecha anda esse tanto por segundo. Depois do tiro, o passo é 50%. Leque: 130% por flecha, 3 flechas e mais uma a cada 5 de Agilidade,
+uma por inimigo, preparo 0,3 s, recarga 5 s. Perfurante: 190%, até 4 inimigos, preparo 0,6 s, recarga 5 s.
+
+### Ao lado das outras builds
+
+Mesma distribuição de pontos da Faca ou do Punhal, só com outra arma; todos com habilidades, 3 poções, 4 sementes, reação de 0,25 s. Todos venceram todas.
+**Tempo (s) / dano sofrido na luta.** *Arqueiro* só usa o arco e recua atirando; *Híbrido* abre com ele e, a menos de 100 px, passa à Faca ou ao Punhal.
+O arco é o curto no nível 4, o de caça no 7 e o da Sentinela no 10. A pesada é o Porrete e, no 10, a Maça.
+
+| Encontro (nível) | Arqueiro | Híbrido | Faca ou Punhal | Pesada |
+|---|---|---|---|---|
+| Aranha (4) | 25,7 / 21 | 17,8 / 48 | 15,4 / 42 | 16,1 / 0 |
+| Misto 8 (4) | 17,6 / 23 | 18,1 / 11 | 16,8 / 7 | 13,9 / 19 |
+| 3 Lobos (7) | 7,9 / 20 | 4,3 / 8 | 7,5 / 20 | 7,0 / 0 |
+| Loba Branca (7) | 13,5 / 0 | 12,5 / 33 | 15,2 / 30 | 14,4 / 26 |
+| Sineira (7) | 28,9 / 116 | 28,9 / 116 | 21,2 / 23 | 27,1 / 0 |
+| Ocos e Ecos, com pedras (7) | 13,9 / 10 | 13,9 / 8 | 13,7 / 10 | 25,8 / 80 |
+| Vale misto (10) | 12,7 / 39 | 14,5 / 17 | 13,6 / 23 | 15,2 / 50 |
+| Alferes (10) | 15,4 / 55 | 15,4 / 55 | 12,2 / 0 | 22,5 / 0 |
+| Alferes e guarda (10) | 23,7 / 59 | 22,3 / 58 | 21,5 / 17 | 32,9 / 0 |
+| Mestre da Ronda (10) | 17,1 / 21 | 14,3 / 0 | 13,1 / 0 | 22,0 / 0 |
+
+- **Contra um chefe o arco rende menos que a lâmina e apanha mais**: puxar prende os pés na hora em que se devia sair. Perde para o Punhal no Alferes e no Mestre da Ronda; contra a
+  Maça ganha tempo e paga em vida.
+- **Brilha contra quem atira e quem cura** (Ocos e Ecos, Vale misto) e contra quem vem de longe em linha reta.
+- **O de seda**, no lugar do da Sentinela: Alferes 17,6 / 65, Vale misto 16,0 / 18, Mestre 24,2 / 27. Mais fraco num alvo só, mais seguro em grupo: é o do híbrido (Vale misto 11,2 / 2).
+- **O curto envelhece**: na Sineira leva 44,4 s, contra 28,9 s do de caça. Quem não investiu em Agilidade (1, 1, 1) leva de 20% a 30% mais tempo com o de caça (Loba Branca 17,6 s, Sineira 35,2).
+- **Reação de 0,6 s**: Loba Branca, arco 14,3 / 94 e Faca 15,3 / 109; Alferes, 17,4 / 82 e 10,7 / 80. A distância não dispensa de reagir.
+- **Arco, espada e Broquel** (Hibrida com `--escudo=54`): 3 Lobos 4,7 / 2, Misto 8 13,6 / 52, Loba Branca 17,5 / 75. Vence tudo, sem ser o melhor em nada.
+- **Sem as habilidades**: Misto 8 28,2 s, em vez de 17,6; Vale misto 19,0 em vez de 12,7; Alferes 18,8 em vez de 15,4. O golpe comum basta para vencer.
+- **Acerto**: de 58% a 86% em grupos (o Leque solta mais flechas do que há alvos) e 100% em chefes. Perto de metade do tempo é puxando e 40% recuperando.
+- **Campanha** (os encontros de verdade da Estrada, da Ladeira e da Rua, 2 sementes): vence todos. A única luta sem fim foi o piloto preso atrás de um
+  tronco com a Loba Branca do outro lado, sem linha de tiro para nenhum dos dois; o piloto passou a sair dali.
+
+### Alternativas
+
+| Tentativa | Resultado |
+|---|---|
+| Arco curto com passo 70%, de seda com 80%, e 70% depois do tiro | Recuar atirando custava pouco: baixados para 60%, 75% e 50%. O tempo mal muda, e a fuga fica mais cara |
+| Puxada de 0,4 s no de caça | Atira cedo e erra: Loba Branca 25,8 s em vez de 15,1, com 58% de acerto |
+| Puxada de 0,8 s no de caça | 20,3 s na Loba Branca; é o lugar do da Sentinela |
+| Flecha a 6 ou a 14, em vez de 9,5 | Quase igual (3 Lobos 8,4 e 6,9 s): a 9,5 vê-se voar e ainda acerta |
+| Alcance 8, em vez de 5,4 | Não ajuda: a essa distância o alvo já saiu do lugar, e fica fora da tela |
+| Passo livre ao puxar | O piloto não tira proveito; um jogador tiraria. Ficou preso |
+| Mira com o cursor à frente do alvo (`--mouse`) | Igual ao teclado para o piloto, dentro da variação |
+| Puxar enquanto se segura e soltar ao largar a tecla | Descartada sem medir: segurar é "repetir" em todas as outras armas. Quem quer esperar segura o bloqueio |
+
+Todas com o Arco de caça, 4 sementes, sem a perfurante no atalho.
+
+### Desempenho
+
+Muito além do que um arco solta (o de seda, menos de 2 por segundo). Sem janela, em ms por quadro:
+
+| Inimigos | Flechas por quadro | ms | Flechas vivas na área | 3 s depois |
+|---|---|---|---|---|
+| 8 | 0 | 0,81 | 0 | 0 |
+| 8 | 1 | 1,30 | 72 | 0 |
+| 8 | 5 | 3,90 | 344 | 0 |
+| 25 | 5 | 4,46 | 344 | 0 |
+| 25 | 20 | 13,38 | 1375 | 0 |
+
+Cabe em 16,6 ms até com 1375 flechas; o pior quadro isolado chegou a 102 ms nesse caso. Medido num PC potente.
+
 ## A observar
 
 - **Escudos**: se só bloquear bastar contra algum chefe, o primeiro número a rever é o sustento; se ninguém o usar, o passo e a volta do golpe.

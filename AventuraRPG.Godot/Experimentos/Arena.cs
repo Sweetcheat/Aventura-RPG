@@ -23,6 +23,11 @@ using Motor;
              erguido), Escuda (ergue-o a cada aviso, sem sair do lugar) e Alterna (ergue-o para o que vem
              pela frente e sai do resto). As últimas colunas são do bloqueio. --variante=<físico %>,<mágico %>,<ângulo>,<sustento>
              troca os números do escudo, para comparar.
+             Arco (personagens com um): Arqueira (guarda distância e recua atirando), Fixa (só sai do lugar para
+             escapar de um golpe) e Hibrida (de perto, passa ao conjunto 1; com --escudo, a espada e ele). As
+             colunas do arco: flechas soltas, acerto, tempo puxando e recuando, dano por segundo. --mouse mira com o
+             cursor, à frente de quem corre; sem isso, com a ajuda do teclado. --arco=<puxada>,<passo>,<alcance>,
+             <velocidade>,<mín>,<máx>,<intervalo> troca os números do arco, para comparar.
              Poções: --pocoes=N[,encorpadas] (3), --espera=<segundos entre uma e outra> (a do jogo; 0: como
              até a Fase 20), --cura=<% da comum>,<% da encorpada> (as do jogo), --gole=<% da vida abaixo da qual o piloto bebe> (um terço).
              Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
@@ -88,7 +93,15 @@ public partial class Arena : Jogo
         ("Vigor, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
         ("Vigor, Porrete e Casacão (10)", 10, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_CASACAO_DE_PELES, Nada),
         ("Vigor, Maça e Brigandina (12)", 12, Mundo.ITEM_ID_MACA_DA_GUARDA, 1, 0, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
+        // Arcos (Fase 22-A.2): a build da Faca, com arco; e quem não investiu em Agilidade
+        ("Arqueiro, Arco curto (4)", 4, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, 0, Nada),
+        ("Arqueiro, Arco curto e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Arqueiro, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Equilibrado, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Arqueiro, Arco da Sentinela e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DA_SENTINELA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Arqueiro, Arco de seda e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DE_SEDA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
     };
+    private const int PrimeiroArqueiro = 27;
 
     private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23, 25, 26 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23, 25, 26 };
 
@@ -101,6 +114,17 @@ public partial class Arena : Jogo
     private int? _gole;
     private int _escudo;
     private int[] _variante;
+    private double[] _varianteDoArco;
+    private bool _comMouse;
+    private int _flechasPorQuadro;
+    private int _soltas, _acertos, _quadrosPuxando, _quadrosDepois, _quadros;
+    private double _causado;
+    protected override void AoAcertarFlecha(Flecha2D flecha) => _acertos++;
+    protected override void PoeEmVoo(Flecha flecha, Vector2 rumo, float empurrao)
+    {
+        _soltas++;
+        base.PoeEmVoo(flecha, rumo, empurrao);
+    }
     // Do bloqueio: dano seguro (físico e mágico), guardas rompidas, golpes que ele segurou e que passaram por fora
     private int _seguroFisico, _seguroMagico, _rompidas, _segurados, _porFora;
     private double _folegoGasto;
@@ -133,6 +157,8 @@ public partial class Arena : Jogo
                 ((PocaoCura)Mundo.ItemPorID(id)).PorcentagemCura = int.Parse(valor);
         _escudo = int.Parse(Opcao("--escudo") ?? "0");
         _variante = Opcao("--variante")?.Split(',').Select(int.Parse).ToArray();
+        _varianteDoArco = Opcao("--arco")?.Split(',').Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        _comMouse = OS.GetCmdlineUserArgs().Contains("--mouse");
         _gole = Opcao("--gole") is { } gole ? int.Parse(gole) : null;
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
@@ -265,6 +291,13 @@ public partial class Arena : Jogo
         _partida.EsperaDaPocao = _espera ?? _partida.EsperaDaPocao;
         if (!jogador.Tem(Mundo.ItemPorID(arma)))
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(arma));
+        if (_varianteDoArco is { } a && Mundo.ItemPorID(arma) is Arco { } o)
+        {
+            var outro = new Arco(o.ID, o.Nome, o.NomePlural, (int)a[4], (int)a[5], a[6], o.EscalaForca, o.EscalaAgilidade, o.BonusCritico) { Puxada = a[0], Passo = a[1], Alcance = a[2], Velocidade = a[3], Firme = o.Firme, NivelExigido = o.NivelExigido, AgilidadeExigida = o.AgilidadeExigida };
+            Mundo.Itens[Mundo.Itens.IndexOf(o)] = outro;
+            jogador.Inventario.RemoveAll(ii => ii.Detalhes.ID == arma);
+            jogador.AdicioneItemAoInventario(outro);
+        }
         _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
         if (armadura != 0)
         {
@@ -278,21 +311,25 @@ public partial class Arena : Jogo
         }
         if (_partida.ArmaSelecionada.ID != arma || jogador.Inventario.Count(ii => ii.Lugar is { NaMao: false }) != joias.Length + (armadura != 0 ? 1 : 0))
             GD.PrintErr($"{Personagens[personagem].Nome}: não atende aos requisitos do que levaria");
-        // O outro conjunto, para experimentar as trocas: a Faca ou, com ela na mão, a Espada
-        _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == (arma == Mundo.ITEM_ID_FACA_DE_CACA ? Mundo.ITEM_ID_ESPADA_ENFERRUJADA : Mundo.ITEM_ID_FACA_DE_CACA)), new Lugar(Slot.MaoPrincipal, 3 - jogador.ConjuntoAtivo));
+        // O outro conjunto, para experimentar as trocas: a Faca ou, com ela na mão (ou com o escudo de um arqueiro), a Espada
+        bool arqueiro = jogador.ConjuntoAtivo == Conjuntos.ADistancia;
+        int outra = arma == Mundo.ITEM_ID_FACA_DE_CACA || arqueiro && _escudo != 0 ? Mundo.ITEM_ID_ESPADA_ENFERRUJADA : Mundo.ITEM_ID_FACA_DE_CACA;
+        if (arqueiro && _escudo == 0 && nivel >= 10)
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_PUNHAL_DE_VIDRO));
+        _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == outra), new Lugar(Slot.MaoPrincipal, arqueiro ? 1 : 3 - jogador.ConjuntoAtivo));
         if (_escudo != 0)
         {
             var escudo = (Escudo)Mundo.ItemPorID(_escudo);
             if (_variante is { } v)
                 escudo = new Escudo(escudo.ID, escudo.Nome, escudo.NomePlural) { Fisico = v[0], Magico = v[1], Angulo = v[2], Sustento = v[3], Passo = escudo.Passo, Abertura = escudo.Abertura, Material = escudo.Material };
             jogador.AdicioneItemAoInventario(escudo);
-            _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes == escudo), new Lugar(Slot.MaoSecundaria, jogador.ConjuntoAtivo));
-            if (jogador.Escudo != escudo || _partida.ArmaSelecionada.ID != arma)
+            _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes == escudo), new Lugar(Slot.MaoSecundaria, arqueiro ? 1 : jogador.ConjuntoAtivo));
+            if (!arqueiro && jogador.Escudo != escudo || _partida.ArmaSelecionada.ID != arma)
                 GD.PrintErr($"{Personagens[personagem].Nome}: não pode levar {escudo.Nome}");
         }
         // As próprias de cada arma antes do Brado, que fica onde sobrar
         if (_comHabilidades)
-            foreach (var h in Mundo.Habilidades)
+            foreach (var h in Mundo.Habilidades.OrderBy(h => h.ID == Mundo.HABILIDADE_ID_BRADO))
                 jogador.Aprende(h);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva;
         return jogador;
@@ -398,7 +435,8 @@ public partial class Arena : Jogo
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
-    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil, Teimosa, Muralha, Escuda, Alterna }
+    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil, Teimosa, Muralha, Escuda, Alterna, Arqueira, Fixa, Hibrida }
+    private static bool DeEscudo(Tatica t) => t is Tatica.Muralha or Tatica.Escuda or Tatica.Alterna;
 
     protected override bool MostraDefesa(Defesa defesa, Vector2 origem, int dano)
     {
@@ -423,19 +461,20 @@ public partial class Arena : Jogo
     // versões, não um jogador: não planeja e não se cansa
     private async Task MedeCombate(string filtro, int sementes)
     {
-        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções | seguro físico | seguro mágico | segurados | por fora | rompidas | fôlego gasto");
+        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções | seguro físico | seguro mágico | segurados | por fora | rompidas | fôlego gasto || flechas | acerto | puxando | recuperando | dano causado/s");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 })
+                foreach (int personagem in (e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 }).Concat(e >= 19 ? new[] { 31, 32 } : e >= 14 ? new[] { 28, 29, 30 } : new[] { 27 }))
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
-                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)) || tatica >= Tatica.Muralha && _escudo == 0)
+                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)) || DeEscudo(tatica) && _escudo == 0 || personagem >= PrimeiroArqueiro != tatica >= Tatica.Arqueira)
                             continue;
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
                         int bebidas = 0;
                         _seguroFisico = _seguroMagico = _rompidas = _segurados = _porFora = 0;
-                        _folegoGasto = 0;
+                        _folegoGasto = _causado = 0;
+                        _soltas = _acertos = _quadrosPuxando = _quadrosDepois = _quadros = 0;
                         for (int s = 1; s <= sementes; s++)
                         {
                             int semente = s;
@@ -443,7 +482,7 @@ public partial class Arena : Jogo
                             bebidas += Bebidas;
                         }
                         double tempo = r.Sum(x => x.Tempo);
-                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}% | {bebidas / (double)sementes:0.0}" + (_escudo == 0 ? "" : $" | {_seguroFisico / (double)sementes:0} | {_seguroMagico / (double)sementes:0} | {_segurados / (double)sementes:0.0} | {_porFora / (double)sementes:0.0} | {_rompidas / (double)sementes:0.0} | {_folegoGasto / sementes:0.0}"));
+                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}% | {bebidas / (double)sementes:0.0}" + (_escudo == 0 ? "" : $" | {_seguroFisico / (double)sementes:0} | {_seguroMagico / (double)sementes:0} | {_segurados / (double)sementes:0.0} | {_porFora / (double)sementes:0.0} | {_rompidas / (double)sementes:0.0} | {_folegoGasto / sementes:0.0}") + (tatica < Tatica.Arqueira ? $" || {_causado / tempo:0.0}" : $" || {_soltas / (double)sementes:0.0} | {100 * _acertos / Math.Max(1, _soltas)}% | {100 * _quadrosPuxando / Math.Max(1, _quadros)}% | {100 * _quadrosDepois / Math.Max(1, _quadros)}% | {_causado / tempo:0.0}"));
                     }
     }
 
@@ -454,8 +493,8 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 })
-                    foreach (var tatica in new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
+                foreach (int personagem in (local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 }).Concat(local.ID >= Mundo.LOCAL_ID_LADEIRA ? new[] { 31, 32 } : new[] { 28, 29 }))
+                    foreach (var tatica in personagem >= PrimeiroArqueiro ? new[] { Tatica.Arqueira, Tatica.Fixa, Tatica.Hibrida } : new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
                         if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
@@ -541,29 +580,51 @@ public partial class Arena : Jogo
                 && (v.Key.Investe || v.Key.CentroDoGolpe.DistanceTo(eu.Position) < Math.Max(80f, v.Key.AlcanceDoGolpe + 12f))).Select(v => v.Key).ToList();
             var ameaca = vindo.Where(p => p.Bloqueavel).MinBy(p => p.FaltaDoAviso);
             Vector2 frente = ameaca?.RumoDoGolpe ?? (gota != null ? -gota.Direcao : Vector2.Zero);
-            bool escuda = frente != Vector2.Zero && _partida.Ruptura <= 0 && tatica >= Tatica.Muralha
+            bool escuda = frente != Vector2.Zero && _partida.Ruptura <= 0 && (DeEscudo(tatica) || tatica == Tatica.Hibrida && jogador.Escudo != null)
                 && (tatica != Tatica.Alterna || _partida.Folego >= 0.8 && vindo.All(p => p.Bloqueavel && Mathf.Abs(frente.AngleTo(p.RumoDoGolpe)) < Mathf.DegToRad(jogador.Escudo.Angulo / 2f - 10f)));
             if (tatica is Tatica.Teimosa or Tatica.Muralha or Tatica.Escuda || escuda)
                 fuga = Vector2.Zero;
             var alvo = _areaAtiva.Inimigos.MinBy(i => i.Distancia);
             var rumo = fuga.Length() > 0.1f && tatica != Tatica.Parado ? fuga.Normalized()
                 : alvo != null && alvo.Distancia > 42f && tatica != Tatica.Parado ? passos.Direcao(eu.Position, alvo.Position) is { } passo && passo != Vector2.Zero && alvo.Distancia > 60f ? passo : (alvo.Position - eu.Position).Normalized() : Vector2.Zero;
+            bool deLonge = tatica >= Tatica.Arqueira && jogador.Arma is Arco;
+            if (tatica == Tatica.Hibrida && alvo != null && (deLonge ? alvo.Distancia < 100f : alvo.Distancia > 170f))
+                _UnhandledInput(new InputEventAction { Action = deLonge ? "conjunto_1" : "conjunto_3", Pressed = true });
+            deLonge &= jogador.Arma is Arco;
+            bool atira = false;
+            if (deLonge && alvo != null)
+            {
+                float alcance = 50f * (float)jogador.Arma.Alcance;
+                bool vejo = Avista(alvo);
+                atira = vejo && alvo.Distancia < alcance;
+                MiraDoPiloto(alvo, alcance);
+                if (fuga.Length() > 0.1f)
+                    (rumo, atira) = (fuga.Normalized(), false); // puxar prende os pés: primeiro, sair
+                else if (atira && alvo.Distancia < 130f && tatica != Tatica.Fixa)
+                    rumo = _areaAtiva.Inimigos.Where(i => i.Distancia < 170f).Aggregate(Vector2.Zero, (soma, i) => soma + (eu.Position - i.Position).Normalized() * (170f - i.Distancia)).Normalized();
+                else if (vejo && alvo.Distancia < alcance * 0.9f)
+                    rumo = Vector2.Zero;
+                else if (!vejo && alvo.Distancia < 60f) // um tronco entre os dois: sai de trás dele
+                    rumo = (limites.GetCenter() - eu.Position).Normalized();
+            }
             if (escuda) // um toque na direção o vira
                 rumo = Mathf.Abs(eu.Frente.AngleTo(frente)) > Mathf.DegToRad(25f) ? frente.Normalized() : Vector2.Zero;
             // Longe das bordas
             if (!escuda && rumo != Vector2.Zero && !limites.Grow(-60).HasPoint(eu.Position))
                 rumo = (rumo + (limites.GetCenter() - eu.Position).Normalized() * 1.5f).Normalized();
-            if (tatica == Tatica.Habil)
+            if (tatica == Tatica.Habil || tatica >= Tatica.Arqueira && _comHabilidades)
                 UsaHabilidades(perigos);
-            bool usaEsquiva = _uso == null && fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica is Tatica.Mista or Tatica.Habil or Tatica.Alterna && (perigos.Count > 1 || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
+            bool usaEsquiva = _uso == null && fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica is Tatica.Mista or Tatica.Habil or Tatica.Alterna or >= Tatica.Arqueira && (perigos.Count > 1 || deLonge && _puxando || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
             if (tatica == Tatica.Esquiva && !usaEsquiva && fuga != Vector2.Zero)
                 rumo = Vector2.Zero;
             Aperta(rumo);
             if (usaEsquiva && eu.FracaoDaEspera <= 0)
                 eu.PedeEsquiva();
-            if (!Input.IsActionPressed("atacar"))
+            if (deLonge && !atira)
+                Input.ActionRelease("atacar");
+            else if (!Input.IsActionPressed("atacar"))
                 Input.ActionPress("atacar");
-            if (escuda || tatica == Tatica.Muralha)
+            if (escuda && !deLonge || tatica == Tatica.Muralha)
                 Input.ActionPress("bloquear");
             else
                 Input.ActionRelease("bloquear");
@@ -571,7 +632,12 @@ public partial class Arena : Jogo
             if (tatica == Tatica.Muralha && frente == Vector2.Zero && _recargaGolpe <= 0 && alvo != null && alvo.Distancia < 60f)
                 _UnhandledInput(new InputEventAction { Action = "atacar", Pressed = true });
             double folego = _partida.Folego;
+            var vidas = _areaAtiva.Inimigos.Sum(i => i.Monstro.VidaAtual);
             await Quadros(1);
+            _causado += Math.Max(0, vidas - (_areaAtiva == arena ? _partida.MonstrosAtuais.Sum(m => m.VidaAtual) : vidas));
+            _quadros++;
+            _quadrosPuxando += _puxando ? 1 : 0;
+            _quadrosDepois += deLonge && _recargaGolpe > 0 ? 1 : 0;
             _folegoGasto += Math.Max(0, folego - (_partida?.Folego ?? folego));
             if (_fotos != null && quadro % 50 == 40)
                 GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/{rotulo} {tatica} {quadro:0000}.png".Replace(' ', '_'));
@@ -591,6 +657,8 @@ public partial class Arena : Jogo
             derrotados = _total - _partida.MonstrosAtuais.Count;
         }
         Aperta(Vector2.Zero);
+        _miraComMouse = false;
+        _cursor = null;
         Input.ActionRelease("atacar");
         Input.ActionRelease("bloquear");
         bool venceu = _areaAtiva == arena && _partida.MonstrosAtuais.Count == 0;
@@ -598,6 +666,18 @@ public partial class Arena : Jogo
             GD.Print($"   tempo esgotado: jogador {arena.Jogador.Position.Round()}, " + string.Join(", ", arena.Inimigos.Select(i => $"{i.Monstro.Nome} {i.Position.Round()} vida {i.Monstro.VidaAtual}")));
         await Quadros(2);
         return (venceu, quadro / 60.0, derrotados, dano, golpes, avisos);
+    }
+
+    // Com o mouse, um jogador atento aponta para onde o alvo estará, com um erro pequeno
+    private void MiraDoPiloto(Inimigo2D alvo, float alcance)
+    {
+        _miraComMouse = _comMouse;
+        if (!_comMouse)
+            return;
+        var eu = _areaAtiva.Jogador.Position;
+        float voo = eu.DistanceTo(alvo.Position) / (50f * (float)((_partida.ArmaSelecionada as Arco)?.Velocidade ?? 9));
+        var onde = alvo.Position + alvo.Velocity * voo * 0.8f - new Vector2(0, Flecha2D.Altura);
+        _cursor = () => onde;
     }
 
     // Uma habilidade quando a situação dela aparece, sem planejar nem guardar fôlego
@@ -614,6 +694,8 @@ public partial class Arena : Jogo
             bool sozinho = _partida.MonstrosAtuais.Count <= 2 && alvo is { Especial: true };
             bool usa = h.Forma switch
             {
+                Forma.Leque => _areaAtiva.Inimigos.Count(i => i.Distancia < alcance * 0.8f) >= 3 && Avista(alvo),
+                Forma.Tiro => alvo != null && alvo.Distancia < alcance && Avista(alvo) && (alvo.AtacaDeLonge && alvo.Avisando || alvo.Especial && perigos.Count == 0 || _areaAtiva.Inimigos.Count(i => i.Distancia < alcance && Mathf.Abs((i.Position - eu.Position).AngleTo(alvo.Position - eu.Position)) < 0.12f) >= 3),
                 Forma.Guarda => perigos.Any(p => p.Distancia < p.AlcanceDoGolpe + 10f && p.FaltaDoAviso < 0.3),
                 Forma.EmVolta when h.Imediata => perigos.Count(p => p.Distancia < alcance) >= 2,
                 Forma.EmVolta or Forma.Linha => (perto >= 3 || perto >= 1 && sozinho) && perigos.Count == 0,
@@ -648,6 +730,17 @@ public partial class Arena : Jogo
             Monta(e, 1, 5, 1);
             await MedeQuadros("");
         }
+        // Projéteis: muito mais flechas do que um arco solta (o de seda, umas 2 por segundo)
+        foreach (var (encontro, porQuadro) in filtro is "" or "flechas" ? new[] { (6, 0), (6, 1), (6, 5), (10, 5), (10, 20) } : new (int, int)[0])
+        {
+            Monta(encontro, 1, 32, 1);
+            _flechasPorQuadro = porQuadro;
+            await MedeQuadros($" {porQuadro} flechas por quadro");
+            _flechasPorQuadro = 0;
+            int voando = _areaAtiva.GetChildren().OfType<Flecha2D>().Count();
+            await Quadros(180);
+            GD.Print($"         |      |     |     | flechas na área: {voando} ao parar, {_areaAtiva.GetChildren().OfType<Flecha2D>().Count()} três segundos depois");
+        }
         // Os Locais de verdade, no meio do maior encontro e com todos atentos
         foreach (var local in Mundo.Locais.Where(l => (l.Encontros.Count > 0 || l.ID == Mundo.LOCAL_ID_SOLEIRA) && l.Nome.Contains(filtro)))
         {
@@ -661,6 +754,8 @@ public partial class Arena : Jogo
             await MedeQuadros($" {local.Nome}, com habilidades", true);
         }
     }
+
+    private void FlechaDeTeste(Vector2 rumo) => base.PoeEmVoo(_partida.SoltarFlecha(), rumo, 0);
 
     private async Task MedeQuadros(string onde, bool habilidades = false)
     {
@@ -679,6 +774,8 @@ public partial class Arena : Jogo
                 PedeHabilidade(vaga);
                 usos++;
             }
+            for (int f = 0; f < _flechasPorQuadro; f++)
+                FlechaDeTeste(Vector2.FromAngle((i * 7 + f * 31) % 360 * Mathf.Tau / 360));
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             ulong agora = Time.GetTicksUsec();
             pior = Math.Max(pior, agora - antes);
