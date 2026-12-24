@@ -386,7 +386,7 @@ public partial class Jogo
         _partida.PassaTempo(100);
         _partida.Guardar(_partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, 2)));
         Aciona("conjunto_2");
-        Confere(j.ConjuntoAtivo == 1, "um conjunto vazio não se ativa");
+        Confere(j.ConjuntoAtivo == 1 && _mensagens.Texto.Contains("vazio"), "um conjunto vazio não se ativa, e isso é dito");
         Aciona("trocar_arma");
         Confere(j.ConjuntoAtivo == 3, "e trocar o pula");
 

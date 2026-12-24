@@ -982,7 +982,10 @@ void fragment() {
         if (_partida.Pronto(conjunto))
             Equipa(() => _partida.AtivarConjunto(conjunto));
         else if (_painelAberto == null)
+        {
             Recusa($"conjunto {conjunto} vazio");
+            _mensagens.AdicionaMensagem($"Conjunto {conjunto} vazio."); // o texto que sobe pode ficar atrás de uma dica
+        }
     }
 
     // O Jogo só reexibe o resultado do save/load: o conteúdo é todo estado do
