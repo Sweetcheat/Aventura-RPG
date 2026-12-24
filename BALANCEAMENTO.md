@@ -847,8 +847,9 @@ Com o escudo de tábuas, 4 sementes, antes do último ajuste de para onde ele se
 
 Repetir: `--medir=combate "--filtro=Aranha | Campo+Espada (4)+Alterna" --sementes=6 --escudo=53 [--reacao=36] [--variante=60,15,120,12]`, na Arena.
 
-## Arcos (Fase 22-A.2; 34 de 37 itens aprovados, faltam os três do Arco de seda)
+## Arcos (Fase 22-A.2, aprovada)
 
+O proprietário jogou e aprovou os quatro arcos em 24/12/2026, com as diferenças de mobilidade e ritmo entre eles, e a seda a 60%. Vale na v0.10.0-alpha.
 Nenhum número de arma, escudo, monstro ou poção que já existia mudou. A régua é o piloto da Arena, que não se cansa nem erra a tecla: compara, e não diz
 se atirar é bom de jogar.
 

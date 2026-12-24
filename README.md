@@ -4,8 +4,9 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.9.0-alpha**. Traz os escudos: quatro, cada um com o seu jeito, e o bloqueio ativo, que só protege do lado
-para onde se vira e gasta fôlego. Das versões anteriores vêm a Soleira, o primeiro distrito da Cidade, que abre o Ato II, e as suas
+Versão atual: **v0.10.0-alpha**. Traz os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
+conjunto de armas só para eles e duas habilidades de arqueiro. O inventário passou a ter tamanho fixo. Das versões anteriores vêm os escudos e o bloqueio
+ativo, que só protege do lado para onde se vira e gasta fôlego; a Soleira, o primeiro distrito da Cidade, que abre o Ato II, e as suas
 oficinas, que fabricam armas, armaduras, joias e poções com o que os monstros deixam; as poções que curam pelo
 nível, e não pelo Vigor; o vale além de Campanário, que conclui o
 Ato I, com requisitos de equipamento, joias, mapa, recarga entre poções e duas teclas de consumível à

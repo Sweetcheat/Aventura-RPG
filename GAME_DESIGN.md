@@ -343,7 +343,7 @@ jeito melhor de andar.
 
 ### Arcos e combate à distância
 
-**[E]** Implementado na Fase 22-A.2; 34 de 37 itens aprovados pelo proprietário, **faltam os três do Arco de seda**:
+**[D]** Implementado na Fase 22-A.2 e aprovado pelo proprietário (v0.10.0-alpha):
 
 - **O arco escolhe a luta; não a evita.** Dá o primeiro golpe, alcança quem atira e quem cura, e guarda um corredor. Em troca, prende os
   pés, fere um de cada vez, e um golpe sofrido desfaz a puxada. Perto, uma lâmina rende mais.
@@ -823,8 +823,9 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **21 — A Cidade Partida** (aprovada, v0.8.0-alpha) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
-| **22-A.2 — Combate à distância** (34 de 37 itens aprovados, faltam os do Arco de seda; poderá ser a v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
-| **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
+| **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
+| **22-B.0 — Avaliação do PixelFX** (não iniciada) | Etapa intermediária e experimental: investigar se o [PixelFX](https://github.com/patch-gg/pixelfx) serve para aprimorar os efeitos visuais em pixel art, sobretudo antes da magia. Adotá-lo depende de avaliação técnica, artística, de desempenho e de licenciamento, e da aprovação do proprietário |
+| **22-B — Magia** (não iniciada) | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |

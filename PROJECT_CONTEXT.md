@@ -3,7 +3,8 @@
 Referência para sessões de desenvolvimento. Atualizado em 24/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.9.0-alpha**, os escudos e a defesa ativa (Fase 22-A.1). Anteriores: `v0.8.0-alpha`, o começo do Ato II:
+Versão atual: **v0.10.0-alpha**, os arcos e o combate à distância (Fase 22-A.2). Anteriores: `v0.9.0-alpha`, os escudos e a
+defesa ativa (Fase 22-A.1); `v0.8.0-alpha`, o começo do Ato II:
 a Cidade Partida, as oficinas e a fabricação, e a cura das poções revista (Fases 21 e 21-B); `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
 consumível (Fases 20 e 20-B); `v0.6.0-alpha`, as habilidades ativas e as
 especializações de combate (Fase 19-C); `v0.5.0-alpha`, a identidade dos protagonistas e os fundamentos de
@@ -11,9 +12,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Em curso: a Fase 22-A.2, arcos e combate à
-distância, **com 34 dos 37 itens aprovados pelo proprietário**; faltam os três do Arco de seda e os dois refinamentos (sem versão nova; poderá sair como v0.10.0-alpha). Depois dela, a
-22-B, magia, não iniciada; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Nenhuma fase em curso. As próximas,
+**não iniciadas**: a 22-B.0, avaliação experimental do PixelFX para os efeitos visuais, e a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -828,7 +828,7 @@ e o gosto de jogar com Vigor. A tag `v0.8.0-alpha` marca as Fases 21 e 21-B e es
 
 ## Fase 22-A.1 — Escudos e defesa ativa (concluída e aprovada)
 
-A Fase 22-A foi dividida em duas: esta, e a 22-A.2 (arcos, combate à distância e o terceiro conjunto), **não iniciada**.
+A Fase 22-A foi dividida em duas: esta, e a 22-A.2 (arcos, combate à distância e o terceiro conjunto).
 Quatro escudos, o bloqueio direcional com fôlego, a distinção entre dano físico e mágico e a tecla `bloquear`. Nenhum número
 de monstro, arma ou poção mudou, e sem escudo o combate é o mesmo. Medições em [BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito:
 arcos, terceiro conjunto, magia do jogador, resistências por elemento, raridades e habilidades de escudo.
@@ -839,18 +839,25 @@ atacar, o passo de cada escudo, a incompatibilidade com armas de duas mãos, os 
 menus, perda de foco e mudanças de área, a persistência, a arte e o som nos dois protagonistas, e a competitividade de quem joga
 sem escudo. A tag `v0.9.0-alpha` marca esta fase.
 
-## Fase 22-A.2 — Arcos e combate à distância (34 de 37 itens aprovados)
+## Fase 22-A.2 — Arcos e combate à distância (concluída e aprovada)
 
 Quatro arcos, flechas de verdade, mira pelo mouse ou pelo teclado, o terceiro conjunto, teclas diretas para cada conjunto e duas
 habilidades (Leque de flechas e Flecha perfurante). As flechas básicas não acabam, por decisão do proprietário. Nenhum número de arma, escudo, monstro ou
 poção que já existia mudou; o que mudou nos inimigos é só o que fazem quando feridos de longe. Medições em
 [BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito: munição especial, magia, cajados, raridades e suporte a controle.
 
-**Validação.** Em 24/12/2026 o proprietário testou e aprovou 34 dos 37 itens da lista. Os outros três são os do Arco de seda, que não
-conseguiu fabricar por não lhe cair a seda: **aguardam validação manual**. Dela saíram dois refinamentos, também por validar:
+Em 24/12/2026 o proprietário aprovou 34 dos 37 itens do checklist manual. Os outros três eram do Arco de seda, que não conseguia
+fabricar por não lhe cair a seda. Daí saíram dois refinamentos:
 
 - **A seda da Aranha** cai em 60% das vitórias, e não mais em 35%. O saque não tinha defeito (ver BALANCEAMENTO.md).
 - **O inventário** já não cresce nem encolhe com o item escolhido. A ficha da direita empurrava a janela; agora rola por dentro.
+
+No mesmo dia aprovou esses três itens e os dez do checklist dos refinamentos: **a fase está aprovada por inteiro**. Ficam aprovados os quatro
+arcos; os projéteis, a mira, a preparação e a recuperação; as flechas básicas sem limite; as habilidades de arqueiro; o terceiro
+conjunto; a convivência com os escudos e os outros estilos; a passagem do save à versão 10; a seda a 60%, obtida em combate, e o
+Arco de seda fabricado, que não se interrompe na puxada e volta equipado do save; o inventário de tamanho estável, com rolagem própria e a
+mochila reorganizada; e as regras de fabricação e a economia, preservadas. As limitações estão em "Pendências conhecidas". A tag
+`v0.10.0-alpha` marca esta fase.
 
 ## Direção de arte
 
