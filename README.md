@@ -51,9 +51,10 @@ funcionam nos menus.
 | E | Usar a saída / examinar / conversar / descansar / dormir / negociar / fabricar |
 | Mouse esquerdo / J | Atacar (segure para manter o ritmo) |
 | Espaço / mouse direito | Esquivar, na direção do movimento; parado, para trás |
-| Ctrl / botão do meio | Bloquear, com um escudo na outra mão (segure) |
+| Ctrl / botão do meio | Bloquear, com um escudo na outra mão; com um arco, segurar a corda puxada (segure) |
 | 1 / 2, ou K / L | Usar as habilidades da arma na mão |
 | R, T / F | Usar o consumível de cada vaga / trocar de conjunto de armas |
+| Z / X / V | Passar direto ao conjunto 1, 2 ou 3 |
 | C | Personagem: distribuir pontos de atributo, mudar o nome |
 | I / Q | Inventário / diário de quests |
 | N | Mapa dos lugares conhecidos |
@@ -64,7 +65,7 @@ funcionam nos menus.
 
 No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda em você; um
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
-também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
+também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2, e 3 põe um arco no terceiro; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
 mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar automática (bebe a poção
 mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos; quanto cada uma
 devolve está na mochila e na ficha do personagem. Opções > Tela tem o
@@ -74,6 +75,11 @@ Um escudo vai na outra mão, com uma arma de uma mão só; o primeiro está no a
 e só pela frente: as teclas de mover o viram, e parado ele se ergue para a ameaça mais próxima. Cada golpe seguro gasta
 fôlego; sem fôlego, a guarda se rompe por dois segundos. Um toque no ataque golpeia e abre a guarda por um instante. O que
 traz um escudo riscado não se bloqueia: saia de lá.
+
+Os arcos têm um conjunto só deles, o terceiro; o feirante da Praça vende o primeiro. Segurar o ataque puxa a corda e solta a flecha,
+uma atrás da outra. Com o mouse, ela vai para onde está o cursor; só com o teclado, para um inimigo à vista, de preferência o da direção
+em que se anda, e a linha mostra onde ela vai bater. A flecha voa de verdade: o alvo pode sair da frente, outro pode entrar, e paredes a
+detêm. Puxando, anda-se devagar; esquivar, trocar de arma ou levar um golpe desfaz a puxada. As flechas não acabam.
 
 Habilidades se aprendem com o capitão, no Posto, e com Tomé, no Pouso da Légua; a primeira lição é de
 graça. Elas gastam fôlego (as três cargas acima da cinta), que volta com o tempo e, na luta, mais
@@ -104,6 +110,8 @@ Tab abre o painel (encontro, mapa, personagem, coordenação, ritmo); F1 repete.
 ir direto a um lugar da aventura, com um personagem pronto (13 é Campanário, 14 a 18 são o vale, 19 a 23 a Cidade):
 
     & $env:GODOT_PATH --path AventuraRPG.Godot res://Experimentos/Arena.tscn -- --ir=13,9
+
+Os personagens de 27 a 32 levam arcos (curto, de caça, da sentinela e de seda); `--ir=14,31` abre a Ladeira com o da sentinela.
 
 Com `--ela` a mais no fim, é a protagonista. Na arena todas as habilidades já estão aprendidas; o
 painel, ou `--sem-habilidades`, as desliga para comparar. A

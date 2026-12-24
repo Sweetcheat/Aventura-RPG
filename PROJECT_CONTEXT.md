@@ -1,6 +1,6 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 23/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 24/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 Versão atual: **v0.9.0-alpha**, os escudos e a defesa ativa (Fase 22-A.1). Anteriores: `v0.8.0-alpha`, o começo do Ato II:
@@ -11,8 +11,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Próxima etapa: a Fase 22-A.2, arcos e combate à
-distância, **ainda não iniciada**, que poderá sair como v0.10.0-alpha; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. Em curso: a Fase 22-A.2, arcos e combate à
+distância, **implementada e à espera da validação do proprietário** (sem versão nova; poderá sair como v0.10.0-alpha). Depois dela, a
+22-B, magia, não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -39,7 +40,8 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2.
+- `Jogo.Arco.cs`: o arco no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
 - `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
@@ -287,6 +289,61 @@ Dados em `Motor/Mundo.Escudos.cs`, a peça em `Motor/Escudo.cs`, regras em `Moto
 
 Inimigo novo: se o dano é de som ou de luz, `Natureza = Natureza.Magico`; o resto não pede nada.
 
+### Arcos e combate à distância (Fase 22-A.2)
+
+Dados em `Motor/Mundo.Arcos.cs`, a peça e a flecha em `Motor/Arco.cs`, regras em `Motor/Partida.Arco.cs`, o mundo em
+`Jogo.Arco.cs` e `World/Flecha2D.cs`.
+
+- **Quem decide o quê**: o Godot conta o tempo da puxada, sabe para onde se mira e por onde a flecha passa. O Motor faz a flecha
+  (`SoltarFlecha`, `SoltarFlechas`), diz se ela ainda pode ferir alguém (`Fere`) e quanto dói (`AcertoDaFlecha`).
+- **A flecha guarda os números do instante em que saiu** (arma, dano, crítico, porcentagem). Trocar de arma, de armadura ou de
+  atributo com ela no ar não muda nada nela. Só fere quem ainda não feriu e enquanto lhe restarem alvos: um, na comum; as de um
+  Leque dividem a lista de feridos.
+- **O voo** (`Flecha2D.Varre`): cada passo varre o trecho inteiro, a começar do corpo de quem atira, e por isso nada é pulado por
+  uma flecha rápida nem por um alvo encostado. Acerta o primeiro do caminho, seja quem for. O cenário a detém; a água, não. A linha
+  de mira usa a mesma conta: o que ela mostra é o que aconteceria agora.
+- **Puxar, soltar, recuperar.** Um toque no ataque já é um tiro inteiro; segurar repete. A Agilidade apressa a puxada e o
+  intervalo. Durante a puxada anda-se à fração `Passo` do arco; depois do tiro, à metade. Segurar `bloquear` deixa a corda puxada até se
+  querer soltar. A recuperação é a própria `_recargaGolpe`, comum a todas as armas: trocar nunca a encurta.
+- **O que desfaz a puxada**, sem flecha e sem custo: esquivar, trocar de conjunto, usar uma habilidade, abrir um painel, carregar,
+  mudar de área e sofrer dano (menos num arco `Firme`).
+- **Mira** (`AtualizaMira`): vale o último aparelho usado para apontar. Mouse: o cursor, sem ajuda nenhuma. Teclado: um inimigo à vista e ao
+  alcance, primeiro os que já notaram o jogador e os da direção apertada; escolhido, não muda durante a puxada. Sem ninguém, para a frente.
+- **Flechas e áreas**: vivem na área e param com a pausa. Mudar de lugar, morrer e carregar as descartam, nos dois lados.
+- **Inimigos feridos de longe** (`Inimigo2D.Provoca`): por 6 s percebem quem atirou a até 700 px, e chamam os vizinhos do mesmo
+  encontro. Quem não tem caminho até lá recua para fora da vista, em vez de servir de alvo. Uma flecha comum não corta o aviso de quem
+  ataca de longe; a perfurante corta.
+
+**Terceiro conjunto.** Só para armas `ADistancia` (`Conjuntos.ADistancia`), que por sua vez não cabem nos outros dois
+(`Equipamento.Cabe`). F passa pelos conjuntos que têm arma; `conjunto_1`, `conjunto_2` e `conjunto_3` (Z, X e V) vão direto, e dizem quando
+o conjunto está vazio. Todo arco é de duas mãos. Os benefícios são só os do conjunto em uso, e a trava em combate é a de sempre.
+
+| Trocar de conjunto... | O que acontece |
+|---|---|
+| puxando a corda | A puxada se desfaz, sem flecha |
+| com flechas no ar | Seguem, com os números do arco |
+| na recuperação de um tiro | A recuperação continua inteira com a outra arma |
+| durante a esquiva | Troca; a esquiva segue |
+| de escudo erguido | A guarda baixa: o arco não leva escudo |
+| no preparo de uma habilidade | Interrompe-a, sem devolver fôlego nem recarga |
+| com recargas e fôlego a meio | Não mexe em nenhum dos dois |
+
+#### Um arco novo
+
+1. **O item**: um ID e um `new Arco` em `ColoqueArcos`, com `Puxada`, `Passo`, `Alcance` (1 = 50 px), `Velocidade` (da flecha, na mesma medida
+   por segundo) e, se for o caso, `Firme`. O resto é de qualquer arma. E de onde ele vem: loja, achado ou receita.
+2. **A arte**: [ASSETS.md](ASSETS.md), "Um arco".
+3. **Os testes**: `ArcosDoMundo` confere as faixas; os AutoTests, a folha, o ícone e a ficha.
+4. **Medir**: um personagem com ele em `Arena.Personagens`, nas táticas Arqueira, Fixa e Hibrida. `--arco=...` experimenta números sem mexer no
+   item.
+
+#### Um projétil ou uma habilidade à distância
+
+- Uma habilidade de flechas é uma `Habilidade` com `Forma.Tiro` (uma flecha, até `Alvos` inimigos) ou `Forma.Leque` (várias, abertas em
+  `Abertura` graus). `Interrompe` corta o aviso de quem ela fere. O resto é como em qualquer habilidade (abaixo).
+- Outro projétil do jogador (a magia da 22-B) precisa de uma origem de números que não seja um `Arco`: `Partida.Solta` já os recebe à
+  parte. `Flecha2D` só conhece alcance, velocidade e o que fazer ao encontrar alguém; falta separar dela o desenho.
+
 ### Menus, preferências e teclas (Fase 16-B)
 
 - **Título**: `_partida` nula = tela de título (`UI/TelaTitulo.cs`). `ComecaPartida`
@@ -382,7 +439,7 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 9). A 9 trouxe só os
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 10). A 10 trouxe os arcos e o terceiro conjunto, que num save anterior começa vazio; a 9, só os
 itens, lugares e quests da Cidade; a 8, os lugares visitados, para o mapa, e as joias; a 7, as habilidades; a 6, o
 lugar de cada peça e o conjunto em uso; a 5, nome e aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
@@ -451,7 +508,7 @@ Todas as armaduras têm peça desde a 19-B. Como desenhar uma: [ASSETS.md](ASSET
 lugares e os conjuntos; a mochila, sempre em ordem (armas, armaduras, poções, itens de quest,
 lembranças) e com rolagem; e a ficha, com o que a peça é, o que muda no personagem e os botões.
 O mouse mostra, um clique fixa, o clique duplo e o botão direito usam, e as peças se
-arrastam. No teclado, setas, Enter, e 1 ou 2 para pôr a arma num conjunto. Não há filtros:
+arrastam. No teclado, setas, Enter, e 1, 2 ou 3 para pôr a arma num conjunto. Não há filtros:
 com 21 itens no jogo, a ordem basta.
 
 **Retrato**: `Figurino.Retrato` põe o traje da armadura (`retrato_trajes`) sobre o rosto certo, por
@@ -517,8 +574,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (936 checks).
-- AutoTests: rodam sozinhos em modo headless (1512 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (1012 checks).
+- AutoTests: rodam sozinhos em modo headless (1619 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -779,6 +836,13 @@ atacar, o passo de cada escudo, a incompatibilidade com armas de duas mãos, os 
 menus, perda de foco e mudanças de área, a persistência, a arte e o som nos dois protagonistas, e a competitividade de quem joga
 sem escudo. A tag `v0.9.0-alpha` marca esta fase.
 
+## Fase 22-A.2 — Arcos e combate à distância (implementada, à espera de validação)
+
+Quatro arcos, flechas de verdade, mira pelo mouse ou pelo teclado, o terceiro conjunto, teclas diretas para cada conjunto e duas
+habilidades (Leque de flechas e Flecha perfurante). As flechas básicas não acabam, por decisão do proprietário. Nenhum número de arma, escudo, monstro ou
+poção que já existia mudou; o que mudou nos inimigos é só o que fazem quando feridos de longe. Medições em
+[BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito: munição especial, magia, cajados, raridades e suporte a controle.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -895,6 +959,11 @@ Convenções em uso:
   corrompido. O arquivo não é alterado: volta a abrir na versão atual.
 - O escudo não aparece no retrato, e some durante o rolamento da esquiva. Um elmo já funcionaria, mas o desenho no corpo está por testar.
 - O dano mágico de hoje é pouco (Eco, Acendedor, Sineira de longe): o Escudo de cacos rende menos do que renderá com a 22-B.
+- O piloto da Arena não substitui quem joga: se mirar e puxar é agradável, só uma pessoa pode dizer.
+- Com o teclado, a flecha vai para onde o alvo está, e não para onde estará: contra quem corre de lado, erra. O mouse resolve, e é de propósito.
+- De costas, o arco em repouso fica quase todo atrás do corpo. A linha de mira mostra sempre a direção.
+- Um tronco ou a quina de uma casa detém a flecha pela base que tem no chão, e não pelo desenho da copa ou do telhado.
+- Um save da versão 10 aberto numa versão anterior do jogo é recusado como de versão futura, sem ser alterado.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.
 - A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels

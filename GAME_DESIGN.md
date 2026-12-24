@@ -341,6 +341,36 @@ jeito melhor de andar.
 
 **[F]** Magia inimiga que dê mais trabalho ao Escudo de cacos (22-B); propriedades em escudos (23); animação própria de golpe bloqueado.
 
+### Arcos e combate à distância
+
+**[E]** Implementado na Fase 22-A.2, **por validar pelo proprietário**:
+
+- **O arco escolhe a luta; não a evita.** Dá o primeiro golpe, alcança quem atira e quem cura, e guarda um corredor. Em troca, prende os
+  pés, fere um de cada vez, e um golpe sofrido desfaz a puxada. Perto, uma lâmina rende mais.
+- **A flecha é um objeto do mundo.** Leva tempo a chegar, o alvo pode sair, outro pode entrar na frente, e paredes a detêm. Errar é
+  sempre explicável pelo que se vê.
+- **Três tempos**: puxar, soltar, recuperar. Até soltar pode-se mudar de ideia de graça; depois, a recuperação é inteira, seja qual for a arma.
+- **Sem munição a contar.** **[D]** do proprietário: as flechas básicas não acabam, não se compram e não se fabricam.
+- **Sem recurso próprio**: as habilidades de arco gastam o mesmo fôlego que tudo o mais.
+- **Quem é ferido de longe reage**: vem, com os vizinhos, ou sai da vista se não tem por onde. Não há lugar seguro de onde derrubar um a um.
+- **Arma de um conjunto, não uma classe.** O terceiro conjunto acompanha qualquer build. Abrir com o arco e fechar com a espada e o escudo é um jeito
+  de lutar tão bom quanto os outros.
+
+| Arco | Para quem | Onde |
+|---|---|---|
+| curto | O primeiro: aprender. Puxada curta, anda-se quase bem | O feirante da Praça |
+| de caça | O equilibrado: mais dano, mais alcance | Tomé, no Pouso |
+| da Sentinela | Um tiro que pesa: puxada longa, quase parado, flecha rápida e distante | Achado na Ladeira; nível 8, Agilidade 12 |
+| de seda | Atirar de perto e em movimento: um golpe não desfaz a puxada | Brites, no Pátio; nível 10, Agilidade 15 |
+
+| Habilidade | Situação | Cresce com |
+|---|---|---|
+| Leque de flechas (o capitão) | Vários que vêm juntos | Agilidade: mais flechas |
+| Flecha perfurante (Tomé) | Quem atira de longe, ou vários em fila | Agilidade: alcance |
+
+**[F]** Munição especial, só como proposta: flechas incendiárias, perfurantes, envenenadas, explosivas e de controle, e a fabricação delas. Devem
+acrescentar possibilidades, e nunca a obrigação de as colher.
+
 ### Preparação para o que vem
 
 **[D]** O mundo apresenta equipamentos, ferramentas e mecânicas pensando nos
@@ -588,7 +618,7 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 | Onde | O que se aprende |
 |---|---|
 | Casa | Mover, sair, curar-se |
-| Praça | Um rato sozinho: golpe e aviso. O feirante mostra a Faca: primeiro objetivo de ouro |
+| Praça | Um rato sozinho: golpe e aviso. O feirante mostra a Faca e o Arco curto: primeiros objetivos de ouro |
 | Cabana | Quest, comércio, círculo |
 | Jardim | Três ratos: posição importa |
 | Primeiro nível | Pontos (o HUD avisa enquanto houver algum) |
@@ -725,7 +755,7 @@ Entregue assim, e o que ainda falta para cada um:
 | Elmo, luvas, botas, capa, anel, amuleto | Lugar, soma de proteção, ritmo e crítico, save, tela, comparação | O item, o ícone e o desenho no corpo |
 | Escudo | Lugar da outra mão em cada conjunto, proteção só no conjunto em uso | O bloqueio direcional (seção 6) e o escudo na mão, no desenho |
 | Arma de duas mãos | `DuasMaos`: guarda o que estava na outra mão. A Lança e o Martelo (19-C) | Algo para a outra mão |
-| Arco, cajado | O terceiro conjunto, a troca e o save | O ataque à distância, a mira e a munição ou custo |
+| Cajado | O terceiro conjunto, a troca, o save, a mira e o projétil (22-A.2) | A magia e o seu custo |
 | Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
 **Fase 19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha)
@@ -793,7 +823,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **21 — A Cidade Partida** (aprovada, v0.8.0-alpha) | O primeiro distrito: chegada, habitantes, facções, comércio, hospedagem, a janela acesa, histórias locais, artesãos apresentados |
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
-| **22-A.2 — Combate à distância** (a próxima, não iniciada; poderá ser a v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
+| **22-A.2 — Combate à distância** (implementada, à espera de validação; poderá ser a v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B — Magia** | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |

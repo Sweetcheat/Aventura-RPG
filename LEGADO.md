@@ -26,6 +26,7 @@ Situação na v0.6.0-alpha, antes da Fase 20.
 | Experiência e níveis | Fase 16 |
 | Vida máxima que cresce com a progressão | Por nível e por Vigor |
 | Atributos que influenciam o combate | Força, Agilidade e Vigor: dano, ritmo, crítico, vida e habilidades |
+| Armas à distância | Fase 22-A.2: quatro arcos, com flechas de verdade |
 | Armaduras | Fases 18 e 19-B, visíveis no corpo e no retrato |
 | Cadeias de quests | A quarta carta, da Floresta a Campanário |
 | Loot e recompensas de quests | Desde o começo; revistos na Fase 16 |

@@ -37,6 +37,8 @@ quadros de 32x36:
 | `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto, brigandina, casaco de asas, sobretudo, casacão de peles |
 | `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
 | `escudos` (20x26) | 3 por escudo: de frente, de lado (voltado para a direita) e por dentro |
+| `arcos` (36x36) | 16 por arco: 8 em repouso e 8 com a corda puxada e a flecha nela, a girar no sentido horário a partir do leste, com o punho no centro |
+| `flecha` (20x7) | 2, voltadas para o leste: a comum e a pesada, da Flecha perfurante. O jogo as gira |
 
 ### Um equipamento novo, do começo ao fim
 
@@ -67,6 +69,17 @@ quadros aos dois protagonistas.
 3. O ícone em `itens.txt`; `gerar-arte.ps1 escudos` e `gerar-arte.ps1 itens`; importar.
 4. Ver na arena (`--escudo=<ID>`, e com `--ela`): as quatro direções, em repouso e erguido, têm de se distinguir pela silhueta. As posições estão em `Boneco.Braco`
    e valem para todos.
+
+### Um arco
+
+Também é uma imagem à parte, na mão do `Boneco`, a mesma para os dois protagonistas.
+
+1. Em `arcos.txt`, mais 16 quadros (acima). Os 8 puxados têm de se distinguir dos 8 em repouso pela silhueta: é como se vê que a flecha está para sair.
+2. Uma linha em `Boneco.FolhasDosArcos`: o ID do item e o número do primeiro quadro.
+3. O ícone em `itens.txt`; `gerar-arte.ps1 arcos` e `gerar-arte.ps1 itens`; importar.
+4. Ver na arena, com `--ela` e sem: as oito direções, em repouso e puxado.
+
+A linha de mira e as lascas são desenhadas por código (`World/Efeitos.cs`); os sons `puxar`, `flecha`, `flecha_corpo`, `cravou`, `leque` e `perfurante`, sintetizados em `World/Som.cs`.
 
 O som do bloqueio vem do `Material` (madeira, metal, vidro), em `World/Som.cs`; o arco e o escudo riscado são desenhados por código.
 
