@@ -107,12 +107,13 @@ public partial class Arena : Jogo
 
     private int _encontro = 6, _mapa, _personagem = 2, _semente = 1;
     private Aparencia _aparencia;
-    private bool _imortal, _coordena = true, _comHabilidades = true;
+    protected bool _imortal;
+    private bool _coordena = true, _comHabilidades = true;
     private double _ritmo = 1;
     private int[] _pocoes = { 3, 0 }; // comuns e encorpadas
     private double? _espera;
     private int? _gole;
-    private int _escudo;
+    protected int _escudo;
     private int[] _variante;
     private double[] _varianteDoArco;
     private bool _comMouse;
@@ -129,7 +130,7 @@ public partial class Arena : Jogo
     private int _seguroFisico, _seguroMagico, _rompidas, _segurados, _porFora;
     private double _folegoGasto;
     private string _fotos;
-    private CanvasLayer _painel;
+    protected CanvasLayer _painel;
     private Label _placar;
     private double _tempo;
     private int _sofrido, _vidaAntes, _total;
@@ -248,7 +249,7 @@ public partial class Arena : Jogo
         GetTree().Quit();
     }
 
-    private void MostraInterface(bool visivel)
+    protected void MostraInterface(bool visivel)
     {
         foreach (var camada in GetChildren().OfType<CanvasLayer>())
             camada.Visible = visivel;

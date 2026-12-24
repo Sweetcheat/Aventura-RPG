@@ -68,9 +68,10 @@ public partial class Jogo
         if (defesa.Natureza == Natureza.Magico)
         {
             Som.Toca(this, "bloqueio_magico", -7f, 0.05f);
-            Efeitos.Respingo(_areaAtiva, onde, new Color("b9e2ff"));
+            if (!ApresentaOutro(Momento.BloqueioMagico, eu.Position, rumo, defesa.Seguro))
+                Efeitos.Respingo(_areaAtiva, onde, new Color("b9e2ff"));
         }
-        else
+        else if (!ApresentaOutro(Momento.Bloqueio, eu.Position, rumo, defesa.Seguro))
             Efeitos.Faiscas(_areaAtiva, onde, rumo);
         Som.Toca(this, _partida.Jogador.Escudo?.Material switch { Motor.Material.Metal => "bloqueio_metal", Motor.Material.Vidro => "bloqueio_vidro", _ => "bloqueio_madeira" }, defesa.Seguro >= 10 ? -3f : -8f, 0.06f);
         eu.SenteOBloqueio(rumo, rompeu);

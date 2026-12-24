@@ -872,6 +872,12 @@ void fragment() {
         ApresentaGolpe(alvos, () => _partida.AtaqueDoJogador(arma, alvos.Select(i => i.Monstro).ToArray()), 140f * (float)arma.Intervalo);
     }
 
+    // Os momentos do combate que o laboratório de efeitos (Experimentos/LaboratorioVFX) mostra
+    // de outro jeito. No jogo, ninguém os troca: verdadeiro seria "já mostrei, no lugar do de sempre".
+    // medida: o dano, a cura ou o alcance em pixels. Só apresentação: chega depois do que o Motor decidiu
+    protected enum Momento { Acerto, Cura, Pancada, Bloqueio, BloqueioMagico, Flecha }
+    protected virtual bool ApresentaOutro(Momento momento, Vector2 onde, Vector2 rumo, float medida) => false;
+
     // Um golpe do jogador, comum ou de uma habilidade: o Motor resolve, e aqui se mostra o
     // que mudou. semFerir: empurra mesmo quem não sofreu dano
     private void ApresentaGolpe(List<Inimigo2D> alvos, Func<List<string>> golpe, float empurrao, bool semFerir = false, Flecha2D daFlecha = null)
@@ -903,6 +909,8 @@ void fragment() {
 
             // Claro o que ele causa, vermelho o que ele sofre
             Efeitos.Texto(_areaAtiva, alvo.PontoDano, $"-{dano}", Estilo.Pergaminho, zoom);
+            if (daFlecha == null)
+                ApresentaOutro(Momento.Acerto, alvo.Position, lado, dano);
             if (alvo.Monstro.VidaAtual > 0)
                 alvo.MostraGolpe(lado, empurrao, daFlecha == null || daFlecha.Flecha.Habilidade is { Interrompe: true }, daFlecha != null);
             else // derrotado, ele some na poeira
@@ -964,6 +972,7 @@ void fragment() {
             var jogador2d = _areaAtiva.Jogador;
             Som.Toca(this, "gole", -8f);
             Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
+            ApresentaOutro(Momento.Cura, jogador2d.Position, Vector2.Zero, cura);
         }
         else if (precisa && _painelAberto == null && (acabou || falta > 0)) // na mochila, a ficha já diz
             Recusa(acabou ? $"sem {item.Nome}" : $"poção em {Math.Ceiling(falta)} s");
@@ -1127,7 +1136,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos, TestaEfeitos };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
