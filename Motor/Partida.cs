@@ -373,6 +373,7 @@ namespace Motor
             quem está em combate (MonstrosAtuais); sem alvo válido, não faz nada. */
         public List<string> AtaqueDoJogador(Arma armaAtual, params Monstro[] alvos)
         {
+            _golpes = new List<Golpe>();
             AbreGuarda();
             var mensagens = new List<string>();
             var atingidos = alvos.Where(MonstrosAtuais.Contains).Distinct().Take(armaAtual.AlvosMaximos).ToList();
@@ -382,6 +383,11 @@ namespace Motor
                 Folego += FolegoPorSegundoGolpeando * Jogador.IntervaloCom(armaAtual);
             return mensagens;
         }
+
+        // O que a última ação fez aos monstros, na ordem em que os feriu: um ataque, um corte de
+        // habilidade, o acerto de uma flecha ou o golpe de um monstro (o troco do Revide)
+        private List<Golpe> _golpes = new List<Golpe>();
+        public IReadOnlyList<Golpe> Golpes => _golpes;
 
         // percentual: quanto do golpe da arma (as habilidades)
         private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens, int percentual = 100)
@@ -404,6 +410,7 @@ namespace Motor
                 danoAoMonstro = Jogador.Parte(danoAoMonstro, percentual);
 
             alvo.VidaAtual -= danoAoMonstro;
+            _golpes.Add(new Golpe(alvo, danoAoMonstro, critico));
             mensagens.Add($"Você acertou o(a) {alvo.Nome} e causou {danoAoMonstro} ponto(s) de dano{(critico ? " (CRÍTICO!)" : "")}.{Environment.NewLine}");
 
             if (alvo.VidaAtual <= 0)
@@ -480,6 +487,7 @@ namespace Motor
             não faz nada. */
         public List<string> AtaqueDoMonstro(Monstro monstro, Chegada? chegada = null)
         {
+            _golpes = new List<Golpe>();
             var mensagens = new List<string>();
             if (monstro != null && MonstrosAtuais.Contains(monstro))
                 FereJogador(monstro, true, chegada, mensagens);
@@ -520,6 +528,7 @@ namespace Motor
             de uma luta que já acabou não faz nada. */
         public List<string> AcertoDoDisparo(Disparo disparo, Chegada? chegada = null)
         {
+            _golpes = new List<Golpe>();
             var mensagens = new List<string>();
             if (_disparos.Remove(disparo))
                 FereJogador(disparo.Autor, false, chegada, mensagens);

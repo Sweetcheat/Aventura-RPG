@@ -53,6 +53,7 @@ namespace Motor
             ferido por ela; ao ferir o último que podia, acaba (Restam 0). */
         public List<string> AcertoDaFlecha(Flecha flecha, Monstro monstro)
         {
+            _golpes = new List<Golpe>();
             var mensagens = new List<string>();
             if (!Fere(flecha, monstro))
                 return mensagens;

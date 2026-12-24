@@ -1311,6 +1311,8 @@ static partial class Program
         RegrasDosProjeteis();
         FeitoDaAranha();
         SorteioSemeado();
+        GolpesContados();
+        CriticoFracoENormalForte();
         MundoDaEstrada();
         PassagemParaAEstrada();
         Atalho();

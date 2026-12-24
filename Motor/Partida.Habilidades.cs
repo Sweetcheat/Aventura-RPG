@@ -111,6 +111,7 @@ namespace Motor
             mais distante. Um uso só fere tantas vezes quantos são os seus cortes. */
         public List<string> Acertar(UsoDeHabilidade uso, params Alvo[] alvos)
         {
+            _golpes = new List<Golpe>();
             var mensagens = new List<string>();
             if (!Vale(uso) || uso.Restam <= 0 || uso.Habilidade.Forma == Forma.Guarda || uso.Habilidade.DeFlechas)
                 return mensagens;
