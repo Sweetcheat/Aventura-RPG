@@ -650,6 +650,23 @@ corpo e gestos também, para um golpe se ler igual nos dois.
 Em grupos, a leitura vem primeiro: avisos de ataque acima de enfeites, nomes só
 quando ajudam.
 
+### Os efeitos da magia: recomendações da Fase 22-B.0
+
+**[F]** Do laboratório de efeitos, para a Fase 22-B. São propostas, à espera do proprietário; nenhuma regra de magia foi decidida nem escrita.
+
+- **De quem é, pela cor.** O perigo já é vermelho no chão e magenta, azul-claro ou âmbar no ar. A magia do jogador fica melhor em
+  verdete, com o miolo claro. O violeta, comum na magia arcana, chega perto demais do magenta do Sapo; o gelo chega perto da onda azul.
+  Fogo e gelo se distinguem também pela forma (a cauda, a ponta), e não só pela cor.
+- **O símbolo já existe.** O círculo de conjuração é o sigilo do piso da Cabana. Se a magia vem dos Alquimistas é decisão de história, e não está tomada.
+- **Preparar, voar, acertar.** Três efeitos pequenos lêem-se melhor do que um grande. O círculo sob os pés dá o tempo de preparo que uma magia
+  forte deve ter, como a marca de latão já faz com a pancada do Martelo.
+- **O alcance se mostra.** Uma área desenhada numa folha tem um tamanho só; o anel diz até onde ela de fato vai. Se a Inteligência aumentar o
+  alcance, convém fazê-lo em poucos degraus, com uma folha para cada.
+- **Sempre abaixo do perigo.** Chão da magia sob os avisos; o corpo dela sob projéteis, alertas e números.
+- **Menos em grupo.** Num acerto em vários inimigos, um efeito só, no centro, e não um por inimigo.
+- **O Motor podia dizer mais.** Hoje a tela só vê a diferença de vida: não sabe se o golpe foi crítico, e a magia precisará também do tipo de dano.
+- **A pausa de impacto** (congelar um instante no acerto) ficou de fora: pararia também os avisos e as esquivas.
+
 ## 13. Princípios de expansão
 
 **[D]**
@@ -824,7 +841,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **21-B — Oficinas e fabricação** (aprovada, v0.8.0-alpha) | O primeiro crafting funcional: receitas, materiais de monstros e de exploração, fabricação determinística, interface, integração com inventário, comércio e save, nas oficinas da 21 |
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
-| **22-B.0 — Avaliação do PixelFX** (não iniciada) | Etapa intermediária e experimental: investigar se o [PixelFX](https://github.com/patch-gg/pixelfx) serve para aprimorar os efeitos visuais em pixel art, sobretudo antes da magia. Adotá-lo depende de avaliação técnica, artística, de desempenho e de licenciamento, e da aprovação do proprietário |
+| **22-B.0 — Avaliação do PixelFX** (feita, à espera da aprovação do proprietário) | Etapa intermediária e experimental: um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx), ao lado dos do jogo. Nada mudou na campanha. O que se aprendeu está na seção 12 |
 | **22-B — Magia** (não iniciada) | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |

@@ -2,7 +2,8 @@
 
 Toda a arte, a fonte, os sons e a música do jogo são originais do Aventura RPG e
 versionados. O jogo não usa nenhum asset de terceiros desde a Fase 15-F: a
-aparência é a mesma em qualquer clone.
+aparência é a mesma em qualquer clone. À parte dele, o laboratório da Fase 22-B.0 tem efeitos visuais feitos com o
+PixelFX (MIT): ver "Os efeitos visuais experimentais".
 
 ## Fontes editáveis
 
@@ -100,6 +101,55 @@ ao editar um corpo, use só as da paleta dele. Uma peça muda a silhueta com
 os trios de trás e de movimento, como o Manto; quadros próprios para cada gesto a técnica não
 tem. A esquiva só muda de cor: a das `Tintas` ou,
 se a peça não tinge o corpo, a de `Rolando`.
+
+## Os efeitos visuais experimentais
+
+Fase 22-B.0. Só o laboratório (`Experimentos/LaboratorioVFX.tscn`) os usa: nada disto vai na exportação.
+
+| O quê | Fonte | Gerador | Resultado |
+|---|---|---|---|
+| Folhas de quadros | `ferramentas/vfx/efeitos.mjs` (o catálogo) e `ferramentas/vfx/efeitos/*.js` | `ferramentas/gerar-vfx.ps1` | `AventuraRPG.Godot/Experimentos/vfx/*.png` e `efeitos.json` |
+| Raio em cadeia, projétil de mostra | `Experimentos/MagiaVisual.cs` | o próprio laboratório | — |
+
+O [PixelFX](https://github.com/patch-gg/pixelfx) é uma biblioteca JavaScript que desenha efeitos em pixel art. Aqui é só
+ferramenta: o jogo recebe PNG. O gerador precisa de Node 18 ou mais novo e do Git, e de mais nada (nem npm). Na primeira vez
+ele baixa a revisão `5294518ce7c72e48b6100a744596e0acf57f2826` (0.3.1) para `ferramentas/vfx/pixelfx`, que o Git ignora, e
+recusa outra revisão ou uma cópia alterada. O mesmo comando dá sempre as mesmas imagens.
+
+    .\ferramentas\gerar-vfx.ps1                      # todos
+    .\ferramentas\gerar-vfx.ps1 gelo_*               # alguns
+    .\ferramentas\gerar-vfx.ps1 cura -Amostras       # mais uma folha para olhar e um GIF, em ferramentas/vfx/amostras
+
+### Origem de cada um
+
+- **Do PixelFX, com as nossas cores, medidas e recorte da cauda**: `fogo_projetil` (*Fireball*), `gelo_lanca` (*Ice lance*).
+- **Nossos, com partes do PixelFX**: `raio_queda` (o traço do raio é dele), `gelo_nova` e `gelo_impacto` (o cristal é dele), `arcano_orbe`
+  e `arcano_orbe_violeta` (o vidro do orbe segue o *Arcane orb*).
+- **Nossos, desenhados com o pintor e as receitas de partículas dele**: todos os outros. São obra derivada, e não arte original como o
+  resto do jogo.
+
+Licença MIT, © 2026 Patch e © 2026 Hugo Duprez. Várias receitas vêm dos efeitos do Sprite Fusion, por meio dele. O aviso completo
+acompanha o código e as imagens (`LICENCA-PIXELFX.txt`, nas duas pastas). A fonte Patch Pixel, da galeria dele, **não** é MIT e não se
+usa. **Se algum destes efeitos entrar no jogo, esse aviso tem de entrar em `LICENCAS.txt`.**
+
+### Um efeito novo, do começo ao fim
+
+1. `ferramentas/vfx/efeitos/nome.js`: exporta `meta` (duração, laço, opções) e `draw(p, t, o)`, para um laço, ou `create(o)`, para o que
+   nasce e acaba. A origem (0, 0) são os pés; para cima é negativo. `_nosso.js` tem as cores (`COR`) e as partículas que correm pelo
+   chão. O que está deitado no chão vai em `drawBack`.
+2. Uma linha em `efeitos.mjs`: título, família, origem, quadros por segundo e a cor da luz.
+3. `gerar-vfx.ps1 nome -Amostras`, e olhar a folha: cada quadro sobre relva de dia e sobre a mata à noite.
+4. Importar (`verificar.ps1` ou o editor) e ver no laboratório, primeiro parado e depois no meio de um grupo.
+5. Direcional: o gerador faz nove rumos, e o espelho dá os outros sete. Um impacto recebe o rumo em `o.rumo` e não gira, para as faíscas
+   continuarem caindo para baixo.
+
+O que a experiência ensinou:
+
+- **O chão é um círculo de verdade.** Os efeitos de área do PixelFX são vistos de lado, com anéis achatados e um chão em linha: não servem aqui.
+- **Curto.** Lá duram de 2 a 5 s; aqui, até 1,1 s, e os golpes, um terço de segundo.
+- **O meio vazio.** Uma área cheia esconde quem está nela e o aviso de quem vai golpear.
+- **Três camadas**: chão, cor e luz. A exportação pronta do PixelFX junta a luz à cor e, sobre um chão claro, ela vira um véu cinzento.
+- **Nada de escala nem giro no Godot**: entortam os pixels. Outro tamanho é outra folha.
 
 ## Componentes de terceiros no jogo distribuído
 

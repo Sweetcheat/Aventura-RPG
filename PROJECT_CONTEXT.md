@@ -12,8 +12,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. Nenhuma fase em curso. As próximas,
-**não iniciadas**: a 22-B.0, avaliação experimental do PixelFX para os efeitos visuais, e a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. A 22-B.0, avaliação experimental do PixelFX para os efeitos visuais, está feita e
+**à espera da aprovação do proprietário**. A próxima, **não iniciada**: a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -40,7 +40,7 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0.
 - `Jogo.Arco.cs`: o arco no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
@@ -593,7 +593,8 @@ abertos. `[editor_overrides]` no `project.godot` impede isso: não remover.
 
 Ferramentas de medição: `ferramentas/balanceamento` (simulador, no Motor) e
 `Experimentos/Arena.tscn` (encontros montados na hora, para jogar ou medir; fora da
-exportação e do menu do jogo). Instruções no topo de `Arena.cs`.
+exportação e do menu do jogo). Instruções no topo de `Arena.cs`. Para os efeitos visuais,
+`Experimentos/LaboratorioVFX.tscn` (ver "Fase 22-B.0").
 
 ## Exportação (Windows)
 
@@ -858,6 +859,41 @@ conjunto; a convivência com os escudos e os outros estilos; a passagem do save 
 Arco de seda fabricado, que não se interrompe na puxada e volta equipado do save; o inventário de tamanho estável, com rolagem própria e a
 mochila reorganizada; e as regras de fabricação e a economia, preservadas. As limitações estão em "Pendências conhecidas". A tag
 `v0.10.0-alpha` marca esta fase.
+
+## Fase 22-B.0 — PixelFX e laboratório de efeitos (feita, à espera de aprovação)
+
+Uma experiência: a campanha não mudou. Regras, números, saves e efeitos do jogo são os de antes, e tudo o que é novo está em
+`Experimentos/` e `ferramentas/vfx`, fora da exportação. Origem, licença e como fazer um efeito: [ASSETS.md](ASSETS.md).
+
+- **O caminho**: PixelFX (Node, só ferramenta) → PNG e `efeitos.json` → `EfeitoVisual` (um `Node2D` com até três `Sprite2D`). `SpriteFrames` foi
+  dispensado: cada camada e cada rumo têm o seu recorte, e com ele seriam centenas de quadros escritos à mão no editor.
+- **O gancho**: `Jogo.ApresentaOutro(Momento, ...)`, chamado depois de o Motor resolver o golpe, o bloqueio, a flecha ou a cura. No jogo devolve
+  sempre falso, e vale o efeito de sempre; só `LaboratorioVFX` o troca. Adotar um efeito é passá-lo para `World/` e `assets/` e chamá-lo ali.
+- **Camadas**: chão em -2, sob os avisos dos inimigos (-1); cor e luz em 6, sob projéteis (7 e 8), alertas (9) e números (10).
+- **Preferências**: clarões reduzidos baixam a camada de luz a 35% e apagam a que cai no cenário; o tremor obedece ao ajuste.
+- **Memória**: quem toca os efeitos guarda `EfeitoVisual.Carrega()`; sem isso, cada folha é relida do disco quando ninguém a usa.
+- **Limites**: um crítico é deduzido do dano, porque o Motor não o diz; a pancada em área tem uma folha de tamanho fixo, com o anel no alcance
+  verdadeiro; a folha é desenhada na frente de todos, sem se ordenar por Y com quem está nela.
+
+### Custo
+
+`LaboratorioVFX.tscn -- --vfx=medir`, em janela de 1280x720 sem limite de quadros, com 25 inimigos parados. Milissegundos por quadro:
+
+| Efeitos vivos | Mediana | 99% | Pior | GPU | Desenhos | Nós |
+|---|---|---|---|---|---|---|
+| nenhum | 0,49 | 0,68 | 1,7 | 0,04 | 152 | 1766 |
+| 10 do jogo (arco do golpe) | 0,50 | 0,67 | 2,8 | 0,04 | 162 | 1776 |
+| 50 do jogo | 0,55 | 0,81 | 2,6 | 0,05 | 201 | 1816 |
+| 10 candidatos | 0,55 | 0,78 | 24,2 | 0,05 | 177 | 1802 |
+| 25 candidatos | 0,64 | 0,84 | 1,0 | 0,05 | 214 | 1852 |
+| 50 candidatos | 0,79 | 1,00 | 1,6 | 0,05 | 276 | 1940 |
+| 100 candidatos | 1,07 | 1,43 | 2,3 | 0,07 | 397 | 2109 |
+| 50, com luz no cenário (até 8) | 0,79 | 1,04 | 1,6 | 0,09 | 277 | 1948 |
+
+Três segundos depois de cada linha não sobra nenhum nó. Um candidato custa por volta de 0,006 ms, umas cinco vezes um efeito do jogo. Os
+24 ms são um quadro só, na primeira vez em que muitos aparecem, e repetiram-se em duas medições; a causa não foi apurada, e convém fazê-lo
+antes de adotar. É um PC potente (Ryzen 7 5800X3D, RTX 4090): a proporção vale em outros, os milissegundos não. As folhas somam cerca de
+41 MB de textura e 1,5 MB no disco.
 
 ## Direção de arte
 
