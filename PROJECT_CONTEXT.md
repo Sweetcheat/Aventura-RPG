@@ -12,7 +12,7 @@ gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
 são tags anotadas do Git; não há executável publicado. Em curso: a Fase 22-A.2, arcos e combate à
-distância, **implementada e à espera da validação do proprietário** (sem versão nova; poderá sair como v0.10.0-alpha). Depois dela, a
+distância, **com 34 dos 37 itens aprovados pelo proprietário**; faltam os três do Arco de seda e os dois refinamentos (sem versão nova; poderá sair como v0.10.0-alpha). Depois dela, a
 22-B, magia, não iniciada; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
@@ -510,6 +510,9 @@ lembranças) e com rolagem; e a ficha, com o que a peça é, o que muda no perso
 O mouse mostra, um clique fixa, o clique duplo e o botão direito usam, e as peças se
 arrastam. No teclado, setas, Enter, e 1, 2 ou 3 para pôr a arma num conjunto. Não há filtros:
 com 21 itens no jogo, a ordem basta.
+**A janela não muda de tamanho** com o que se escolhe (1180 x 628, em qualquer resolução: a tela tem sempre 720 de altura lógica
+em 16:9 e nas mais largas). A ficha tem altura fixa (`AlturaDaFicha`), a leitura rola (roda, Page Up e Page Down) e os botões ficam fora da rolagem.
+Outra peça se lê do começo; a mesma, relida, fica onde estava. Uma lista de propriedades de qualquer tamanho cabe assim.
 
 **Retrato**: `Figurino.Retrato` põe o traje da armadura (`retrato_trajes`) sobre o rosto certo, por
 baixo do lenço. HUD, ficha e cartões das aventuras usam o mesmo. A opção Retrato (Opções > Tela)
@@ -574,8 +577,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (1012 checks).
-- AutoTests: rodam sozinhos em modo headless (1619 checks) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (1025 checks).
+- AutoTests: rodam sozinhos em modo headless (1632 checks) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -836,12 +839,18 @@ atacar, o passo de cada escudo, a incompatibilidade com armas de duas mãos, os 
 menus, perda de foco e mudanças de área, a persistência, a arte e o som nos dois protagonistas, e a competitividade de quem joga
 sem escudo. A tag `v0.9.0-alpha` marca esta fase.
 
-## Fase 22-A.2 — Arcos e combate à distância (implementada, à espera de validação)
+## Fase 22-A.2 — Arcos e combate à distância (34 de 37 itens aprovados)
 
 Quatro arcos, flechas de verdade, mira pelo mouse ou pelo teclado, o terceiro conjunto, teclas diretas para cada conjunto e duas
 habilidades (Leque de flechas e Flecha perfurante). As flechas básicas não acabam, por decisão do proprietário. Nenhum número de arma, escudo, monstro ou
 poção que já existia mudou; o que mudou nos inimigos é só o que fazem quando feridos de longe. Medições em
 [BALANCEAMENTO.md](BALANCEAMENTO.md). Fora, de propósito: munição especial, magia, cajados, raridades e suporte a controle.
+
+**Validação.** Em 24/12/2026 o proprietário testou e aprovou 34 dos 37 itens da lista. Os outros três são os do Arco de seda, que não
+conseguiu fabricar por não lhe cair a seda: **aguardam validação manual**. Dela saíram dois refinamentos, também por validar:
+
+- **A seda da Aranha** cai em 60% das vitórias, e não mais em 35%. O saque não tinha defeito (ver BALANCEAMENTO.md).
+- **O inventário** já não cresce nem encolhe com o item escolhido. A ficha da direita empurrava a janela; agora rola por dentro.
 
 ## Direção de arte
 
