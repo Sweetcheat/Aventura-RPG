@@ -65,7 +65,7 @@ funcionam nos menus.
 
 No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda em você; um
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
-também se arrastam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2, e 3 põe um arco no terceiro; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
+também se arrastam. Se a ficha for comprida, a roda do mouse ou Page Up e Page Down a rolam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2, e 3 põe um arco no terceiro; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
 mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar automática (bebe a poção
 mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos; quanto cada uma
 devolve está na mochila e na ficha do personagem. Opções > Tela tem o

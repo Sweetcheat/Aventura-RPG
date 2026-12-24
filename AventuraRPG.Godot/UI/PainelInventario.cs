@@ -12,6 +12,8 @@ using Motor;
     corpo em volta e os conjuntos de armas embaixo. No meio, a mochila, já em ordem. À
     direita, a peça escolhida: o que ela é, o que muda no personagem e o que se pode fazer.
     Os lugares vêm de Mundo.Lugares: um slot novo aparece sozinho.
+    A janela tem sempre o mesmo tamanho: uma ficha comprida rola (roda do mouse, Page Up e
+    Page Down), e os botões ficam embaixo dela, fora da rolagem.
 
     O mouse por cima mostra a peça; um clique a fixa, para se chegar aos botões. Enter, o
     clique duplo e o botão direito fazem a ação principal; 1, 2 e 3 põem a arma num
@@ -20,7 +22,8 @@ using Motor;
 public partial class PainelInventario : PainelJanela
 {
     private const int Colunas = 5;
-    private const int LinhasMinimas = 5;
+    private const int LinhasMinimas = 6;
+    private const int AlturaDaFicha = 524; // com título e rodapé, cabe em 720
     private const int EscalaDoBoneco = 7;
     private static readonly string[] Voltas = { "idle_down", "idle_right", "idle_up", "idle_left" };
 
@@ -40,6 +43,7 @@ public partial class PainelInventario : PainelJanela
     private GridContainer _grade;
     private HBoxContainer _vagas;
     private Label _ouro;
+    private ScrollContainer _leitura;
     private VBoxContainer _detalhe;
     private VBoxContainer _comparacao;
     private HFlowContainer _acoes;
@@ -52,6 +56,7 @@ public partial class PainelInventario : PainelJanela
     private Lugar? _lugar;
     private int? _vaga;
     private bool _fixo;
+    private (InventarioItem, Lugar?, int?) _lida; // o que a ficha mostrou por último
 
     // Os itens do jogador (usado apenas pela validação automática em modo headless)
     public string TextoConteudo => string.Join("\n", _nomes);
@@ -59,7 +64,7 @@ public partial class PainelInventario : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2, 3: pôr no conjunto ou na tecla rápida     Arraste para equipar     {Controles.Texto("abrir_inventario")} fechar", 1180);
+        var conteudo = CriaJanela("Inventário", () => $"Enter ou botão direito: usar     1, 2, 3: pôr no conjunto ou na tecla rápida     Arraste para equipar     Roda ou Page Down: ler o resto     {Controles.Texto("abrir_inventario")} fechar", 1180);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(linha);
@@ -106,7 +111,7 @@ public partial class PainelInventario : PainelJanela
         _vagas.AddThemeConstantOverride("separation", 6);
 
         // A ficha
-        var ficha = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 456) };
+        var ficha = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, AlturaDaFicha) };
         var estilo = Estilo.Espaco(Estilo.LataoEscuro);
         estilo.SetContentMarginAll(14);
         ficha.AddThemeStyleboxOverride("panel", estilo);
@@ -114,11 +119,19 @@ public partial class PainelInventario : PainelJanela
         var coluna = new VBoxContainer();
         coluna.AddThemeConstantOverride("separation", 10);
         ficha.AddChild(coluna);
-        coluna.AddChild(_detalhe = new VBoxContainer());
+        // O espaço da barra é reservado: a largura do texto não muda quando ela aparece
+        _leitura = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.Reserve };
+        coluna.AddChild(_leitura);
+        var folga = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        folga.AddThemeConstantOverride("margin_right", 6);
+        _leitura.AddChild(folga);
+        var texto = new VBoxContainer();
+        texto.AddThemeConstantOverride("separation", 10);
+        folga.AddChild(texto);
+        texto.AddChild(_detalhe = new VBoxContainer());
         _detalhe.AddThemeConstantOverride("separation", 8);
-        coluna.AddChild(_comparacao = new VBoxContainer());
+        texto.AddChild(_comparacao = new VBoxContainer());
         _comparacao.AddThemeConstantOverride("separation", 4);
-        coluna.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
         coluna.AddChild(_acoes = new HFlowContainer());
         _acoes.AddThemeConstantOverride("h_separation", 8);
         _acoes.AddThemeConstantOverride("v_separation", 8);
@@ -127,8 +140,19 @@ public partial class PainelInventario : PainelJanela
         VisibilityChanged += () =>
         {
             _fixo = false;
+            _leitura.ScrollVertical = 0;
             SoltaArrasto();
         };
+    }
+
+    public override void _UnhandledInput(InputEvent evento)
+    {
+        if (!IsVisibleInTree() || !evento.IsPressed() || !evento.IsAction("ui_page_down") && !evento.IsAction("ui_page_up"))
+            return;
+        if (Controles.Acoes.Any(a => evento.IsAction(a.Id))) // a tecla que o jogador deu a uma ação continua dela
+            return;
+        _leitura.ScrollVertical += (int)_leitura.Size.Y / 2 * (evento.IsAction("ui_page_down") ? 1 : -1);
+        GetViewport().SetInputAsHandled();
     }
 
     // O que se arrasta é um espaço da grade, que está para ser refeita
@@ -439,6 +463,11 @@ public partial class PainelInventario : PainelJanela
 
     private void MostraFicha()
     {
+        // Outra peça se lê do começo; a mesma, relida, fica onde estava
+        var agora = (_item, _item == null ? _lugar : null, _vaga);
+        if (agora != _lida)
+            _leitura.ScrollVertical = 0;
+        _lida = agora;
         Esvazia(_detalhe);
         Esvazia(_acoes);
         Esvazia(_comparacao);
@@ -490,7 +519,9 @@ public partial class PainelInventario : PainelJanela
         topo.AddChild(Estilo.IconeItem(item.ID, 2));
         var titulos = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         topo.AddChild(titulos);
-        titulos.AddChild(Estilo.Rotulo(item.Nome, Estilo.Latao));
+        var nome = Estilo.Rotulo(item.Nome, Estilo.Latao);
+        nome.AutowrapMode = TextServer.AutowrapMode.Word;
+        titulos.AddChild(nome);
         titulos.AddChild(Estilo.Rotulo(Estado(_item), Estilo.TextoSuave));
         Paragrafo(Descricao(_partida, item), Estilo.Pergaminho);
 

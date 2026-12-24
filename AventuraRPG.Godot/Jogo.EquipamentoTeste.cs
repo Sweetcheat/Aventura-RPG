@@ -18,6 +18,7 @@ public partial class Jogo
         TestaRepresentacao();
         await TestaRetrato();
         await TestaInventario();
+        await TestaFichaFixa();
         await TestaTroca();
         LimpaAventuras();
         NovaAventura();
@@ -330,6 +331,117 @@ public partial class Jogo
         Mundo.Itens.RemoveAll(i => i == elmo || i == arco);
         jogador.Inventario.RemoveAll(ii => ii.Detalhes == elmo || ii.Detalhes == arco);
         FechaPainelAberto();
+    }
+
+    // ---- A janela não muda de tamanho com o que se escolhe ----
+
+    private async Task TestaFichaFixa()
+    {
+        LimpaAventuras();
+        NovaAventura(1, "Iara", Aparencia.Feminina);
+        var jogador = _partida.Jogador;
+        jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(12);
+        jogador.Agilidade = 20;
+        int[] pecas = { Mundo.ITEM_ID_POCAO_DE_CURA, Mundo.ITEM_ID_FACA_DE_CACA, Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_ESCUDO_DE_CACOS, Mundo.ITEM_ID_ARCO_DE_SEDA };
+        Tem(pecas);
+        // Como virão as peças com muitas propriedades: nome e texto que não cabem
+        var longa = new Armadura(902, "Colar de propriedades sem fim, com um nome que não cabe numa linha só da ficha", "Colares", 2)
+            { Slot = Slot.Amuleto, Descricao = string.Join("\n", Enumerable.Range(1, 40).Select(i => $"Propriedade {i}: +{i}%")) };
+        Mundo.Itens.Add(longa);
+        jogador.AdicioneItemAoInventario(longa);
+        Tecla(Key.I);
+        await Quadros(3);
+
+        List<EspacoItem> Espacos() => _painelInventario.FindChildren("*", "PanelContainer", true, false).OfType<EspacoItem>().ToList();
+        EspacoItem De(int id) => Espacos().First(e => e.Item?.Detalhes.ID == id && e.Vaga == null);
+        Button Botao(string texto) => _painelInventario.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == texto);
+        var janela = _painelInventario.GetChildren().OfType<CenterContainer>().Single().GetChild<Control>(0);
+        var leitura = _painelInventario.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().Single(s => !s.FollowFocus);
+        // Onde está tudo o que não é a ficha
+        string Lugares() => janela.GetGlobalRect() + string.Join(";", Espacos().Select(e => e.GetGlobalRect())) + _painelInventario.Modelo.GlobalPosition + leitura.GlobalPosition;
+        int Fim() => (int)(leitura.GetVScrollBar().MaxValue - leitura.GetVScrollBar().Page);
+        var tela = GetViewport().GetScreenTransform();
+        void Rato(InputEventMouse evento, Vector2 onde)
+        {
+            evento.Position = evento.GlobalPosition = tela * onde;
+            GetViewport().PushInput(evento);
+        }
+        void Aponta(Control c) => Rato(new InputEventMouseMotion { Relative = new Vector2(3, 0) }, c.GetGlobalRect().GetCenter());
+        void Aperta(Control c, MouseButton qual)
+        {
+            Rato(new InputEventMouseButton { ButtonIndex = qual, Pressed = true, Factor = 1f }, c.GetGlobalRect().GetCenter());
+            Rato(new InputEventMouseButton { ButtonIndex = qual, Pressed = false }, c.GetGlobalRect().GetCenter());
+        }
+
+        string antes = Lugares();
+        bool firme = true, comBotoes = true;
+        for (int volta = 0; volta < 2; volta++)
+            foreach (int id in pecas.Append(longa.ID))
+            {
+                if (volta == 0)
+                    De(id).GrabFocus();
+                else
+                    Aponta(De(id));
+                await Quadros(2);
+                firme &= Lugares() == antes && GetViewport().GuiGetFocusOwner() == De(id);
+                comBotoes &= _painelInventario.FindChildren("*", "Button", true, false).OfType<Button>().All(b => janela.GetGlobalRect().Encloses(b.GetGlobalRect()));
+            }
+        Confere(firme, "poção, faca, joia, escudo, arco e uma peça de 40 propriedades, por foco e pelo mouse: nada sai do lugar");
+        Confere(comBotoes && GetViewport().GetVisibleRect().Encloses(janela.GetGlobalRect()), "e os botões ficam sempre à vista, na janela que cabe na tela");
+        foreach (var espaco in Espacos().Where(e => e.Item != null || e.Lugar != null || e.Vaga != null))
+        {
+            espaco.GrabFocus();
+            await Quadros(1);
+            firme &= Lugares() == antes;
+        }
+        Confere(firme, "nem com os lugares vazios, os conjuntos e as vagas");
+
+        // A leitura rola pela roda e pelo teclado, e nada mais acontece
+        Aponta(De(longa.ID));
+        Aperta(De(longa.ID), MouseButton.Left);
+        await Quadros(2);
+        string estado = Salvamento.ParaTexto(_partida);
+        Confere(leitura.ScrollVertical == 0 && Fim() > 200, "a ficha comprida começa do alto, e há o que rolar");
+        Aperta(leitura, MouseButton.WheelDown);
+        await Quadros(1);
+        int pela = leitura.ScrollVertical;
+        for (int i = 0; i < 60; i++)
+            Aperta(leitura, MouseButton.WheelDown);
+        await Quadros(1);
+        Confere(pela > 0 && leitura.ScrollVertical == Fim(), "a roda do mouse leva até o fim");
+        Confere(Botao("Usar").GetGlobalRect().Position.Y >= leitura.GetGlobalRect().End.Y && Lugares() == antes, "com o botão parado embaixo da leitura");
+        _painelInventario.Atualizar(_partida);
+        await Quadros(3);
+        Confere(leitura.ScrollVertical == Fim(), "relida a mesma peça, a leitura não volta ao começo");
+        Tecla(Key.Pageup);
+        await Quadros(1);
+        int acima = leitura.ScrollVertical;
+        Tecla(Key.Pagedown);
+        await Quadros(1);
+        Confere(acima < Fim() && leitura.ScrollVertical == Fim(), "Page Up e Page Down também rolam");
+        Confere(Salvamento.ParaTexto(_partida) == estado && _painelInventario.Visible, "rolar não ataca, não usa e não fecha nada");
+        De(Mundo.ITEM_ID_ARCO_DE_SEDA).GrabFocus();
+        await Quadros(2);
+        Confere(leitura.ScrollVertical == 0, "outra peça se lê do começo");
+
+        // E tudo continua funcionando
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(Peca(Mundo.ITEM_ID_ARCO_DE_SEDA).Lugar == new Lugar(Slot.MaoPrincipal, 3) && janela.GetGlobalRect().ToString() == antes[..janela.GetGlobalRect().ToString().Length], "Enter põe o arco no conjunto 3, na mesma janela");
+        Botao("Guardar").GrabFocus();
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(Peca(Mundo.ITEM_ID_ARCO_DE_SEDA).Lugar == null && Lugares() == antes, "o botão o guarda, e tudo volta ao que era");
+
+        var minha = new InputEventKey { PhysicalKeycode = Key.Pagedown };
+        InputMap.ActionAddEvent("abrir_inventario", minha);
+        Tecla(Key.Pagedown);
+        await Quadros(1);
+        InputMap.ActionEraseEvent("abrir_inventario", minha);
+        Confere(!_painelInventario.Visible, "Page Down, se o jogador a deu a uma ação, continua dela");
+        FechaPainelAberto();
+        Mundo.Itens.Remove(longa);
+        jogador.Inventario.RemoveAll(ii => ii.Detalhes == longa);
     }
 
     // ---- A troca de conjuntos ----
