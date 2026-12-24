@@ -530,10 +530,16 @@ public partial class LaboratorioVFX : Arena
     }
 
     private bool _semRecolher;
+    private readonly List<double> _recolher = new(); // cada coleta inteira, com a espera dos finalizadores
     protected override void RecolheLixo()
     {
-        if (!_semRecolher)
-            base.RecolheLixo();
+        if (_semRecolher)
+            return;
+        int coletas = GC.CollectionCount(0);
+        ulong antes = Time.GetTicksUsec();
+        base.RecolheLixo();
+        if (GC.CollectionCount(0) != coletas)
+            _recolher.Add((Time.GetTicksUsec() - antes) / 1000.0);
     }
 
     // Quanto o .NET para o jogo ao recolher o que ele largou, numa luta comprida
@@ -555,6 +561,8 @@ public partial class LaboratorioVFX : Arena
             }
         }
         GD.Print($"{(semRecolher ? "como era" : "recolhendo aos poucos")}: {pausas.Count} coletas em 5 minutos; pausa média {pausas.Average():0.0} ms, pior {pausas.Max():0.0} ms; {pausas.Count(p => p > 16)} de mais de um quadro; no total, {pausas.Sum():0} ms");
+        if (_recolher.Count > 0)
+            GD.Print($"com a espera dos finalizadores: {_recolher.Count}; média {_recolher.Average():0.0} ms, pior {_recolher.Max():0.0} ms; {_recolher.Count(p => p > 16)} de mais de um quadro; no total, {_recolher.Sum():0} ms");
     }
 
     // O custo de manter N efeitos vivos sobre um grupo de 25 inimigos. Sem limite de quadros

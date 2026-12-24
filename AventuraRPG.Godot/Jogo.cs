@@ -310,6 +310,9 @@ void fragment() {
         if (GC.GetTotalAllocatedBytes() - _recolhido < LixoPorVez)
             return;
         GC.Collect(0, GCCollectionMode.Forced, true);
+        // Com o jogo parado aqui, nenhum finalizador solta uma textura no instante em que um GD.Load a pede de novo:
+        // é uma corrida do Godot ("Handle is not initialized"), rara, e que existe com ou sem esta coleta
+        GC.WaitForPendingFinalizers();
         _recolhido = GC.GetTotalAllocatedBytes();
     }
 

@@ -889,14 +889,20 @@ no `.csproj` (`System.GC.Gen0Size`, `GCgen0size`) o .NET 8 ignora. `Jogo.Recolhe
 
 | | Coletas | Pausa média | Pior | De mais de um quadro |
 |---|---|---|---|---|
-| Como era | 11 | 14,4 ms | 45,1 ms | 4 |
-| Recolhendo aos poucos | 126 | 1,7 ms | 5,3 ms | 0 |
+| Como era | 11 | 15,8 ms | 66,2 ms | 4 |
+| Recolhendo aos poucos, com a espera dos finalizadores | 117 | 2,6 ms | 7,8 ms | 0 |
 
-Em doze minutos, sem a correção, a pior chegou a 67 ms. A soma das pausas sobe um pouco (de 159 para 214 ms): troca-se um tranco que se vê por muitos que
+Em doze minutos, sem a correção, a pior chegou a 67 ms. A soma das pausas sobe um pouco (de 173 para 304 ms): troca-se um tranco que se vê por muitos que
 não se veem. A causa de fundo, os objetos pequenos que a cada passo se criam (nomes de ações convertidos, consultas de física), continua lá.
 
 A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primeiro de todos, entre compilar o C# e preparar dois desenhos na placa. Cabe num
 quadro, e não se fez nada mais além de carregar as folhas antes.
+
+**Não tirar o `WaitForPendingFinalizers`.** O Godot C# tem uma corrida: se um `GD.Load` pede uma textura no instante em que o finalizador, noutra linha de
+execução, solta a referência anterior dela, sai `Handle is not initialized`, ou o processo cai. Existia antes desta fase (reproduzida no código
+anterior com o coletor apertado), mas coletar mais vezes sem esperar dava-lhe mais ocasiões: apareceu uma vez no `verificar.ps1`. Esperando ali, com o jogo parado, os
+finalizadores desta coleta não correm ao lado de um `Load`. Num caso mínimo (largar, coletar, carregar de novo), sem a espera uma de duas execuções caiu; com ela, nenhum erro
+em 21.900 voltas. As coletas que o .NET decide fazer sozinho, raras agora, continuam com o risco.
 
 **O que não se sabe**: a medição que deu 24 ms não registrava as coletas, e por isso atribuí-la a uma é o mais provável, e não uma prova. E em 120 séries de
 `--vfx=primeira` houve um quadro de 28 ms sem coleta nem desenho a preparar, na segunda vez de um efeito; não se repetiu, e a causa não foi achada.

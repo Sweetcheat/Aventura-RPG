@@ -129,10 +129,16 @@ public partial class Jogo
             GolpeiaCom(Mundo.ITEM_ID_ESPADA_ENFERRUJADA, critico);
             return antes - Alvo(0).Monstro.VidaAtual;
         }
-        int forte = VidaPerdida(false, 120);
-        bool semAlarme = Viu("corte");
-        int fraco = VidaPerdida(true, 5);
-        Confere(semAlarme && Viu("corte_critico") && fraco < forte, $"um golpe normal de {forte} é um corte; um crítico de {fraco}, um crítico");
+        int forte = 0, fraco = 0;
+        bool certos = true;
+        for (int i = 0; i < 100 && fraco >= forte; i++) // o dano é sorteado: repete até o normal passar do crítico
+        {
+            forte = VidaPerdida(false, 120);
+            certos &= Viu("corte");
+            fraco = VidaPerdida(true, 5);
+            certos &= Viu("corte_critico");
+        }
+        Confere(certos && fraco < forte, $"um golpe normal de {forte} é um corte; um crítico de {fraco}, um crítico");
 
         // Cada corte de uma sequência diz o seu; a flecha continua como era
         await ComHabilidade(Mundo.HABILIDADE_ID_SEQUENCIA_DE_CORTES, Rato);
