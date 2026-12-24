@@ -39,3 +39,7 @@ AventuraRPG.Godot/mcp_interaction_server.gd*
 
 # Build distribuível (exportar.ps1): local, nunca publicado
 exportado/
+
+# PixelFX (MIT): obtido por ferramentas/gerar-vfx.ps1 na revisão fixada; só ferramenta
+ferramentas/vfx/pixelfx/
+ferramentas/vfx/amostras/
