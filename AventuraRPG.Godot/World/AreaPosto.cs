@@ -189,7 +189,7 @@ public partial class AreaPosto : AreaLocal
         quadros.AddAnimation("continencia");
         quadros.SetAnimationLoopMode("continencia", SpriteFrames.LoopMode.None);
         quadros.SetAnimationSpeed("continencia", 0.5f);
-        quadros.AddFrame("continencia", new AtlasTexture { Atlas = GD.Load<Texture2D>(Arte + "guarda.png"), Region = new Rect2(3 * 48, 0, 48, 50) });
+        quadros.AddFrame("continencia", new AtlasTexture { Atlas = Recursos.Carrega<Texture2D>(Arte + "guarda.png"), Region = new Rect2(3 * 48, 0, 48, 50) });
         _capitao.AnimationFinished += () => _capitao.Play("default");
         AdicionaParede(Capitao - new Vector2(0, 5), new Vector2(26, 10));
         CriaFala(Capitao, 84);

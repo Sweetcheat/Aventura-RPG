@@ -157,7 +157,7 @@ public partial class AreaCasa : AreaLocal
         var mesa = Movel(Arte + "mesa.png", new Vector2(540, 74), new Vector2(40, 14));
         mesa.AddChild(new Sprite2D
         {
-            Texture = GD.Load<Texture2D>(Arte + "vela.png"),
+            Texture = Recursos.Carrega<Texture2D>(Arte + "vela.png"),
             Centered = false,
             Position = new Vector2(-10, -23), // sobre o tampo (relativo à base)
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,

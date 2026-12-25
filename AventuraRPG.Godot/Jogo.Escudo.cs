@@ -14,13 +14,13 @@ public partial class Jogo
     private bool _seguravaEscudo, _viraParaAmeaca;
 
     // Com o escudo a postos, segurar o ataque não golpeia: só um toque novo sai da guarda
-    private bool SegurandoEscudo => _partida.Jogador.Escudo != null && _partida.Ruptura <= 0 && Input.IsActionPressed("bloquear");
+    private bool SegurandoEscudo => _partida.Jogador.Escudo != null && _partida.Ruptura <= 0 && Input.IsActionPressed(Controles.Bloquear);
 
     // A cada passo de física, antes de qualquer golpe
     private void CorreEscudo()
     {
         var eu = _areaAtiva.Jogador;
-        bool segura = Input.IsActionPressed("bloquear");
+        bool segura = Input.IsActionPressed(Controles.Bloquear);
         // Ao apertar, e ao sair de uma esquiva; mas só quando ele de fato se ergue
         _viraParaAmeaca = segura && (_viraParaAmeaca || !_seguravaEscudo || eu.Esquivando);
         _seguravaEscudo = segura;

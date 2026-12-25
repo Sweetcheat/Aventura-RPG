@@ -56,6 +56,7 @@ public partial class Jogo
         _falhasMenus = 0;
         await Quadros(2);
         Confere(_partida == null && _titulo.MenuVisivel && !_camadaInterface.Visible && _areaAtiva == null, "o jogo abre na tela de título, sem partida nem HUD");
+        Confere(EfeitoVisual.Folhas.All(f => f.Value.Camadas.Keys.All(c => Recursos.Tem($"{f.Value.Pasta}{f.Key}_{c}.png"))), "F22-B.0: as folhas dos efeitos já estão carregadas, antes da primeira luta");
         Confere(!_titulo.PodeContinuar && !_titulo.PodeCarregar && _titulo.Resumo == "", "sem save, não há o que continuar nem carregar");
         Confere((GetViewport().GuiGetFocusOwner() as Button)?.Text == "Nova aventura", "sem save, o foco começa em Nova aventura");
         foreach (var tecla in new[] { Key.I, Key.C, Key.Q, Key.E, Key.R, Key.F, Key.F5, Key.F9, Key.Escape })

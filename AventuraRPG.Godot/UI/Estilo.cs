@@ -28,7 +28,7 @@ public static class Estilo
         {
             if (_fonte == null)
             {
-                var fonte = (FontFile)GD.Load<FontFile>("res://assets/fonte/Aventura.ttf").Duplicate();
+                var fonte = (FontFile)Recursos.Carrega<FontFile>("res://assets/fonte/Aventura.ttf").Duplicate();
                 fonte.Antialiasing = TextServer.FontAntialiasing.None;
                 fonte.Hinting = TextServer.Hinting.None;
                 fonte.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
@@ -57,7 +57,7 @@ public static class Estilo
 
     public static AtlasTexture Recorte(string folha, int lado, int quadro) => new()
     {
-        Atlas = GD.Load<Texture2D>($"res://assets/arte/{folha}.png"),
+        Atlas = Recursos.Carrega<Texture2D>($"res://assets/arte/{folha}.png"),
         Region = new Rect2(quadro * lado, 0, lado, lado),
     };
 

@@ -81,8 +81,8 @@ public partial class Boneco : AnimatedSprite2D
     public bool ComEscudoErguido => _escudo.Visible && _erguido;
     public int EscudoNoBraco => _escudo.Visible ? _escudoId : 0;
 
-    private static Texture2D Armas => GD.Load<Texture2D>("res://assets/arte/armas.png");
-    private static Texture2D Arcos => GD.Load<Texture2D>("res://assets/arte/arcos.png");
+    private static Texture2D Armas => Recursos.Carrega<Texture2D>("res://assets/arte/armas.png");
+    private static Texture2D Arcos => Recursos.Carrega<Texture2D>("res://assets/arte/arcos.png");
     private Sprite2D _arma;
     private int _armaId;
     public int ArmaNaMao => _armaId;
@@ -107,7 +107,7 @@ public partial class Boneco : AnimatedSprite2D
         AddChild(_arma);
         _escudo = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/arte/escudos.png"),
+            Texture = Recursos.Carrega<Texture2D>("res://assets/arte/escudos.png"),
             RegionEnabled = true,
             TextureFilter = TextureFilterEnum.Nearest,
             Visible = false,

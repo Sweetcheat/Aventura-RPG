@@ -38,11 +38,11 @@ namespace Motor
         public int PontosDistribuidos => Forca + Agilidade + Vigor - 3 * AtributoInicial;
 
         // Os pontos mais o que as joias em uso dão: é o que vale na luta
-        public int ForcaTotal => Forca + Pecas.Sum(p => p.Forca);
-        public int AgilidadeTotal => Agilidade + Pecas.Sum(p => p.Agilidade);
-        public int VigorTotal => Vigor + Pecas.Sum(p => p.Vigor);
+        public int ForcaTotal => Forca + Soma(p => p.Forca);
+        public int AgilidadeTotal => Agilidade + Soma(p => p.Agilidade);
+        public int VigorTotal => Vigor + Soma(p => p.Vigor);
         // Quanto as poções curam a mais (%)
-        public int Cura => Pecas.Sum(p => p.Cura);
+        public int Cura => Soma(p => p.Cura);
         // Quanta vida a poção devolve a este jogador: só o level e a Cura a mudam, e não o Vigor
         public int CuraCom(PocaoCura pocao) => (int)Math.Ceiling(VidaNatural * pocao.PorcentagemCura * (100L + Cura) / 10000.0);
 
@@ -51,7 +51,7 @@ namespace Motor
 
         // O Vigor e as peças somam por cima
         public int VidaMaximaEfetiva =>
-            VidaNatural + (VigorTotal - AtributoInicial) * VidaPorVigor + Pecas.Sum(p => p.Vida);
+            VidaNatural + (VigorTotal - AtributoInicial) * VidaPorVigor + Soma(p => p.Vida);
 
         // Dano de um golpe, já com os atributos (antes do crítico)
         public (int Minimo, int Maximo) DanoCom(Arma arma)
@@ -61,13 +61,13 @@ namespace Motor
         }
 
         // Segundos entre golpes
-        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * AgilidadeTotal + Pecas.Sum(p => p.Ritmo)) / 100.0);
+        public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * AgilidadeTotal + Soma(p => p.Ritmo)) / 100.0);
 
         // A parte dele em que se puxa a corda; o resto é a recuperação
         public double PuxadaCom(Arco arco) => IntervaloCom(arco) * arco.Puxada / arco.Intervalo;
 
         // Chance de crítico (em %)
-        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * AgilidadeTotal + arma.BonusCritico + Pecas.Sum(p => p.Critico));
+        public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * AgilidadeTotal + arma.BonusCritico + Soma(p => p.Critico));
 
         // Dano médio por segundo contra um alvo, contando o crítico (dano x2)
         public double DanoPorSegundoCom(Arma arma)
@@ -162,13 +162,30 @@ namespace Motor
         private IEnumerable<Equipamento> ComConjunto(int conjunto) =>
             Inventario.Where(ii => ii.Lugar is { } l && (!l.NaMao || l.Conjunto == conjunto)).Select(ii => (Equipamento)ii.Detalhes);
 
+        // As contas abaixo se fazem várias vezes por quadro: percorrem a mochila sem criar nada
+        private bool NoCorpo(InventarioItem ii) => ii.Lugar is { } l && (!l.NaMao || l.Conjunto == ConjuntoAtivo);
+        private T Primeira<T>() where T : Equipamento
+        {
+            foreach (var ii in Inventario)
+                if (ii.Detalhes is T peca && NoCorpo(ii))
+                    return peca;
+            return null;
+        }
+        private int Soma(Func<Armadura, int> valor)
+        {
+            int soma = 0;
+            foreach (var ii in Inventario)
+                if (ii.Detalhes is Armadura peca && NoCorpo(ii))
+                    soma += valor(peca);
+            return soma;
+        }
+
         // A arma em uso; sem nenhuma, as mãos (nunca nula)
-        public Arma Arma => EmUso.OfType<Arma>().FirstOrDefault() ?? Mundo.MaosVazias;
+        public Arma Arma => Primeira<Arma>() ?? Mundo.MaosVazias;
         // O da outra mão (nulo = nenhum)
-        public Escudo Escudo => EmUso.OfType<Escudo>().FirstOrDefault();
+        public Escudo Escudo => Primeira<Escudo>();
         // Tudo que protege, somado
-        private IEnumerable<Armadura> Pecas => EmUso.OfType<Armadura>();
-        public int Protecao => Pecas.Sum(p => p.Protecao);
+        public int Protecao => Soma(p => p.Protecao);
         // A do corpo (nula = nenhuma)
         public Armadura Armadura => Em(new Lugar(Slot.Torso))?.Detalhes as Armadura;
 

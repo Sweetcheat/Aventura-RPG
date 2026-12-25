@@ -27,7 +27,7 @@ public partial class Jogo
         await TestaBloqueiosVisiveis();
         await TestaCuraVisivel();
         await TestaFimDosEfeitos();
-        TestaColeta();
+        TestaRecursos();
         if (FileAccess.FileExists(Experimentais + "efeitos.json")) // no jogo exportado, o laboratório não existe
         {
             EfeitoVisual.Inclui(Experimentais);
@@ -55,7 +55,6 @@ public partial class Jogo
     {
         Confere(EfeitoVisual.Folhas.Keys.OrderBy(n => n).SequenceEqual(Aprovados.OrderBy(n => n)) && EfeitoVisual.Folhas.Values.All(f => f.Pasta == EfeitoVisual.Pasta && f.Duracao <= 1.1),
             "o jogo tem as folhas aprovadas, e nenhuma experimental");
-        Confere(_efeitos.Count == 2 + EfeitoVisual.Folhas.Values.Sum(f => f.Camadas.Count) && _efeitos.All(r => r != null && !r.ResourcePath.Contains("Experimentos")), "carregadas antes da primeira luta, sem nada do laboratório");
         string licencas = System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "LICENCAS.txt");
         Confere(!System.IO.File.Exists(licencas) || System.IO.File.ReadAllText(licencas) is var t && t.Contains("Copyright (c) 2026 Patch") && t.Contains("Copyright (c) 2026 Hugo Duprez"), "o aviso do PixelFX acompanha o jogo");
     }
@@ -236,18 +235,28 @@ public partial class Jogo
         await Quadros(2);
     }
 
-    // O que o jogo larga é recolhido de pouco em pouco, e não de uma vez no meio da luta
-    private void TestaColeta()
+    // Um recurso que ninguém segura morre na coleta, e pedi-lo de novo nesse instante derruba o Godot (Recursos.cs)
+    private void TestaRecursos()
     {
-        RecolheLixo();
-        int antes = GC.CollectionCount(0);
-        RecolheLixo();
-        bool espera = GC.CollectionCount(0) == antes;
-        for (int i = 0; i < 40; i++)
-            _ = new byte[60000];
-        antes = GC.CollectionCount(0);
-        RecolheLixo();
-        Confere(espera && GC.CollectionCount(0) == antes + 1, "dois MB largados, uma coleta; menos do que isso, nenhuma");
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static WeakReference Pede() => new(Recursos.Carrega<Texture2D>("res://assets/arte/passe.png"));
+        var folha = Pede();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        Confere(folha.Target is Texture2D viva && ReferenceEquals(viva, Recursos.Carrega<Texture2D>("res://assets/arte/passe.png")), "uma folha que ninguém usa atravessa a coleta de lixo, e é a mesma ao ser pedida de novo");
+
+        NovaAventura();
+        var origem = _partida.Jogador.LocalAtual;
+        int coletas = GC.CollectionCount(0);
+        MoverPara(origem.LocalParaNorte ?? origem.LocalParaLeste ?? origem.LocalParaSul ?? origem.LocalParaOeste);
+        Confere(_partida.Jogador.LocalAtual != origem && GC.CollectionCount(0) > coletas, "ao trocar de área, o lixo se recolhe");
+
+        string raiz = ProjectSettings.GlobalizePath("res://");
+        if (!System.IO.File.Exists(raiz + "Jogo.cs"))
+            return; // no jogo exportado não há código para ler
+        var soltos = System.IO.Directory.GetFiles(raiz, "*.cs", System.IO.SearchOption.AllDirectories)
+            .Where(c => !c.EndsWith("Teste.cs") && !c.EndsWith("Recursos.cs") && !c.Contains(".godot") ).Sum(c => System.IO.File.ReadAllText(c).Split("GD.Load<").Length - 1);
+        Confere(soltos == 0, $"só Recursos carrega o que é do jogo ({soltos} fora dele)");
     }
 
     private async Task TestaBloqueiosVisiveis()
@@ -371,7 +380,7 @@ public partial class Jogo
         // Cada quadro de cada rumo cabe na imagem que existe
         Confere(folhas.All(f => f.Value.Camadas.Count > 0 && f.Value.Camadas.All(c =>
         {
-            var folha = GD.Load<Texture2D>($"{f.Value.Pasta}{f.Key}_{c.Key}.png");
+            var folha = Recursos.Carrega<Texture2D>($"{f.Value.Pasta}{f.Key}_{c.Key}.png");
             int linhas = Mathf.CeilToInt(f.Value.Quadros / (float)c.Value.Colunas);
             return folha != null && c.Value.Rumos.Length == (f.Value.Direcional ? 9 : 1)
                 && c.Value.Rumos.All(r => r.W * c.Value.Colunas <= folha.GetWidth() && r.Topo + r.H * linhas <= folha.GetHeight());

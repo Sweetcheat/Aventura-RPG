@@ -25,6 +25,10 @@ public static class Controles
         ("salvar_jogo", "Salvar"), ("carregar_jogo", "Carregar"), ("alternar_musica", "Música"),
     };
 
+    // As que se perguntam a cada passo, já no formato do Godot: de um texto, cada pergunta criaria um objeto a recolher
+    public static readonly StringName Cima = "mover_cima", Baixo = "mover_baixo", Esquerda = "mover_esquerda", Direita = "mover_direita",
+        Atacar = "atacar", Bloquear = "bloquear";
+
     // Uma tecla ou um botão do mouse; Codigo 0 = vaga livre
     public readonly record struct Entrada(bool Mouse, long Codigo)
     {

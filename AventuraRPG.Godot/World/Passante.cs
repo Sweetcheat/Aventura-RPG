@@ -14,7 +14,7 @@ public partial class Passante : AnimatedSprite2D
     {
         _caminho = caminho;
         _jogador = jogador;
-        var folha = GD.Load<Texture2D>($"res://assets/arte/povo_{quem}.png");
+        var folha = Recursos.Carrega<Texture2D>($"res://assets/arte/povo_{quem}.png");
         SpriteFrames = new SpriteFrames();
         foreach (var (nome, primeiro, fps) in new[] { ("parado", 0, 1.4), ("andando", 2, 5.0) })
         {

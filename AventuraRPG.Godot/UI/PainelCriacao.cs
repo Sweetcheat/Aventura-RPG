@@ -178,7 +178,7 @@ public partial class PainelCriacao : PainelJanela
         {
             cena.AddChild(new Sprite2D
             {
-                Texture = GD.Load<Texture2D>(Arte + folha + ".png"),
+                Texture = Recursos.Carrega<Texture2D>(Arte + folha + ".png"),
                 RegionEnabled = true,
                 RegionRect = new Rect2(quadro * largura, 0, largura, altura),
                 Centered = false,

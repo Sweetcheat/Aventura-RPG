@@ -296,7 +296,7 @@ public partial class Jogo
 
     // Nenhuma parede no meio
     protected bool Avista(Inimigo2D i) =>
-        GetWorld2D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters2D.Create(_areaAtiva.Jogador.GlobalPosition, i.GlobalPosition, Camadas.Cenario)).Count == 0;
+        !Camadas.Raio(this, _areaAtiva.Jogador.GlobalPosition, i.GlobalPosition, Camadas.Cenario, false, out _);
 
     // Quem a habilidade toca agora: o corpo encosta na área desenhada, sem parede no meio
     private List<Inimigo2D> AlvosDoUso()

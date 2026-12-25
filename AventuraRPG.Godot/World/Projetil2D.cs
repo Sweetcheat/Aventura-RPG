@@ -62,7 +62,7 @@ public partial class Projetil2D : Node2D
         };
         AddChild(_rastro);
 
-        var textura = GD.Load<Texture2D>($"res://assets/arte/{Folha}.png");
+        var textura = Recursos.Carrega<Texture2D>($"res://assets/arte/{Folha}.png");
         var quadros = new SpriteFrames();
         quadros.SetAnimationSpeed("default", 9f);
         for (int i = 0; i < 2; i++)
@@ -87,11 +87,10 @@ public partial class Projetil2D : Node2D
         var area = GetParent<Node2D>();
         var de = Position;
         var ate = de + _direcao * Velocidade * (float)delta;
-        var raio = PhysicsRayQueryParameters2D.Create(area.ToGlobal(de), area.ToGlobal(ate), Camadas.Cenario);
-        raio.HitFromInside = true; // quem cospe encostado num bloco não atira através dele
-        var parede = GetWorld2D().DirectSpaceState.IntersectRay(raio);
-        if (parede.Count > 0)
-            ate = area.ToLocal((Vector2)parede["position"]);
+        // contando de dentro: quem cospe encostado num bloco não atira através dele
+        bool parede = Camadas.Raio(this, area.ToGlobal(de), area.ToGlobal(ate), Camadas.Cenario, true, out var bateu);
+        if (parede)
+            ate = area.ToLocal(bateu);
 
         // O trecho deste passo, e não só o ponto: nada é pulado
         var perto = Geometry2D.GetClosestPointToSegment(_jogador.Position, de, ate);
@@ -108,7 +107,7 @@ public partial class Projetil2D : Node2D
 
         Position = ate;
         _percorrido += Velocidade * (float)delta;
-        if (parede.Count > 0 || _percorrido >= Alcance)
+        if (parede || _percorrido >= Alcance)
             Termina(true);
     }
 

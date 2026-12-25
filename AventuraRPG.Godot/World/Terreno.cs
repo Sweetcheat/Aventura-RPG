@@ -98,7 +98,7 @@ public class Terreno
         var material = new ShaderMaterial { Shader = _shader ??= new Shader { Code = Codigo } };
         material.SetShaderParameter("mascara", ImageTexture.CreateFromImage(Image.CreateFromData(_largura, _altura, false, Image.Format.Rgba8, dados)));
         foreach (var (nome, folha) in new[] { ("chao", chao), ("outro", outro), ("estrada", estrada), ("terra", terra) })
-            material.SetShaderParameter(nome, GD.Load<Texture2D>($"res://assets/arte/{folha}.png"));
+            material.SetShaderParameter(nome, Recursos.Carrega<Texture2D>($"res://assets/arte/{folha}.png"));
         material.SetShaderParameter("origem", Regiao.Position);
         material.SetShaderParameter("tamanho", new Vector2(_largura, _altura) * Escala);
         material.SetShaderParameter("rasa", aguaRasa);

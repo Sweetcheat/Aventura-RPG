@@ -460,13 +460,13 @@ public partial class Jogador2D : CharacterBody2D
 	public override void _PhysicsProcess(double delta)
 	{
 		var direcao = Vector2.Zero;
-		if (Input.IsActionPressed("mover_cima"))
+		if (Input.IsActionPressed(Controles.Cima))
 			direcao.Y -= 1f;
-		if (Input.IsActionPressed("mover_baixo"))
+		if (Input.IsActionPressed(Controles.Baixo))
 			direcao.Y += 1f;
-		if (Input.IsActionPressed("mover_esquerda"))
+		if (Input.IsActionPressed(Controles.Esquerda))
 			direcao.X -= 1f;
-		if (Input.IsActionPressed("mover_direita"))
+		if (Input.IsActionPressed(Controles.Direita))
 			direcao.X += 1f;
 
 		DirecaoPedida = direcao.Normalized();

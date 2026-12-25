@@ -67,8 +67,8 @@ public partial class Jogo
         }
         _depoisDoTiro = false;
 
-        bool espera = Input.IsActionPressed("bloquear");
-        if (_golpePedido > 0 || Input.IsActionPressed("atacar") && !espera)
+        bool espera = Input.IsActionPressed(Controles.Bloquear);
+        if (_golpePedido > 0 || Input.IsActionPressed(Controles.Atacar) && !espera)
             _soltaNoFim = true;
         _golpePedido = 0;
         if (!espera && !_soltaNoFim)

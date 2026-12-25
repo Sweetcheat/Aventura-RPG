@@ -51,7 +51,7 @@ public partial class Flecha2D : Node2D
         });
         _haste.AddChild(new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/arte/flecha.png"), Hframes = 2, Frame = pesada ? 1 : 0,
+            Texture = Recursos.Carrega<Texture2D>("res://assets/arte/flecha.png"), Hframes = 2, Frame = pesada ? 1 : 0,
             TextureFilter = TextureFilterEnum.Nearest, Material = semLuz,
         });
         _haste.Visible = false; // sai do arco, e não do peito
@@ -61,24 +61,22 @@ public partial class Flecha2D : Node2D
     // A mira usa a mesma conta: o que ela mostra é o que acontece
     public static (Vector2 Ate, bool Parede, List<(Inimigo2D Inimigo, Vector2 Onde)> Quem) Varre(AreaLocal area, Vector2 origem, Vector2 de, Vector2 ate)
     {
-        var raio = PhysicsRayQueryParameters2D.Create(area.ToGlobal(de), area.ToGlobal(ate), Camadas.Cenario);
-        raio.HitFromInside = true;
-        var parede = area.GetWorld2D().DirectSpaceState.IntersectRay(raio);
-        if (parede.Count > 0)
-            ate = area.ToLocal((Vector2)parede["position"]);
+        bool parede = Camadas.Raio(area, area.ToGlobal(de), area.ToGlobal(ate), Camadas.Cenario, true, out var bateu);
+        if (parede)
+            ate = area.ToLocal(bateu);
         var rumo = (ate - origem).Normalized();
         var quem = new List<(Inimigo2D, Vector2)>();
         foreach (var i in area.Inimigos)
         {
             // Atrás de quem atira, ou do outro lado da parede em que ela bate: não conta
-            if ((i.Position - origem).Dot(rumo) < 0f || parede.Count > 0 && (i.Position - ate).Dot(rumo) > 4f)
+            if ((i.Position - origem).Dot(rumo) < 0f || parede && (i.Position - ate).Dot(rumo) > 4f)
                 continue;
             var onde = Geometry2D.GetClosestPointToSegment(i.Position, de, ate);
             if (onde.DistanceTo(i.Position) <= i.Raio + Raio)
                 quem.Add((i, onde));
         }
         quem.Sort((a, b) => a.Item2.DistanceSquaredTo(de).CompareTo(b.Item2.DistanceSquaredTo(de)));
-        return (ate, parede.Count > 0, quem);
+        return (ate, parede, quem);
     }
 
     public override void _PhysicsProcess(double delta)

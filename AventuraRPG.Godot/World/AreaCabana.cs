@@ -182,7 +182,7 @@ public partial class AreaCabana : AreaLocal
         for (int i = 0; i < 3; i++)
             mesa.AddChild(new Sprite2D
             {
-                Texture = GD.Load<Texture2D>(Arte + "frascos.png"),
+                Texture = Recursos.Carrega<Texture2D>(Arte + "frascos.png"),
                 RegionEnabled = true,
                 RegionRect = new Rect2(12 * i, 0, 12, 16),
                 Centered = false,

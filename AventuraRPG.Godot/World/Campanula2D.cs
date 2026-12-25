@@ -46,7 +46,7 @@ public partial class Campanula2D : Node2D
         }
         AddChild(_corpo = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/arte/campanula.png"),
+            Texture = Recursos.Carrega<Texture2D>("res://assets/arte/campanula.png"),
             Centered = false,
             Offset = new Vector2(-24, -44),
             Position = new Vector2(0, 8 - Altura),

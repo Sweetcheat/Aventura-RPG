@@ -13,7 +13,7 @@ using Motor;
               da luta. F4 lança o efeito escolhido como magia, que não fere.
      F1 recomeça   F2/F3 efeito   F4 toca   F6 repete   F7 novos/de antes/alternados   F8 fundo   F10 vitrine/combate
      F11 esconde o painel   Tab: o painel da Arena (encontro, mapa, personagem)
-     Depois de --:  --vfx=medir (o custo) e --vfx=primeira (a primeira vez de cada um), em janela   --vfx=coletas (as pausas do .NET em cinco minutos de luta; com --headless --fixed-fps 60; --vfx=coletas,sem: como eram)   --vfx=fotos,<pasta>   --vfx=roteiro (todos, um a um)   --vfx=lutas (os de antes e os novos)
+     Depois de --:  --vfx=medir (o custo) e --vfx=primeira (a primeira vez de cada um), em janela   --vfx=coletas (as pausas do .NET em cinco minutos de luta; com --headless --fixed-fps 60; a mais: ,trocas recolhe a cada dois minutos, como o jogo ao trocar de área; ,forcada a cada 2 MB; ,longa meia hora)   --vfx=fotos,<pasta>   --vfx=roteiro (todos, um a um)   --vfx=lutas (os de antes e os novos)
    Joga num save e em preferências temporários: os de verdade nunca são abertos. */
 public partial class LaboratorioVFX : Arena
 {
@@ -233,6 +233,18 @@ public partial class LaboratorioVFX : Arena
     {
         if (!_combate && Input.IsActionPressed("atacar"))
             Input.ActionRelease("atacar"); // na vitrine, o clique escolhe; não golpeia
+        if (_medindo)
+        {
+            if (_instante >= 8)
+            {
+                _remontou = true;
+                Prepara(Nomes[0], 0, true, ++_rodada % Lutas.Length);
+                if (_nasTrocas && _rodada % 15 == 0) // como se trocasse de área a cada dois minutos
+                    GC.Collect(0, GCCollectionMode.Forced, true);
+            }
+            _instante = _instante >= 8 ? 0 : _instante + 1.0 / 60;
+            PassoDaLuta(_rodada % Lutas.Length, _instante);
+        }
         base._PhysicsProcess(delta);
         if (_areaAtiva == null || GetTree().Paused)
             return;
@@ -380,7 +392,7 @@ public partial class LaboratorioVFX : Arena
             else if (pedido == "primeira")
                 await MedePrimeiraVez();
             else if (pedido.StartsWith("coletas"))
-                await MedeColetas(pedido == "coletas,sem");
+                await MedeColetas(pedido.Contains("forcada"), pedido.Contains("trocas"), pedido.Contains("longa") ? 1800 : 300);
             else if (pedido.StartsWith("fotos,"))
                 await Fotografa(pedido[6..]);
             else if (pedido == "roteiro")
@@ -460,28 +472,35 @@ public partial class LaboratorioVFX : Arena
         Prepara(Nomes[0], 0, true, luta);
         for (double t = 0; t < segundos; t += 1.0 / 60)
         {
-            if (_areaAtiva.Inimigos.Count > 0)
-                _areaAtiva.Jogador.Encara(_areaAtiva.Inimigos.MinBy(i => i.Position.DistanceSquaredTo(Eu)).Position - Eu);
-            bool guarda = luta == 0 && t % 3.5 < 1.8;
-            Segura("bloquear", guarda);
-            // o arco solta quando a tecla sobe
-            Segura("atacar", !guarda && (luta != 2 || t % 1.1 < 0.9));
-            if (t % 2.5 < 1.0 / 60 && t > 1)
-                PedeHabilidade((int)(t / 2.5) % 2);
-            if (Math.Abs(t - 4) < 0.5 / 60)
-            {
-                _imortal = false;
-                _partida.Jogador.VidaAtual /= 2;
-                _UnhandledInput(new InputEventAction { Action = "usar_pocao", Pressed = true });
-                _imortal = true;
-            }
+            PassoDaLuta(luta, t);
             await Espera(1.0 / 60);
         }
-        Segura("bloquear", false);
-        Segura("atacar", false);
+        Segura(Bloquear, false);
+        Segura(Atacar, false);
     }
 
-    private static void Segura(string acao, bool sim)
+    private static readonly StringName Atacar = "atacar", Bloquear = "bloquear";
+
+    private void PassoDaLuta(int luta, double t)
+    {
+        if (_areaAtiva.Inimigos.Count > 0)
+            _areaAtiva.Jogador.Encara(_areaAtiva.Inimigos.MinBy(i => i.Position.DistanceSquaredTo(Eu)).Position - Eu);
+        bool guarda = luta == 0 && t % 3.5 < 1.8;
+        Segura(Bloquear, guarda);
+        // o arco solta quando a tecla sobe
+        Segura(Atacar, !guarda && (luta != 2 || t % 1.1 < 0.9));
+        if (t % 2.5 < 1.0 / 60 && t > 1)
+            PedeHabilidade((int)(t / 2.5) % 2);
+        if (Math.Abs(t - 4) < 0.5 / 60)
+        {
+            _imortal = false;
+            _partida.Jogador.VidaAtual /= 2;
+            _UnhandledInput(new InputEventAction { Action = "usar_pocao", Pressed = true });
+            _imortal = true;
+        }
+    }
+
+    private static void Segura(StringName acao, bool sim)
     {
         if (sim && !Input.IsActionPressed(acao))
             Input.ActionPress(acao);
@@ -529,40 +548,68 @@ public partial class LaboratorioVFX : Arena
             }
     }
 
-    private bool _semRecolher;
-    private readonly List<double> _recolher = new(); // cada coleta inteira, com a espera dos finalizadores
-    protected override void RecolheLixo()
+    // ---- A coleta de lixo do .NET, numa luta comprida ----
+
+    private bool _medindo, _forcada, _nasTrocas, _remontou;
+    private double _instante;
+    private int _rodada;
+    private readonly List<double> _quadros = new(200000), _pausas = new(4096), _nasRemontagens = new(4096);
+    private long _quadroAntes, _recolhido, _pausaAntes;
+
+    public override void _Process(double delta)
     {
-        if (_semRecolher)
-            return;
-        int coletas = GC.CollectionCount(0);
-        ulong antes = Time.GetTicksUsec();
-        base.RecolheLixo();
-        if (GC.CollectionCount(0) != coletas)
-            _recolher.Add((Time.GetTicksUsec() - antes) / 1000.0);
+        if (_medindo)
+            AnotaQuadro();
+        base._Process(delta);
     }
 
-    // Quanto o .NET para o jogo ao recolher o que ele largou, numa luta comprida
-    private async Task MedeColetas(bool semRecolher)
+    // De um quadro ao seguinte; e o que as coletas pararam nele, seja qual for a estratégia. O quadro em que a luta é
+    // remontada conta à parte: no jogo, é a troca de área
+    private void AnotaQuadro()
     {
-        (_semRecolher, _sozinho) = (semRecolher, true);
-        int coletas = GC.CollectionCount(0);
-        var pausas = new List<double>();
-        for (int rodada = 0; rodada < 38; rodada++)
+        double espera = 0; // a dos finalizadores, que o .NET não conta como pausa
+        if (_forcada && GC.GetTotalAllocatedBytes() - _recolhido >= 2 << 20) // a que o jogo já teve: ver PROJECT_CONTEXT.md
         {
-            var luta = Luta(rodada % Lutas.Length, 8);
-            while (!luta.IsCompleted)
-            {
-                await Espera(1.0 / 60);
-                if (GC.CollectionCount(0) == coletas)
-                    continue;
-                coletas = GC.CollectionCount(0);
-                pausas.Add(GC.GetGCMemoryInfo(GCKind.Any).PauseDurations[0].TotalMilliseconds);
-            }
+            GC.Collect(0, GCCollectionMode.Forced, true);
+            long comeco = System.Diagnostics.Stopwatch.GetTimestamp();
+            GC.WaitForPendingFinalizers();
+            espera = System.Diagnostics.Stopwatch.GetElapsedTime(comeco).TotalMilliseconds;
+            _recolhido = GC.GetTotalAllocatedBytes();
         }
-        GD.Print($"{(semRecolher ? "como era" : "recolhendo aos poucos")}: {pausas.Count} coletas em 5 minutos; pausa média {pausas.Average():0.0} ms, pior {pausas.Max():0.0} ms; {pausas.Count(p => p > 16)} de mais de um quadro; no total, {pausas.Sum():0} ms");
-        if (_recolher.Count > 0)
-            GD.Print($"com a espera dos finalizadores: {_recolher.Count}; média {_recolher.Average():0.0} ms, pior {_recolher.Max():0.0} ms; {_recolher.Count(p => p > 16)} de mais de um quadro; no total, {_recolher.Sum():0} ms");
+        long agora = System.Diagnostics.Stopwatch.GetTimestamp(), pausa = GC.GetTotalPauseDuration().Ticks;
+        if (_quadroAntes != 0 && !_remontou)
+            _quadros.Add((agora - _quadroAntes) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+        if (pausa != _pausaAntes)
+            (_remontou ? _nasRemontagens : _pausas).Add((pausa - _pausaAntes) / 10000.0 + espera);
+        (_quadroAntes, _pausaAntes, _remontou) = (agora, pausa, false);
+    }
+
+    private async Task MedeColetas(bool forcada, bool nasTrocas, int segundos)
+    {
+        (_forcada, _nasTrocas, _sozinho) = (forcada, nasTrocas, true);
+        Prepara(Nomes[0], 0, true, 0);
+        (_instante, _rodada, _medindo) = (0, 0, true);
+        await Espera(16 * Lutas.Length); // cada luta duas vezes: o que só acontece uma vez, como compilar e sintetizar os sons
+        foreach (var lista in new[] { _quadros, _pausas, _nasRemontagens })
+            lista.Clear();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        int[] antes = { GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2) };
+        long alocado = _recolhido = GC.GetTotalAllocatedBytes();
+        (_quadroAntes, _pausaAntes) = (0, GC.GetTotalPauseDuration().Ticks);
+        await Espera(segundos);
+        _medindo = false;
+        alocado = GC.GetTotalAllocatedBytes() - alocado;
+        double picoMB = System.Diagnostics.Process.GetCurrentProcess().PeakWorkingSet64 / 1048576.0;
+        var q = _quadros.OrderBy(x => x).ToList();
+        double Em(double p) => q[(int)((q.Count - 1) * p)];
+        GD.Print($"{(forcada ? "forçada, a cada 2 MB" : nasTrocas ? "automática, e uma a cada dois minutos" : "automática")}, {segundos} s de luta, {q.Count} quadros");
+        GD.Print($"  quadro (ms): mediana {Em(0.5):0.00} | 95% {Em(0.95):0.00} | 99% {Em(0.99):0.00} | 99,9% {Em(0.999):0.00} | pior {q[^1]:0.0} | acima de 16,7: {q.Count(x => x > 16.7)}");
+        static string Resumo(List<double> p) => p.Count == 0 ? "nenhuma" : $"{p.Count}, média {p.Average():0.0} ms, pior {p.Max():0.0} ms, total {p.Sum():0} ms, {p.Count(x => x > 16.7)} acima de 16,7 ms";
+        GD.Print($"  pausas na luta: {Resumo(_pausas)}");
+        GD.Print($"  pausas ao trocar de área: {Resumo(_nasRemontagens)}");
+        GD.Print($"  coletas: {GC.CollectionCount(0) - antes[0]} (que chegaram à geração 1: {GC.CollectionCount(1) - antes[1]}; à 2: {GC.CollectionCount(2) - antes[2]})");
+        GD.Print($"  alocado {alocado / 1048576.0:0.0} MB, {alocado / (segundos * 60.0):0} B por passo; memória do processo {System.Environment.WorkingSet / 1048576.0:0} MB, pico {picoMB:0} MB; do .NET {GC.GetTotalMemory(false) / 1048576.0:0.0} MB");
     }
 
     // O custo de manter N efeitos vivos sobre um grupo de 25 inimigos. Sem limite de quadros

@@ -289,7 +289,7 @@ public static class Figurino
 
         public static Folha Le(string nome, int lado = Largura)
         {
-            var imagem = GD.Load<Texture2D>(Arte + nome + ".png").GetImage();
+            var imagem = Recursos.Carrega<Texture2D>(Arte + nome + ".png").GetImage();
             imagem.Convert(Image.Format.Rgba8);
             var dados = imagem.GetData();
             var folha = new Folha(imagem.GetWidth(), imagem.GetHeight(), lado);

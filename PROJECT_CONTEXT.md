@@ -579,7 +579,7 @@ Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
 - Motor.Tests: `dotnet run --project Motor.Tests` (1055 checks).
-- AutoTests: rodam sozinhos em modo headless (1676 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
+- AutoTests: rodam sozinhos em modo headless (1678 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -877,35 +877,54 @@ mesmos. Origem, licença e como fazer um efeito: [ASSETS.md](ASSETS.md).
 - **O gancho**: `Jogo.Apresenta(Momento, ...)`, depois de o Motor resolver. `LaboratorioVFX` o troca para mostrar os efeitos de antes.
 - **Camadas**: chão em -2, sob os avisos dos inimigos (-1); cor e luz em 6, sob projéteis (7 e 8), alertas (9) e números (10).
 - **Preferências**: clarões reduzidos baixam a camada de luz a 35% e apagam a que cai no cenário; o tremor do crítico obedece ao ajuste.
-- **Memória**: `Jogo._efeitos` guarda as folhas desde a abertura; sem dono, cada uma seria relida do disco (2 a 10 ms) no meio da luta.
+- **Memória**: as folhas são lidas ao abrir o jogo (`EfeitoVisual.Carrega`) e ficam em `Recursos`; do disco, cada uma levaria de 2 a 10 ms no meio da luta.
 - **Limite**: a folha é desenhada na frente de todos, sem se ordenar por Y com quem está nela.
 
-### O pico de 24 ms
+### A coleta de lixo
 
-O que se achou foi a coleta de lixo do .NET, e não os efeitos: ela para o jogo por 15 a 67 ms, também sem nenhum efeito. O .NET decide quanto acumular pelo tamanho da cache do processador
-(96 MB neste); numa luta, juntava uns 48 MB e mais de cem mil objetos do Godot a finalizar, e então parava tudo de uma vez. Os limites que o projeto poderia pôr
-no `.csproj` (`System.GC.Gen0Size`, `GCgen0size`) o .NET 8 ignora. `Jogo.RecolheLixo` recolhe a cada 2 MB, com a API pública.
-`LaboratorioVFX.tscn -- --vfx=coletas` (e `coletas,sem`), em cinco minutos de luta:
+**O problema.** O pico de 24 ms não vinha dos efeitos. O .NET decide quanto lixo juntar pelo tamanho da cache do processador (96 MB neste): juntava dezenas
+de MB, com muitos objetos do Godot a finalizar, e parava o jogo de 35 a 60 ms, umas 20 vezes em meia hora de luta. Os limites que o projeto poderia pôr no
+`.csproj` (`System.GC.Gen0Size`, `GCgen0size`) o .NET 8 ignora.
 
-| | Coletas | Pausa média | Pior | De mais de um quadro |
-|---|---|---|---|---|
-| Como era | 11 | 15,8 ms | 66,2 ms | 4 |
-| Recolhendo aos poucos, com a espera dos finalizadores | 117 | 2,6 ms | 7,8 ms | 0 |
+**A corrida.** Um recurso que ninguém segura em C# morre na coleta. Se um `GD.Load` o pede de novo enquanto o finalizador, noutra linha de execução, ainda o
+solta, o Godot 4.7.2 erra (`Handle is not initialized`) ou cai: a troca de referência em `CSharpLanguage::_instance_binding_reference_callback`
+(`csharp_script.cpp`) não tem trava. Só acontece com o que sai do cache de recursos. No jogo eram as folhas pedidas a cada uso: ícones, retratos, armas,
+projéteis, inimigos.
 
-Em doze minutos, sem a correção, a pior chegou a 67 ms. A soma das pausas sobe um pouco (de 173 para 304 ms): troca-se um tranco que se vê por muitos que
-não se veem. A causa de fundo, os objetos pequenos que a cada passo se criam (nomes de ações convertidos, consultas de física), continua lá.
+**A solução**, três coisas:
 
-A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primeiro de todos, entre compilar o C# e preparar dois desenhos na placa. Cabe num
-quadro, e não se fez nada mais além de carregar as folhas antes.
+1. `Recursos.Carrega` guarda cada folha, material e fonte até o fim. O que não morre não entra na corrida. Tudo junto soma uns 37 MB.
+2. Menos lixo: dois terços a menos. Ações de teclado já em `StringName`, um raio de física reaproveitado (`Camadas.Raio`), inimigos que não perguntam ao Godot
+   a própria animação, e contas do Motor (`Arma`, `Escudo`, `PocaoIndicada`) que percorrem a mochila sem LINQ.
+3. A coleta é do .NET, e o jogo pede só uma, ao trocar de área (`Jogo.MoverPara`): a tela muda toda, e 20 ms não se veem.
 
-**Não tirar o `WaitForPendingFinalizers`.** O Godot C# tem uma corrida: se um `GD.Load` pede uma textura no instante em que o finalizador, noutra linha de
-execução, solta a referência anterior dela, sai `Handle is not initialized`, ou o processo cai. Existia antes desta fase (reproduzida no código
-anterior com o coletor apertado), mas coletar mais vezes sem esperar dava-lhe mais ocasiões: apareceu uma vez no `verificar.ps1`. Esperando ali, com o jogo parado, os
-finalizadores desta coleta não correm ao lado de um `Load`. Num caso mínimo (largar, coletar, carregar de novo), sem a espera uma de duas execuções caiu; com ela, nenhum erro
-em 21.900 voltas. As coletas que o .NET decide fazer sozinho, raras agora, continuam com o risco.
+Antes disso o jogo forçou por um tempo uma coleta a cada 2 MB, esperando os finalizadores. Também tirava os trancos, mas parava o jogo a cada 3 ou 4 segundos,
+dava à corrida mais ocasiões, relia folhas do disco e promovia objetos à toa. `LaboratorioVFX.tscn -- --vfx=coletas,longa` (e `,trocas`, `,forcada`), com
+`--headless --fixed-fps 60`, meia hora de luta; a primeira e a segunda no código anterior:
 
-**O que não se sabe**: a medição que deu 24 ms não registrava as coletas, e por isso atribuí-la a uma é o mais provável, e não uma prova. E em 120 séries de
-`--vfx=primeira` houve um quadro de 28 ms sem coleta nem desenho a preparar, na segunda vez de um efeito; não se repetiu, e a causa não foi achada.
+| | Pausas na luta | Pior | Acima de 16,7 ms | Tempo parado na luta | Alocado | Memória (pico) |
+|---|---|---|---|---|---|---|
+| Original, automática | 20 a 23 | 45 a 52 ms | 18 a 19 | 745 a 797 ms | 1000 MB | 358 MB |
+| Forçada a cada 2 MB | 500 | 4 a 5 ms | 0 | 1294 a 1334 ms | 1137 MB | 285 MB |
+| Nova, só automática | 8 | 60 ms | 6 | 313 a 327 ms | 324 MB | 383 MB |
+| **Nova, e uma a cada troca de área (dois minutos)** | 3 | 20 ms | 1 | 43 ms | 325 MB | 341 MB |
+| Nova, forçada a cada 2 MB | 152 | 6 ms | 0 | 478 ms | 380 MB | 287 MB |
+
+Na adotada, as pausas ao trocar de área têm 18 ms em média e 28 no pior caso. Em janela, meia hora: nenhuma pausa na luta (a original, 24, a pior de 52 ms).
+A mediana (0,24 ms, ou 0,71 em janela) e os 99% (1,6 e 2,2) são quase os mesmos em todas: a diferença está nos picos.
+
+A corrida, num caso mínimo (pedir, largar, coletar e pedir de novo), 24 processos de cada: com `GD.Load`, 13 com erro e 4 quedas em 3,3 milhões de voltas; com
+`Recursos`, nenhum em 35 milhões. Pelo jogo inteiro ela é rara demais para comparar versões: as duas passaram nos testes de estresse.
+
+**O que continua em aberto:**
+
+- O defeito é do Godot e continua nele. Um `GD.Load` novo fora de `Recursos`, ou um recurso carregado por uma cena e largado, abriria a corrida de novo.
+- Quem lutar mais de uns quatro minutos sem trocar de área ainda pode levar um tranco de até 60 ms. Com menos cache de processador, o .NET recolhe mais vezes
+  e por menos tempo; só foi medido aqui (Ryzen 7 5800X3D).
+- A medição que deu 24 ms não registrava as coletas: atribuí-la a uma é o mais provável, e não uma prova. E em 120 séries de `--vfx=primeira` houve um quadro
+  de 28 ms sem coleta nem desenho a preparar, na segunda vez de um efeito; não se repetiu, e a causa não foi achada.
+
+A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primeiro de todos, entre compilar o C# e preparar dois desenhos na placa. Cabe num quadro.
 
 ### Custo
 
@@ -978,6 +997,8 @@ legível por feedback imediato: arco do golpe, número de dano, clarão e tremor
 
 Convenções em uso:
 
+- O que mora em `assets/` se pede a `Recursos.Carrega`, nunca a `GD.Load`: é o que evita uma queda do Godot
+  (ver "A coleta de lixo"). Um AutoTest confere.
 - Tiles de 32x32, filtro nearest por node, sem escala. Janela de 1280x720.
 - Câmera com zoom 2 em todas as áreas (`AreaLocal.ZoomCamera`): escala inteira,
   personagem de 64 px na tela.

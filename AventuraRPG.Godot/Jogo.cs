@@ -72,7 +72,7 @@ public partial class Jogo : Node2D
         }
 
         Preferencias.Carrega();
-        _efeitos = EfeitoVisual.Carrega();
+        EfeitoVisual.Carrega();
         CriaInterface();
         CriaMenus();
         AddChild(_ambiencia);
@@ -95,7 +95,8 @@ public partial class Jogo : Node2D
     {
         Preferencias.Salva();
         Figurino.Esquece();
-        _efeitos = null;
+        Recursos.Esquece();
+        Camadas.Esquece();
         GC.Collect();
         GC.WaitForPendingFinalizers();
     }
@@ -301,26 +302,10 @@ void fragment() {
     COLOR = vec4(mix(vec3(0.07, 0.04, 0.03), vec3(0.5, 0.05, 0.03), pulso), smoothstep(0.30, 0.75, length(d)) * (0.55 + 0.25 * pulso));
 }";
 
-    /*  Sozinho, o .NET espera juntar dezenas de MB (o tamanho da cache do processador) para recolher o que
-        o jogo largou, e então para tudo por 40 a 65 ms, no meio de uma luta. De pouco em pouco, são uns 3 ms */
-    private const long LixoPorVez = 2 << 20;
-    private long _recolhido;
-    protected virtual void RecolheLixo()
-    {
-        if (GC.GetTotalAllocatedBytes() - _recolhido < LixoPorVez)
-            return;
-        GC.Collect(0, GCCollectionMode.Forced, true);
-        // Com o jogo parado aqui, nenhum finalizador solta uma textura no instante em que um GD.Load a pede de novo:
-        // é uma corrida do Godot ("Handle is not initialized"), rara, e que existe com ou sem esta coleta
-        GC.WaitForPendingFinalizers();
-        _recolhido = GC.GetTotalAllocatedBytes();
-    }
-
     // O som ambiente e a música da área, e a dica "E  Ir para ...", que acompanha o personagem enquanto há uma saída
     // utilizável (SaidaLocal.PodeInteragir, que reflete o Local do Motor)
     public override void _Process(double delta)
     {
-        RecolheLixo();
         _ambiencia.Atualiza(_areaAtiva?.SonsAmbiente ?? TelaTitulo.Sons, delta);
         _musica.Atualiza(_areaAtiva?.Musica ?? TelaTitulo.Musica, delta);
         Som.Abafa(_areaAtiva is { Abafada: true } || _telaMorte.Visible);
@@ -361,7 +346,7 @@ void fragment() {
         CorreEscudo();
         if (_partida.ArmaSelecionada is Arco arco)
             CorreArco(arco, delta);
-        else if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed("atacar") && !SegurandoEscudo))
+        else if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed(Controles.Atacar) && !SegurandoEscudo))
         {
             _golpePedido = 0;
             _recargaGolpe = _recargaTotal = IntervaloGolpe;
@@ -829,6 +814,10 @@ void fragment() {
             Som.Toca(this, "negado", -5f);
         }
         AtualizaInterface();
+        // Entre uma área e outra a tela muda toda, e uma pausa de 20 ms não se vê: melhor recolher o lixo aqui do que
+        // deixar o .NET juntar dezenas de MB e parar por 50 ms no meio de uma luta
+        if (!ReferenceEquals(origem, _partida.Jogador.LocalAtual))
+            GC.Collect(0, GCCollectionMode.Forced, true);
         ApresentaPasse(origem, destino);
         ApresentaNivel(levelAntes);
     }
@@ -889,9 +878,6 @@ void fragment() {
         // Arma mais lenta, empurrão maior
         ApresentaGolpe(alvos, () => _partida.AtaqueDoJogador(arma, alvos.Select(i => i.Monstro).ToArray()), 140f * (float)arma.Intervalo);
     }
-
-    // As folhas ficam carregadas: lidas do disco no meio da luta, cada uma custaria de 2 a 10 ms
-    private List<Resource> _efeitos;
 
     // Os momentos do combate que têm um efeito visual. Sempre depois de o Motor decidir: aqui só
     // se mostra. O laboratório (Experimentos/LaboratorioVFX) troca alguns, para comparar
@@ -2272,7 +2258,7 @@ void fragment() {
             Verificar(Musica.Nomes.Contains(area.Musica) || area is AreaCampanario && area.Musica == "", $"F15-F: '{local.Nome}' tem música ({area.Musica})");
             area.Free();
         }
-        Verificar(GD.Load<Texture2D>("res://assets/arte/itens.png").GetWidth() / 24 == Mundo.Itens.Max(i => i.ID), "F15-F: há um ícone para cada item do Motor");
+        Verificar(Recursos.Carrega<Texture2D>("res://assets/arte/itens.png").GetWidth() / 24 == Mundo.Itens.Max(i => i.ID), "F15-F: há um ícone para cada item do Motor");
         const string caracteres = "ABCÇDEFGHIJKLMNOPQRSTUVWXYZabcçdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚáàâãéêíóôõú0123456789.,;:!?()+-/'\"";
         Verificar(caracteres.All(c => Estilo.Fonte.HasChar(c)), "F15-F: a fonte original tem todos os caracteres do português");
         Verificar(Mundo.Itens.SelectMany(i => i.Nome).Concat(Mundo.Quests.SelectMany(q => q.Nome + q.Descricao)).Concat(Mundo.Locais.SelectMany(l => l.Nome))

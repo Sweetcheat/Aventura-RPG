@@ -94,7 +94,13 @@ namespace Motor
             },
         };
 
-        public static Habilidade HabilidadePorID(int id) => Habilidades.FirstOrDefault(x => x.ID == id);
+        public static Habilidade HabilidadePorID(int id) // a cada passo, para cada atalho: sem criar nada
+        {
+            foreach (var h in Habilidades)
+                if (h.ID == id)
+                    return h;
+            return null;
+        }
 
         // Quem ensina o quê: perto de onde vai servir. O capitão, antes da mata; Tomé, para
         // o que se acha na Estrada

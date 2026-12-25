@@ -49,7 +49,7 @@ public static class Efeitos
     {
         var passe = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>("res://assets/arte/passe.png"),
+            Texture = Recursos.Carrega<Texture2D>("res://assets/arte/passe.png"),
             Position = pes + new Vector2(0, -68), // acima da dica de interação
             Modulate = aceito ? Colors.White : new Color(0.75f, 0.5f, 0.5f, 0.85f),
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,

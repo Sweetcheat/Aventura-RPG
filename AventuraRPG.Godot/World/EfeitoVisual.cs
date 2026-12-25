@@ -34,15 +34,14 @@ public partial class EfeitoVisual : Node2D
             _folhas[nome] = folha with { Pasta = pasta };
     }
 
-    // Tudo o que os efeitos usam, já carregado. Quem os toca guarda a lista: sem dono, o Godot libera cada
-    // folha com o último efeito, e a próxima vez a leria de novo do disco, no meio da luta (2 a 10 ms)
-    public static List<Resource> Carrega()
+    // Tudo o que os efeitos usam, lido antes da primeira luta: do disco, cada folha leva de 2 a 10 ms
+    public static void Carrega()
     {
-        var tudo = new List<Resource> { GD.Load<Material>(Pasta + "aceso.tres"), GD.Load<Material>(Pasta + "somado.tres") };
+        Recursos.Carrega<Material>(Pasta + "aceso.tres");
+        Recursos.Carrega<Material>(Pasta + "somado.tres");
         foreach (var (nome, folha) in Folhas)
             foreach (string camada in folha.Camadas.Keys)
-                tudo.Add(GD.Load<Texture2D>($"{folha.Pasta}{nome}_{camada}.png"));
-        return tudo;
+                Recursos.Carrega<Texture2D>($"{folha.Pasta}{nome}_{camada}.png");
     }
 
     private const int MaximoDeLuzes = 8; // o Godot aceita 15 sobre um mesmo desenho, e o lugar já tem as dele
@@ -99,14 +98,14 @@ public partial class EfeitoVisual : Node2D
             var rumo = camada.Rumos[linha];
             var sprite = new Sprite2D
             {
-                Texture = GD.Load<Texture2D>($"{Dados.Pasta}{Nome}_{nome}.png"),
+                Texture = Recursos.Carrega<Texture2D>($"{Dados.Pasta}{Nome}_{nome}.png"),
                 RegionEnabled = true,
                 Centered = false,
                 FlipH = espelha,
                 Position = new Vector2(espelha ? -rumo.X - rumo.W : rumo.X, rumo.Y),
                 TextureFilter = TextureFilterEnum.Nearest,
                 // os mesmos para todos: o Godot desenha juntos os que têm o mesmo
-                Material = luz ? GD.Load<Material>(Pasta + "somado.tres") : Dados.Aceso ? GD.Load<Material>(Pasta + "aceso.tres") : null,
+                Material = luz ? Recursos.Carrega<Material>(Pasta + "somado.tres") : Dados.Aceso ? Recursos.Carrega<Material>(Pasta + "aceso.tres") : null,
                 SelfModulate = luz ? new Color(1f, 1f, 1f, Mathf.Min(1f, brilho)) : Colors.White,
                 ZIndex = nome == "chao" ? -2 : 6,
             };

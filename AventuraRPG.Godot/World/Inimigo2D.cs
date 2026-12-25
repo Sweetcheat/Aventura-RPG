@@ -395,7 +395,7 @@ public partial class Inimigo2D : CharacterBody2D
 
     private AnimatedSprite2D Animado(string folha)
     {
-        var textura = GD.Load<Texture2D>("res://assets/arte/" + folha + ".png");
+        var textura = Recursos.Carrega<Texture2D>("res://assets/arte/" + folha + ".png");
         var quadros = new SpriteFrames();
         quadros.SetAnimationSpeed("default", 8f);
         int total = textura.GetWidth() / _arte.Largura;
@@ -499,6 +499,8 @@ public partial class Inimigo2D : CharacterBody2D
         _barraFundo.Visible = _barraVida.Visible = barra;
     }
 
+    private string _gesto = "default"; // a animação em uso
+
     private void Anima(AnimatedSprite2D corpo, double delta)
     {
         // Virado para o jogador enquanto o percebe, mesmo parado
@@ -518,8 +520,13 @@ public partial class Inimigo2D : CharacterBody2D
             : _aviso > 0 ? "aviso"
             : Tonto ? _arte.Area > 0 || _arte.Linha > 0 ? "bote" : "aviso"
             : "default";
-        if (corpo.Animation != gesto)
+        if (_gesto != gesto) // perguntar ao Godot qual é criaria um objeto por inimigo, por passo
+        {
+            _gesto = gesto;
             corpo.Animation = gesto;
+            if (_olhos != null)
+                _olhos.Animation = gesto;
+        }
 
         if (AtacaDeLonge)
         {
@@ -555,7 +562,6 @@ public partial class Inimigo2D : CharacterBody2D
 
         if (_olhos != null)
         {
-            _olhos.Animation = corpo.Animation;
             _olhos.Frame = corpo.Frame;
             _olhos.FlipH = corpo.FlipH;
             _olhos.Offset = corpo.Offset;
@@ -952,8 +958,8 @@ public partial class Inimigo2D : CharacterBody2D
         Distancia <= _arte.Alcance && Mathf.Abs(ate.X) <= Vista.X && Mathf.Abs(ate.Y) <= Vista.Y && Livre(ate);
 
     // Nada do cenário entre ele e o ponto
-    private bool Livre(Vector2 ate, uint camadas = Camadas.Cenario, Vector2 desvio = default) => GetWorld2D().DirectSpaceState
-        .IntersectRay(PhysicsRayQueryParameters2D.Create(GlobalPosition + desvio, GlobalPosition + desvio + ate, camadas)).Count == 0;
+    private bool Livre(Vector2 ate, uint camadas = Camadas.Cenario, Vector2 desvio = default) =>
+        !Camadas.Raio(this, GlobalPosition + desvio, GlobalPosition + desvio + ate, camadas, false, out _);
 
     // Anda aos saltos, com uma pausa entre eles: foge de quem chega perto,
     // aproxima-se de quem está longe ou escondido e, bem colocado, muda de ângulo.

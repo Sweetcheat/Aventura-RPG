@@ -734,9 +734,19 @@ namespace Motor
         {
             get
             {
-                var tem = Jogador.Inventario.Where(ii => ii.Quantidade > 0).Select(ii => ii.Detalhes).OfType<PocaoCura>().OrderBy(p => p.PorcentagemCura).ToList();
+                // A interface pergunta a cada passo: percorre a mochila sem criar nada
+                PocaoCura basta = null, forte = null;
                 int falta = Jogador.VidaMaximaEfetiva - Jogador.VidaAtual;
-                return tem.Find(p => Jogador.CuraCom(p) >= falta) ?? tem.LastOrDefault();
+                foreach (var ii in Jogador.Inventario)
+                {
+                    if (ii.Quantidade <= 0 || ii.Detalhes is not PocaoCura p)
+                        continue;
+                    if (Jogador.CuraCom(p) >= falta && (basta == null || p.PorcentagemCura < basta.PorcentagemCura))
+                        basta = p;
+                    if (forte == null || p.PorcentagemCura >= forte.PorcentagemCura)
+                        forte = p;
+                }
+                return basta ?? forte;
             }
         }
 

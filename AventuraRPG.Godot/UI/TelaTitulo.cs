@@ -188,7 +188,7 @@ public partial class TelaTitulo : Control
 
     private static Sprite2D Objeto(Node2D plano, string folha, float x, float y, int largura = 0, int quadro = 0, Color? cor = null)
     {
-        var textura = GD.Load<Texture2D>(Arte + folha + ".png");
+        var textura = Recursos.Carrega<Texture2D>(Arte + folha + ".png");
         if (largura == 0)
             largura = textura.GetWidth();
         var sprite = new Sprite2D

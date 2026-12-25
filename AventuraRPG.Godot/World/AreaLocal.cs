@@ -62,7 +62,18 @@ public abstract partial class AreaLocal : Node2D
 
     // O que se examina nesta área (ver PontoInteresse)
     public List<PontoInteresse> Pontos { get; } = new List<PontoInteresse>();
-    public PontoInteresse PontoPerto => Pontos.Where(p => p.Perto(Jogador.Position)).MinBy(p => p.Position.DistanceSquaredTo(Jogador.Position));
+    public PontoInteresse PontoPerto // a dica pergunta a cada quadro: sem criar nada
+    {
+        get
+        {
+            var onde = Jogador.Position;
+            PontoInteresse perto = null;
+            foreach (var p in Pontos)
+                if (p.Perto(onde) && (perto == null || p.Position.DistanceSquaredTo(onde) < perto.Position.DistanceSquaredTo(onde)))
+                    perto = p;
+            return perto;
+        }
+    }
 
     protected PontoInteresse CriaPonto(int achadoId, Vector2 posicao, string dica, bool pessoa = false, Action<bool> aoRefletir = null)
     {
@@ -164,7 +175,7 @@ public abstract partial class AreaLocal : Node2D
     {
         var fonte = new TileSetAtlasSource
         {
-            Texture = GD.Load<Texture2D>(textura),
+            Texture = Recursos.Carrega<Texture2D>(textura),
             TextureRegionSize = new Vector2I(32, 32),
         };
         foreach (var tile in tiles)
@@ -189,7 +200,7 @@ public abstract partial class AreaLocal : Node2D
     {
         var sprite = new Sprite2D
         {
-            Texture = GD.Load<Texture2D>(textura),
+            Texture = Recursos.Carrega<Texture2D>(textura),
             RegionEnabled = true,
             RegionRect = regiao,
             Centered = false,
@@ -206,7 +217,7 @@ public abstract partial class AreaLocal : Node2D
     // lado, largura e quadro escolhem o recorte
     protected Sprite2D Movel(string textura, Vector2 baseMovel, Vector2 colisao, int largura = 0, int quadro = 0)
     {
-        var folha = GD.Load<Texture2D>(textura);
+        var folha = Recursos.Carrega<Texture2D>(textura);
         if (largura == 0)
             largura = folha.GetWidth();
         var sprite = new Sprite2D
@@ -250,7 +261,7 @@ public abstract partial class AreaLocal : Node2D
     // total: só os primeiros quadros (0 = todos)
     public static SpriteFrames Quadros(string textura, int largura, float fps = 5f, int total = 0)
     {
-        var folha = GD.Load<Texture2D>(textura);
+        var folha = Recursos.Carrega<Texture2D>(textura);
         int fim = total == 0 ? folha.GetWidth() : total * largura;
         var quadros = new SpriteFrames();
         quadros.SetAnimationSpeed("default", fps);
@@ -353,6 +364,8 @@ public abstract partial class AreaLocal : Node2D
 
     public override void _Process(double delta)
     {
+        if (_falas.Count == 0)
+            return;
         // Uma por vez: a de quem está mais perto
         var perto = _falas.Where(f => f.Rotulo.Text != "" && Jogador.Position.DistanceTo(f.Falante) < DistanciaFala)
             .OrderBy(f => Jogador.Position.DistanceSquaredTo(f.Falante)).Select(f => f.Rotulo).FirstOrDefault();

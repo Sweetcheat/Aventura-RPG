@@ -58,8 +58,9 @@ namespace Motor
             if (!EscudoErguido)
                 Folego += (EmCombate || perseguido ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
             PassaTempoDoEscudo(segundos);
-            foreach (int id in _recargas.Keys.ToList())
-                DefineRecarga(id, _recargas[id] - segundos);
+            if (_recargas.Count > 0)
+                foreach (int id in _recargas.Keys.ToList())
+                    DefineRecarga(id, _recargas[id] - segundos);
             RecargaDaPocao = Math.Max(0, RecargaDaPocao - segundos);
             Guarda = Math.Max(0, Guarda - segundos);
             Firmeza = Math.Max(0, Firmeza - segundos);
