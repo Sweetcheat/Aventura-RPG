@@ -5,8 +5,8 @@ using Godot;
 using Motor;
 
 /*  O arco no mundo (Fase 22-A.2): a mira, a puxada, o tiro e a recuperação. Quanto cada parte
-    dura, quanto a flecha fere e a quem é do Motor (Arco, Partida.Arco); o caminho dela é da
-    Flecha2D.
+    dura, quanto a flecha fere e a quem é do Motor (ArmaADistancia, Partida.Arco); o caminho
+    dela é da Flecha2D. O cajado (22-B.1) segue o mesmo gesto, e solta um dardo no lugar dela.
 
     Atacar puxa a corda e solta assim que ela chega ao fim; segurar repete, como com toda arma.
     Segurar a tecla de bloquear puxa e espera: a flecha só sai com um toque no ataque. Até sair,
@@ -49,8 +49,8 @@ public partial class Jogo
             _miraComMouse = _mouseMexido > 0 && Time.GetTicksMsec() - _mouseMexido < MemoriaDoMouse;
     }
 
-    // A cada passo de física, com um arco na mão, no lugar do golpe
-    private void CorreArco(Arco arco, double delta)
+    // A cada passo de física, com um arco ou um cajado na mão, no lugar do golpe
+    private void CorreArco(ArmaADistancia arco, double delta)
     {
         var eu = _areaAtiva.Jogador;
         if (_uso != null || !eu.PodeGolpear)
@@ -81,17 +81,17 @@ public partial class Jogo
             _puxando = true;
             _puxada = 0;
             ComecaMira(Pixels(arco.Alcance));
-            Som.Toca(this, "puxar", -13f, 0.06f);
+            Som.Toca(this, arco is Cajado ? "conjurar" : "puxar", arco is Cajado ? -17f : -13f, 0.06f);
         }
         double total = _partida.Jogador.PuxadaCom(arco);
         _puxada += delta;
         eu.PassoDoArco = (float)arco.Passo;
-        SegueMira(Pixels(arco.Alcance), (float)Math.Min(1, _puxada / total), arco.ID, new[] { 0f });
+        SegueMira(Pixels(arco.Alcance), (float)Math.Min(1, _puxada / total), arco.ID, new[] { 0f }, arco.Largura);
         if (_puxada >= total && _soltaNoFim)
             Atira(arco);
     }
 
-    private void Atira(Arco arco)
+    private void Atira(ArmaADistancia arco)
     {
         var flecha = _partida.SoltarFlecha();
         double resta = _partida.Jogador.IntervaloCom(arco) - _partida.Jogador.PuxadaCom(arco);
@@ -100,7 +100,7 @@ public partial class Jogo
         _depoisDoTiro = true;
         _areaAtiva.Jogador.PassoDoArco = PassoDepoisDoTiro;
         _areaAtiva.Jogador.MostraTiro(_rumoDaMira, arco.ID);
-        Som.Toca(this, "flecha", -9f, 0.08f);
+        Som.Toca(this, arco is Cajado ? "dardo" : "flecha", -9f, 0.08f);
         PoeEmVoo(flecha, _rumoDaMira, 140f * (float)arco.Intervalo * 0.8f);
     }
 
@@ -109,14 +109,15 @@ public partial class Jogo
         if (flecha == null)
             return;
         var area = _areaAtiva;
-        area.AddChild(new Flecha2D(flecha, area.Jogador.Position, rumo, Pixels(flecha.Alcance), Pixels(flecha.Velocidade))
+        area.AddChild(new Flecha2D(flecha, area.Jogador.Position, rumo, Pixels(flecha.Alcance), Pixels(flecha.Velocidade), Pixels(flecha.Largura) / 2f)
         {
             AoEncontrar = (f, inimigo) =>
             {
                 if (_emTransicao || area != _areaAtiva || _partida?.Fere(f.Flecha, inimigo.Monstro) != true)
                     return false;
-                Apresenta(Momento.Flecha, inimigo.Position, f.Direcao);
-                Som.Toca(this, "flecha_corpo", -9f, 0.1f);
+                bool arcano = f.Flecha.Arma.TipoDeDano == TipoDeDano.Arcano;
+                Apresenta(!arcano ? Momento.Flecha : f.Flecha.Habilidade == null ? Momento.Dardo : Momento.Orbe, inimigo.Position, f.Direcao);
+                Som.Toca(this, !arcano ? "flecha_corpo" : f.Flecha.Habilidade == null ? "dardo_corpo" : "orbe_corpo", -9f, 0.1f);
                 ApresentaGolpe(new List<Inimigo2D> { inimigo }, () => _partida.AcertoDaFlecha(f.Flecha, inimigo.Monstro), empurrao, daFlecha: f);
                 AoAcertarFlecha(f);
                 return true;
@@ -142,7 +143,7 @@ public partial class Jogo
     // Um golpe sofrido tira a corda dos dedos, menos com um arco firme
     private void SacodeCorda()
     {
-        if (_puxando && _partida.ArmaSelecionada is not Arco { Firme: true })
+        if (_puxando && _partida.ArmaSelecionada is not ArmaADistancia { Firme: true })
             AfrouxaCorda();
     }
 
@@ -192,7 +193,7 @@ public partial class Jogo
     }
 
     // Vira o corpo e redesenha a linha: por onde cada flecha passaria se saísse agora
-    private void SegueMira(float alcance, float andamento, int arcoId, float[] desvios)
+    private void SegueMira(float alcance, float andamento, int arcoId, float[] desvios, double grossura)
     {
         AtualizaMira(alcance);
         var eu = _areaAtiva.Jogador;
@@ -206,7 +207,7 @@ public partial class Jogo
         for (int i = 0; i < desvios.Length; i++)
         {
             var rumo = _rumoDaMira.Rotated(desvios[i]);
-            var (ate, _, quem) = Flecha2D.Varre(_areaAtiva, eu.Position, eu.Position, eu.Position + rumo * alcance);
+            var (ate, _, quem) = Flecha2D.Varre(_areaAtiva, eu.Position, eu.Position, eu.Position + rumo * alcance, Pixels(grossura) / 2f);
             var fim = quem.Count > 0 ? quem[0].Onde : ate;
             float longe = Mathf.Max(18f, eu.Position.DistanceTo(fim));
             var linha = _linhaDaMira.GetChild<Line2D>(i * 2);
@@ -243,7 +244,7 @@ public partial class Jogo
         var desvios = Leque(flechas.Count, h.Abertura);
         for (int i = 0; i < flechas.Count; i++)
             PoeEmVoo(flechas[i], _rumoDaMira.Rotated(desvios[i]), 140f * (float)h.Empurra);
-        if (h.Alvos > 1)
+        if (h.Alvos > 1 || h.Mana > 0)
             eu.Treme(0.5f);
     }
 }

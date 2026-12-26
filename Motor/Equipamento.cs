@@ -5,7 +5,7 @@ namespace Motor
     public enum Slot { Cabeca = 1, Torso = 2, Maos = 3, Pes = 4, Costas = 5, MaoPrincipal = 6, MaoSecundaria = 7, Amuleto = 8, Anel = 9 }
 
     /*  Os conjuntos de armas: dois corpo a corpo e um à distância, em que só entram
-        arcos. Um está em uso de cada vez; o que está nos outros não vale nada. */
+        arcos e cajados. Um está em uso de cada vez; o que está nos outros não vale nada. */
     public static class Conjuntos
     {
         public const int ADistancia = 3;
@@ -33,6 +33,7 @@ namespace Motor
         public int ForcaExigida { get; set; }
         public int AgilidadeExigida { get; set; }
         public int VigorExigido { get; set; }
+        public int InteligenciaExigida { get; set; }
 
         protected Equipamento(int id, string nome, string nomePlural, Slot slot, int preco) : base(id, nome, nomePlural, preco) => Slot = slot;
 

@@ -131,6 +131,15 @@ public partial class AreaCabana : AreaLocal
         Movel(Arte + "estante_pocoes.png", new Vector2(90, 6), new Vector2(54, 10), 54, 0);
         Movel(Arte + "estante_pocoes.png", new Vector2(148, 6), new Vector2(54, 10), 54, 1);
 
+        // O cajado que ela deixa levar (ver Mundo.Magia)
+        var cajado = Movel(Arte + "cajado_parede.png", new Vector2(236, 4), Vector2.Zero, 16, 0);
+        var luz = Ambiente.Brilho(this, new Vector2(236, -34), 22f, new Color(0.6f, 0.4f, 1f, 0.5f), true);
+        CriaPonto(Mundo.ACHADO_ID_CAJADO_DA_CABANA, new Vector2(236, 14), "Ver o cajado", aoRefletir: levado =>
+        {
+            cajado.RegionRect = new Rect2(levado ? 16 : 0, 0, 16, 46);
+            luz.Visible = !levado;
+        });
+
         // Caldeirão sobre as brasas, com bolhas subindo e brilho verde
         var caldeirao = new AnimatedSprite2D
         {

@@ -110,7 +110,7 @@ namespace Motor
             Itens.Add(new Armadura(ITEM_ID_ESPELHO_DE_DALVA, "Espelho de Dalva", "Espelhos de Dalva", 0, 8, 0)
                 { Slot = Slot.Amuleto, Descricao = "Do tamanho de uma moeda. Duas meninas aprenderam a conversar com ele, de uma janela a outra." });
             Itens.Add(new Armadura(ITEM_ID_LENTE_DO_FAROL, "Lente do farol", "Lentes do farol", 0)
-                { Slot = Slot.Amuleto, Forca = 2, Agilidade = 2, Vigor = 2, Descricao = "Um pedaço da primeira lente, a que Quitéria quebrou. Ainda junta a luz num ponto só." });
+                { Slot = Slot.Amuleto, Forca = 2, Agilidade = 2, Vigor = 2, Inteligencia = 2, Descricao = "Um pedaço da primeira lente, a que Quitéria quebrou. Ainda junta a luz num ponto só." });
 
             Itens.Add(new Item(ITEM_ID_RECADO_DE_LUZ, "Recado de luz", "Recados de luz")
                 { Descricao = "Uma tira de papel com riscos curtos e compridos. Não é escrita: é luz, anotada. Para Dalva, no Pouso da Légua." });
@@ -189,7 +189,7 @@ namespace Motor
                 PodeSerRefugio = true,
                 FeitoDaChegada = FEITO_ID_CHEGOU_AO_FAROL,
                 Loja = new Loja("Ismênia, ourives", new[] { ITEM_ID_POCAO_DE_CURA, ITEM_ID_POCAO_FORTE, ITEM_ID_ESPADA_DA_PATRULHA, ITEM_ID_CASACO_DE_ASAS,
-                    ITEM_ID_ANEL_DE_FERRO, ITEM_ID_ANEL_DE_JUNCO, ITEM_ID_AMULETO_DE_ASA }.Select(ItemPorID).ToList(), true, true),
+                    ITEM_ID_ANEL_DE_FERRO, ITEM_ID_ANEL_DE_JUNCO, ITEM_ID_AMULETO_DE_ASA, ITEM_ID_ANEL_DE_AMBAR, ITEM_ID_POCAO_DE_MANA }.Select(ItemPorID).ToList(), true, true),
             };
 
             var ribeira = new Local(LOCAL_ID_RIBEIRA, "Ribeira dos Espelhos", "A vila dos vidreiros, com a água pelos joelhos.", null, null, null) { RepovoaNoDescanso = true };

@@ -42,7 +42,8 @@ public partial class Jogo
         return _falhasMenus;
     }
 
-    private static readonly string[] Aprovados = { "corte", "corte_critico", "martelo", "martelo_area", "martelo_area_maior", "bloqueio", "cura" };
+    private static readonly string[] Aprovados = { "corte", "corte_critico", "martelo", "martelo_area", "martelo_area_maior", "bloqueio", "cura",
+        "arcano_dardo", "arcano_estalo", "arcano_orbe_violeta", "arcano_impacto_violeta", "arcano_conjura", "arcano_pulso", "arcano_barreira" };
     private string[] Vistos() => EfeitosVivos().Select(e => e.Nome).OrderBy(n => n).ToArray();
     private bool Viu(params string[] nomes) => Vistos().SequenceEqual(nomes.OrderBy(n => n));
     private void LimpaEfeitos()
@@ -53,7 +54,7 @@ public partial class Jogo
 
     private void TestaFolhasDoJogo()
     {
-        Confere(EfeitoVisual.Folhas.Keys.OrderBy(n => n).SequenceEqual(Aprovados.OrderBy(n => n)) && EfeitoVisual.Folhas.Values.All(f => f.Pasta == EfeitoVisual.Pasta && f.Duracao <= 1.1),
+        Confere(EfeitoVisual.Folhas.Keys.OrderBy(n => n).SequenceEqual(Aprovados.OrderBy(n => n)) && EfeitoVisual.Folhas.Values.All(f => f.Pasta == EfeitoVisual.Pasta && f.Duracao <= 1.2),
             "o jogo tem as folhas aprovadas, e nenhuma experimental");
         string licencas = System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "LICENCAS.txt");
         Confere(!System.IO.File.Exists(licencas) || System.IO.File.ReadAllText(licencas) is var t && t.Contains("Copyright (c) 2026 Patch") && t.Contains("Copyright (c) 2026 Hugo Duprez"), "o aviso do PixelFX acompanha o jogo");
@@ -91,7 +92,7 @@ public partial class Jogo
             var eu = await ComTudoNoCampo(Rato);
             string nome = quem == 0 ? "ele" : "ela";
             bool certo = _partida.Jogador.Aparencia == (Aparencia)quem;
-            foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => a is not Arco))
+            foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => !a.ADistancia))
             {
                 Dispoe(new Vector2(28, 0));
                 string normal = arma.Tipo is TipoDeArma.Martelo or TipoDeArma.Porrete ? "martelo" : "corte";

@@ -32,6 +32,14 @@ public static class Som
         ["cravou"] = 0.2f,   // na madeira ou na pedra
         ["leque"] = 0.32f,   // três cordas numa
         ["perfurante"] = 0.42f,
+        ["conjurar"] = 0.4f, // cajados (Fase 22-B.1): um tom que se junta
+        ["dardo"] = 0.22f,   // e que se solta
+        ["dardo_corpo"] = 0.18f,
+        ["orbe"] = 0.5f,
+        ["orbe_corpo"] = 0.45f,
+        ["pulso"] = 0.6f,
+        ["barreira"] = 0.6f,
+        ["barreira_quebra"] = 0.5f,
         ["badalada"] = 0.9f, // o martelo no chão, e o bronze que responde
         ["brado"] = 0.6f,    // um grito, sem palavra
         ["acerto"] = 0.14f,  // o golpe acertou
@@ -299,6 +307,42 @@ public static class Som
                 case "flecha_corpo": // ponta em couro
                     filtrado += (branco - filtrado) * 0.3f;
                     v = Mathf.Sin(Mathf.Tau * (240f - 700f * t) * t) * 0.55f * Mathf.Exp(-t * 34f) + filtrado * 0.6f * Mathf.Exp(-t * 60f);
+                    break;
+                case "conjurar": // dois tons próximos que sobem juntos
+                    fase += Mathf.Tau * Mathf.Lerp(300f, 520f, u * u) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.6f * Mathf.Sin(fase * 1.504f)) * 0.3f * u * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.7f));
+                    break;
+                case "dardo": // um toque de vidro que se afasta
+                    fase += Mathf.Tau * Mathf.Lerp(1050f, 480f, Mathf.Sqrt(u)) / Taxa;
+                    v = (Mathf.Sin(fase) + 0.3f * Mathf.Sin(fase * 2.01f)) * 0.38f * Mathf.Exp(-t * 13f);
+                    break;
+                case "dardo_corpo": // e que se quebra
+                    fase += Mathf.Tau * Mathf.Lerp(700f, 260f, u) / Taxa;
+                    v = Mathf.Sin(fase) * 0.4f * Mathf.Exp(-t * 22f) + branco * 0.22f * Mathf.Exp(-t * 60f);
+                    break;
+                case "orbe": // fundo, com um zunido que gira
+                    fase += Mathf.Tau * Mathf.Lerp(330f, 150f, u) / Taxa;
+                    v = Mathf.Sin(fase + 1.4f * Mathf.Sin(fase * 0.5f)) * (0.45f + 0.15f * Mathf.Sin(Mathf.Tau * 18f * t)) * Mathf.Min(1f, t * 60f) * (1f - u);
+                    break;
+                case "orbe_corpo": // o baque, e lascas que tinem
+                    foreach (var (tom, forca) in new[] { (1320f, 0.16f), (1980f, 0.12f), (2790f, 0.08f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t) * forca * Mathf.Exp(-t * 12f);
+                    v = v0 + Mathf.Sin(Mathf.Tau * (140f - 90f * t) * t) * 0.6f * Mathf.Exp(-t * 14f) + branco * 0.2f * Mathf.Exp(-t * 50f);
+                    break;
+                case "pulso": // uma onda grave que se abre
+                    filtrado += (branco - filtrado) * 0.08f;
+                    fase += Mathf.Tau * Mathf.Lerp(260f, 70f, Mathf.Sqrt(u)) / Taxa;
+                    v = (Mathf.Sin(fase) * 0.6f + filtrado * 0.9f) * Mathf.Min(1f, t * 80f) * Mathf.Exp(-t * 5.5f);
+                    break;
+                case "barreira": // uma quinta que se fecha em volta
+                    foreach (var (tom, forca) in new[] { (392f, 0.2f), (588f, 0.17f), (1176f, 0.07f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * t * (1f + 0.02f * u)) * forca;
+                    v = v0 * Mathf.Sin(Mathf.Pi * Mathf.Pow(u, 0.45f));
+                    break;
+                case "barreira_quebra":
+                    foreach (var (tom, forca) in new[] { (1568f, 0.18f), (2093f, 0.14f), (3322f, 0.09f) })
+                        v0 += Mathf.Sin(Mathf.Tau * tom * (1f - 0.12f * u) * t) * forca * Mathf.Exp(-t * 9f);
+                    v = v0 + branco * 0.35f * Mathf.Exp(-(t * 14f % 1f) * 9f) * Mathf.Exp(-t * 9f);
                     break;
                 case "cravou": // estalo seco, e a haste que treme
                     v = branco * 0.4f * Mathf.Exp(-t * 130f) + Mathf.Sin(Mathf.Tau * 410f * t) * 0.5f * Mathf.Exp(-t * 22f) * (0.6f + 0.4f * Mathf.Sin(Mathf.Tau * 46f * t));

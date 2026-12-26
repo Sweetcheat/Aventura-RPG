@@ -102,6 +102,7 @@ public partial class AreaRibeira : AreaAberta
         Poe("casa_vidreiro", 660, 312, 108, 30, 132, 0);
         Poe("casa_vidreiro", 826, 306, 108, 30, 132, 1);
         Bau(Mundo.ACHADO_ID_COFRE_DO_VIDREIRO, 744, 296, "Abrir o cofre");
+        Ponto(Mundo.ACHADO_ID_CANA_DO_VIDREIRO, 648, 330, "Olhar as canas");
         Ponto(Mundo.ACHADO_ID_OFICINA, 826, 326, "Ler a encomenda");
         Poe("espelho", 610, 420, 34, 8, 48, 1);
         Poe("espelho", 872, 420, 34, 8, 48, 2);

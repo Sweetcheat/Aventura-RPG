@@ -17,6 +17,11 @@ namespace Motor
         public const int RitmoPorAgilidade = 2;    // % de golpes por segundo
         public const int CriticoPorAgilidade = 1;  // % de chance
         private const int CriticoBase = 5;
+        // A Inteligência dá mana e força aos cajados e feitiços, e mais nada: o que a mana volta e
+        // o que as poções devolvem contam só o level
+        public const int ManaInicial = 30;
+        public const int ManaPorLevel = 1;
+        public const int ManaPorInteligencia = 2;
 
         public const int ExperienciaMaxima = 1_000_000; // level 200: o cálculo não estoura, e o save aceita
 
@@ -32,15 +37,17 @@ namespace Motor
         public int Forca { get; set; } = AtributoInicial;
         public int Agilidade { get; set; } = AtributoInicial;
         public int Vigor { get; set; } = AtributoInicial;
+        public int Inteligencia { get; set; } = AtributoInicial;
 
         // Pontos ainda não distribuídos: derivados do level, não guardados
         public int PontosDisponiveis => (Level - 1) * PontosPorLevel - PontosDistribuidos;
-        public int PontosDistribuidos => Forca + Agilidade + Vigor - 3 * AtributoInicial;
+        public int PontosDistribuidos => Forca + Agilidade + Vigor + Inteligencia - 4 * AtributoInicial;
 
         // Os pontos mais o que as joias em uso dão: é o que vale na luta
         public int ForcaTotal => Forca + Soma(p => p.Forca);
         public int AgilidadeTotal => Agilidade + Soma(p => p.Agilidade);
         public int VigorTotal => Vigor + Soma(p => p.Vigor);
+        public int InteligenciaTotal => Inteligencia + Soma(p => p.Inteligencia);
         // Quanto as poções curam a mais (%)
         public int Cura => Soma(p => p.Cura);
         // Quanta vida a poção devolve a este jogador: só o level e a Cura a mudam, e não o Vigor
@@ -53,18 +60,23 @@ namespace Motor
         public int VidaMaximaEfetiva =>
             VidaNatural + (VigorTotal - AtributoInicial) * VidaPorVigor + Soma(p => p.Vida);
 
+        // Como a vida: a natural é a do level, e a conta das poções e do que volta com o tempo
+        public int ManaNatural => ManaInicial + (Level - 1) * ManaPorLevel;
+        public int ManaMaxima => ManaNatural + (InteligenciaTotal - AtributoInicial) * ManaPorInteligencia;
+        public int ManaCom(PocaoMana pocao) => (int)Math.Ceiling(ManaNatural * pocao.PorcentagemMana / 100.0);
+
         // Dano de um golpe, já com os atributos (antes do crítico)
         public (int Minimo, int Maximo) DanoCom(Arma arma)
         {
-            double escala = 1 + (arma.EscalaForca * ForcaTotal + arma.EscalaAgilidade * AgilidadeTotal) / 100.0;
+            double escala = 1 + (arma.EscalaForca * ForcaTotal + arma.EscalaAgilidade * AgilidadeTotal + arma.EscalaInteligencia * InteligenciaTotal) / 100.0;
             return ((int)Math.Round(arma.DanoMinimo * escala), (int)Math.Round(arma.DanoMaximo * escala));
         }
 
         // Segundos entre golpes
         public double IntervaloCom(Arma arma) => arma.Intervalo / (1 + (RitmoPorAgilidade * AgilidadeTotal + Soma(p => p.Ritmo)) / 100.0);
 
-        // A parte dele em que se puxa a corda; o resto é a recuperação
-        public double PuxadaCom(Arco arco) => IntervaloCom(arco) * arco.Puxada / arco.Intervalo;
+        // A parte dele em que se puxa a corda, ou se conjura; o resto é a recuperação
+        public double PuxadaCom(ArmaADistancia arco) => IntervaloCom(arco) * arco.Puxada / arco.Intervalo;
 
         // Chance de crítico (em %)
         public int CriticoCom(Arma arma) => Math.Min(100, CriticoBase + CriticoPorAgilidade * AgilidadeTotal + arma.BonusCritico + Soma(p => p.Critico));
@@ -120,14 +132,18 @@ namespace Motor
         public Execucao Com(Habilidade h, Arma arma)
         {
             var (minimo, maximo) = DanoCom(arma);
-            int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => ForcaTotal, Atributo.Agilidade => AgilidadeTotal, _ => VigorTotal }) - AtributoInicial);
+            int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => ForcaTotal, Atributo.Agilidade => AgilidadeTotal, Atributo.Inteligencia => InteligenciaTotal, _ => VigorTotal }) - AtributoInicial);
             double ritmo = arma.Intervalo / IntervaloCom(arma);
-            return new Execucao(Parte(minimo, h.Dano), Parte(maximo, h.Dano),
+            int percentual = h.Mana > 0 && arma is Cajado cajado ? h.Dano * (100 + cajado.Feitico) / 100 : h.Dano;
+            // Em volta de quem conjura, até onde o cajado atira não conta
+            bool alcanceDaArma = h.Arma != null && (arma is not ArmaADistancia || h.DeFlechas);
+            return new Execucao(percentual, Parte(minimo, percentual), Parte(maximo, percentual),
                 h.Cortes + (h.PontosPorCorte > 0 ? Math.Min(h.Cortes, pontos / h.PontosPorCorte) : 0), h.Alvos,
-                h.Alcance * (h.Arma != null ? arma.Alcance : 1) * (1 + Math.Min(60, pontos * h.AlcancePorPonto) / 100.0), h.Largura,
+                h.Alcance * (alcanceDaArma ? arma.Alcance : 1) * (1 + Math.Min(60, pontos * h.AlcancePorPonto) / 100.0), h.Largura,
                 h.Preparo / ritmo, h.Duracao, h.Recuperacao / ritmo,
                 h.Atordoa > 0 ? h.Atordoa + Math.Min(1.2, pontos * h.AtordoaPorPonto) : 0,
-                h.Apara > 0 ? Math.Min(60, h.Apara + pontos * h.AparaPorPonto) : 0);
+                h.Apara > 0 ? Math.Min(60, h.Apara + pontos * h.AparaPorPonto) : 0,
+                h.Absorve > 0 ? (int)Math.Round(h.Absorve + Math.Min(45, pontos * h.AbsorvePorPonto)) : 0);
         }
 
         // ---- Descansado: o que uma noite de sono ainda rende ----
@@ -144,7 +160,7 @@ namespace Motor
         // O que a peça pede e o que ele tem. Contam os pontos dados, e não os das joias:
         // tirar um anel nunca derruba uma arma
         public IEnumerable<(string Nome, int Exige, int Tem)> Requisitos(Equipamento peca) =>
-            new[] { ("nível", peca.NivelExigido, Level), ("Força", peca.ForcaExigida, Forca), ("Agilidade", peca.AgilidadeExigida, Agilidade), ("Vigor", peca.VigorExigido, Vigor) }
+            new[] { ("nível", peca.NivelExigido, Level), ("Força", peca.ForcaExigida, Forca), ("Agilidade", peca.AgilidadeExigida, Agilidade), ("Vigor", peca.VigorExigido, Vigor), ("Inteligência", peca.InteligenciaExigida, Inteligencia) }
                 .Where(r => r.Item2 > 0);
         public bool PodeUsar(Equipamento peca) => Requisitos(peca).All(r => r.Tem >= r.Exige);
         // Por que não pode usá-la, para mostrar (nulo = pode)
@@ -201,12 +217,12 @@ namespace Motor
         // de mentira, para o que se mostra nunca divergir do que se luta
         private Estatisticas EstatisticasCom(List<Equipamento> pecas)
         {
-            var outro = new Jogador(1, VidaMaxima, 0, PontosExperiencia) { Forca = Forca, Agilidade = Agilidade, Vigor = Vigor };
+            var outro = new Jogador(1, VidaMaxima, 0, PontosExperiencia) { Forca = Forca, Agilidade = Agilidade, Vigor = Vigor, Inteligencia = Inteligencia };
             foreach (var peca in pecas)
                 outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
             var arma = outro.Arma;
             var (minimo, maximo) = outro.DanoCom(arma);
-            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo, arma as Arco, arma is Arco arco ? outro.PuxadaCom(arco) : 0);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo, arma as ArmaADistancia, arma is ArmaADistancia arco ? outro.PuxadaCom(arco) : 0, outro.ManaMaxima);
         }
 
         /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se

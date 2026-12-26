@@ -50,7 +50,7 @@ public partial class Jogo
         await NoCampo(monstros);
         var jogador = _partida.Jogador;
         jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(12);
-        jogador.Agilidade = 15;
+        jogador.Agilidade = jogador.Inteligencia = 15;
         foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => !jogador.Tem(a)))
             jogador.AdicioneItemAoInventario(arma);
         foreach (var h in Mundo.Habilidades)
@@ -58,6 +58,7 @@ public partial class Jogo
         _partida.PassaTempo(100);
         _partida.SelecionarArma((Arma)Mundo.ItemPorID(arco));
         jogador.VidaAtual = 100000;
+        _partida.Mana = jogador.ManaMaxima;
         _recargaGolpe = _golpePedido = _habilidadePedida = 0;
         _miraComMouse = false;
         _mouseMexido = 0;
@@ -637,7 +638,7 @@ public partial class Jogo
 
         AlternaPainel(_painelInventario);
         await Quadros(2);
-        bool cabe = _painelInventario.Textos.Contains("3: Arco");
+        bool cabe = _painelInventario.Textos.Contains("3: À distância");
         foreach (var espaco in _painelInventario.FindChildren("*", "PanelContainer", true, false).OfType<EspacoItem>().Where(e => e.Item?.Detalhes is Arma).ToList())
         {
             espaco.GrabFocus();
@@ -651,7 +652,7 @@ public partial class Jogo
         FechaPainelAberto();
         AlternaPainel(_painelHabilidades);
         await Quadros(2);
-        Confere(GetViewport().GetVisibleRect().Encloses(_painelHabilidades.GetChildren().OfType<CenterContainer>().Single().GetChild<Control>(0).GetGlobalRect()), "as dez habilidades também");
+        Confere(GetViewport().GetVisibleRect().Encloses(_painelHabilidades.GetChildren().OfType<CenterContainer>().Single().GetChild<Control>(0).GetGlobalRect()), "as habilidades também");
         FechaPainelAberto();
     }
 
@@ -670,10 +671,10 @@ public partial class Jogo
         LimpaAventuras();
         NovaAventura();
         await Quadros(2);
-        _partida.Jogador.Ouro = 500;
         await Vai(Mundo.LOCAL_ID_PRACA);
-        Pede(() => _partida.Comprar(Mundo.ItemPorID(Mundo.ITEM_ID_ARCO_CURTO)));
-        Confere(_partida.Pronto(3) && _mensagens.Texto.Contains("O arco tem o seu próprio conjunto"), "comprado o primeiro, diz-se como usá-lo");
+        await Le(Mundo.ACHADO_ID_ARCO_DA_PRACA);
+        FechaPainelAberto();
+        Confere(_partida.Pronto(3) && _mensagens.Texto.Contains("O arco tem o seu próprio conjunto"), "o primeiro está num cavalete da Praça, e diz-se como usá-lo");
         await Vai(Mundo.LOCAL_ID_LADEIRA, vazio: true);
         await Le(Mundo.ACHADO_ID_ARCO_DA_SENTINELA);
         FechaPainelAberto();

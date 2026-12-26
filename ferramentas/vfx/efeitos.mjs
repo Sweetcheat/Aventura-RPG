@@ -11,13 +11,16 @@ import * as raio from "./efeitos/raio_queda.js";
 import * as orbe from "./efeitos/arcano_orbe.js";
 import * as estilhaco from "./efeitos/arcano_impacto.js";
 import * as circulo from "./efeitos/arcano_circulo.js";
+import * as dardo from "./efeitos/arcano_dardo.js";
+import * as pulso from "./efeitos/arcano_pulso.js";
+import * as barreira from "./efeitos/arcano_barreira.js";
+import * as conjura from "./efeitos/arcano_conjura.js";
 import * as corte from "./efeitos/corte.js";
 import * as martelo from "./efeitos/martelo.js";
 import * as bloqueio from "./efeitos/bloqueio.js";
 import * as flecha from "./efeitos/flecha.js";
 import * as achado from "./efeitos/achado_raro.js";
 import * as cura from "./efeitos/cura.js";
-import { PAL } from "./pixelfx/src/core/index.js";
 
 const FOGO = ["#2b1e24", "#5e2320", "#a63a1f", "#dd6420", "#f07f2c", "#f59a37", "#ffce6a", "#ffe29a", "#fff0c4"];
 const GELO = ["#232a4a", "#35568a", "#4f8cc0", "#6aaed6", "#8fd0e8", "#b2e2f0", "#dcf4f8", "#fbffff"];
@@ -29,9 +32,14 @@ export const efeitos = {
   gelo_impacto: { titulo: "Impacto de gelo", familia: "Gelo", origem: "adaptado", modulo: nova, opcoes: { raio: 20 }, fps: 20, brilho: "8fd0e8" },
   raio_queda: { titulo: "Relâmpago", familia: "Eletricidade", origem: "adaptado", modulo: raio, fps: 30, brilho: "a9b8ff" },
   arcano_orbe: { titulo: "Orbe arcano", familia: "Arcano", origem: "adaptado", modulo: orbe, fps: 20, direcional: true, brilho: "7fe0b8" },
-  arcano_orbe_violeta: { titulo: "Orbe arcano, violeta", familia: "Arcano", origem: "adaptado", modulo: orbe, opcoes: { cores: PAL.arcane }, fps: 20, direcional: true, brilho: "b884ff" },
+  arcano_dardo: { jogo: true, titulo: "Dardo do cajado", familia: "Arcano", origem: "adaptado", modulo: dardo, fps: 20, direcional: true, brilho: "a67cff" },
+  arcano_estalo: { jogo: true, titulo: "Impacto do dardo", familia: "Arcano", origem: "adaptado", modulo: estilhaco, opcoes: { cores: "arcano", tamanho: 0.45, selo: false }, dura: 0.4, fps: 24, brilho: "a67cff" },
+  arcano_orbe_violeta: { jogo: true, titulo: "Orbe arcano, violeta", familia: "Arcano", origem: "adaptado", modulo: orbe, opcoes: { cores: "arcano", raio: 10 }, fps: 20, direcional: true, brilho: "a67cff" },
   arcano_impacto: { titulo: "Impacto arcano", familia: "Arcano", origem: "adaptado", modulo: estilhaco, fps: 24, brilho: "7fe0b8" },
-  arcano_impacto_violeta: { titulo: "Impacto arcano, violeta", familia: "Arcano", origem: "adaptado", modulo: estilhaco, opcoes: { cores: PAL.arcane }, fps: 24, brilho: "b884ff" },
+  arcano_impacto_violeta: { jogo: true, titulo: "Impacto arcano, violeta", familia: "Arcano", origem: "adaptado", modulo: estilhaco, opcoes: { cores: "arcano", tamanho: 1.15, selo: false }, fps: 24, brilho: "a67cff" },
+  arcano_conjura: { jogo: true, titulo: "Preparo de um feitiço", familia: "Arcano", origem: "adaptado", modulo: conjura, fps: 20, brilho: "a67cff" },
+  arcano_pulso: { jogo: true, titulo: "Pulso arcano", familia: "Arcano", origem: "adaptado", modulo: pulso, fps: 24, brilho: "a67cff" },
+  arcano_barreira: { jogo: true, titulo: "Barreira arcana", familia: "Arcano", origem: "adaptado", modulo: barreira, fps: 15, brilho: "a67cff" },
   arcano_circulo: { titulo: "Círculo de conjuração", familia: "Arcano", origem: "adaptado", modulo: circulo, fps: 15, brilho: "7fe0b8" },
   corte: { jogo: true, titulo: "Impacto de espada", familia: "Combate físico", origem: "adaptado", modulo: corte, fps: 30, direcional: true, brilho: "f8e6b4" },
   corte_critico: { jogo: true, titulo: "Impacto crítico", familia: "Combate físico", origem: "adaptado", modulo: corte, opcoes: { forte: true }, dura: 0.44, fps: 30, direcional: true, brilho: "f8e6b4" },

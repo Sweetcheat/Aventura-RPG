@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hsxuu8kqquwy"
-path="res://.godot/imported/arcano_orbe_violeta_cor.png-1de060e000378f23db793c1216f31a76.ctex"
+uid="uid://dlhm6wkg6ajgm"
+path="res://.godot/imported/arcano_dardo_cor.png-232b481c360872a744d97034bc2bd90e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/arcano_orbe_violeta_cor.png"
-dest_files=["res://.godot/imported/arcano_orbe_violeta_cor.png-1de060e000378f23db793c1216f31a76.ctex"]
+source_file="res://assets/efeitos/arcano_dardo_cor.png"
+dest_files=["res://.godot/imported/arcano_dardo_cor.png-232b481c360872a744d97034bc2bd90e.ctex"]
 
 [params]
 

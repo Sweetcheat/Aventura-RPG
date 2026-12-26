@@ -14,7 +14,8 @@ public static class Comparacao
     private record Propriedade(string Nome, Func<Estatisticas, double> Valor, Func<Estatisticas, string> Texto, string Formato = "0.0")
     {
         public bool DoEscudo { get; init; } // só aparece quando há um
-        public bool DoArco { get; init; }   // idem
+        public bool DoArco { get; init; }   // idem: um arco, ou um cajado
+        public bool DaMagia { get; init; }  // só com um cajado, ou se muda
         public bool MenosEMelhor { get; init; }
     }
 
@@ -28,21 +29,25 @@ public static class Comparacao
         new("Dano por segundo", e => e.DanoPorSegundo, e => $"{e.DanoPorSegundo:0.0}"),
         new("   em grupo", e => e.DanoPorSegundoEmGrupo, e => $"{e.DanoPorSegundoEmGrupo:0.0}"),
         new("Proteção", e => e.Protecao, e => $"{e.Protecao}", "0"),
+        new("Mana máxima", e => e.Mana, e => $"{e.Mana}", "0") { DaMagia = true },
+        new("Dano dos feitiços", e => (e.ADistancia as Cajado)?.Feitico ?? 0, e => $"{(e.ADistancia as Cajado)?.Feitico ?? 0:+0;-0;0}%", "0") { DaMagia = true },
         new("Vida máxima", e => e.Vida, e => $"{e.Vida}", "0"),
         new("Cura das poções", e => e.Cura, e => $"{e.Cura:+0;-0;0}%", "0"),
         new("Bloqueio físico", e => e.Escudo?.Fisico ?? 0, e => $"{e.Escudo?.Fisico ?? 0}%", "0") { DoEscudo = true },
         new("Bloqueio de som e luz", e => e.Escudo?.Magico ?? 0, e => $"{e.Escudo?.Magico ?? 0}%", "0") { DoEscudo = true },
         new("Dano seguro por fôlego", e => e.Escudo?.Sustento ?? 0, e => $"{e.Escudo?.Sustento ?? 0}", "0") { DoEscudo = true },
-        new("Puxada", e => e.Puxada, e => e.Arco == null ? "-" : $"{e.Puxada:0.00} s", "0.00") { DoArco = true, MenosEMelhor = true },
-        new("Passo ao mirar", e => (e.Arco?.Passo ?? 0) * 100, e => e.Arco == null ? "-" : $"{e.Arco.Passo * 100:0}%", "0") { DoArco = true },
-        new("Velocidade da flecha", e => e.Arco?.Velocidade ?? 0, e => e.Arco == null ? "-" : $"{e.Arco.Velocidade:0.0}") { DoArco = true },
+        new("Preparo do tiro", e => e.Puxada, e => e.ADistancia == null ? "-" : $"{e.Puxada:0.00} s", "0.00") { DoArco = true, MenosEMelhor = true },
+        new("Passo ao mirar", e => (e.ADistancia?.Passo ?? 0) * 100, e => e.ADistancia == null ? "-" : $"{e.ADistancia.Passo * 100:0}%", "0") { DoArco = true },
+        new("Velocidade do tiro", e => e.ADistancia?.Velocidade ?? 0, e => e.ADistancia == null ? "-" : $"{e.ADistancia.Velocidade:0.0}") { DoArco = true },
     };
 
     // A diferença como se lê ("" = nenhuma que apareça)
     private static string Diferenca(Propriedade p, Estatisticas antes, Estatisticas depois)
     {
         // Com arco dos dois lados, ou nenhum: contra uma espada, a puxada não se compara
-        if (p.DoArco && (antes.Arco == null || depois.Arco == null))
+        if (p.DoArco && (antes.ADistancia == null || depois.ADistancia == null))
+            return "";
+        if (p.DaMagia && p.Formato == "0" && p.Nome != "Mana máxima" && (antes.ADistancia is not Cajado || depois.ADistancia is not Cajado))
             return "";
         double valor = p.Valor(depois) - p.Valor(antes);
         string texto = Math.Abs(valor).ToString(p.Formato);
@@ -55,7 +60,8 @@ public static class Comparacao
         var tabela = new GridContainer { Columns = depois == null ? 2 : 5 };
         tabela.AddThemeConstantOverride("h_separation", 8);
         tabela.AddThemeConstantOverride("v_separation", 2);
-        foreach (var p in Linhas.Where(p => !p.DoEscudo || antes.Escudo != null || depois?.Escudo != null).Where(p => !p.DoArco || (depois ?? antes).Arco != null))
+        foreach (var p in Linhas.Where(p => !p.DoEscudo || antes.Escudo != null || depois?.Escudo != null).Where(p => !p.DoArco || (depois ?? antes).ADistancia != null)
+            .Where(p => !p.DaMagia || (depois ?? antes).ADistancia is Cajado || depois != null && antes.Mana != depois.Mana && p.Nome == "Mana máxima"))
         {
             string diferenca = depois == null ? "" : Diferenca(p, antes, depois);
             var cor = diferenca == "" ? Estilo.TextoSuave : diferenca[0] == '+' != p.MenosEMelhor ? Estilo.Cura : Estilo.Dano;

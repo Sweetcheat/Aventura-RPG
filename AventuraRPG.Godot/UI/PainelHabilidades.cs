@@ -27,11 +27,13 @@ public partial class PainelHabilidades : PainelJanela
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(linha);
-        _lista = new VBoxContainer { CustomMinimumSize = new Vector2(330, 0) };
+        _lista = new VBoxContainer { CustomMinimumSize = new Vector2(330, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _lista.AddThemeConstantOverride("separation", 4);
-        linha.AddChild(_lista);
+        var rolagem = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(344, 0) };
+        rolagem.AddChild(_lista);
+        linha.AddChild(rolagem);
 
-        var moldura = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 470) };
+        var moldura = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 500) };
         var estilo = Estilo.Espaco(Estilo.LataoEscuro);
         estilo.SetContentMarginAll(14);
         moldura.AddThemeStyleboxOverride("panel", estilo);
@@ -150,7 +152,7 @@ public partial class PainelHabilidades : PainelJanela
         Paragrafo(h.Quando, Estilo.TextoSuave);
         var numeros = new List<string>();
         if (h.Dano > 0)
-            numeros.Add($"Dano: {e.DanoMinimo} a {e.DanoMaximo}" + (h.DeFlechas ? e.Cortes > 1 ? $", {e.Cortes} flechas, uma por inimigo" : $", até {e.Alvos} inimigos em linha" : e.Cortes > 1 ? $", {e.Cortes} vezes" : ""));
+            numeros.Add($"Dano: {e.DanoMinimo} a {e.DanoMaximo}" + (h.DeFlechas ? e.Cortes > 1 ? $", {e.Cortes} flechas, uma por inimigo" : e.Alvos == 1 ? ", no primeiro que tocar" : $", até {e.Alvos} inimigos em linha" : e.Cortes > 1 ? $", {e.Cortes} vezes" : ""));
         if (h.DanoPorAlvo > 0)
             numeros.Add($"+{100 * h.DanoPorAlvo / h.Dano}% por inimigo além do primeiro");
         if (h.DanoEmAberto > 0)
@@ -159,7 +161,9 @@ public partial class PainelHabilidades : PainelJanela
             numeros.Add($"Atordoa por {e.Atordoa:0.0#} s (um chefe, por um terço)");
         if (h.Firmeza > 0)
             numeros.Add($"-{e.Apara}% de dano sofrido por {h.Firmeza:0} s");
-        numeros.Add($"Fôlego: {h.Custo} de {Partida.FolegoMaximo}     Recarga: {h.Recarga:0} s" + (h.Preparo >= 0.2 ? $"     Preparo: {e.Preparo:0.0#} s" : ""));
+        if (h.Absorve > 0)
+            numeros.Add($"Absorve {e.Absorve} de dano, por até {h.TempoDaBarreira:0} s");
+        numeros.Add((h.Mana > 0 ? $"Mana: {h.Mana} de {jogador.ManaMaxima}" : $"Fôlego: {h.Custo} de {Partida.FolegoMaximo}") + $"     Recarga: {h.Recarga:0} s" + (h.Preparo >= 0.2 ? $"     Preparo: {e.Preparo:0.0#} s" : ""));
         Paragrafo(string.Join("\n", numeros), Estilo.Latao);
         Paragrafo(h.Sinergia, Estilo.Cura);
         if (h.Arma != null || arma.ID != 0)
@@ -169,7 +173,7 @@ public partial class PainelHabilidades : PainelJanela
         if (!sabe)
         {
             var mestre = Mundo.Locais.First(l => l.Loja?.Ensina.Contains(h) == true);
-            Paragrafo($"Quem ensina: {mestre.Loja.Mercador}, em {mestre.Nome}." + (_partida.PrecoDe(h) == 0 ? " A primeira lição é de graça." : $" Custa {h.Preco} de ouro."), Estilo.Latao);
+            Paragrafo($"Quem ensina: {mestre.Loja.Mercador}, em {mestre.Nome}." + (_partida.PrecoDe(h) == 0 ? (h.Mana > 0 ? " Não custa nada." : " A primeira lição é de graça.") : $" Custa {h.Preco} de ouro."), Estilo.Latao);
             return;
         }
         for (int v = 0; v < Jogador.AtalhosPorArma; v++)
@@ -243,11 +247,11 @@ public partial class PainelHabilidades : PainelJanela
                             DrawCircle(eu + rumo * r * a / _e.Alvos, 4f, Estilo.Dano);
                     }
                     break;
-                case Forma.Guarda:
+                case Forma.Guarda or Forma.Si:
                     DrawArc(eu, 14f, 0, Mathf.Tau, 24, Estilo.Latao, 3f);
                     break;
             }
-            if (_h.Forma != Forma.Guarda && !_h.DeFlechas)
+            if (_h.Forma is not (Forma.Guarda or Forma.Si) && !_h.DeFlechas && _arma is not ArmaADistancia)
                 DrawArc(eu, (float)_arma.Alcance * escala, -1f, 1f, 16, new Color(Estilo.TextoSuave, 0.8f), 1.5f);
             DrawCircle(eu, 4f, Estilo.Pergaminho);
         }

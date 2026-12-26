@@ -351,7 +351,7 @@ public partial class PainelInventario : PainelJanela
         var coluna = new VBoxContainer();
         coluna.AddThemeConstantOverride("separation", 6);
         placa.AddChild(coluna);
-        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? $"{numero}: Arco" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
+        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? $"{numero}: À distância" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
         coluna.AddChild(titulo);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 4);
@@ -427,7 +427,7 @@ public partial class PainelInventario : PainelJanela
         return acoes;
     }
 
-    private static string Verbo(Consumivel item) => item is PocaoCura ? "Beber" : "Usar";
+    private static string Verbo(Consumivel item) => item is PocaoCura or PocaoMana ? "Beber" : "Usar";
 
     // O que se pode fazer com a peça; a primeira é a ação principal. Onde: o lugar que a
     // ação mudaria, para comparar
@@ -618,10 +618,11 @@ public partial class PainelInventario : PainelJanela
     {
         if (item is Arma arma)
         {
-            string arco = arma is not Arco a ? "" : $"\nPuxar a corda leva {a.Puxada:0.0#} s, a {a.Passo * 100:0}% do passo; {(a.Firme ? "um golpe sofrido não a tira dos dedos" : "um golpe sofrido a desfaz")}. Segurar {Controles.Texto("bloquear")} segura a mira. As flechas não acabam.";
-            string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade") }
+            string arco = arma is Cajado c ? $"\nConjurar leva {c.Puxada:0.0#} s, a {c.Passo * 100:0}% do passo. O dardo não gasta mana, devolve um pouco ao acertar e procura quem está à frente. Segurar {Controles.Texto("bloquear")} segura a mira." + (c.Feitico != 0 ? $" Os feitiços ferem {c.Feitico:+0;-0}%." : "")
+                : arma is not Arco a ? "" : $"\nPuxar a corda leva {a.Puxada:0.0#} s, a {a.Passo * 100:0}% do passo; {(a.Firme ? "um golpe sofrido não a tira dos dedos" : "um golpe sofrido a desfaz")}. Segurar {Controles.Texto("bloquear")} segura a mira. As flechas não acabam.";
+            string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade"), (arma.EscalaInteligencia, "Inteligência") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
-            return $"A arma: dano {arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}, até {arma.AlvosMaximos} {(arma.AlvosMaximos == 1 ? "inimigo" : "inimigos")} por golpe."
+            return $"A arma: dano {(arma.TipoDeDano == TipoDeDano.Arcano ? "arcano " : "")}{arma.DanoMinimo} a {arma.DanoMaximo}, um golpe a cada {arma.Intervalo:0.0#} s{(arma.BonusCritico != 0 ? $", crítico {arma.BonusCritico:+0;-0}%" : "")}, até {arma.AlvosMaximos} {(arma.AlvosMaximos == 1 ? "inimigo" : "inimigos")} por golpe."
                 + (arma.DuasMaos ? " Ocupa as duas mãos." : "") + $"{arco}\nCada ponto conta: {escala}.";
         }
         if (item is Escudo escudo)
@@ -630,7 +631,7 @@ public partial class PainelInventario : PainelJanela
                 + (escudo.Ritmo != 0 ? $" Ritmo dos golpes: {escudo.Ritmo:+0;-0}%." : "") + " Pede uma arma de uma mão.";
         if (item is Armadura { Slot: Slot.Anel or Slot.Amuleto } joia)
         {
-            string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"),
+            string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Inteligencia, " de Inteligência"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"),
                 (joia.Ritmo, "% de ritmo"), (joia.Critico, "% de crítico"), (joia.Cura, "% de cura das poções") }.Where(b => b.Item1 != 0).Select(b => $"{b.Item1:+0;-0}{b.Item2}"));
             return (item.Descricao != null ? item.Descricao + "\n" : "") + $"Enquanto se usa: {soma}.";
         }
@@ -644,6 +645,9 @@ public partial class PainelInventario : PainelJanela
             return item.Descricao;
         if (item is PocaoCura pocao)
             return $"Recupera {partida.Jogador.CuraCom(pocao)} de vida{(pocao.Folego > 0 ? $" e {pocao.Folego} de fôlego" : "")}. Cresce com o nível{(partida.Jogador.Cura != 0 ? $"; {partida.Jogador.Cura:+0;-0}% pelas joias" : "")}. Entre uma poção e outra, {partida.EsperaDaPocao:0.#} s.";
+
+        if (item is PocaoMana mana)
+            return $"Recupera {partida.Jogador.ManaCom(mana)} de mana. Cresce com o nível, e não com a Inteligência. Entre uma poção de mana e outra, {partida.EsperaDaPocaoDeMana:0.#} s; as de cura não contam.";
 
         var local = Mundo.Locais.FirstOrDefault(l => l.ItemNecessarioEntrar?.ID == item.ID);
         if (local != null)

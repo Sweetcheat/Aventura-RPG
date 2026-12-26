@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpy1veeueaxs"
-path="res://.godot/imported/arcano_impacto_violeta_luz.png-3ccabe3667c9ff06e47976810804a2a5.ctex"
+uid="uid://lkorq70sgsct"
+path="res://.godot/imported/arcano_estalo_cor.png-6477c21626548d447b61363b80c219e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Experimentos/vfx/arcano_impacto_violeta_luz.png"
-dest_files=["res://.godot/imported/arcano_impacto_violeta_luz.png-3ccabe3667c9ff06e47976810804a2a5.ctex"]
+source_file="res://assets/efeitos/arcano_estalo_cor.png"
+dest_files=["res://.godot/imported/arcano_estalo_cor.png-6477c21626548d447b61363b80c219e1.ctex"]
 
 [params]
 

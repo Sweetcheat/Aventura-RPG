@@ -156,7 +156,7 @@ public partial class CintaItens : HBoxContainer
             string segundos = falta > 0 ? $"{Mathf.CeilToInt((float)falta)}" : "";
             if (_atalhos[i].Segundos.Text != segundos)
                 _atalhos[i].Segundos.Text = segundos;
-            _atalhos[i].Espaco.Modulate = new Color(1f, 1f, 1f, partida.Folego < h.Custo ? 0.5f : 1f);
+            _atalhos[i].Espaco.Modulate = new Color(1f, 1f, 1f, partida.Folego < h.Custo || partida.Mana < h.Mana ? 0.5f : 1f);
         }
         for (int i = 0; i < _folego.Length; i++)
         {

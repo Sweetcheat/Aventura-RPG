@@ -15,6 +15,8 @@ export const COR = {
   gelo: rampa(["#232a4a", "#35568a", "#4f8cc0", "#7cc0e0", "#b2e2f0", "#dcf4f8", "#fbffff"]),
   raio: rampa(["#241a3e", "#3b3278", "#5a55b8", "#7f8ee8", "#a9c8ff", "#d8ecff", "#f4fbff", "#ffffff"]),
   verdete: rampa(["#1c2f33", "#215a55", "#2f8a7a", "#55c2a0", "#96ecc6", "#d2fbe4", "#fbfff4"]),
+  // mais azul que o rosa dos tiros inimigos (ff7ad8)
+  arcano: rampa(["#1e1236", "#3d1f78", "#6234b8", "#8a56e8", "#b78cff", "#dcc6ff", "#f8f2ff"]),
   aco: rampa(["#2b1e24", "#6e5427", "#c9a14e", "#eecb7a", "#f8e6b4", "#fffaea"]),
   cura: rampa(["#24402c", "#3a7a42", "#7fd36a", "#bdf08e", "#ecffc8", "#fffff0"]),
   pedra: rampa(["#2b1e24", "#4d4247", "#786a6c", "#a59690", "#d0c2b0"]),

@@ -130,10 +130,10 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | Quem | O que se sabe [V] | O que diz [R] | Cuidado |
 |---|---|---|---|
 | **Protagonista** | Morador comum, com casa própria. Masculino ou feminino, nome escolhido. Lenço vermelho | Não tem falas | Nenhum texto concorda com o gênero nem depende da aparência |
-| **A alquimista** | Vende poções, devolve pontos, tem o círculo no chão. Sem nome no jogo | Agradece pelo jardim. Depois do sino: "Não ouvi sino algum. E se eu fosse você, também não" | Ela **nega o que o capitão confirma**. Por quê, não se diz. Não é vilã nem cúmplice de nada, por ora |
+| **A alquimista** | Vende poções, devolve pontos, tem o círculo no chão. Sem nome no jogo | Agradece pelo jardim. Depois do sino: "Não ouvi sino algum. E se eu fosse você, também não". Deixa levar o cajado da parede e ensina os feitiços. Onde aprendeu? "Lendo rótulos" [R] | Ela **nega o que o capitão confirma**. Por quê, não se diz. Não é vilã nem cúmplice de nada, por ora. "Lendo rótulos" é evasiva, e não resposta: não ligar a magia ao círculo, ao Silêncio nem ao povoado poupado |
 | **O fazendeiro** | Entrega o Passe | "Os camponeses fugiram" das cobras; depois eles voltam | — |
 | **O capitão** (Posto) | Guarda o portão, ensina a primeira habilidade, deixa levar o escudo de tábuas | "Além da ponte não há patrulha." Do escudo: "não pensa por ninguém". Depois: "Ouvi um sino esta noite. Nós não temos sino" | Ver o mistério da tranca |
-| **A sentinela** (Praça) e **o feirante** | Um confere o Passe, o outro compra e vende | — | — |
+| **A sentinela** (Praça) e **o feirante** | Um confere o Passe e empresta o arco, o outro compra e vende | A sentinela: "Deram-me a lança, e o arco ficou para os pombos" | — |
 
 ### Na estrada
 
@@ -172,7 +172,7 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Zito** | Mensageiro. Entrega na grade as cartas dos outros bairros, e elas somem | Tem uma resposta antiga para Campanário: "Já não recebemos cartas. Não por não querermos" | De quem, [?] |
 | **Serafim** | Estalajadeiro | Pôs o oitavo prato quando os sete pediram | Assinou no livro algo que não se lembra de ter escrito |
 | **Corvina** | Viajante. Chegou "ontem" | Vinha comprar vidro para vender na Ribeira | Não sabe que a Ribeira se alagou. Os textos não lho contam |
-| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. O Escudo de cacos de Brites é só ofício: "o que vem de luz bate aí e se perde" [R], e não explica o que os espelhos fazem. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401 |
+| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. O Escudo de cacos de Brites é só ofício: "o que vem de luz bate aí e se perde" [R], e não explica o que os espelhos fazem. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401. O Cajado de espelhos também é ofício dela, e a poção de mana, de Olavo: "Violeta, e não me pergunte por quê" |
 | **Custódio** | Feirante | — | — |
 | **O último inquilino** | Um caderno, sem assinatura | Ver a cronologia | [?] Quem foi, e para onde foi |
 
@@ -198,7 +198,7 @@ lhe contou.
 
 | Personagem | Sabe | Não sabe, ou erra |
 |---|---|---|
-| Alquimista | [?] Mais do que diz. Quanto, ninguém decidiu | — |
+| Alquimista | [?] Mais do que diz. Quanto, ninguém decidiu. Ensina magia, e não conta com quem aprendeu | — |
 | Capitão | Que um sino tocou, e que o povoado não tem um | De onde veio |
 | Dalva | O dia da festa; a fala de luz. Depois do recado, que a luz era Quitéria | O que levou as pessoas |
 | Tomé | Como os Ocos lutam; que a Guarda não foi rendida | Que o povoado existia |
@@ -292,6 +292,8 @@ proprietário.
 - Quem vive no Bairro Alto, e quem lê as cartas da grade.
 - Se a Cidade se protege do que há fora, ou se os de fora se protegem dela.
 
+- Com quem a alquimista aprendeu, de quem era o cajado da parede, e o que a magia é. **A magia não explica o Silêncio**, nem o contrário.
+
 ## 9. Hipóteses
 
 As três do povoado (o Círculo, o Esquecido, a Semente) estão em
@@ -365,3 +367,4 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 | Fase 21-B | O cofre do vidreiro (Ribeira) passa a servir ao Colar de cacos: Mirela pede para ver um molde de vidreiro. O texto do cofre não mudou |
 | Fase 22-A.1 | Dois achados novos (o armeiro do Posto e o pavês da Ponte) e uma fala de receita de Brites. Nenhum texto antigo mudou, e nenhum mistério foi tocado |
 | Fase 22-A.2 | Um achado novo (o arco da sentinela, na Ladeira) e uma fala de receita de Brites, sobre a corda de seda. O capitão e Tomé ensinam a usar o arco, sem fala nova. Nenhum texto antigo mudou, e nenhum mistério foi tocado: o achado não diz quem era a sentinela nem o que ela esperava |
+| Fase 22-B.1 | A magia entra na história, **por confirmar pelo proprietário**. Três achados novos: o cajado na parede da Cabana, o arco que a sentinela da Praça empresta (antes, o feirante o vendia) e a cana de soprar vidro, na Ribeira. Duas falas de receita, de Olavo e de Mirela. Nenhum texto antigo mudou, e nenhum mistério foi respondido: a alquimista desconversa, a magia não explica o Silêncio, e de quem era o cajado fica em aberto (seção 8) |

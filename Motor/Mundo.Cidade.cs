@@ -183,8 +183,8 @@ namespace Motor
             // Três oficinas, cada uma com o seu balcão
             var patio = new Local(LOCAL_ID_PATIO_DOS_OFICIOS, "Pátio dos Ofícios", "Aqui o martelo tem hora para bater, e bate.", null, null, null);
             patio.Lojas.Add(new Loja("Brites, ferreira", new[] { ITEM_ID_CUTELO, ITEM_ID_ESPADA_DA_PATRULHA }.Select(ItemPorID).ToList(), false, false));
-            patio.Lojas.Add(new Loja("Olavo, alquimista", new[] { ITEM_ID_POCAO_DE_CURA, ITEM_ID_POCAO_FORTE }.Select(ItemPorID).ToList(), false, true));
-            patio.Lojas.Add(new Loja("Mirela, joalheira", new[] { ITEM_ID_ANEL_DE_COMPASSO, ITEM_ID_ANEL_DE_FERRO, ITEM_ID_ANEL_DE_JUNCO, ITEM_ID_AMULETO_DE_ASA }.Select(ItemPorID).ToList(), true, false));
+            patio.Lojas.Add(new Loja("Olavo, alquimista", new[] { ITEM_ID_POCAO_DE_CURA, ITEM_ID_POCAO_FORTE, ITEM_ID_POCAO_DE_MANA }.Select(ItemPorID).ToList(), false, true));
+            patio.Lojas.Add(new Loja("Mirela, joalheira", new[] { ITEM_ID_ANEL_DE_COMPASSO, ITEM_ID_ANEL_DE_FERRO, ITEM_ID_ANEL_DE_JUNCO, ITEM_ID_AMULETO_DE_ASA, ITEM_ID_ANEL_DE_AMBAR }.Select(ItemPorID).ToList(), true, false));
 
             foreach (var (loja, oficina) in patio.Lojas.Zip(new[] { Forja, Caldeirao, Bancada }))
                 loja.Oficina = oficina;

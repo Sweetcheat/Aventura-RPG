@@ -163,6 +163,10 @@ public partial class AreaPraca : AreaLocal
         AdicionaParede(sentinela - new Vector2(0, 4), new Vector2(16, 8));
         CriaFala(sentinela, 76);
 
+        // O arco da ronda, num cavalete à beira da estrada (ver Mundo.Magia)
+        var cavalete = Movel(Arte + "cavalete_arco.png", new Vector2(676, 330), new Vector2(28, 6), 30, 0);
+        CriaPonto(Mundo.ACHADO_ID_ARCO_DA_PRACA, new Vector2(676, 334), "Ver o arco", aoRefletir: levado => cavalete.RegionRect = new Rect2(levado ? 30 : 0, 0, 30, 42));
+
         // Saída: porta sul -> LocalParaSul (Casa); entrada na Casa perto da porta sul dela
         var saidaSul = CriaSaida(new Vector2(400, 700), Local.LocalParaSul);
         saidaSul.PosicaoEntradaDestino = new Vector2(455, 300);

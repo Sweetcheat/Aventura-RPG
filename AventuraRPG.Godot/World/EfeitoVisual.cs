@@ -55,8 +55,9 @@ public partial class EfeitoVisual : Node2D
     public bool Ilumina { get; init; }          // clareia também o cenário em volta
     public int Quadro => (int)(_tempo * Dados.Fps) % Dados.Quadros;
 
-    private readonly List<(Sprite2D Sprite, Camada Camada, Rumo Rumo)> _camadas = new();
+    private readonly List<(Sprite2D Sprite, Camada Camada)> _camadas = new();
     private readonly Vector2 _rumo;
+    private (int Linha, bool Espelha) _virado;
     private PointLight2D _luz;
     private double _tempo;
     private int _mostrado = -1;
@@ -89,20 +90,17 @@ public partial class EfeitoVisual : Node2D
     {
         // Clarões reduzidos: um terço da luz, e nada que pisque no cenário
         float brilho = Brilho * (Preferencias.MenosClaroes ? 0.35f : 1f);
-        var (linha, espelha) = Dados.Direcional ? RumoDaFolha(_rumo) : (0, false);
+        _virado = Dados.Direcional ? RumoDaFolha(_rumo) : (0, false);
         foreach (var (nome, camada) in Dados.Camadas)
         {
             bool luz = nome == "luz";
             if (luz && brilho <= 0f)
                 continue;
-            var rumo = camada.Rumos[linha];
             var sprite = new Sprite2D
             {
                 Texture = Recursos.Carrega<Texture2D>($"{Dados.Pasta}{Nome}_{nome}.png"),
                 RegionEnabled = true,
                 Centered = false,
-                FlipH = espelha,
-                Position = new Vector2(espelha ? -rumo.X - rumo.W : rumo.X, rumo.Y),
                 TextureFilter = TextureFilterEnum.Nearest,
                 // os mesmos para todos: o Godot desenha juntos os que têm o mesmo
                 Material = luz ? Recursos.Carrega<Material>(Pasta + "somado.tres") : Dados.Aceso ? Recursos.Carrega<Material>(Pasta + "aceso.tres") : null,
@@ -110,13 +108,24 @@ public partial class EfeitoVisual : Node2D
                 ZIndex = nome == "chao" ? -2 : 6,
             };
             AddChild(sprite);
-            _camadas.Add((sprite, camada, rumo));
+            _camadas.Add((sprite, camada));
         }
         if (Ilumina && !Preferencias.MenosClaroes && _luzes < MaximoDeLuzes)
         {
             _luzes++;
             _luz = Ambiente.Luz(this, new Vector2(0, -6), 90f, new Color(Dados.Cor), 0f);
         }
+        Mostra();
+    }
+
+    // Um projétil que muda de rumo em voo
+    public void Vira(Vector2 rumo)
+    {
+        var virado = RumoDaFolha(rumo);
+        if (virado == _virado || !Dados.Direcional)
+            return;
+        _virado = virado;
+        _mostrado = -1;
         Mostra();
     }
 
@@ -144,8 +153,13 @@ public partial class EfeitoVisual : Node2D
         if (quadro == _mostrado)
             return;
         _mostrado = quadro;
-        foreach (var (sprite, camada, r) in _camadas)
+        foreach (var (sprite, camada) in _camadas)
+        {
+            var r = camada.Rumos[_virado.Linha];
+            sprite.FlipH = _virado.Espelha;
+            sprite.Position = new Vector2(_virado.Espelha ? -r.X - r.W : r.X, r.Y);
             sprite.RegionRect = new Rect2(quadro % camada.Colunas * r.W, r.Topo + quadro / camada.Colunas * r.H, r.W, r.H);
+        }
         if (_luz != null)
             _luz.Energy = 0.9f * Brilho * Dados.Energia[quadro];
     }

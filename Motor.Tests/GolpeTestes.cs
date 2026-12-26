@@ -29,7 +29,7 @@ static partial class Program
                 && golpes.Zip(ditos).All(par => par.First.Dano == antes[par.First.Alvo] - par.First.Alvo.VidaAtual
                     && par.Second.Contains($" {par.First.Dano} ponto(s)") && par.Second.Contains("(CRÍTICO!)") == par.First.Critico);
         }
-        foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => a is not Arco))
+        foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => !a.ADistancia))
         {
             p.PassaTempo(100);
             Arma(p, arma.ID);
@@ -42,6 +42,7 @@ static partial class Program
             {
                 p.PassaTempo(100); // em combate, não se troca de arma
                 Arma(p, ArmaDe(h));
+                p.Mana = p.Jogador.ManaMaxima;
                 var uso = p.Usar(h);
                 while (uso.Restam > 0)
                     certo &= Confere(() => p.Acertar(uso, Todos(p))) && p.Golpes.Count == (h.Dano > 0 ? Math.Min(5, uso.Execucao.Alvos) : 0);

@@ -83,8 +83,9 @@ namespace Motor
         // fôlego e recargas). 8: Fase 20 (lugares visitados, vagas de consumível; itens e lugares do vale, que uma
         // versão anterior não conhece). 9: Fase 21 (só itens, lugares e quests da Cidade, pelo mesmo
         // motivo: a v0.7.0-alpha diz "versão futura", e não "corrompido", e o original fica guardado).
-        // 10: Fase 22-A.2 (só arcos e as habilidades deles, pelo mesmo motivo)
-        public const int VersaoAtual = 10;
+        // 10: Fase 22-A.2 (só arcos e as habilidades deles, pelo mesmo motivo). 11: Fase 22-B.1 (Inteligência,
+        // mana, a espera das poções de mana, cajados e feitiços)
+        public const int VersaoAtual = 11;
 
         public class EstadoJogo
         {
@@ -118,6 +119,7 @@ namespace Motor
             public int Forca { get; set; } = Jogador.AtributoInicial;
             public int Agilidade { get; set; } = Jogador.AtributoInicial;
             public int Vigor { get; set; } = Jogador.AtributoInicial;
+            public int Inteligencia { get; set; } = Jogador.AtributoInicial; // ausente até a versão 10
             public List<EstadoInventarioItem> Inventario { get; set; } = new List<EstadoInventarioItem>();
             public List<EstadoQuest> Quests { get; set; } = new List<EstadoQuest>();
             public List<EstadoMonstro> Monstros { get; set; } = new List<EstadoMonstro>();
@@ -130,6 +132,8 @@ namespace Motor
             public List<EstadoRecarga> Recargas { get; set; } = new List<EstadoRecarga>();
             public double Combate { get; set; } // segundos até a luta acabar
             public double RecargaDaPocao { get; set; } // segundos até poder beber outra (ausente = 0)
+            public double Mana { get; set; } = int.MaxValue; // ausente até a versão 10: cheia (a Partida a limita)
+            public double RecargaDaPocaoDeMana { get; set; }
             public List<int> Consumiveis { get; set; } // as vagas (ausente = a cura automática na primeira, como sempre foi)
 
             // Os itens que ele tem no corpo e nas mãos, para mostrar quem é sem abrir a aventura
@@ -165,6 +169,7 @@ namespace Motor
                 Forca = partida.Jogador.Forca,
                 Agilidade = partida.Jogador.Agilidade,
                 Vigor = partida.Jogador.Vigor,
+                Inteligencia = partida.Jogador.Inteligencia,
             };
 
             estado.Habilidades = partida.Jogador.Habilidades.ToList();
@@ -173,6 +178,8 @@ namespace Motor
             estado.Folego = Math.Round(partida.Folego, 2);
             estado.Combate = Math.Round(partida.RestoDoCombate, 2);
             estado.RecargaDaPocao = Math.Round(partida.RecargaDaPocao, 2);
+            estado.Mana = Math.Round(partida.Mana, 2);
+            estado.RecargaDaPocaoDeMana = Math.Round(partida.RecargaDaPocaoDeMana, 2);
             estado.Consumiveis = partida.Jogador.Consumiveis.ToList();
             foreach (var (id, segundos) in partida.Recargas.OrderBy(r => r.Key))
                 estado.Recargas.Add(new EstadoRecarga { HabilidadeId = id, Segundos = Math.Round(segundos, 2) });
@@ -195,12 +202,12 @@ namespace Motor
         }
 
         // O progresso como texto: dois textos iguais = nada mudou entre eles. O tempo
-        // passar não é progresso, nem o fôlego que ele devolve
+        // passar não é progresso, nem o fôlego e a mana que ele devolve
         public static string ParaTexto(Partida partida)
         {
             var estado = ParaEstado(partida);
             estado.TempoDeJogo = 0;
-            estado.Folego = estado.Combate = estado.RecargaDaPocao = 0;
+            estado.Folego = estado.Combate = estado.RecargaDaPocao = estado.Mana = estado.RecargaDaPocaoDeMana = 0;
             estado.Recargas.Clear();
             return JsonSerializer.Serialize(estado, Opcoes);
         }
@@ -317,6 +324,14 @@ namespace Motor
             estado.Visitados = vistos.ToList();
         }
 
+        // Até a versão 10 não havia Inteligência. Ninguém perde nem ganha pontos; quem já os tinha
+        // distribuído pode refazê-los uma vez sem pagar, se quiser
+        private static void MigraDaVersao10(EstadoJogo estado)
+        {
+            if (estado.Forca + estado.Agilidade + estado.Vigor > 3 * Jogador.AtributoInicial && !estado.Feitos.Contains(Mundo.FEITO_ID_PODE_REPENSAR))
+                estado.Feitos.Add(Mundo.FEITO_ID_PODE_REPENSAR);
+        }
+
         // Cada equipamento é uma peça só, num lugar em que cabe e que ninguém mais ocupa.
         // O que um arquivo editado disser de outro modo vai para a mochila: não se perde
         // a peça nem a aventura
@@ -426,6 +441,8 @@ namespace Motor
                 MigraDaVersao5(lido);
             if (lido.Versao < 8)
                 MigraDaVersao7(lido);
+            if (lido.Versao < 11)
+                MigraDaVersao10(lido);
             ArrumaEquipamento(lido);
             ArrumaHabilidades(lido);
             ArrumaConsumiveis(lido);

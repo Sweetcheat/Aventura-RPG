@@ -1,4 +1,629 @@
 {
+ "arcano_dardo": {
+  "titulo": "Dardo do cajado",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 8,
+  "fps": 20,
+  "loop": true,
+  "direcional": true,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 456224,
+  "energia": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "camadas": {
+   "cor": {
+    "colunas": 8,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -4,
+      "y": -10,
+      "w": 8,
+      "h": 35
+     },
+     {
+      "topo": 35,
+      "x": -10,
+      "y": -9,
+      "w": 14,
+      "h": 32
+     },
+     {
+      "topo": 67,
+      "x": -18,
+      "y": -8,
+      "w": 26,
+      "h": 27
+     },
+     {
+      "topo": 94,
+      "x": -20,
+      "y": -4,
+      "w": 29,
+      "h": 13
+     },
+     {
+      "topo": 107,
+      "x": -24,
+      "y": -4,
+      "w": 34,
+      "h": 8
+     },
+     {
+      "topo": 115,
+      "x": -22,
+      "y": -10,
+      "w": 31,
+      "h": 14
+     },
+     {
+      "topo": 129,
+      "x": -14,
+      "y": -14,
+      "w": 22,
+      "h": 22
+     },
+     {
+      "topo": 151,
+      "x": -10,
+      "y": -22,
+      "w": 14,
+      "h": 31
+     },
+     {
+      "topo": 182,
+      "x": -4,
+      "y": -24,
+      "w": 8,
+      "h": 34
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 8,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -8,
+      "y": -9,
+      "w": 17,
+      "h": 31
+     },
+     {
+      "topo": 31,
+      "x": -10,
+      "y": -9,
+      "w": 19,
+      "h": 30
+     },
+     {
+      "topo": 61,
+      "x": -16,
+      "y": -9,
+      "w": 25,
+      "h": 25
+     },
+     {
+      "topo": 86,
+      "x": -21,
+      "y": -9,
+      "w": 30,
+      "h": 19
+     },
+     {
+      "topo": 105,
+      "x": -22,
+      "y": -9,
+      "w": 31,
+      "h": 17
+     },
+     {
+      "topo": 122,
+      "x": -21,
+      "y": -10,
+      "w": 30,
+      "h": 18
+     },
+     {
+      "topo": 140,
+      "x": -16,
+      "y": -16,
+      "w": 25,
+      "h": 24
+     },
+     {
+      "topo": 164,
+      "x": -10,
+      "y": -21,
+      "w": 19,
+      "h": 29
+     },
+     {
+      "topo": 193,
+      "x": -8,
+      "y": -22,
+      "w": 17,
+      "h": 30
+     }
+    ]
+   }
+  }
+ },
+ "arcano_estalo": {
+  "titulo": "Impacto do dardo",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 10,
+  "fps": 24,
+  "loop": false,
+  "direcional": false,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 97152,
+  "energia": [
+   1,
+   0.58,
+   0.34,
+   0.2,
+   0.12,
+   0.07,
+   0.03,
+   0.01,
+   0,
+   0
+  ],
+  "camadas": {
+   "cor": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -14,
+      "y": -29,
+      "w": 28,
+      "h": 31
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -17,
+      "y": -29,
+      "w": 34,
+      "h": 34
+     }
+    ]
+   }
+  }
+ },
+ "arcano_orbe_violeta": {
+  "titulo": "Orbe arcano, violeta",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 12,
+  "fps": 20,
+  "loop": true,
+  "direcional": true,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 1741008,
+  "energia": [
+   0.98,
+   0.97,
+   0.97,
+   0.97,
+   0.96,
+   0.97,
+   0.96,
+   0.97,
+   0.96,
+   0.98,
+   1,
+   0.99
+  ],
+  "camadas": {
+   "cor": {
+    "colunas": 12,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -11,
+      "y": -11,
+      "w": 22,
+      "h": 50
+     },
+     {
+      "topo": 50,
+      "x": -20,
+      "y": -11,
+      "w": 31,
+      "h": 46
+     },
+     {
+      "topo": 96,
+      "x": -29,
+      "y": -11,
+      "w": 40,
+      "h": 38
+     },
+     {
+      "topo": 134,
+      "x": -37,
+      "y": -11,
+      "w": 48,
+      "h": 29
+     },
+     {
+      "topo": 163,
+      "x": -39,
+      "y": -11,
+      "w": 50,
+      "h": 22
+     },
+     {
+      "topo": 185,
+      "x": -35,
+      "y": -20,
+      "w": 46,
+      "h": 31
+     },
+     {
+      "topo": 216,
+      "x": -27,
+      "y": -29,
+      "w": 38,
+      "h": 40
+     },
+     {
+      "topo": 256,
+      "x": -18,
+      "y": -37,
+      "w": 29,
+      "h": 48
+     },
+     {
+      "topo": 304,
+      "x": -11,
+      "y": -39,
+      "w": 22,
+      "h": 50
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 12,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -18,
+      "y": -17,
+      "w": 35,
+      "h": 48
+     },
+     {
+      "topo": 48,
+      "x": -18,
+      "y": -17,
+      "w": 35,
+      "h": 46
+     },
+     {
+      "topo": 94,
+      "x": -26,
+      "y": -17,
+      "w": 43,
+      "h": 41
+     },
+     {
+      "topo": 135,
+      "x": -30,
+      "y": -17,
+      "w": 47,
+      "h": 35
+     },
+     {
+      "topo": 170,
+      "x": -32,
+      "y": -17,
+      "w": 49,
+      "h": 35
+     },
+     {
+      "topo": 205,
+      "x": -30,
+      "y": -17,
+      "w": 47,
+      "h": 35
+     },
+     {
+      "topo": 240,
+      "x": -24,
+      "y": -24,
+      "w": 41,
+      "h": 42
+     },
+     {
+      "topo": 282,
+      "x": -18,
+      "y": -30,
+      "w": 35,
+      "h": 48
+     },
+     {
+      "topo": 330,
+      "x": -18,
+      "y": -31,
+      "w": 35,
+      "h": 49
+     }
+    ]
+   }
+  }
+ },
+ "arcano_impacto_violeta": {
+  "titulo": "Impacto arcano, violeta",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 12,
+  "fps": 24,
+  "loop": false,
+  "direcional": false,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 597744,
+  "energia": [
+   1,
+   0.65,
+   0.42,
+   0.23,
+   0.11,
+   0.05,
+   0.02,
+   0.01,
+   0,
+   0,
+   0,
+   0
+  ],
+  "camadas": {
+   "cor": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -43,
+      "y": -39,
+      "w": 74,
+      "h": 66
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -44,
+      "y": -55,
+      "w": 87,
+      "h": 87
+     }
+    ]
+   }
+  }
+ },
+ "arcano_conjura": {
+  "titulo": "Preparo de um feitiço",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 12,
+  "fps": 20,
+  "loop": true,
+  "direcional": false,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 238080,
+  "energia": [
+   0.94,
+   0.92,
+   0.86,
+   0.92,
+   0.98,
+   0.99,
+   1,
+   1,
+   0.96,
+   0.96,
+   0.96,
+   0.92
+  ],
+  "camadas": {
+   "chao": {
+    "colunas": 3,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -21,
+      "y": -13,
+      "w": 42,
+      "h": 26
+     }
+    ]
+   },
+   "cor": {
+    "colunas": 3,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -27,
+      "y": -20,
+      "w": 54,
+      "h": 36
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 3,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -26,
+      "y": -21,
+      "w": 52,
+      "h": 37
+     }
+    ]
+   }
+  }
+ },
+ "arcano_pulso": {
+  "titulo": "Pulso arcano",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 13,
+  "fps": 24,
+  "loop": false,
+  "direcional": false,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 5125184,
+  "energia": [
+   1,
+   0.97,
+   0.77,
+   0.56,
+   0.38,
+   0.19,
+   0.02,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "camadas": {
+   "chao": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -85,
+      "y": -85,
+      "w": 170,
+      "h": 170
+     }
+    ]
+   },
+   "cor": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -64,
+      "y": -86,
+      "w": 132,
+      "h": 145
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 4,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -90,
+      "y": -89,
+      "w": 179,
+      "h": 179
+     }
+    ]
+   }
+  }
+ },
+ "arcano_barreira": {
+  "titulo": "Barreira arcana",
+  "familia": "Arcano",
+  "origem": "adaptado",
+  "quadros": 18,
+  "fps": 15,
+  "loop": true,
+  "direcional": false,
+  "aceso": true,
+  "cor": "a67cff",
+  "memoria": 412160,
+  "energia": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "camadas": {
+   "chao": {
+    "colunas": 5,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -17,
+      "y": -37,
+      "w": 34,
+      "h": 44
+     }
+    ]
+   },
+   "cor": {
+    "colunas": 5,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -17,
+      "y": -37,
+      "w": 35,
+      "h": 44
+     }
+    ]
+   },
+   "luz": {
+    "colunas": 5,
+    "rumos": [
+     {
+      "topo": 0,
+      "x": -23,
+      "y": -38,
+      "w": 46,
+      "h": 46
+     }
+    ]
+   }
+  }
+ },
  "corte": {
   "titulo": "Impacto de espada",
   "familia": "Combate físico",

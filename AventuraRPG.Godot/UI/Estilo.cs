@@ -14,6 +14,9 @@ public static class Estilo
     public static readonly Color TextoSuave = new Color("b9a88a");
     public static readonly Color Vida = new Color("c8413a");
     public static readonly Color VidaFundo = new Color("3d1714");
+    public static readonly Color Mana = new Color("8a56e8");
+    public static readonly Color ManaFundo = new Color("2a1c4a");
+    public static readonly Color ManaClara = new Color("c9a8ff");
     public static readonly Color Dano = new Color("ff4f3a");
     public static readonly Color Cura = new Color("7fd36a");
 

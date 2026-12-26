@@ -43,7 +43,7 @@ public partial class PainelPersonagem : PainelJanela
         _pontos = Estilo.Rotulo("", Estilo.Cura);
         topo.AddChild(_pontos);
 
-        foreach (var (atributo, nome) in new[] { (Atributo.Forca, "Força"), (Atributo.Agilidade, "Agilidade"), (Atributo.Vigor, "Vigor") })
+        foreach (var (atributo, nome) in new[] { (Atributo.Forca, "Força"), (Atributo.Agilidade, "Agilidade"), (Atributo.Vigor, "Vigor"), (Atributo.Inteligencia, "Inteligência") })
         {
             var ficha = new PanelContainer();
             var estilo = Estilo.Espaco(Estilo.LataoEscuro);
@@ -55,7 +55,7 @@ public partial class PainelPersonagem : PainelJanela
             ficha.AddChild(linha);
 
             var titulo = Estilo.Rotulo(nome, Estilo.Latao);
-            titulo.CustomMinimumSize = new Vector2(86, 0);
+            titulo.CustomMinimumSize = new Vector2(100, 0);
             linha.AddChild(titulo);
             var valor = Estilo.Rotulo("", Estilo.Pergaminho, Estilo.Titulo);
             valor.CustomMinimumSize = new Vector2(48, 0);
@@ -109,11 +109,12 @@ public partial class PainelPersonagem : PainelJanela
         Linha(Atributo.Agilidade, jogador.Agilidade,
             $"+{Jogador.RitmoPorAgilidade}% de ritmo, +{Jogador.CriticoPorAgilidade}% de crítico\n{DanoPorPonto(arma.EscalaAgilidade)}");
         Linha(Atributo.Vigor, jogador.Vigor, $"+{Jogador.VidaPorVigor} de vida máxima");
+        Linha(Atributo.Inteligencia, jogador.Inteligencia, $"+{Jogador.ManaPorInteligencia} de mana máxima. {DanoPorPonto(arma.EscalaInteligencia)}");
 
         void Linha(Atributo atributo, int valor, string efeito)
         {
             var linha = _linhas[atributo];
-            int joias = atributo switch { Atributo.Forca => jogador.ForcaTotal, Atributo.Agilidade => jogador.AgilidadeTotal, _ => jogador.VigorTotal } - valor;
+            int joias = atributo switch { Atributo.Forca => jogador.ForcaTotal, Atributo.Agilidade => jogador.AgilidadeTotal, Atributo.Inteligencia => jogador.InteligenciaTotal, _ => jogador.VigorTotal } - valor;
             linha.Valor.Text = joias == 0 ? $"{valor}" : $"{valor}{joias:+0;-0}";
             linha.Efeito.Text = efeito;
             linha.Mais.Disabled = jogador.PontosDisponiveis == 0;
@@ -133,6 +134,7 @@ public partial class PainelPersonagem : PainelJanela
         var (minimo, maximo) = jogador.DanoCom(arma);
         Estatistica("Arma", arma.Nome);
         Estatistica("Vida", $"{jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}");
+        Estatistica("Mana", $"{Math.Floor(partida.Mana)}/{jogador.ManaMaxima}");
         Estatistica("Dano", $"{minimo} a {maximo}");
         Estatistica("Golpes por segundo", $"{1 / jogador.IntervaloCom(arma):0.0}");
         Estatistica("Chance de crítico", $"{jogador.CriticoCom(arma)}% (dano x2)");
@@ -145,5 +147,6 @@ public partial class PainelPersonagem : PainelJanela
         Estatistica("Descanso", jogador.Descanso > 0 ? $"+{Jogador.BonusDoDescanso}% de exp., rende mais {jogador.Descanso}" : "nenhum");
         int Cura(int id) => jogador.CuraCom((PocaoCura)Mundo.ItemPorID(id));
         Estatistica("Cura das poções", $"{Cura(Mundo.ITEM_ID_POCAO_DE_CURA)} e {Cura(Mundo.ITEM_ID_POCAO_FORTE)} de vida");
+        Estatistica("Poção de mana", $"{jogador.ManaCom((PocaoMana)Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_MANA))} de mana");
     }
 }

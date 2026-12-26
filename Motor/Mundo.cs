@@ -62,6 +62,7 @@ namespace Motor
             ColoqueItensDasOficinas();
             ColoqueEscudos();
             ColoqueArcos();
+            ColoqueItensDaMagia();
             ColoqueReceitas();
             ColoqueMonstros();
             ColoqueMonstrosDaEstrada();
@@ -80,6 +81,7 @@ namespace Motor
             ColoqueAchadosDaCidade();
             ColoqueAchadosDosEscudos();
             ColoqueAchadosDosArcos();
+            ColoqueAchadosDaMagia();
             ColoqueMestres();
         }
 
@@ -161,8 +163,8 @@ namespace Motor
             casa.TemCama = casa.PodeSerRefugio = true;
 
             // Comércio: a alquimista cuida do corpo; o feirante negocia coisas
-            cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA) }, false, true);
-            praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA), ItemPorID(ITEM_ID_ARCO_CURTO) }, true, false);
+            cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA), ItemPorID(ITEM_ID_POCAO_DE_MANA) }, false, true);
+            praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA) }, true, false);
 
             // Liga os locais pelo mapa (desenhado à mão para não errar as conexões)
             casa.LocalParaNorte              = praca;

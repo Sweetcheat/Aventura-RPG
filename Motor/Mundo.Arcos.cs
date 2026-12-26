@@ -14,7 +14,7 @@ namespace Motor
         private static void ColoqueArcos()
         {
             // O primeiro: leve, para quem anda enquanto puxa
-            Itens.Add(new Arco(ITEM_ID_ARCO_CURTO, "Arco curto", "Arcos curtos", 4, 7, 0.85, 0, 3, 0, 90)
+            Itens.Add(new Arco(ITEM_ID_ARCO_CURTO, "Arco curto", "Arcos curtos", 4, 7, 0.85, 0, 3)
                 { Puxada = 0.45, Passo = 0.6, Alcance = 4.4, Velocidade = 8.5 });
             Itens.Add(new Arco(ITEM_ID_ARCO_DE_CACA, "Arco de caça", "Arcos de caça", 7, 11, 1.05, 1, 3, 0, 260)
                 { Puxada = 0.6, Passo = 0.5, Alcance = 5.4, Velocidade = 9.5 });

@@ -144,7 +144,7 @@ public partial class LaboratorioVFX : Arena
     }
 
     // Também os do combate passam por aqui, com os ajustes do painel
-    protected override EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default) =>
+    protected override EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default, double dura = 0) =>
         new(nome, onde, rumo) { Brilho = _brilho, Ilumina = _ilumina, Dura = 2.4 };
 
     private void TocaEm(Vector2 onde)
@@ -168,7 +168,7 @@ public partial class LaboratorioVFX : Arena
         var area = _areaAtiva;
         area.AddChild(new ProjetilVisual(projetil, Eu, rumo, alcance)
         {
-            Cria = Efeito,
+            Cria = (nome, onde, para) => Efeito(nome, onde, para),
             AoChegar = onde => area.AddChild(Efeito(impacto, onde + (impacto.StartsWith("arcano_impacto") ? Vector2.Down : Vector2.Zero))),
         });
     }

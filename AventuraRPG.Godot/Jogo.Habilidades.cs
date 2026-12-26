@@ -23,6 +23,9 @@ public partial class Jogo
         [Mundo.HABILIDADE_ID_BRADO] = "brado",
         [Mundo.HABILIDADE_ID_LEQUE] = "leque",
         [Mundo.HABILIDADE_ID_FLECHA_PERFURANTE] = "perfurante",
+        [Mundo.HABILIDADE_ID_ORBE_ARCANO] = "orbe",
+        [Mundo.HABILIDADE_ID_PULSO_ARCANO] = "pulso",
+        [Mundo.HABILIDADE_ID_BARREIRA_ARCANA] = "barreira",
     };
 
     protected UsoDeHabilidade _uso;     // nulo: nenhuma em curso
@@ -32,6 +35,8 @@ public partial class Jogo
     private Vector2 _origemDoUso;     // de onde o avanço saiu
     private Inimigo2D _alvoDoUso;
     private Node2D _marcaDoUso;       // a área, no chão, durante o preparo
+    private EfeitoVisual _conjuro;    // a luz que se junta, no preparo de um feitiço
+    private EfeitoVisual _casca;      // a Barreira arcana
     private int _vagaPedida;
     private double _habilidadePedida; // uma tecla um pouco antes da hora não se perde
 
@@ -42,7 +47,7 @@ public partial class Jogo
     {
         var h = _partida.NoAtalho(vaga);
         string motivo = h == null ? "atalho vazio" : _partida.Impedimento(h);
-        if (motivo == null || h != null && (_uso != null || _partida.Recarga(h) is > 0 and < MemoriaDoGolpe && _partida.Folego >= h.Custo))
+        if (motivo == null || h != null && (_uso != null || _partida.Recarga(h) is > 0 and < MemoriaDoGolpe && _partida.Folego >= h.Custo && _partida.Mana >= h.Mana))
         {
             // No meio da recuperação de um golpe, sai logo depois dela
             (_vagaPedida, _habilidadePedida) = (vaga, MemoriaDoGolpe + (h.Imediata ? 0 : _recargaGolpe));
@@ -73,8 +78,28 @@ public partial class Jogo
             Comeca(h);
         eu.ArmaEmPunho = _partida.EmCombate ? _partida.ArmaSelecionada.ID : 0;
         eu.Firme = _partida.Firmeza > 0;
+        MostraBarreira();
+        _hud.MostraMana(_partida);
         _cinta.MostraHabilidades(_partida);
         _cinta.MostraEsperas(_partida);
+    }
+
+    // A casca dura o que o Motor diz: some sozinha quando se gasta ou se apaga
+    private void MostraBarreira()
+    {
+        bool viva = _casca != null && IsInstanceValid(_casca) && !_casca.IsQueuedForDeletion() && _casca.GetParent() == _areaAtiva.Jogador;
+        if (_partida.Barreira > 0)
+        {
+            if (!viva)
+                _areaAtiva.Jogador.AddChild(_casca = Efeito("arcano_barreira", Vector2.Zero));
+            // Pisca quando está para acabar
+            _casca.Visible = _partida.TempoDaBarreira > 1 || Preferencias.MenosClaroes || (int)(_partida.TempoDaBarreira * 8) % 2 == 0;
+        }
+        else if (viva)
+        {
+            _casca.QueueFree();
+            _casca = null;
+        }
     }
 
     private static float Pixels(double alcance) => ALCANCE_ATAQUE * (float)alcance;
@@ -108,11 +133,13 @@ public partial class Jogo
         if (h.DeFlechas)
         {
             ComecaMira(alcance);
-            Som.Toca(this, "puxar", -11f, 0.06f);
+            Som.Toca(this, h.Mana > 0 ? "conjurar" : "puxar", -11f, 0.06f);
             MiraDoUso();
         }
         else if (_fase > 0)
             eu.MostraPose(_rumoDoUso, _uso.Arma.ID, 0, _fase + 0.1);
+        if (h.Mana > 0 && _fase > 0)
+            eu.AddChild(_conjuro = Efeito("arcano_conjura", Vector2.Zero));
         if (_fase > 0.1 && h.Forma is Forma.EmVolta or Forma.Linha)
         {
             _marcaDoUso = Efeitos.Marca(eu, alcance, h.Forma == Forma.Linha ? Pixels(h.Largura) : 0f);
@@ -158,7 +185,7 @@ public partial class Jogo
     private void MiraDoUso()
     {
         var e = _uso.Execucao;
-        SegueMira(Pixels(e.Alcance), 1f - (float)Math.Max(0, _fase / e.Preparo), _uso.Arma.ID, Leque(e.Cortes, _uso.Habilidade.Abertura));
+        SegueMira(Pixels(e.Alcance), 1f - (float)Math.Max(0, _fase / e.Preparo), _uso.Arma.ID, Leque(e.Cortes, _uso.Habilidade.Abertura), _uso.Habilidade.Largura > 0 ? _uso.Habilidade.Largura : ((ArmaADistancia)_uso.Arma).Largura);
     }
 
     // Acabou o preparo
@@ -169,6 +196,7 @@ public partial class Jogo
         var eu = _areaAtiva.Jogador;
         _fase = e.Cortes > 1 ? e.Duracao / e.Cortes : e.Duracao;
         ApagaMarca();
+        ApagaConjuro();
         Som.Toca(this, SonsDasHabilidades.GetValueOrDefault(h.ID, "golpe"), -6f, 0.05f);
         switch (h.Forma)
         {
@@ -198,6 +226,11 @@ public partial class Jogo
         float alcance = Pixels(_uso.Execucao.Alcance), largura = Pixels(_uso.Execucao.Largura);
         switch (h.Forma)
         {
+            case Forma.EmVolta when h.Mana > 0: // a onda para onde a habilidade acaba
+                eu.MostraAtaque(Vector2.Down, _uso.Arma.ID);
+                Apresenta(Momento.Pulso, eu.Position, Vector2.Zero, alcance);
+                eu.Treme(0.8f);
+                break;
             case Forma.EmVolta when h.Dano == 0: // um grito
                 Efeitos.Anel(_areaAtiva, eu.Position, alcance, 0.3, Estilo.Pergaminho, 3f);
                 Efeitos.Anel(_areaAtiva, eu.Position, alcance * 0.7f, 0.4, new Color(Estilo.Cura, 0.8f), 3f);
@@ -235,6 +268,13 @@ public partial class Jogo
         ApresentaGolpe(alvos, () => _partida.Acertar(_uso, alvos.Select(i => new Alvo(i.Monstro, i.Aberto)).ToArray()), 140f * (float)h.Empurra, h.Dano == 0);
     }
 
+    private void ApagaConjuro()
+    {
+        if (_conjuro != null && IsInstanceValid(_conjuro))
+            _conjuro.QueueFree();
+        _conjuro = null;
+    }
+
     private void ApagaMarca()
     {
         _marcaDoUso?.QueueFree();
@@ -251,6 +291,7 @@ public partial class Jogo
         if (IsInstanceValid(_marcaDoUso))
             ApagaMarca();
         _marcaDoUso = null;
+        ApagaConjuro();
         if (_uso.Habilidade.DeFlechas && !_agiu)
             LargaMira();
         if (_areaAtiva != null)
@@ -315,6 +356,7 @@ public partial class Jogo
         bool Toca(Inimigo2D i) => _uso.Habilidade.Forma switch
         {
             Forma.Alvo => i == _alvoDoUso,
+            Forma.Si => false,
             Forma.Linha => NaLinha(i, eu, _rumoDoUso, alcance, largura),
             Forma.Passagem => Geometry2D.GetClosestPointToSegment(i.Position, _origemDoUso, eu).DistanceTo(i.Position) <= largura / 2f + i.Raio,
             _ => eu.DistanceTo(i.Position) - i.Raio <= alcance,
@@ -328,7 +370,7 @@ public partial class Jogo
     private void Aprende(Habilidade h)
     {
         int antes = _partida.Jogador.Habilidades.Count;
-        bool primeira = antes == 0;
+        bool primeira = _partida.Jogador.Habilidades.All(id => Mundo.HabilidadePorID(id).Mana > 0); // a primeira que gasta fôlego
         _painelLoja.Resposta = string.Concat(Pede(() => _partida.Aprender(h))).Trim();
         bool aprendeu = _partida.Jogador.Habilidades.Count > antes;
         Som.Toca(this, aprendeu ? "quest" : "negado", -8f);
@@ -337,7 +379,9 @@ public partial class Jogo
         int vaga = Enumerable.Range(0, Jogador.AtalhosPorArma).FirstOrDefault(v => _partida.Jogador.NoAtalho(h.Arma ?? _partida.ArmaSelecionada.Tipo, v) == h, -1);
         _painelLoja.Resposta += vaga >= 0 ? $" Tecla {Controles.Texto(AcaoDoAtalho(vaga))}{(h.Arma is { } tipo && tipo != _partida.ArmaSelecionada.Tipo ? $", com {Partida.NomeDoTipo(tipo)} na mão" : "")}."
             : $" Os dois atalhos estão ocupados: escolha na tela de habilidades ({Controles.Texto("abrir_habilidades")}).";
-        if (primeira)
+        if (h.Mana > 0 && _partida.Jogador.Habilidades.Count(id => Mundo.HabilidadePorID(id).Mana > 0) == 1)
+            _mensagens.AdicionaMensagem("Feitiços gastam mana. Lutando, ela não volta sozinha: os dardos do cajado, que não gastam nada, devolvem um pouco ao acertar. Em paz, volta em segundos.\n");
+        else if (primeira)
             _mensagens.AdicionaMensagem($"Habilidades gastam fôlego: ele volta com o tempo, e mais depressa acertando golpes. {Controles.Texto("abrir_habilidades")} mostra as que você sabe.\n");
     }
 

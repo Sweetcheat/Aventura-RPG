@@ -18,6 +18,9 @@ namespace Motor
         public const int HABILIDADE_ID_BRADO               = 8;
         public const int HABILIDADE_ID_LEQUE               = 9;
         public const int HABILIDADE_ID_FLECHA_PERFURANTE   = 10;
+        public const int HABILIDADE_ID_ORBE_ARCANO         = 11;
+        public const int HABILIDADE_ID_PULSO_ARCANO        = 12;
+        public const int HABILIDADE_ID_BARREIRA_ARCANA     = 13;
 
         // Na ordem em que a tela as mostra
         public static readonly List<Habilidade> Habilidades = new List<Habilidade>
@@ -92,6 +95,28 @@ namespace Motor
                 Dano = 190, Interrompe = true, Empurra = 1.2, Preparo = 0.6, Recuperacao = 0.6, Recarga = 5, Passo = 0.35,
                 Atributo = Atributo.Agilidade, AlcancePorPonto = 1, Sinergia = "Agilidade: +1% de alcance por ponto", Preco = 60,
             },
+            // Os feitiços: gastam mana, e nenhum fôlego
+            new Habilidade(HABILIDADE_ID_ORBE_ARCANO, "Orbe arcano", "Uma esfera lenta e pesada, que gasta tudo no primeiro inimigo que tocar. Voa reta: não procura ninguém, como faz o dardo.")
+            {
+                Quando = "Contra um inimigo que vale a mana, com ele vindo na sua direção. O preparo prende os pés.",
+                Arma = TipoDeArma.Cajado, Forma = Forma.Tiro, Alcance = 1.1, Alvos = 1, Velocidade = 0.85, Largura = 0.5, Custo = 0, Mana = 10,
+                Dano = 260, Empurra = 1.6, Preparo = 0.5, Recuperacao = 0.5, Recarga = 4, Passo = 0.45,
+                Atributo = Atributo.Inteligencia, AlcancePorPonto = 1, Sinergia = "Inteligência: +1% de alcance por ponto",
+            },
+            new Habilidade(HABILIDADE_ID_PULSO_ARCANO, "Pulso arcano", "Uma onda que sai de você e atinge todos em volta: fere, afasta e atordoa por um instante.")
+            {
+                Quando = "Quando chegam perto demais. Contra um só, o orbe rende mais.",
+                Arma = TipoDeArma.Cajado, Forma = Forma.EmVolta, Alcance = 1.7, Alvos = 14, Custo = 0, Mana = 14,
+                Dano = 130, Empurra = 2.6, Atordoa = 0.4, Preparo = 0.35, Recuperacao = 0.55, Recarga = 7, Passo = 0.5,
+                Atributo = Atributo.Inteligencia, AtordoaPorPonto = 0.02, Sinergia = "Inteligência: +0,02 s de atordoamento por ponto", Preco = 30,
+            },
+            new Habilidade(HABILIDADE_ID_BARREIRA_ARCANA, "Barreira arcana", "Uma casca de luz à sua volta, que absorve o dano até se gastar ou se apagar. Continua com você se trocar de arma.")
+            {
+                Quando = "Antes do golpe que você não vai conseguir evitar. Não apara nem devolve nada: compra tempo.",
+                Arma = TipoDeArma.Cajado, Forma = Forma.Si, Imediata = true, Custo = 0, Mana = 12,
+                Absorve = 12, TempoDaBarreira = 6, Duracao = 0.15, Recarga = 14, Passo = 0.8,
+                Atributo = Atributo.Inteligencia, AbsorvePorPonto = 1.5, Sinergia = "Inteligência: +1,5 de dano absorvido por ponto", Preco = 60,
+            },
         };
 
         public static Habilidade HabilidadePorID(int id) // a cada passo, para cada atalho: sem criar nada
@@ -102,10 +127,12 @@ namespace Motor
             return null;
         }
 
-        // Quem ensina o quê: perto de onde vai servir. O capitão, antes da mata; Tomé, para
+        // Quem ensina o quê: perto de onde vai servir. A alquimista, os feitiços; o capitão, antes da mata; Tomé, para
         // o que se acha na Estrada
         private static void ColoqueMestres()
         {
+            LocalPorID(LOCAL_ID_CABANA_DOS_ALQUIMISTAS).Loja.Ensina =
+                new[] { HABILIDADE_ID_ORBE_ARCANO, HABILIDADE_ID_PULSO_ARCANO, HABILIDADE_ID_BARREIRA_ARCANA }.Select(HabilidadePorID).ToList();
             LocalPorID(LOCAL_ID_POSTO_DE_GUARDA).Loja = new Loja("Capitão da guarda", new List<Item>(), false, false)
             {
                 Ensina = new[] { HABILIDADE_ID_CORTE_GIRATORIO, HABILIDADE_ID_PANCADA_ATORDOANTE, HABILIDADE_ID_SEQUENCIA_DE_CORTES, HABILIDADE_ID_LEQUE, HABILIDADE_ID_BRADO }.Select(HabilidadePorID).ToList(),

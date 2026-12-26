@@ -26,6 +26,7 @@ namespace Motor
             Jogador.Inventario.Add(new InventarioItem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA), 1) { Lugar = new Lugar(Slot.MaoPrincipal, 1) });
             MonstrosAtuais = new List<Monstro>();
             Refugio = Mundo.LocalPorID(Mundo.LOCAL_ID_CASA);
+            Mana = Jogador.ManaMaxima;
         }
 
         // Uma aventura nova, com quem o jogador criou. O começo é o mesmo para todos
@@ -241,6 +242,9 @@ namespace Motor
                 Jogador.Inventario.First(ii => ii.Detalhes.ID == achado.ItemExigido.ID).Quantidade--;
             foreach (var item in achado.Itens)
             {
+                // Equipamento é um de cada: quem já o comprou não o ganha outra vez
+                if (EhEquipamento(item.Detalhes) && Jogador.Tem(item.Detalhes))
+                    continue;
                 mensagens.Add($"Você encontrou: {item.Quantidade} {(item.Quantidade == 1 ? item.Detalhes.Nome : item.Detalhes.NomePlural)}{Environment.NewLine}");
                 for (int i = 0; i < item.Quantidade; i++)
                     Recebe(item.Detalhes, mensagens);
@@ -295,7 +299,8 @@ namespace Motor
         {
             Jogador.VidaAtual = Jogador.VidaMaximaEfetiva;
             Folego = FolegoMaximo;
-            RecargaDaPocao = 0;
+            Mana = Jogador.ManaMaxima;
+            RecargaDaPocao = RecargaDaPocaoDeMana = 0;
             _sobreviventes.Clear();
         }
 
@@ -393,11 +398,11 @@ namespace Motor
         private void GolpeiaMonstro(Arma armaAtual, Monstro alvo, List<string> mensagens, int percentual = 100)
         {
             var (minimo, maximo) = Jogador.DanoCom(armaAtual);
-            GolpeiaMonstro(alvo, minimo, maximo, Jogador.CriticoCom(armaAtual), mensagens, percentual);
+            GolpeiaMonstro(alvo, minimo, maximo, Jogador.CriticoCom(armaAtual), mensagens, percentual, armaAtual.TipoDeDano);
         }
 
         // Com os números já em mãos: os de agora ou os de quando a flecha saiu
-        private void GolpeiaMonstro(Monstro alvo, int minimo, int maximo, int chanceDeCritico, List<string> mensagens, int percentual)
+        private void GolpeiaMonstro(Monstro alvo, int minimo, int maximo, int chanceDeCritico, List<string> mensagens, int percentual, TipoDeDano tipo)
         {
             _combate = TempoDeCombate;
             int danoAoMonstro = GeradorNumeroAleatorio.NumeroEntre(minimo, maximo);
@@ -409,8 +414,8 @@ namespace Motor
             if (percentual != 100)
                 danoAoMonstro = Jogador.Parte(danoAoMonstro, percentual);
 
+            _golpes.Add(new Golpe(alvo, danoAoMonstro, critico, tipo, Math.Min(danoAoMonstro, alvo.VidaAtual)));
             alvo.VidaAtual -= danoAoMonstro;
-            _golpes.Add(new Golpe(alvo, danoAoMonstro, critico));
             mensagens.Add($"Você acertou o(a) {alvo.Nome} e causou {danoAoMonstro} ponto(s) de dano{(critico ? " (CRÍTICO!)" : "")}.{Environment.NewLine}");
 
             if (alvo.VidaAtual <= 0)
@@ -538,8 +543,8 @@ namespace Motor
         /*  O projétil se perdeu (parede, alcance) sem ferir ninguém. */
         public void DisparoPerdido(Disparo disparo) => _disparos.Remove(disparo);
 
-        // Todo dano ao jogador passa por aqui: o Revide, a armadura, o escudo e o Brado, nesta
-        // ordem. Sem chegada, o golpe não vem de lado nenhum, e o escudo não o encontra
+        // Todo dano ao jogador passa por aqui: o Revide, a armadura, o escudo, o Brado e a
+        // Barreira arcana, nesta ordem. Sem chegada, o golpe não vem de lado nenhum, e o escudo não o encontra
         private void FereJogador(Monstro monstro, bool dePerto, Chegada? chegada, List<string> mensagens)
         {
             _combate = TempoDeCombate;
@@ -555,7 +560,9 @@ namespace Motor
                 danoAoJogador -= danoAoJogador * _aparaDaFirmeza / 100;
             if (seguro > 0)
                 danoAoJogador = Math.Max(danoAoJogador, (sorteado * PassaPeloEscudo + 99) / 100);
-            string defesas = string.Join(", ", new[] { aparado > 0 ? $"a armadura aparou {aparado}" : null, seguro > 0 ? $"o escudo segurou {seguro}" : null }.Where(d => d != null));
+            int absorvido = AbsorveNaBarreira(danoAoJogador);
+            danoAoJogador -= absorvido;
+            string defesas = string.Join(", ", new[] { aparado > 0 ? $"a armadura aparou {aparado}" : null, seguro > 0 ? $"o escudo segurou {seguro}" : null, absorvido > 0 ? $"a barreira absorveu {absorvido}" : null }.Where(d => d != null));
             mensagens.Add($"O(A) {monstro.Nome} causou a você {danoAoJogador} pontos de dano{(defesas != "" ? $" ({defesas})" : "")}.{Environment.NewLine}");
 
             Jogador.VidaAtual -= danoAoJogador;
@@ -575,6 +582,7 @@ namespace Motor
         private void Recebe(Item item, List<string> mensagens)
         {
             Jogador.AdicioneItemAoInventario(item);
+            PreparaVagaDeMana(item);
             if (item is not Arma arma)
                 return;
             if (Jogador.Falta(arma) is { } falta)
@@ -654,8 +662,12 @@ namespace Motor
             return mensagens;
         }
 
-        // Sem a joia, a vida que ela dava se vai; pô-la de volta não cura
-        private void LimitaVida() => Jogador.VidaAtual = Math.Min(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
+        // Sem a joia, a vida e a mana que ela dava se vão; pô-la de volta não as devolve
+        private void LimitaVida()
+        {
+            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
+            Mana = _mana;
+        }
 
         /*  Com os pontos de volta, uma peça pode pedir o que ele não tem mais: vai para a
             mochila, e nada se perde. Sem arma no conjunto em uso, passa-se a outro. */
@@ -822,6 +834,7 @@ namespace Motor
 
             _recargas.Clear();
             Firmeza = 0;
+            DesfazBarreira();
             BaixaEscudo();
             // Não é uma viagem: nenhuma passagem ou porta o detém
             _sobreviventes.Clear();
@@ -844,7 +857,7 @@ namespace Motor
             }
         }
 
-        /*  Gasta um ponto de atributo. O Vigor novo já vem cheio. */
+        /*  Gasta um ponto de atributo. O Vigor novo já vem cheio; a mana da Inteligência, não. */
         public List<string> DistribuirPonto(Atributo atributo)
         {
             var mensagens = new List<string>();
@@ -858,6 +871,7 @@ namespace Motor
             {
                 case Atributo.Forca: Jogador.Forca++; break;
                 case Atributo.Agilidade: Jogador.Agilidade++; break;
+                case Atributo.Inteligencia: Jogador.Inteligencia++; break;
                 case Atributo.Vigor:
                     Jogador.Vigor++;
                     Jogador.VidaAtual += Jogador.VidaPorVigor;
@@ -928,8 +942,9 @@ namespace Motor
             return mensagens;
         }
 
-        // Barato no começo, uma decisão depois
-        public int PrecoRedistribuicao => 10 * Jogador.Level;
+        // Barato no começo, uma decisão depois. Quem já tinha gasto pontos quando a Inteligência
+        // chegou refaz a conta uma vez de graça (Salvamento.MigraDaVersao10)
+        public int PrecoRedistribuicao => Jogador.Fez(Mundo.FEITO_ID_PODE_REPENSAR) ? 0 : 10 * Jogador.Level;
 
         /*  Devolve todos os pontos de atributo para distribuir de novo. */
         public List<string> RedistribuirPontos()
@@ -945,6 +960,7 @@ namespace Motor
             else
             {
                 Jogador.Ouro -= PrecoRedistribuicao;
+                Jogador.Feitos.Remove(Mundo.FEITO_ID_PODE_REPENSAR);
                 ZerarPontos();
                 mensagens.Add($"Seus pontos voltaram: {Jogador.PontosDisponiveis} para distribuir.{Environment.NewLine}");
                 GuardaOQueNaoServe(mensagens);
@@ -954,8 +970,8 @@ namespace Motor
 
         private void ZerarPontos()
         {
-            Jogador.Forca = Jogador.Agilidade = Jogador.Vigor = Jogador.AtributoInicial;
-            Jogador.VidaAtual = Math.Min(Jogador.VidaAtual, Jogador.VidaMaximaEfetiva);
+            Jogador.Forca = Jogador.Agilidade = Jogador.Vigor = Jogador.Inteligencia = Jogador.AtributoInicial;
+            LimitaVida();
         }
 
         /*  Save (Fase 14): grava o estado do jogo em JSON no caminho
@@ -1007,10 +1023,11 @@ namespace Motor
             Jogador.Forca = estado.Forca;
             Jogador.Agilidade = estado.Agilidade;
             Jogador.Vigor = estado.Vigor;
+            Jogador.Inteligencia = estado.Inteligencia;
             // Distribuição impossível (regra de pontos mudou, arquivo editado):
             // os pontos voltam para o jogador em vez de o save ser recusado
-            if (Math.Min(estado.Forca, Math.Min(estado.Agilidade, estado.Vigor)) < Jogador.AtributoInicial
-                || (long)estado.Forca + estado.Agilidade + estado.Vigor - 3 * Jogador.AtributoInicial > (Jogador.Level - 1) * Jogador.PontosPorLevel)
+            if (new[] { estado.Forca, estado.Agilidade, estado.Vigor, estado.Inteligencia }.Min() < Jogador.AtributoInicial
+                || (long)estado.Forca + estado.Agilidade + estado.Vigor + estado.Inteligencia - 4 * Jogador.AtributoInicial > (Jogador.Level - 1) * Jogador.PontosPorLevel)
                 ZerarPontos();
 
             Jogador.Inventario = new List<InventarioItem>();
@@ -1044,10 +1061,13 @@ namespace Motor
             estado.Consumiveis.CopyTo(Jogador.Consumiveis);
             Encerrar(EmUso);
             Firmeza = 0;
+            DesfazBarreira();
             BaixaEscudo();
             _combate = Math.Clamp(estado.Combate, 0, TempoDeCombate); // carregar não é uma saída da luta
             Folego = estado.Folego;
+            Mana = estado.Mana;
             RecargaDaPocao = Math.Clamp(estado.RecargaDaPocao, 0, EsperaDaPocao);
+            RecargaDaPocaoDeMana = Math.Clamp(estado.RecargaDaPocaoDeMana, 0, EsperaDaPocaoDeMana);
             _recargas.Clear();
             foreach (var recarga in estado.Recargas)
                 DefineRecarga(recarga.HabilidadeId, Math.Min(recarga.Segundos, Mundo.HabilidadePorID(recarga.HabilidadeId).Recarga));

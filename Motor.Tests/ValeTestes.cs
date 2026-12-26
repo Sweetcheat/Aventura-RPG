@@ -152,7 +152,7 @@ static partial class Program
         });
 
         // Para cada peça nova, há personagens do nível dela que a usam sem gastar tudo nisso
-        Verificar(Mundo.Itens.OfType<Equipamento>().All(e => Math.Max(0, e.ForcaExigida - 5) + Math.Max(0, e.AgilidadeExigida - 5) + Math.Max(0, e.VigorExigido - 5) <= (Math.Max(1, e.NivelExigido) - 1) * Jogador.PontosPorLevel / 2),
+        Verificar(Mundo.Itens.OfType<Equipamento>().All(e => Math.Max(0, e.ForcaExigida - 5) + Math.Max(0, e.AgilidadeExigida - 5) + Math.Max(0, e.VigorExigido - 5) + Math.Max(0, e.InteligenciaExigida - 5) <= (Math.Max(1, e.NivelExigido) - 1) * Jogador.PontosPorLevel / 2),
             "nenhum requisito pede mais da metade dos pontos do nível dele");
     }
 

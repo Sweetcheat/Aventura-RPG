@@ -33,7 +33,7 @@ static partial class Program
         Verificar(arcos.All(a => arcos.All(b => a == b || Virtudes(a).Zip(Virtudes(b)).Any(v => v.First > v.Second))), "nenhum é melhor que outro em tudo");
         Verificar(arcos.All(a => Mundo.Achados.Any(x => x.Itens.Any(i => i.Detalhes == a)) || Mundo.Locais.Any(l => l.Lojas.Any(o => o.Itens.Contains(a))) || Mundo.Receitas.Any(r => r.Resultado == a)), "todos se conseguem em algum lugar");
         var curto = ArcoDe(Mundo.ITEM_ID_ARCO_CURTO);
-        Verificar(NovaPartida().Jogador.PodeUsar(curto) && Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA).Loja.Itens.Contains(curto), "o primeiro se compra na Praça e não pede nada");
+        Verificar(NovaPartida().Jogador.PodeUsar(curto) && Mundo.AchadoPorID(Mundo.ACHADO_ID_ARCO_DA_PRACA).LocalID == Mundo.LOCAL_ID_PRACA, "o primeiro se ganha na Praça e não pede nada");
         var j = NovaPartida().Jogador;
         double Puxa(int agilidade) { j.Agilidade = agilidade; return j.PuxadaCom(curto); }
         Verificar(Puxa(5) > Puxa(20) && Math.Abs(j.PuxadaCom(curto) / j.IntervaloCom(curto) - curto.Puxada / curto.Intervalo) < 1e-9, "a Agilidade encurta a puxada e a recuperação por igual");
@@ -189,8 +189,8 @@ static partial class Program
         var j = p.Jogador;
         j.Ouro = 1000;
         p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
-        p.Comprar(Mundo.ItemPorID(Mundo.ITEM_ID_ARCO_CURTO));
-        Verificar(Da(p, Mundo.ITEM_ID_ARCO_CURTO).Lugar == Mao(3) && j.ConjuntoAtivo == 1, "comprado, o arco vai para o conjunto 3, e nada muda na mão");
+        p.Examinar(Achado(Mundo.ACHADO_ID_ARCO_DA_PRACA));
+        Verificar(Da(p, Mundo.ITEM_ID_ARCO_CURTO).Lugar == Mao(3) && j.ConjuntoAtivo == 1 && j.Ouro == 1000, "ganho da sentinela, o arco vai para o conjunto 3, e nada muda na mão");
         Verificar(p.AtivarConjunto(2).Single().Contains("vazio") && j.ConjuntoAtivo == 1, "um conjunto vazio é recusado, e diz-se");
         p.TrocarConjunto();
         Verificar(j.ConjuntoAtivo == 3 && j.Arma.ID == Mundo.ITEM_ID_ARCO_CURTO, "a tecla de trocar pula o vazio e chega ao arco");
@@ -216,7 +216,7 @@ static partial class Program
 
         // Só o que está em uso vale
         var outro = Da(p, Mundo.ITEM_ID_ARCO_CURTO);
-        Verificar(j.Estatisticas.Arco == outro.Detalhes && j.Estatisticas.Puxada > 0 && j.EstatisticasDo(1).Arco == null, "a ficha mostra a puxada só com o arco");
+        Verificar(j.Estatisticas.ADistancia == outro.Detalhes && j.Estatisticas.Puxada > 0 && j.EstatisticasDo(1).ADistancia == null, "a ficha mostra a puxada só com o arco");
         NoCampo(p, Mundo.MONSTRO_ID_RATO);
         p.MonstrosAtuais[0].VidaAtual = p.MonstrosAtuais[0].VidaMaxima = 1000;
         p.AcertoDaFlecha(p.SoltarFlecha(), p.MonstrosAtuais[0]);
@@ -257,7 +257,7 @@ static partial class Program
             var r = NovaPartida();
             Verificar(r.Carregar(caminho) && Salvamento.ParaTexto(r) == Salvamento.ParaTexto(antiga) && !r.Pronto(3) && r.ProximoConjunto == 1, "uma aventura da versão 9 abre igual, com o terceiro conjunto vazio");
             r.Salvar(caminho);
-            Verificar(File.ReadAllText(caminho + ".v9") == v9 && File.ReadAllText(caminho).Contains("\"Versao\": 10"), "e o original fica guardado ao salvar");
+            Verificar(File.ReadAllText(caminho + ".v9") == v9 && File.ReadAllText(caminho).Contains($"\"Versao\": {Salvamento.VersaoAtual}"), "e o original fica guardado ao salvar");
 
             // Editado: conjunto 3 em uso sem nada nele, e uma espada lá
             File.WriteAllText(caminho, v9.Replace("\"ConjuntoAtivo\": 2", "\"ConjuntoAtivo\": 3").Replace("\"Conjunto\": 1", "\"Conjunto\": 3"));

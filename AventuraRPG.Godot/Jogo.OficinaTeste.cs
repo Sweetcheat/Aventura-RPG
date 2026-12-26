@@ -130,6 +130,7 @@ public partial class Jogo
         Confere(Quantos(Mundo.ITEM_ID_POCAO_DE_CURA) == 10 && jogador.Ouro == ouro - 40 && Quantos(Mundo.ITEM_ID_CAUDA_DE_RATO) == 0 && Quantos(Mundo.ITEM_ID_GLANDULA_DE_SAPO) == 0, "oito cliques com material para duas: duas");
         // Clicar numa receita só a mostra
         DaMaterial(cura);
+        await Quadros(2);
         string intacto = Salvamento.ParaTexto(_partida);
         foreach (int i in new[] { 1, 0 })
         {
@@ -137,7 +138,7 @@ public partial class Jogo
             foreach (bool apertado in new[] { true, false })
                 GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = apertado, Position = onde, GlobalPosition = onde }, true);
             await Quadros(2);
-            Confere(Salvamento.ParaTexto(_partida) == intacto && _painelOficina.Textos.Contains(i == 1 ? "O pó de asa" : "Sim, é cauda"), "clicar numa receita a mostra, e não a fabrica");
+            Confere(Salvamento.ParaTexto(_partida) == intacto && _painelOficina.Textos.Contains(i == 1 ? "O pó de asa" : "Sim, é cauda"), $"clicar numa receita a mostra, e não a fabrica ({i})");
         }
         Tecla(Key.Enter);
         await Quadros(2);
@@ -184,7 +185,7 @@ public partial class Jogo
         DaMaterial(R(Mundo.RECEITA_ID_COLAR_DE_CACOS));
         AbreOficina(Mundo.Bancada);
         await Quadros(2);
-        Tecla(Key.Down);
+        _painelOficina.FindChildren("*", "Button", true, false).OfType<Button>().ElementAt(Mundo.Receitas.Where(r => r.Oficina == Mundo.Bancada).ToList().IndexOf(R(Mundo.RECEITA_ID_COLAR_DE_CACOS))).GrabFocus();
         await Quadros(2);
         Tecla(Key.Enter);
         Confere(Quantos(Mundo.ITEM_ID_COLAR_DE_CACOS) == 0 && _painelOficina.Textos.Contains("Ribeira"), "sem o molde, Mirela diz onde procurar");

@@ -55,8 +55,10 @@ namespace Motor
         // perseguido: há quem venha atrás. Correr em círculos não é descansar
         public void PassaTempo(double segundos, bool perseguido = false)
         {
+            bool emLuta = EmCombate || perseguido;
             if (!EscudoErguido)
-                Folego += (EmCombate || perseguido ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
+                Folego += (emLuta ? FolegoPorSegundo : FolegoPorSegundoEmPaz) * segundos;
+            PassaTempoDaMagia(segundos, emLuta);
             PassaTempoDoEscudo(segundos);
             if (_recargas.Count > 0)
                 foreach (int id in _recargas.Keys.ToList())
@@ -78,6 +80,7 @@ namespace Motor
             : EmUso != null ? "Uma de cada vez."
             : Recarga(h) > 0 ? "Recarregando."
             : Folego < h.Custo ? "Sem fôlego."
+            : Mana < h.Mana ? "Sem mana."
             : null;
 
         public static string NomeDoTipo(TipoDeArma tipo) => tipo switch
@@ -88,16 +91,18 @@ namespace Motor
             TipoDeArma.Lanca => "lança",
             TipoDeArma.Martelo => "martelo",
             TipoDeArma.Arco => "arco",
+            TipoDeArma.Cajado => "cajado",
             _ => "nenhuma arma",
         };
 
-        /*  Começa a usar: o fôlego e a recarga são cobrados já, e quem desiste não os tem de
-            volta. Nulo (e nada muda) se há um Impedimento. */
+        /*  Começa a usar: o fôlego, a mana e a recarga são cobrados já, e quem desiste não os
+            tem de volta. Nulo (e nada muda) se há um Impedimento. */
         public UsoDeHabilidade Usar(Habilidade h)
         {
             if (Impedimento(h) != null)
                 return null;
             Folego -= h.Custo;
+            Mana -= h.Mana;
             DefineRecarga(h.ID, h.Recarga);
             EmUso = new UsoDeHabilidade(h, ArmaSelecionada, Jogador.Com(h, ArmaSelecionada));
             if (h.Forma == Forma.Guarda)
@@ -120,9 +125,11 @@ namespace Motor
             var h = uso.Habilidade;
             if (h.Firmeza > 0)
                 (Firmeza, _aparaDaFirmeza) = (h.Firmeza, uso.Execucao.Apara);
+            if (h.Absorve > 0)
+                (Barreira, TempoDaBarreira) = (uso.Execucao.Absorve, h.TempoDaBarreira);
 
             var atingidos = alvos.Where(a => MonstrosAtuais.Contains(a.Monstro)).DistinctBy(a => a.Monstro).Take(uso.Execucao.Alvos).ToList();
-            int dano = h.Dano + h.DanoPorAlvo * Math.Max(0, atingidos.Count - 1);
+            int dano = uso.Execucao.Percentual + h.DanoPorAlvo * Math.Max(0, atingidos.Count - 1);
             foreach (var alvo in atingidos)
             {
                 bool aberto = alvo.Aberto || alvo.Monstro.EstaAtordoado;
@@ -194,8 +201,9 @@ namespace Motor
 
         // ---- Aprender e escolher ----
 
-        // A primeira lição é de graça
-        public int PrecoDe(Habilidade h) => Jogador.Habilidades.Count == 0 ? 0 : h.Preco;
+        // A primeira lição é de graça. Os feitiços ficam de fora: o primeiro deles já não custa nada,
+        // e aprendê-lo por curiosidade não tira a ninguém a lição do capitão
+        public int PrecoDe(Habilidade h) => h.Mana == 0 && Jogador.Habilidades.All(id => Mundo.HabilidadePorID(id).Mana > 0) ? 0 : h.Preco;
 
         // Por que o mestre daqui não a ensina agora (nulo = ensina)
         public string ImpedeAprender(Habilidade h) =>

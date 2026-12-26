@@ -1,7 +1,7 @@
 namespace Motor
 {
     /*  Cada arma aproveita os atributos do seu jeito: é daí que saem as
-        builds (pesada com Força, leve com Agilidade), sem classes. */
+        builds (pesada com Força, leve com Agilidade, cajado com Inteligência), sem classes. */
     public class Arma : Equipamento
     {
         public int DanoMinimo { get; set; }
@@ -13,6 +13,9 @@ namespace Motor
         // Quanto cada ponto do atributo aumenta o dano (em %)
         public int EscalaForca { get; set; }
         public int EscalaAgilidade { get; set; }
+        public int EscalaInteligencia { get; set; }
+        // De que é o dano dela, e o das habilidades que se usam com ela
+        public TipoDeDano TipoDeDano { get; init; }
         // Somado à chance de crítico (em %)
         public int BonusCritico { get; set; }
         // Até onde chega, em relação a uma espada (a distância é da apresentação)

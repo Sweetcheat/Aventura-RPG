@@ -29,7 +29,7 @@ public partial class ProjetilVisual : Node2D
     // O mesmo caminho de uma flecha: o que o cenário detém e quem ela encontra
     public override void _PhysicsProcess(double delta)
     {
-        var (ate, parede, quem) = Flecha2D.Varre(GetParent<AreaLocal>(), _origem, Position, Position + _rumo * Velocidade * (float)delta);
+        var (ate, parede, quem) = Flecha2D.Varre(GetParent<AreaLocal>(), _origem, Position, Position + _rumo * Velocidade * (float)delta, 3f);
         bool chegou = quem.Count > 0 || parede || ate.DistanceTo(_origem) >= _alcance;
         Position = quem.Count > 0 ? quem[0].Inimigo.Position : ate;
         if (!chegou)

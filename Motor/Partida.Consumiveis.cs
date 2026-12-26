@@ -38,12 +38,13 @@ namespace Motor
         public List<string> UsarConsumivel(Consumivel item) => item switch
         {
             PocaoCura pocao => UsarPocao(pocao),
+            PocaoMana pocao => UsarPocao(pocao),
             _ => throw new ArgumentException($"{item.Nome}: ninguém disse o que faz."),
         };
 
         // Quanto falta para poder usá-lo, e a espera inteira. As poções de cura dividem uma
-        // só; outra categoria pode ter a sua, ou nenhuma
-        public double RecargaDe(Consumivel item) => item is PocaoCura ? RecargaDaPocao : 0;
-        public double EsperaDe(Consumivel item) => item is PocaoCura ? EsperaDaPocao : 0;
+        // só; as de mana, outra; uma categoria nova pode ter a sua, ou nenhuma
+        public double RecargaDe(Consumivel item) => item switch { PocaoCura => RecargaDaPocao, PocaoMana => RecargaDaPocaoDeMana, _ => 0 };
+        public double EsperaDe(Consumivel item) => item switch { PocaoCura => EsperaDaPocao, PocaoMana => EsperaDaPocaoDeMana, _ => 0 };
     }
 }

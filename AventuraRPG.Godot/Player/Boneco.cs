@@ -26,7 +26,7 @@ public partial class Boneco : AnimatedSprite2D
         [Mundo.ITEM_ID_VARA_DA_RONDA] = 80,
         [Mundo.ITEM_ID_GARRA_DA_MATA] = 88,
     };
-    public static bool Desenha(int armaId) => Folhas.ContainsKey(armaId) || FolhasDosArcos.ContainsKey(armaId);
+    public static bool Desenha(int armaId) => Folhas.ContainsKey(armaId) || FolhasDosArcos.ContainsKey(armaId) || FolhasDosCajados.ContainsKey(armaId);
 
     // Arco novo: 16 quadros em arcos.txt (oito rumos com a corda solta, oito com ela puxada) e uma
     // linha aqui, com o primeiro deles
@@ -36,6 +36,15 @@ public partial class Boneco : AnimatedSprite2D
         [Mundo.ITEM_ID_ARCO_DE_CACA] = 16,
         [Mundo.ITEM_ID_ARCO_DA_SENTINELA] = 32,
         [Mundo.ITEM_ID_ARCO_DE_SEDA] = 48,
+    };
+
+    // Cajado novo: 16 quadros em cajados.txt (oito rumos apagado, oito com a ponta acesa) e uma linha aqui
+    private static readonly Dictionary<int, int> FolhasDosCajados = new()
+    {
+        [Mundo.ITEM_ID_CAJADO_DE_APRENDIZ] = 0,
+        [Mundo.ITEM_ID_CAJADO_FERRADO] = 16,
+        [Mundo.ITEM_ID_CANA_DO_VIDREIRO] = 32,
+        [Mundo.ITEM_ID_CAJADO_DE_ESPELHOS] = 48,
     };
 
     // Onde fica a mão e para onde aponta a arma (0 = leste, sentido horário,
@@ -83,6 +92,7 @@ public partial class Boneco : AnimatedSprite2D
 
     private static Texture2D Armas => Recursos.Carrega<Texture2D>("res://assets/arte/armas.png");
     private static Texture2D Arcos => Recursos.Carrega<Texture2D>("res://assets/arte/arcos.png");
+    private static Texture2D Cajados => Recursos.Carrega<Texture2D>("res://assets/arte/cajados.png");
     private Sprite2D _arma;
     private int _armaId;
     public int ArmaNaMao => _armaId;
@@ -203,7 +213,12 @@ public partial class Boneco : AnimatedSprite2D
             mao.X = Figurino.Largura - 1 - mao.X;
         if (FolhasDosArcos.TryGetValue(_armaId, out int folha))
         {
-            PosicionaArco(folha, mao, costas);
+            PosicionaArco(Arcos, folha, mao, costas, espelho ? 4 : 0);
+            return;
+        }
+        if (FolhasDosCajados.TryGetValue(_armaId, out folha))
+        {
+            PosicionaArco(Cajados, folha, mao, costas, 6); // de pé
             return;
         }
         _arma.Texture = Armas;
@@ -215,12 +230,12 @@ public partial class Boneco : AnimatedSprite2D
 
     private static readonly Vector2 PeitoDoArqueiro = new(15.5f, 20f);
 
-    private void PosicionaArco(int folha, Vector2 mao, bool costas)
+    private void PosicionaArco(Texture2D folhas, int folha, Vector2 mao, bool costas, int emRepouso)
     {
-        _arma.Texture = Arcos;
+        _arma.Texture = folhas;
         _arma.FlipH = false;
         // Fora da mira, de pé na mão, com a corda para dentro
-        int rumo = _mira is { } mira ? Mathf.PosMod(Mathf.RoundToInt(mira.Angle() / (Mathf.Pi / 4f)), 8) : Lado == "left" ? 4 : 0;
+        int rumo = _mira is { } mira ? Mathf.PosMod(Mathf.RoundToInt(mira.Angle() / (Mathf.Pi / 4f)), 8) : emRepouso;
         var centro = _mira is { } para ? PeitoDoArqueiro + (para * 9f).Round() : mao;
         _arma.Position = centro - new Vector2(LadoArma, LadoArma) / 2f + Offset;
         _arma.RegionRect = new Rect2((folha + rumo + (_mira != null && _puxado ? 8 : 0)) * LadoArma, 0, LadoArma, LadoArma);

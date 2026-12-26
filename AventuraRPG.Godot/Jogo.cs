@@ -223,14 +223,21 @@ public partial class Jogo : Node2D
     }
 
     // Um pedido ao Motor feito num painel: registra as mensagens e reexibe
-    private List<string> Pede(Func<List<string>> pedido)
+    protected List<string> Pede(Func<List<string>> pedido)
     {
-        bool TemArco() => _partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, Conjuntos.ADistancia)) != null;
-        bool tinha = TemArco();
+        Arma ADistancia() => _partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, Conjuntos.ADistancia))?.Detalhes as Arma;
+        bool TemCajado() => _partida.Jogador.Inventario.Any(ii => ii.Detalhes is Cajado);
+        bool TemArco() => _partida.Jogador.Inventario.Any(ii => ii.Detalhes is Arco);
+        bool tinha = ADistancia() != null, tinhaCajado = TemCajado(), tinhaArco = TemArco();
         var mensagens = pedido();
         foreach (var mensagem in mensagens)
             _mensagens.AdicionaMensagem(mensagem);
-        if (!tinha && TemArco()) // comprado, feito ou equipado
+        // Comprado, achado, feito ou equipado
+        if (ADistancia() is Cajado && !(tinha && tinhaCajado))
+            _mensagens.AdicionaMensagem($"O cajado vai no conjunto {Conjuntos.ADistancia}, o mesmo dos arcos: {Controles.Texto("conjunto_3")} o traz à mão. O dardo não gasta mana e procura quem está à frente; atacar e segurar {Controles.Texto("bloquear")} valem como no arco.\n");
+        else if (!tinhaCajado && TemCajado() || !tinhaArco && TemArco() && ADistancia() is Cajado)
+            _mensagens.AdicionaMensagem($"Arcos e cajados dividem o conjunto {Conjuntos.ADistancia}: o {(tinhaCajado ? "arco" : "cajado")} ficou na mochila. {Controles.Texto("abrir_inventario")} para trocá-los.\n");
+        else if (!tinha && ADistancia() != null)
             _mensagens.AdicionaMensagem($"O arco tem o seu próprio conjunto: {Controles.Texto("conjunto_3")} o traz à mão. Atira para onde o mouse aponta ou, só com o teclado, no inimigo do lado em que você anda. Segurar {Controles.Texto("bloquear")} segura a mira.\n");
         AtualizaInterface();
         return mensagens;
@@ -344,7 +351,7 @@ void fragment() {
         _mensagens.MaximoDeLinhas = _areaAtiva.Grupo.Numeroso ? 2 : 5; // em grupo, o chão importa mais
         CorreHabilidades(delta);
         CorreEscudo();
-        if (_partida.ArmaSelecionada is Arco arco)
+        if (_partida.ArmaSelecionada is ArmaADistancia arco)
             CorreArco(arco, delta);
         else if (_uso == null && _recargaGolpe <= 0 && _areaAtiva.Jogador.PodeGolpear && (_golpePedido > 0 || Input.IsActionPressed(Controles.Atacar) && !SegurandoEscudo))
         {
@@ -522,7 +529,7 @@ void fragment() {
 
         var morteAntes = _partida.UltimaMorte;
         int levelAntes = _partida.Jogador.Level, concluidasAntes = _partida.Jogador.Quests.Count(q => q.Completado);
-        int vidaAntes = _partida.Jogador.VidaAtual;
+        int vidaAntes = _partida.Jogador.VidaAtual, barreiraAntes = _partida.Barreira;
         var defesaAntes = _partida.UltimaDefesa;
 
         // Em guarda, quem golpeia pode sair ferido, ou cair
@@ -552,6 +559,13 @@ void fragment() {
         var jogador2d = _areaAtiva.Jogador;
         int dano = vidaAntes - _partida.Jogador.VidaAtual;
         bool segurou = _partida.UltimaDefesa is { } defesa && !ReferenceEquals(defesa, defesaAntes) && MostraDefesa(defesa, origem, dano);
+        if (barreiraAntes > _partida.Barreira)
+        {
+            Efeitos.Defendeu(_areaAtiva, jogador2d.Position, $"absorveu {barreiraAntes - _partida.Barreira}", Estilo.ManaClara, jogador2d.ZoomCamera);
+            Som.Toca(this, _partida.Barreira > 0 ? "bloqueio_magico" : "barreira_quebra", -7f, 0.05f);
+            if (_partida.Barreira == 0)
+                _areaAtiva.AddChild(Efeito("arcano_estalo", jogador2d.Position));
+        }
         if (dano > 0 && !segurou)
         {
             Som.Toca(this, "dano", -6f, 0.08f);
@@ -601,7 +615,7 @@ void fragment() {
             _areaAtiva.Jogador.PedeEsquiva();
         else if (evento.IsActionPressed("bloquear") && _painelAberto == null)
         {
-            if (_partida.ArmaSelecionada is not Arco && (_partida.Jogador.Escudo == null || _partida.Ruptura > 0))
+            if (_partida.ArmaSelecionada is not ArmaADistancia && (_partida.Jogador.Escudo == null || _partida.Ruptura > 0))
                 Recusa(_partida.ImpedeEscudo);
         }
         else if (evento.IsActionPressed(AcaoDoAtalho(0)) && _painelAberto == null)
@@ -639,7 +653,7 @@ void fragment() {
         AtualizaPausa();
     }
 
-    private void FechaPainelAberto()
+    protected void FechaPainelAberto()
     {
         if (_painelAberto == null)
             return;
@@ -881,9 +895,9 @@ void fragment() {
 
     // Os momentos do combate que têm um efeito visual. Sempre depois de o Motor decidir: aqui só
     // se mostra. O laboratório (Experimentos/LaboratorioVFX) troca alguns, para comparar
-    protected enum Momento { Corte, Critico, Impacto, Pancada, Bloqueio, BloqueioMagico, Flecha, Cura }
+    protected enum Momento { Corte, Critico, Impacto, Pancada, Bloqueio, BloqueioMagico, Flecha, Dardo, Orbe, Pulso, Cura, Mana }
 
-    protected virtual EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default) => new(nome, onde, rumo);
+    protected virtual EfeitoVisual Efeito(string nome, Vector2 onde, Vector2 rumo = default, double dura = 0) => new(nome, onde, rumo) { Dura = dura };
 
     // onde: os pés de quem recebe. rumo: para onde vai o golpe ou, no bloqueio, de onde ele veio
     protected virtual void Apresenta(Momento momento, Vector2 onde, Vector2 rumo, float alcance = 0f)
@@ -914,6 +928,20 @@ void fragment() {
             case Momento.Flecha:
                 Efeitos.Lascas(_areaAtiva, onde + new Vector2(0, -Flecha2D.Altura), -rumo);
                 break;
+            case Momento.Dardo:
+                _areaAtiva.AddChild(Efeito("arcano_estalo", onde));
+                break;
+            case Momento.Orbe:
+                _areaAtiva.AddChild(Efeito("arcano_impacto_violeta", onde));
+                eu.Treme(0.6f);
+                break;
+            case Momento.Pulso: // a folha é do tamanho dele; se um dia mudar, o anel ainda diz até onde vai
+                Efeitos.Anel(_areaAtiva, onde, alcance, 0.25, Estilo.ManaClara, 3f);
+                _areaAtiva.AddChild(Efeito("arcano_pulso", onde));
+                break;
+            case Momento.Mana:
+                eu.AddChild(Efeito("arcano_conjura", Vector2.Zero, dura: 0.6));
+                break;
             case Momento.Cura: // acompanha quem bebeu
                 eu.AddChild(Efeito("cura", Vector2.Zero));
                 break;
@@ -928,6 +956,12 @@ void fragment() {
         bool bateu = _uso is { Habilidade: { Forma: Forma.EmVolta, Atordoa: > 0 } };
         foreach (var (golpe, onde, rumo) in golpes)
         {
+            // Uma onda já se mostrou inteira: em cada um, só umas centelhas
+            if (golpe.Tipo == TipoDeDano.Arcano)
+            {
+                Efeitos.Respingo(_areaAtiva, onde + new Vector2(0, -12), golpe.Critico ? Estilo.Pergaminho : Estilo.ManaClara);
+                continue;
+            }
             if (!bateu && tipo is (TipoDeArma.Martelo or TipoDeArma.Porrete))
             {
                 bateu = true;
@@ -1025,7 +1059,8 @@ void fragment() {
     private void Consome(Consumivel item)
     {
         int vidaAntes = _partida.Jogador.VidaAtual;
-        bool precisa = vidaAntes < _partida.Jogador.VidaMaximaEfetiva;
+        double manaAntes = _partida.Mana;
+        bool precisa = item is PocaoMana ? manaAntes < _partida.Jogador.ManaMaxima : vidaAntes < _partida.Jogador.VidaMaximaEfetiva;
         bool acabou = _partida.Quantidade(item) == 0;
         double falta = _partida.RecargaDe(item);
         foreach (var mensagem in _partida.UsarConsumivel(item))
@@ -1038,6 +1073,13 @@ void fragment() {
             Som.Toca(this, "gole", -8f);
             Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{cura}", Estilo.Cura, jogador2d.ZoomCamera);
             Apresenta(Momento.Cura, jogador2d.Position, Vector2.Zero);
+        }
+        else if (_partida.Mana > manaAntes && _areaAtiva != null)
+        {
+            var jogador2d = _areaAtiva.Jogador;
+            Som.Toca(this, "gole", -8f);
+            Efeitos.Texto(_areaAtiva, jogador2d.Position, $"+{Math.Round(_partida.Mana - manaAntes)} de mana", Estilo.ManaClara, jogador2d.ZoomCamera);
+            Apresenta(Momento.Mana, jogador2d.Position, Vector2.Zero);
         }
         else if (precisa && _painelAberto == null && (acabou || falta > 0)) // na mochila, a ficha já diz
             Recusa(acabou ? $"sem {item.Nome}" : $"poção em {Math.Ceiling(falta)} s");
@@ -1125,7 +1167,7 @@ void fragment() {
     {
         if (_partida == null)
             return; // chamada adiada, já na tela de título
-        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {(_partida.Jogador.Escudo != null ? $"{Controles.Texto("bloquear")} bloquear   " : _partida.ArmaSelecionada is Arco ? $"{Controles.Texto("bloquear")} segurar a mira   " : "")}{Controles.Texto("abrir_inventario")} inventário   " +
+        _atalhos.Text = $"{Controles.Texto("atacar")} atacar   {Controles.Texto("esquivar")} esquivar   {(_partida.Jogador.Escudo != null ? $"{Controles.Texto("bloquear")} bloquear   " : _partida.ArmaSelecionada is ArmaADistancia ? $"{Controles.Texto("bloquear")} segurar a mira   " : "")}{Controles.Texto("abrir_inventario")} inventário   " +
             $"{Controles.Texto("abrir_personagem")} personagem   {Controles.Texto("abrir_quests")} diário   {Controles.Texto("abrir_mapa")} mapa   Esc menu";
         _vinheta.SetShaderParameter("ritmo", Preferencias.MenosClaroes ? 0f : 0.25f);
         var jogador = _partida.Jogador;
@@ -1201,7 +1243,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos, TestaEfeitos };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos, TestaEfeitos, TestaMagia };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")
@@ -2572,7 +2614,7 @@ void fragment() {
         AlternaPainel(_painelPersonagem);
         List<Button> Botoes(Node no) => no.GetChildren().SelectMany(Botoes).Concat(no is Button b ? new[] { b } : Array.Empty<Button>()).ToList();
         var mais = Botoes(_painelPersonagem).Where(b => b.Text == "+").ToList();
-        Verificar(mais.Count == 3 && mais.All(b => !b.Disabled) && mais[0].HasFocus(), "F16: três atributos, com o foco no primeiro");
+        Verificar(mais.Count == 4 && mais.All(b => !b.Disabled) && mais[0].HasFocus(), "F16: quatro atributos, com o foco no primeiro");
         for (int i = 0; i < 12; i++)
             mais[i % 3].EmitSignal(BaseButton.SignalName.Pressed);
         Verificar(jogador.Forca == 8 && jogador.Agilidade == 8 && jogador.Vigor == 8 && mais.All(b => b.Disabled), "F16: os botões gastam os pontos, e só os que existem");
@@ -2600,15 +2642,16 @@ void fragment() {
         Botoes(_painelLoja)[0].EmitSignal(BaseButton.SignalName.Pressed);
         Verificar(jogador.Ouro == 20 && jogador.Inventario.Any(ii => ii.Detalhes.ID == Mundo.ITEM_ID_FACA_DE_CACA) && _painelLoja.Resposta.Contains("comprou"),
             "F16: a Faca de Caça é comprada por 80 de ouro");
+        // O arco já não está à venda aqui: a sentinela o empresta
         int valor = jogador.ValorDasLembrancas;
         // O que se caça no povoado serve às oficinas: a venda em conjunto não leva
         int caudas = jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade);
-        Botoes(_painelLoja)[2].EmitSignal(BaseButton.SignalName.Pressed);
+        Botoes(_painelLoja)[1].EmitSignal(BaseButton.SignalName.Pressed);
         Verificar(valor == 0 && jogador.Ouro == 20 && caudas == jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade) && _painelLoja.Textos.Contains("Vender 1 de"), $"F16: vender as lembranças poupa os {caudas} materiais, que têm linha própria");
-        Botoes(_painelLoja)[3].GrabFocus();
-        Botoes(_painelLoja)[3].EmitSignal(BaseButton.SignalName.Pressed);
+        Botoes(_painelLoja)[2].GrabFocus();
+        Botoes(_painelLoja)[2].EmitSignal(BaseButton.SignalName.Pressed);
         Verificar(jogador.Ouro > 20 && jogador.Inventario.Where(ii => Mundo.CategoriaDe(ii.Detalhes) == Categoria.Material).Sum(ii => ii.Quantidade) == caudas - 1, "F16: e ali se vende um, de propósito");
-        Verificar(Botoes(_painelLoja)[3].HasFocus(), "F16: depois de vender, o foco não passa para outra linha");
+        Verificar(Botoes(_painelLoja)[2].HasFocus(), "F16: depois de vender, o foco não passa para outra linha");
         Interage();
         Verificar(_painelAberto == null, "F16: E fecha a loja");
 
@@ -2629,7 +2672,7 @@ void fragment() {
         int pocoesAntes = jogador.Inventario.FirstOrDefault(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA)?.Quantidade ?? 0;
         Interage();
         Botoes(_painelLoja)[0].EmitSignal(BaseButton.SignalName.Pressed);
-        Botoes(_painelLoja)[1].EmitSignal(BaseButton.SignalName.Pressed);
+        Botoes(_painelLoja).Last().EmitSignal(BaseButton.SignalName.Pressed); // depois das poções e das lições
         Verificar(jogador.Inventario.First(ii => ii.Detalhes.ID == Mundo.ITEM_ID_POCAO_DE_CURA).Quantidade == pocoesAntes + 1
                 && jogador.PontosDisponiveis == 9 && jogador.Ouro == 100 - 15 - 40,
             "F16: a alquimista vende a poção e devolve os pontos (level 4: 40 de ouro)");

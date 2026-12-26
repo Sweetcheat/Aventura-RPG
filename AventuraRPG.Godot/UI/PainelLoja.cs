@@ -101,13 +101,14 @@ public partial class PainelLoja : PainelJanela
         {
             string impede = partida.ImpedeAprender(h);
             int preco = partida.PrecoDe(h);
+            string custa = h.Mana > 0 ? $" Gasta {h.Mana} de mana." : "";
             string pede = h.Arma is { } tipo ? $"Pede: {Partida.NomeDoTipo(tipo)}." : "Serve com qualquer arma.";
             Linha(null, jogador.Sabe(h) ? $"{h.Nome}: você já sabe" : $"Aprender {h.Nome}", jogador.Sabe(h) ? "" : preco == 0 ? "de graça" : $"-{preco}",
-                impede == null, $"{h.Descricao}\n{h.Quando}\n{pede} {h.Sinergia}.", () => Aprendido?.Invoke(h), h);
+                impede == null, $"{h.Descricao}\n{h.Quando}\n{pede}{custa} {h.Sinergia}.", () => Aprendido?.Invoke(h), h);
         }
         if (loja.RedistribuiPontos)
-            Linha(null, "Redistribuir os pontos de atributo", $"-{partida.PrecoRedistribuicao}",
-                jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, $"Devolve todos os pontos gastos, para distribuir de novo (tecla {Controles.Texto("abrir_personagem")}).\nO preço cresce com o nível.", () => Redistribuido?.Invoke());
+            Linha(null, "Redistribuir os pontos de atributo", partida.PrecoRedistribuicao == 0 && jogador.PontosDistribuidos > 0 ? "de graça" : $"-{partida.PrecoRedistribuicao}",
+                jogador.PontosDistribuidos > 0 && jogador.Ouro >= partida.PrecoRedistribuicao, $"Devolve todos os pontos gastos, para distribuir de novo (tecla {Controles.Texto("abrir_personagem")}).\n{(partida.PrecoRedistribuicao == 0 ? "Uma vez de graça: a Inteligência chegou depois de você ter escolhido." : "O preço cresce com o nível.")}", () => Redistribuido?.Invoke());
         if (loja.CompraLembrancas)
         {
             // Uma linha só, sempre presente: o foco não escorrega para uma compra

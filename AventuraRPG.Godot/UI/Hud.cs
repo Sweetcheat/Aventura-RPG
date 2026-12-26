@@ -13,6 +13,8 @@ public partial class Hud : PanelContainer
 	private Label _labelLocal;
 	private ProgressBar _barraVida;
 	private Label _labelVida;
+	private ProgressBar _barraMana; // só de quem tem um cajado num dos conjuntos
+	private Label _labelMana;
 	private ProgressBar _barraExperiencia;
 	private Label _labelExperiencia;
 	private Label _labelLevel;
@@ -50,6 +52,13 @@ public partial class Hud : PanelContainer
 		_labelVida.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		_labelVida.HorizontalAlignment = HorizontalAlignment.Center;
 		_labelVida.VerticalAlignment = VerticalAlignment.Center;
+
+		_barraMana = CriaBarra(coluna, 5, 14, Estilo.ManaFundo, Estilo.Mana);
+		_labelMana = Estilo.Rotulo("", Estilo.Pergaminho, 13);
+		_barraMana.AddChild(_labelMana);
+		_labelMana.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_labelMana.HorizontalAlignment = HorizontalAlignment.Center;
+		_labelMana.VerticalAlignment = VerticalAlignment.Center;
 
 		_barraExperiencia = CriaBarra(coluna, 1, 8, new Color("3a2c14"), Estilo.Latao);
 
@@ -101,7 +110,18 @@ public partial class Hud : PanelContainer
 	public string TextoLocal => _labelLocal != null ? _labelLocal.Text : "";
 	public string TextoPontos => _labelPontos is { Visible: true } ? _labelPontos.Text : "";
 	public string TextoExperiencia => _labelExperiencia != null ? _labelExperiencia.Text : "";
+	public string TextoMana => _barraMana != null && _barraMana.GetParent<Control>().Visible ? _labelMana.Text : "";
 	public string TextoVida => _labelVida != null ? _labelVida.Text : "";
+
+	// A cada passo: em paz, ela volta à vista
+	public void MostraMana(Partida partida)
+	{
+		_barraMana.MaxValue = partida.Jogador.ManaMaxima;
+		_barraMana.Value = partida.Mana;
+		string texto = $"{Mathf.FloorToInt((float)partida.Mana)}/{partida.Jogador.ManaMaxima}";
+		if (_labelMana.Text != texto)
+			_labelMana.Text = texto;
+	}
 
 	public void Atualizar(Partida partida)
 	{
@@ -112,6 +132,8 @@ public partial class Hud : PanelContainer
 		_barraVida.MaxValue = jogador.VidaMaximaEfetiva;
 		_barraVida.Value = jogador.VidaAtual;
 		_labelVida.Text = $"{jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}";
+		_barraMana.GetParent<Control>().Visible = partida.UsaMagia;
+		MostraMana(partida);
 		// Experiência dentro do nível atual
 		int inicio = Jogador.ExperienciaParaLevel(jogador.Level);
 		_barraExperiencia.MaxValue = Jogador.ExperienciaParaLevel(jogador.Level + 1) - inicio;

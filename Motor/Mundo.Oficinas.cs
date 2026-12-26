@@ -26,6 +26,8 @@ namespace Motor
         public const int RECEITA_ID_COLAR_DE_CACOS    = 6;
         public const int RECEITA_ID_ESCUDO_DE_CACOS   = 7;
         public const int RECEITA_ID_ARCO_DE_SEDA     = 8;
+        public const int RECEITA_ID_CAJADO_DE_ESPELHOS = 9;
+        public const int RECEITA_ID_POCAO_DE_MANA    = 10;
 
         public static readonly Oficina Forja = new Oficina("Forja de Brites", "Brites", "Forjar", ACHADO_ID_BRITES);
         public static readonly Oficina Caldeirao = new Oficina("Caldeirão de Olavo", "Olavo", "Preparar", ACHADO_ID_OLAVO);
@@ -77,9 +79,16 @@ namespace Motor
                 "\"O pó de asa é o que a engrossa. Mexa para um lado só, e não pergunte o que há no outro.\"")
                 .Com(ITEM_ID_GLANDULA_DE_SAPO, 1).Com(ITEM_ID_PO_DE_ASA, 2));
 
+            Receitas.Add(new Receita(RECEITA_ID_POCAO_DE_MANA, Caldeirao, ITEM_ID_POCAO_DE_MANA, 2, 8,
+                "\"Violeta, e não me pergunte por quê. O pó dá a cor, a presa dá o amargo. Se ficar verde, jogue fora. Longe.\"")
+                .Com(ITEM_ID_PO_DE_ASA, 1).Com(ITEM_ID_PRESA_DE_COBRA, 2));
+
             Receitas.Add(new Receita(RECEITA_ID_ANEL_DE_ESCAMAS, Bancada, ITEM_ID_ANEL_DE_ESCAMAS, 1, 90,
                 "\"Escama por fora, pelo trançado por dentro. Não aperta e não escorrega. O resto é contar até o fim.\"")
                 .Com(ITEM_ID_PELE_DE_COBRA, 3).Com(ITEM_ID_PELO_DE_RATO, 6));
+            Receitas.Add(new Receita(RECEITA_ID_CAJADO_DE_ESPELHOS, Bancada, ITEM_ID_CAJADO_DE_ESPELHOS, 1, 180,
+                "\"Uma vara, seda para amarrar, oito cacos na ponta. O que sair daí vai bater em um e escapar para o lado, à procura de outro. Espelho é assim.\"")
+                .Com(ITEM_ID_CACO_DE_ESPELHO, 8).Com(ITEM_ID_PELE_DE_LOBO, 3).Com(ITEM_ID_SEDA_DE_ARANHA, 1));
             Receitas.Add(new Receita(RECEITA_ID_COLAR_DE_CACOS, Bancada, ITEM_ID_COLAR_DE_CACOS, 1, 100,
                 "\"Seis cacos, virados para fora. Para dentro, não. Já tenho quatrocentos virados para dentro.\"")
                 {

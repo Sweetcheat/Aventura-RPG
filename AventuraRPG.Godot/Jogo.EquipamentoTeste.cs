@@ -53,7 +53,7 @@ public partial class Jogo
         var armaduras = Mundo.Itens.OfType<Armadura>().Except(joias).Except(escudos).ToList();
         Confere(escudos.Count > 0 && escudos.All(e => Boneco.DesenhaEscudo(e.ID) && !Figurino.Desenha(e.ID)), "todo escudo tem as suas vistas, no braço");
         Confere(armaduras.All(a => Figurino.Desenha(a.ID)), "toda armadura tem peça de figurino");
-        Confere(joias.Count == 12 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
+        Confere(joias.Count == 13 && joias.All(j => !Figurino.Desenha(j.ID)), "só as joias não se veem no corpo");
         Confere(Mundo.Itens.OfType<Arma>().All(a => Boneco.Desenha(a.ID)), "toda arma tem folha de golpe");
         Confere(Figurino.De(Aparencia.Masculina, 0, 999, Mundo.ITEM_ID_PORRETE) == Figurino.De(Aparencia.Masculina), "o que não tem peça não muda o corpo");
 
@@ -327,7 +327,7 @@ public partial class Jogo
         jogador.AdicioneItemAoInventario(arco);
         Tecla(Key.I);
         await Quadros(2);
-        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("3: Arco") && Espacos().Any(e => e.Lugar == new Lugar(Slot.MaoPrincipal, 3)), "um elmo e um arco, só com dados, ganham os seus lugares na tela");
+        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("3: À distância") && Espacos().Any(e => e.Lugar == new Lugar(Slot.MaoPrincipal, 3)), "um elmo e um arco, só com dados, ganham os seus lugares na tela");
         Mundo.Itens.RemoveAll(i => i == elmo || i == arco);
         jogador.Inventario.RemoveAll(ii => ii.Detalhes == elmo || ii.Detalhes == arco);
         FechaPainelAberto();

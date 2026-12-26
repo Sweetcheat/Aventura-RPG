@@ -1342,6 +1342,15 @@ static partial class Program
         HabilidadesDeArco();
         TerceiroConjunto();
         ArcoNoSave();
+        InteligenciaEMana();
+        PocaoDeMana();
+        CajadosDoMundo();
+        DardosDoCajado();
+        Feiticos();
+        BarreiraArcana();
+        ManaETrocaDeArma();
+        ComecoDeCadaEstilo();
+        MagiaNoSave();
         SaqueDaAranha();
         RegrasDosLugares();
         RegrasDosConjuntos();

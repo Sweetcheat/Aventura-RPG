@@ -72,6 +72,7 @@ static partial class Program
         Verificar(aventuras.Conteudo(3) == v4, "olhar para ela não a altera");
         var aberta = Abre(aventuras, 3);
         v.Jogador.Visitados.UnionWith(Enumerable.Range(1, 9)); // quem passou da Floresta conhece o povoado
+        v.Jogador.Feitos.Add(Mundo.FEITO_ID_PODE_REPENSAR); // e, de antes da Inteligência, pode refazer os pontos
         Verificar(Salvamento.ParaTexto(aberta) == Salvamento.ParaTexto(v) && aberta.TempoDeJogo == 5000, "e todo o resto volta igual: itens, armadura, pontos, feitos, refúgio, descanso, regiões");
         aberta.Renomear("Tomás");
         Verificar(aventuras.Salvar(aberta, 3) && File.ReadAllText(aventuras.Caminho(3) + ".v4") == v4 && Abre(aventuras, 3).Jogador.Nome == "Tomás", "ganha um nome ao salvar, e o original da versão 4 fica guardado");

@@ -150,7 +150,7 @@ static partial class Program
         p.AtaqueDoJogador(p.ArmaSelecionada, rato);
         Verificar(rato.VidaAtual < vida, "que ainda batem");
         p.PassaTempo(Partida.TempoDeCombate); // em combate, não se rearrumam os conjuntos
-        Verificar(Mundo.Itens.OfType<Arma>().All(a => new[] { 5, 20, 80 }.All(f => { j.Forca = j.Agilidade = f; return j.DanoPorSegundoCom(a) > j.DanoPorSegundoCom(Mundo.MaosVazias); })), "e nunca são melhores que uma arma");
+        Verificar(Mundo.Itens.OfType<Arma>().All(a => new[] { 5, 20, 80 }.All(f => { j.Forca = j.Agilidade = j.Inteligencia = f; return j.DanoPorSegundoCom(a) > j.DanoPorSegundoCom(Mundo.MaosVazias); })), "e nunca são melhores que uma arma");
         j.Forca = j.Agilidade = Jogador.AtributoInicial;
         p.TrocarConjunto();
         Verificar(j.ConjuntoAtivo == 2 && p.TrocarConjunto().Single().Contains("Não há") && j.ConjuntoAtivo == 2, "a tecla sai das mãos vazias, e não volta a elas");
@@ -167,7 +167,7 @@ static partial class Program
         var p = ComTudo();
         var j = p.Jogador;
         j.PontosExperiencia = Jogador.ExperienciaParaLevel(20); // para poder usar tudo
-        j.Forca = j.Agilidade = j.Vigor = 15;
+        j.Forca = j.Agilidade = j.Vigor = j.Inteligencia = 15;
         p.Equipar(Da(p, Mundo.ITEM_ID_MARTELO_DAS_HORAS), Mao(2));
         p.Equipar(Da(p, Mundo.ITEM_ID_ARCO_CURTO), Mao(3));
         p.Equipar(Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Torso);

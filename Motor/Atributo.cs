@@ -7,5 +7,6 @@ namespace Motor
         Forca,
         Agilidade,
         Vigor,
+        Inteligencia,
     }
 }

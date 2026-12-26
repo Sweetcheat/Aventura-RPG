@@ -45,12 +45,12 @@ static partial class Program
         var todas = Mundo.Habilidades;
         Verificar(todas.Select(h => h.ID).Distinct().Count() == todas.Count && todas.Select(h => h.Nome).Distinct().Count() == todas.Count, "cada habilidade tem número e nome próprios");
         Verificar(todas.All(h => h.Descricao.Length > 0 && h.Quando.Length > 0 && h.Sinergia.Length > 0), "e diz o que faz, quando serve e com que atributo cresce");
-        Verificar(todas.All(h => h.Custo is >= 1 and <= Partida.FolegoMaximo && h.Recarga > 0 && h.Alvos >= 1 && h.Preco > 0), "todas custam fôlego e recarga possíveis");
+        Verificar(todas.All(h => (h.Mana > 0 ? h.Custo == 0 && h.Mana <= Jogador.ManaInicial / 2 && h.Arma == TipoDeArma.Cajado : h.Custo is >= 1 and <= Partida.FolegoMaximo && h.Preco > 0) && h.Recarga > 0 && h.Alvos >= 1), "todas custam fôlego, ou mana, e recarga possíveis");
         foreach (var arma in Mundo.Itens.OfType<Arma>())
             Verificar(arma.Tipo != TipoDeArma.Nenhum && todas.Any(h => h.Arma == arma.Tipo), $"há habilidade própria para: {arma.Nome}");
         foreach (var h in todas)
             Verificar(Mundo.Locais.Count(l => l.Loja?.Ensina.Contains(h) == true) == 1, $"há um mestre para: {h.Nome}");
-        Verificar(new[] { Atributo.Forca, Atributo.Agilidade, Atributo.Vigor }.All(a => todas.Any(h => h.Atributo == a)), "os três atributos têm habilidades que crescem com eles");
+        Verificar(Enum.GetValues<Atributo>().All(a => todas.Any(h => h.Atributo == a)), "os quatro atributos têm habilidades que crescem com eles");
     }
 
     static void AprenderHabilidades()
@@ -201,16 +201,16 @@ static partial class Program
         foreach (var h in Mundo.Habilidades)
         {
             var arma = (Arma)Mundo.ItemPorID(ArmaDe(h));
-            j.Forca = j.Agilidade = j.Vigor = Jogador.AtributoInicial;
+            j.Forca = j.Agilidade = j.Vigor = j.Inteligencia = Jogador.AtributoInicial;
             var antes = j.Com(h, arma);
-            (j.Forca, j.Agilidade, j.Vigor) = (h.Atributo == Atributo.Forca ? 20 : 5, h.Atributo == Atributo.Agilidade ? 20 : 5, h.Atributo == Atributo.Vigor ? 20 : 5);
+            (j.Forca, j.Agilidade, j.Vigor, j.Inteligencia) = (h.Atributo == Atributo.Forca ? 20 : 5, h.Atributo == Atributo.Agilidade ? 20 : 5, h.Atributo == Atributo.Vigor ? 20 : 5, h.Atributo == Atributo.Inteligencia ? 20 : 5);
             var depois = j.Com(h, arma);
-            Verificar(depois.Alcance > antes.Alcance || depois.Atordoa > antes.Atordoa || depois.Cortes > antes.Cortes || depois.Apara > antes.Apara, $"{h.Nome} cresce com {h.Atributo}");
-            j.Forca = j.Agilidade = j.Vigor = 500;
+            Verificar(depois.Alcance > antes.Alcance || depois.Atordoa > antes.Atordoa || depois.Cortes > antes.Cortes || depois.Apara > antes.Apara || depois.Absorve > antes.Absorve, $"{h.Nome} cresce com {h.Atributo}");
+            j.Forca = j.Agilidade = j.Vigor = j.Inteligencia = 500;
             var exagero = j.Com(h, arma);
-            Verificar(exagero.Alcance <= antes.Alcance * 1.61 && exagero.Atordoa <= h.Atordoa + 1.21 && exagero.Cortes <= h.Cortes * 2 && exagero.Apara <= 60 && exagero.Preparo > 0 == h.Preparo > 0, $"{h.Nome} tem limite, por mais pontos que haja");
+            Verificar(exagero.Alcance <= antes.Alcance * 1.61 && exagero.Atordoa <= h.Atordoa + 1.21 && exagero.Cortes <= h.Cortes * 2 && exagero.Apara <= 60 && exagero.Absorve <= h.Absorve + 45 && exagero.Preparo > 0 == h.Preparo > 0, $"{h.Nome} tem limite, por mais pontos que haja");
         }
-        j.Forca = j.Agilidade = j.Vigor = Jogador.AtributoInicial;
+        j.Forca = j.Agilidade = j.Vigor = j.Inteligencia = Jogador.AtributoInicial;
 
         // Derrotar com uma habilidade vale como com um golpe
         NoCampo(p, Mundo.MONSTRO_ID_RATO, Mundo.MONSTRO_ID_RATO);
