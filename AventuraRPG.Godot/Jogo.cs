@@ -225,22 +225,26 @@ public partial class Jogo : Node2D
     // Um pedido ao Motor feito num painel: registra as mensagens e reexibe
     protected List<string> Pede(Func<List<string>> pedido)
     {
-        Arma ADistancia() => _partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, Conjuntos.ADistancia))?.Detalhes as Arma;
-        bool TemCajado() => _partida.Jogador.Inventario.Any(ii => ii.Detalhes is Cajado);
-        bool TemArco() => _partida.Jogador.Inventario.Any(ii => ii.Detalhes is Arco);
-        bool tinha = ADistancia() != null, tinhaCajado = TemCajado(), tinhaArco = TemArco();
+        // O conjunto em que há uma arma destas (0 = só na mochila; -1 = não tem nenhuma)
+        int Onde<T>() where T : Arma => _partida.Jogador.Inventario.Where(ii => ii.Detalhes is T).Select(ii => ii.Lugar?.Conjunto ?? 0).DefaultIfEmpty(-1).Max();
+        int cajado = Onde<Cajado>(), arco = Onde<Arco>();
         var mensagens = pedido();
         foreach (var mensagem in mensagens)
             _mensagens.AdicionaMensagem(mensagem);
-        // Comprado, achado, feito ou equipado
-        if (ADistancia() is Cajado && !(tinha && tinhaCajado))
-            _mensagens.AdicionaMensagem($"O cajado vai no conjunto {Conjuntos.ADistancia}, o mesmo dos arcos: {Controles.Texto("conjunto_3")} o traz à mão. O dardo não gasta mana e procura quem está à frente; atacar e segurar {Controles.Texto("bloquear")} valem como no arco.\n");
-        else if (!tinhaCajado && TemCajado() || !tinhaArco && TemArco() && ADistancia() is Cajado)
-            _mensagens.AdicionaMensagem($"Arcos e cajados dividem o conjunto {Conjuntos.ADistancia}: o {(tinhaCajado ? "arco" : "cajado")} ficou na mochila. {Controles.Texto("abrir_inventario")} para trocá-los.\n");
-        else if (!tinha && ADistancia() != null)
-            _mensagens.AdicionaMensagem($"O arco tem o seu próprio conjunto: {Controles.Texto("conjunto_3")} o traz à mão. Atira para onde o mouse aponta ou, só com o teclado, no inimigo do lado em que você anda. Segurar {Controles.Texto("bloquear")} segura a mira.\n");
+        ExplicaADistancia("cajado", cajado, Onde<Cajado>(), "O dardo não gasta mana e procura quem está à frente.");
+        ExplicaADistancia("arco", arco, Onde<Arco>(), "Atira para onde o mouse aponta ou, só com o teclado, no inimigo do lado em que você anda.");
         AtualizaInterface();
         return mensagens;
+    }
+
+    // O primeiro arco ou cajado, comprado, achado, feito ou equipado: em que conjunto está e como se usa
+    // ou, se não coube em nenhum, onde ficou
+    private void ExplicaADistancia(string nome, int antes, int agora, string uso)
+    {
+        if (antes <= 0 && agora > 0)
+            _mensagens.AdicionaMensagem($"O {nome} está no conjunto {agora}: {Controles.Texto($"conjunto_{agora}")} o traz à mão. {uso} Segurar {Controles.Texto("bloquear")} segura a mira.\n");
+        else if (antes < 0 && agora == 0 && Enumerable.Range(1, Conjuntos.Total).All(_partida.Pronto))
+            _mensagens.AdicionaMensagem($"Os três conjuntos já têm arma: o {nome} ficou na mochila. {Controles.Texto("abrir_inventario")} para pô-lo num deles.\n");
     }
 
     private void Negocia(Func<List<string>> pedido)

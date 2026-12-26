@@ -16,6 +16,8 @@ public static class Comparacao
         public bool DoEscudo { get; init; } // só aparece quando há um
         public bool DoArco { get; init; }   // idem: um arco, ou um cajado
         public bool DaMagia { get; init; }  // só com um cajado, ou se muda
+        public bool SoDoCajado { get; init; } // idem, e contra outra arma não se compara
+        public bool SeHouver { get; init; } // só aparece quando não é zero
         public bool MenosEMelhor { get; init; }
     }
 
@@ -29,8 +31,10 @@ public static class Comparacao
         new("Dano por segundo", e => e.DanoPorSegundo, e => $"{e.DanoPorSegundo:0.0}"),
         new("   em grupo", e => e.DanoPorSegundoEmGrupo, e => $"{e.DanoPorSegundoEmGrupo:0.0}"),
         new("Proteção", e => e.Protecao, e => $"{e.Protecao}", "0"),
+        new("Contra som e luz", e => e.Resguardo, e => $"{e.Resguardo:+0;-0;0}", "0") { SeHouver = true },
         new("Mana máxima", e => e.Mana, e => $"{e.Mana}", "0") { DaMagia = true },
-        new("Dano dos feitiços", e => (e.ADistancia as Cajado)?.Feitico ?? 0, e => $"{(e.ADistancia as Cajado)?.Feitico ?? 0:+0;-0;0}%", "0") { DaMagia = true },
+        new("Dano dos feitiços", e => e.Feitico, e => $"{e.Feitico:+0;-0;0}%", "0") { DaMagia = true, SoDoCajado = true },
+        new("Mana de cada acerto", e => e.Retorno, e => $"{e.Retorno:+0;-0;0}%", "0") { SeHouver = true, DaMagia = true, SoDoCajado = true },
         new("Vida máxima", e => e.Vida, e => $"{e.Vida}", "0"),
         new("Cura das poções", e => e.Cura, e => $"{e.Cura:+0;-0;0}%", "0"),
         new("Bloqueio físico", e => e.Escudo?.Fisico ?? 0, e => $"{e.Escudo?.Fisico ?? 0}%", "0") { DoEscudo = true },
@@ -47,7 +51,7 @@ public static class Comparacao
         // Com arco dos dois lados, ou nenhum: contra uma espada, a puxada não se compara
         if (p.DoArco && (antes.ADistancia == null || depois.ADistancia == null))
             return "";
-        if (p.DaMagia && p.Formato == "0" && p.Nome != "Mana máxima" && (antes.ADistancia is not Cajado || depois.ADistancia is not Cajado))
+        if (p.SoDoCajado && (antes.ADistancia is not Cajado || depois.ADistancia is not Cajado))
             return "";
         double valor = p.Valor(depois) - p.Valor(antes);
         string texto = Math.Abs(valor).ToString(p.Formato);
@@ -61,7 +65,8 @@ public static class Comparacao
         tabela.AddThemeConstantOverride("h_separation", 8);
         tabela.AddThemeConstantOverride("v_separation", 2);
         foreach (var p in Linhas.Where(p => !p.DoEscudo || antes.Escudo != null || depois?.Escudo != null).Where(p => !p.DoArco || (depois ?? antes).ADistancia != null)
-            .Where(p => !p.DaMagia || (depois ?? antes).ADistancia is Cajado || depois != null && antes.Mana != depois.Mana && p.Nome == "Mana máxima"))
+            .Where(p => !p.DaMagia || (depois ?? antes).ADistancia is Cajado || depois != null && !p.SoDoCajado && p.Valor(antes) != p.Valor(depois))
+            .Where(p => !p.SeHouver || p.Valor(antes) != 0 || depois != null && p.Valor(depois) != 0))
         {
             string diferenca = depois == null ? "" : Diferenca(p, antes, depois);
             var cor = diferenca == "" ? Estilo.TextoSuave : diferenca[0] == '+' != p.MenosEMelhor ? Estilo.Cura : Estilo.Dano;

@@ -118,6 +118,8 @@ static partial class Program
         Verificar(j.Ouro == ouro && !j.Tem(Do(Mundo.ITEM_ID_FACA_DE_CACA)), "e só o que há neles");
         j.AdicioneItemAoInventario(Do(Mundo.ITEM_ID_PAVIO));
         p.VenderLembrancas();
+        Verificar(j.Tem(Do(Mundo.ITEM_ID_PAVIO)), "o pavio agora é material: vender tudo o poupa");
+        p.Vender(Do(Mundo.ITEM_ID_PAVIO), 1);
         Verificar(j.Ouro == ouro + Do(Mundo.ITEM_ID_PAVIO).Preco && !j.Tem(Do(Mundo.ITEM_ID_PAVIO)), "Mirela compra materiais");
         j.Forca += 3;
         p.RedistribuirPontos();

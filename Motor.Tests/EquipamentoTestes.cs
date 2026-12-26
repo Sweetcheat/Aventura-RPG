@@ -54,7 +54,7 @@ static partial class Program
         var j = p.Jogador;
         string posses = Posses(p);
         var (gibao, cota) = (Da(p, Mundo.ITEM_ID_GIBAO_DE_COURO), Da(p, Mundo.ITEM_ID_COTA_REMENDADA));
-        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }), "só existem os lugares que alguma peça ocupa: torso, dois conjuntos com as suas duas mãos, o do arco, amuleto e anel");
+        Verificar(Mundo.Lugares.SequenceEqual(new[] { Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.MaoSecundaria, 3), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }), "só existem os lugares que alguma peça ocupa: torso, três conjuntos com as suas duas mãos, amuleto e anel");
 
         p.Equipar(gibao, Torso);
         Verificar(j.Armadura == gibao.Detalhes && j.Protecao == 2, "vestida, protege");
@@ -63,7 +63,7 @@ static partial class Program
         Verificar(p.Equipar(cota, Torso).Count == 0 && cota.Lugar == Torso, "equipar no mesmo lugar não faz nada");
         foreach (var errado in new[] { Mao(1), new Lugar(Slot.Cabeca), new Lugar(Slot.Torso, 1), new Lugar((Slot)77) })
             Verificar(p.Equipar(cota, errado).Single().Contains("não serve") && cota.Lugar == Torso, $"não cabe em {errado.Slot} {errado.Conjunto}, e fica onde estava");
-        foreach (var errado in new[] { Mao(0), Mao(3), Mao(4), Mao(-1), Torso })
+        foreach (var errado in new[] { Mao(0), Mao(4), Mao(-1), Torso })
             Verificar(p.Equipar(Da(p, Mundo.ITEM_ID_PORRETE), errado).Single().Contains("não serve"), $"nem um porrete em {errado.Slot} {errado.Conjunto}");
         j.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA));
         Verificar(p.Equipar(Da(p, Mundo.ITEM_ID_POCAO_DE_CURA), Torso).Single().Contains("não serve"), "nem uma poção no torso");
@@ -111,7 +111,7 @@ static partial class Program
 
     static void RegrasDosConjuntos()
     {
-        Cabecalho("Dois conjuntos de armas");
+        Cabecalho("Os conjuntos de armas");
         var p = NovaPartida();
         var j = p.Jogador;
         Verificar(j.ConjuntoAtivo == 1 && Da(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA).Lugar == Mao(1) && !p.Pronto(2), "começa com a espada no conjunto 1");
@@ -133,7 +133,8 @@ static partial class Program
         j.Ouro = 100;
         p.Comprar(Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
         var faca = Da(p, Mundo.ITEM_ID_FACA_DE_CACA);
-        Verificar(faca.Lugar == null, "sem conjunto vazio, a arma nova fica na mochila");
+        Verificar(faca.Lugar == Mao(3) && j.ConjuntoAtivo == 1, "a seguinte, o terceiro");
+        p.Guardar(faca);
 
         // A do conjunto parado não ajuda: a Faca dá crítico
         int critico = j.CriticoCom(p.ArmaSelecionada);
@@ -198,18 +199,18 @@ static partial class Program
     // O que ainda não existe no jogo, para provar que cabe nele
     static void EquipamentosFuturos()
     {
-        Cabecalho("Um elmo, um escudo, um arco e uma arma de duas mãos, só com dados");
+        Cabecalho("Um elmo, um escudo e duas armas, só com dados");
         var elmo = new Armadura(901, "Elmo", "Elmos", 2) { Slot = Slot.Cabeca };
         var escudo = new Armadura(902, "Escudo", "Escudos", 4, -5) { Slot = Slot.MaoSecundaria };
-        var arco = new Arma(903, "Arco", "Arcos", 5, 9, 1, 1, 0, 4) { ADistancia = true };
+        var arco = new Arma(903, "Funda", "Fundas", 5, 9, 1, 1, 0, 4);
         var montante = new Arma(904, "Montante", "Montantes", 14, 20, 1.3, 3, 7, 0) { DuasMaos = true };
         var novos = new Item[] { elmo, escudo, arco, montante };
         Mundo.Itens.AddRange(novos);
         string caminho = Path.GetTempFileName();
         try
         {
-            Verificar(Mundo.Lugares.SequenceEqual(new[] { new Lugar(Slot.Cabeca), Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }),
-                "os lugares passam a existir sozinhos: cabeça, outra mão e o conjunto à distância");
+            Verificar(Mundo.Lugares.SequenceEqual(new[] { new Lugar(Slot.Cabeca), Torso, Mao(1), Mao(2), Mao(3), new Lugar(Slot.MaoSecundaria, 1), new Lugar(Slot.MaoSecundaria, 2), new Lugar(Slot.MaoSecundaria, 3), new Lugar(Slot.Amuleto), new Lugar(Slot.Anel) }),
+                "os lugares passam a existir sozinhos: a cabeça e, nos três conjuntos, as duas mãos");
             var p = ComTudo();
             var j = p.Jogador;
             string posses = Posses(p);
@@ -221,7 +222,6 @@ static partial class Program
             p.Equipar(Da(p, Mundo.ITEM_ID_PORRETE), Mao(2));
             p.TrocarConjunto();
             Verificar(j.ConjuntoAtivo == 2 && j.Protecao == 11 && Math.Abs(j.IntervaloCom(p.ArmaSelecionada) - 1.1 / 0.93) < 1e-9, "em uso, protege e pesa no ritmo");
-            Verificar(p.Equipar(Da(p, 903), Mao(2)).Single().Contains("não serve"), "um arco não vai a um conjunto corpo a corpo");
             p.Equipar(Da(p, 903), Mao(3));
             p.TrocarConjunto();
             Verificar(j.ConjuntoAtivo == 3 && p.ArmaSelecionada == arco && j.Protecao == 7, "a tecla de trocar passa pelo terceiro conjunto");

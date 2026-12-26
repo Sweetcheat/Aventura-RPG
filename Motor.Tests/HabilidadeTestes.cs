@@ -23,7 +23,13 @@ static partial class Program
     static void NoCampo(Partida p, params int[] monstros) =>
         p.MoverPara(new Local(-5, "Campo", "Teste.", null, null, monstros.Select(Mundo.MonstroPorID).ToList()));
 
-    static void Arma(Partida p, int id) => p.SelecionarArma((Arma)Mundo.ItemPorID(id));
+    // O arco ou o cajado vai no conjunto 3, para não tirar a arma que os testes têm noutro
+    static void Arma(Partida p, int id)
+    {
+        if (Mundo.ItemPorID(id) is ArmaADistancia arma && p.Jogador.Tem(arma) && Da(p, id).Lugar == null)
+            p.Equipar(Da(p, id), Mao(3));
+        p.SelecionarArma((Arma)Mundo.ItemPorID(id));
+    }
 
     static int ArmaDe(Habilidade h) => Mundo.Itens.OfType<Arma>().First(a => h.Serve(a.Tipo)).ID;
 

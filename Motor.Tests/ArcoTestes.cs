@@ -26,7 +26,7 @@ static partial class Program
     {
         Cabecalho("Os arcos");
         var arcos = Mundo.Itens.OfType<Arco>().ToList();
-        Verificar(arcos.Count == 4 && arcos.All(a => a.Tipo == TipoDeArma.Arco && a.DuasMaos && a.ADistancia && a.AlvosMaximos == 1), "quatro arcos, de duas mãos, do conjunto à distância");
+        Verificar(arcos.Count == 4 && arcos.All(a => a.Tipo == TipoDeArma.Arco && a.DuasMaos && Enumerable.Range(1, Conjuntos.Total).All(c => a.Cabe(Mao(c))) && a.AlvosMaximos == 1), "quatro arcos, de duas mãos, em qualquer conjunto");
         Verificar(arcos.All(a => a.Puxada > 0.2 && a.Puxada < a.Intervalo - 0.2 && a.Passo is > 0 and < 1 && a.Alcance is > 3 and < 7 && a.Velocidade > 6), "todos pedem preparo, prendem os pés e têm recuperação");
         Verificar(arcos.All(a => a.EscalaAgilidade > a.EscalaForca), "a Agilidade é o atributo principal de todos");
         double[] Virtudes(Arco a) => new[] { a.DanoMinimo + a.DanoMaximo, -a.Intervalo, -a.Puxada, a.Passo, a.Alcance, a.Velocidade, a.BonusCritico, a.Firme ? 1 : 0, -a.NivelExigido, a.Preco > 0 ? -a.Preco : -1000 };
@@ -95,6 +95,7 @@ static partial class Program
         var m = p.MonstrosAtuais[0];
         var j = p.Jogador;
         var (min, max) = j.DanoCom(ArcoDe(Mundo.ITEM_ID_ARCO_CURTO));
+        p.Equipar(Da(p, Mundo.ITEM_ID_MARTELO_DAS_HORAS), Mao(1));
         bool certo = true;
         for (int i = 0; i < 60; i++)
         {
@@ -190,7 +191,8 @@ static partial class Program
         j.Ouro = 1000;
         p.MoverPara(Mundo.LocalPorID(Mundo.LOCAL_ID_PRACA));
         p.Examinar(Achado(Mundo.ACHADO_ID_ARCO_DA_PRACA));
-        Verificar(Da(p, Mundo.ITEM_ID_ARCO_CURTO).Lugar == Mao(3) && j.ConjuntoAtivo == 1 && j.Ouro == 1000, "ganho da sentinela, o arco vai para o conjunto 3, e nada muda na mão");
+        Verificar(Da(p, Mundo.ITEM_ID_ARCO_CURTO).Lugar == Mao(2) && j.ConjuntoAtivo == 1 && j.Ouro == 1000, "ganho da sentinela, o arco vai para o primeiro conjunto vazio, e nada muda na mão");
+        p.Equipar(Da(p, Mundo.ITEM_ID_ARCO_CURTO), Mao(3));
         Verificar(p.AtivarConjunto(2).Single().Contains("vazio") && j.ConjuntoAtivo == 1, "um conjunto vazio é recusado, e diz-se");
         p.TrocarConjunto();
         Verificar(j.ConjuntoAtivo == 3 && j.Arma.ID == Mundo.ITEM_ID_ARCO_CURTO, "a tecla de trocar pula o vazio e chega ao arco");
@@ -199,11 +201,16 @@ static partial class Program
         p.Comprar(Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA));
         Verificar(string.Join("", Enumerable.Range(0, 4).Select(_ => { p.TrocarConjunto(); return j.ConjuntoAtivo; })) == "2312", "com os três prontos, 1, 2, 3");
 
-        // Só arco lá, e arco só lá
+        // O arco em qualquer um, e nenhum com escudo
         var arco = Da(p, Mundo.ITEM_ID_ARCO_CURTO);
-        Verificar(p.Equipar(arco, Mao(1)).Single().Contains("não serve") && p.Equipar(Da(p, Mundo.ITEM_ID_FACA_DE_CACA), Mao(3)).Single().Contains("não serve"), "arco só no terceiro, e no terceiro só arco");
+        p.Equipar(arco, Mao(1));
+        Verificar(arco.Lugar == Mao(1) && Da(p, Mundo.ITEM_ID_ESPADA_ENFERRUJADA).Lugar == Mao(3) && Coerentes(p), "o arco e a espada trocam de conjunto");
+        p.Equipar(arco, Mao(3));
         j.AdicioneItemAoInventario(EscudoDe(Mundo.ITEM_ID_ESCUDO_DE_TABUAS));
-        Verificar(p.Equipar(Da(p, Mundo.ITEM_ID_ESCUDO_DE_TABUAS), new Lugar(Slot.MaoSecundaria, 3)).Single().Contains("não serve"), "nem escudo com arco");
+        p.Equipar(Da(p, Mundo.ITEM_ID_ESCUDO_DE_TABUAS), new Lugar(Slot.MaoSecundaria, 3));
+        Verificar(arco.Lugar == null && !p.Pronto(3), "o escudo não divide as mãos com o arco: um guarda o outro");
+        p.Equipar(arco, Mao(3));
+        Verificar(arco.Lugar == Mao(3) && Da(p, Mundo.ITEM_ID_ESCUDO_DE_TABUAS).Lugar == null, "nos dois sentidos");
 
         // Com o arco em uso, onde vai o resto se não se diz
         p.AtivarConjunto(3);
@@ -212,7 +219,7 @@ static partial class Program
         p.Equipar(Da(p, Mundo.ITEM_ID_LANCA_DE_PESCA), Mao(1));
         Verificar(p.LugarPadrao(EscudoDe(Mundo.ITEM_ID_ESCUDO_DE_TABUAS)) == new Lugar(Slot.MaoSecundaria, 2), "e não desarma quem usa a Lança");
         p.Guardar(Da(p, Mundo.ITEM_ID_FACA_DE_CACA));
-        Verificar(p.LugarPadrao((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA)) == Mao(2), "uma arma vai para o conjunto vazio");
+        Verificar(p.LugarPadrao((Arma)Mundo.ItemPorID(Mundo.ITEM_ID_FACA_DE_CACA)) == Mao(3), "uma arma vai para o conjunto em uso, seja o que for que esteja nele");
 
         // Só o que está em uso vale
         var outro = Da(p, Mundo.ITEM_ID_ARCO_CURTO);
@@ -262,7 +269,7 @@ static partial class Program
             // Editado: conjunto 3 em uso sem nada nele, e uma espada lá
             File.WriteAllText(caminho, v9.Replace("\"ConjuntoAtivo\": 2", "\"ConjuntoAtivo\": 3").Replace("\"Conjunto\": 1", "\"Conjunto\": 3"));
             var e = NovaPartida();
-            Verificar(e.Carregar(caminho) && Coerentes(e) && e.Jogador.Tem(Mundo.ItemPorID(Mundo.ITEM_ID_ESPADA_ENFERRUJADA)), "uma espada no terceiro volta para a mochila, sem se perder");
+            Verificar(e.Carregar(caminho) && Coerentes(e) && e.Jogador.ConjuntoAtivo == 3 && Da(e, Mundo.ITEM_ID_ESPADA_ENFERRUJADA).Lugar == Mao(3), "uma espada no terceiro fica lá: é um conjunto como os outros");
         }
         finally
         {

@@ -1,6 +1,6 @@
 namespace Motor
 {
-    /*  Uma arma do conjunto à distância: um Arco ou um Cajado. Não fere quem está perto: solta
+    /*  Uma arma que fere de longe: um Arco ou um Cajado. Não fere quem está perto: solta
         um projétil (Flecha), que alguém tem de encontrar pelo caminho. O Intervalo de sempre se
         divide em duas partes, que o ritmo do personagem encurta por igual: a Puxada, em que ainda
         se desiste, e a recuperação, que não se apressa. Distâncias: 1 é o alcance de uma espada. */
@@ -23,7 +23,6 @@ namespace Motor
             : base(id, nome, nomePlural, danoMinimo, danoMaximo, intervalo, alvosMaximos, escalaForca, escalaAgilidade, bonusCritico, preco)
         {
             DuasMaos = true;
-            ADistancia = true;
         }
     }
 }

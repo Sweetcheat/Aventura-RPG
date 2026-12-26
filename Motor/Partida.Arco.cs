@@ -22,7 +22,7 @@ namespace Motor
             AbreGuarda();
             var flecha = Solta(arco, null, arco.Alcance, arco.Velocidade, arco.Largura, arco.Guia, arco.AlvosMaximos, 100, new HashSet<Monstro>());
             if (arco is Cajado)
-                flecha.Mana = Jogador.ManaNatural * ManaPorSegundoGolpeando * Jogador.IntervaloCom(arco);
+                flecha.Mana = Jogador.ManaNatural * ManaPorSegundoGolpeando * Jogador.IntervaloCom(arco) * (100 + Jogador.Retorno) / 100;
             else
                 flecha.Folego = FolegoPorSegundoGolpeando * Jogador.IntervaloCom(arco);
             return flecha;

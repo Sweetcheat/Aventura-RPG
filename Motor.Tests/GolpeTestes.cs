@@ -29,7 +29,7 @@ static partial class Program
                 && golpes.Zip(ditos).All(par => par.First.Dano == antes[par.First.Alvo] - par.First.Alvo.VidaAtual
                     && par.Second.Contains($" {par.First.Dano} ponto(s)") && par.Second.Contains("(CRÍTICO!)") == par.First.Critico);
         }
-        foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => !a.ADistancia))
+        foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => a is not ArmaADistancia))
         {
             p.PassaTempo(100);
             Arma(p, arma.ID);

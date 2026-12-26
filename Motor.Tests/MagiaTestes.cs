@@ -146,7 +146,7 @@ static partial class Program
     {
         Cabecalho("Os cajados");
         var cajados = Mundo.Itens.OfType<Cajado>().ToList();
-        Verificar(cajados.Count == 4 && cajados.All(c => c.Tipo == TipoDeArma.Cajado && c.DuasMaos && c.ADistancia && c.TipoDeDano == TipoDeDano.Arcano && c.EscalaInteligencia > 0 && c.EscalaForca + c.EscalaAgilidade == 0), "quatro, de duas mãos, do conjunto à distância, que só a Inteligência fortalece");
+        Verificar(cajados.Count == 4 && cajados.All(c => c.Tipo == TipoDeArma.Cajado && c.DuasMaos && Enumerable.Range(1, Conjuntos.Total).All(n => c.Cabe(Mao(n))) && c.TipoDeDano == TipoDeDano.Arcano && c.EscalaInteligencia > 0 && c.EscalaForca + c.EscalaAgilidade == 0), "quatro, de duas mãos, em qualquer conjunto, que só a Inteligência fortalece");
         Verificar(Mundo.Itens.OfType<Arma>().Where(a => a is not Cajado).All(a => a.TipoDeDano == TipoDeDano.Fisico && a.EscalaInteligencia == 0), "as outras armas continuam como eram");
         double[] Virtudes(Cajado c) => new double[] { c.DanoMinimo + c.DanoMaximo, -c.Intervalo, -c.Puxada, c.Passo, c.Alcance, c.Velocidade, c.Guia, c.Feitico, c.AlvosMaximos, -c.NivelExigido, -c.InteligenciaExigida };
         Verificar(cajados.All(a => cajados.All(b => a == b || Virtudes(a).Zip(Virtudes(b)).Any(v => v.First > v.Second))), "nenhum é melhor que outro em tudo");
@@ -389,7 +389,9 @@ static partial class Program
         p.AtivarConjunto(1);
         Verificar(p.EscudoErguido, "com a espada do outro conjunto, há");
         p.SeguraEscudo(false);
-        Verificar(p.Equipar(Da(p, Mundo.ITEM_ID_CAJADO_FERRADO), Mao(1)).Single().Contains("não serve"), "e cajado só entra no terceiro");
+        p.PassaTempo(20);
+        p.Equipar(Da(p, Mundo.ITEM_ID_CAJADO_FERRADO), Mao(1));
+        Verificar(Da(p, Mundo.ITEM_ID_CAJADO_FERRADO).Lugar == Mao(1) && Da(p, Mundo.ITEM_ID_ESCUDO_DE_TABUAS).Lugar == null, "e um segundo cajado, no lugar da espada, guarda o escudo dela");
 
         // Um pouco de cada atributo: quem reparte tem menos de cada um, e nada mais
         var h = NovaPartida().Jogador;

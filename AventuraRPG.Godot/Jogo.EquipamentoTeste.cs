@@ -197,7 +197,15 @@ public partial class Jogo
         Confere(Peca(Mundo.ITEM_ID_PORRETE).Lugar == mao2 && jogador.ConjuntoAtivo == 1 && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_ESPADA_ENFERRUJADA, "2 põe a arma no conjunto 2, sem trocar a que está em uso");
         De(Mundo.ITEM_ID_FACA_DE_CACA).GrabFocus();
         Tecla(Key.Key3);
-        Confere(Peca(Mundo.ITEM_ID_FACA_DE_CACA).Lugar == null, "o terceiro conjunto é só do arco");
+        await Quadros(2);
+        Confere(Peca(Mundo.ITEM_ID_FACA_DE_CACA).Lugar == new Lugar(Slot.MaoPrincipal, 3) && jogador.ConjuntoAtivo == 1, "3, no terceiro, que é um conjunto como os outros");
+        Tecla(Key.Enter);
+        await Quadros(2);
+        Confere(jogador.ConjuntoAtivo == 3 && _partida.ArmaSelecionada.ID == Mundo.ITEM_ID_FACA_DE_CACA, "e Enter a traz à mão");
+        _partida.AtivarConjunto(1);
+        _partida.Guardar(Peca(Mundo.ITEM_ID_FACA_DE_CACA));
+        AtualizaInterface();
+        await Quadros(2);
         De(Mundo.ITEM_ID_MARTELO_DAS_HORAS).GrabFocus();
         Confere(_painelInventario.Textos.Contains("em grupo") && _painelInventario.Textos.Contains("no conjunto 1, em troca de: Espada Enferrujada"), "uma arma se compara com a do conjunto em uso");
         _painelInventario.FindChildren("*", "Button", true, false).OfType<Button>().Single(b => b.Text == "Pôr no conjunto 2").GrabFocus();
@@ -321,13 +329,13 @@ public partial class Jogo
 
         // O que ainda não existe aparece com o primeiro item
         var elmo = new Armadura(901, "Elmo", "Elmos", 2) { Slot = Slot.Cabeca };
-        var arco = new Arma(903, "Arco", "Arcos", 5, 9, 1, 1, 0, 4) { ADistancia = true };
+        var arco = new Arma(903, "Arco", "Arcos", 5, 9, 1, 1, 0, 4);
         Mundo.Itens.AddRange(new Item[] { elmo, arco });
         jogador.AdicioneItemAoInventario(elmo);
         jogador.AdicioneItemAoInventario(arco);
         Tecla(Key.I);
         await Quadros(2);
-        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("3: À distância") && Espacos().Any(e => e.Lugar == new Lugar(Slot.MaoPrincipal, 3)), "um elmo e um arco, só com dados, ganham os seus lugares na tela");
+        Confere(_painelInventario.Textos.Contains("Cabeça") && _painelInventario.Textos.Contains("Conjunto 3") && Espacos().Any(e => e.Item?.Detalhes == arco) && Espacos().Any(e => e.Lugar?.Slot == Slot.Cabeca), "um elmo e uma arma, só com dados, ganham os seus lugares na tela");
         Mundo.Itens.RemoveAll(i => i == elmo || i == arco);
         jogador.Inventario.RemoveAll(ii => ii.Detalhes == elmo || ii.Detalhes == arco);
         FechaPainelAberto();
@@ -427,7 +435,7 @@ public partial class Jogo
         // E tudo continua funcionando
         Tecla(Key.Enter);
         await Quadros(2);
-        Confere(Peca(Mundo.ITEM_ID_ARCO_DE_SEDA).Lugar == new Lugar(Slot.MaoPrincipal, 3) && janela.GetGlobalRect().ToString() == antes[..janela.GetGlobalRect().ToString().Length], "Enter põe o arco no conjunto 3, na mesma janela");
+        Confere(Peca(Mundo.ITEM_ID_ARCO_DE_SEDA).Lugar == new Lugar(Slot.MaoPrincipal, jogador.ConjuntoAtivo) && janela.GetGlobalRect().ToString() == antes[..janela.GetGlobalRect().ToString().Length], "Enter põe o arco no conjunto em uso, na mesma janela");
         Botao("Guardar").GrabFocus();
         Tecla(Key.Enter);
         await Quadros(2);

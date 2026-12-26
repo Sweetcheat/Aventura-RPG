@@ -82,10 +82,11 @@ namespace Motor
             return mensagens;
         }
 
-        // Quem não tinha nenhuma e ganha uma a encontra na vaga vazia, se houver: a tecla já serve
+        // Quem ganha a primeira a encontra na vaga em que nunca mexeu, se houver: a tecla já serve.
+        // Uma vaga que o jogador escolheu, ou esvaziou, não se toca
         private void PreparaVagaDeMana(Item item)
         {
-            if (item is PocaoMana && Quantidade(item) == 1 && Array.IndexOf(Jogador.Consumiveis, 0) is var livre and >= 0
+            if (item is PocaoMana && Array.IndexOf(Jogador.Consumiveis, Jogador.NuncaMexida) is var livre and >= 0
                 && !Jogador.Consumiveis.Any(id => Mundo.ItemPorID(id) is PocaoMana))
                 Jogador.Consumiveis[livre] = item.ID;
         }

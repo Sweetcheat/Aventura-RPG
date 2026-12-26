@@ -62,8 +62,15 @@ namespace Motor
 
         // Como a vida: a natural é a do level, e a conta das poções e do que volta com o tempo
         public int ManaNatural => ManaInicial + (Level - 1) * ManaPorLevel;
-        public int ManaMaxima => ManaNatural + (InteligenciaTotal - AtributoInicial) * ManaPorInteligencia;
+        public int ManaMaxima => ManaNatural + (InteligenciaTotal - AtributoInicial) * ManaPorInteligencia + Soma(p => p.Mana);
         public int ManaCom(PocaoMana pocao) => (int)Math.Ceiling(ManaNatural * pocao.PorcentagemMana / 100.0);
+
+        // Quanto os feitiços ferem a mais com esta arma: o cajado e o que ele veste se somam, e não se
+        // multiplicam. Sem cajado, nada (%)
+        public int FeiticoCom(Arma arma) => arma is Cajado cajado ? cajado.Feitico + Soma(p => p.Feitico) : 0;
+        // Quanto a mais os dardos devolvem de mana (%), e a proteção só contra som e luz
+        public int Retorno => Soma(p => p.Retorno);
+        public int Resguardo => Soma(p => p.Resguardo);
 
         // Dano de um golpe, já com os atributos (antes do crítico)
         public (int Minimo, int Maximo) DanoCom(Arma arma)
@@ -121,7 +128,10 @@ namespace Motor
         public const int VagasDeConsumivel = 2;
         // A poção de cura que melhor servir na hora (Partida.PocaoIndicada)
         public const int MelhorCura = -1;
-        internal int[] Consumiveis { get; } = { MelhorCura, 0 };
+        // Vazia porque nunca se mexeu nela: a primeira poção de mana a ocupa. A que o jogador
+        // esvaziou é 0, e nada entra nela sozinho
+        internal const int NuncaMexida = -2;
+        internal int[] Consumiveis { get; } = { MelhorCura, NuncaMexida };
 
         // Uma porcentagem de um golpe: nunca menos de 1, salvo se não fere
         internal static int Parte(int dano, int percentual) =>
@@ -134,7 +144,7 @@ namespace Motor
             var (minimo, maximo) = DanoCom(arma);
             int pontos = Math.Max(0, (h.Atributo switch { Atributo.Forca => ForcaTotal, Atributo.Agilidade => AgilidadeTotal, Atributo.Inteligencia => InteligenciaTotal, _ => VigorTotal }) - AtributoInicial);
             double ritmo = arma.Intervalo / IntervaloCom(arma);
-            int percentual = h.Mana > 0 && arma is Cajado cajado ? h.Dano * (100 + cajado.Feitico) / 100 : h.Dano;
+            int percentual = h.Mana > 0 ? h.Dano * (100 + FeiticoCom(arma)) / 100 : h.Dano;
             // Em volta de quem conjura, até onde o cajado atira não conta
             bool alcanceDaArma = h.Arma != null && (arma is not ArmaADistancia || h.DeFlechas);
             return new Execucao(percentual, Parte(minimo, percentual), Parte(maximo, percentual),
@@ -205,9 +215,13 @@ namespace Motor
         // A do corpo (nula = nenhuma)
         public Armadura Armadura => Em(new Lugar(Slot.Torso))?.Detalhes as Armadura;
 
-        // O que sobra de um golpe depois da armadura: nunca menos de um terço
-        public int DanoRecebido(int dano, bool ignoraArmadura = false) =>
-            ignoraArmadura || Protecao == 0 ? dano : Math.Max((dano + 2) / 3, dano - Protecao);
+        // O que sobra de um golpe depois da armadura e, se é de som ou de luz, do resguardo: nunca
+        // menos de um terço
+        public int DanoRecebido(int dano, bool ignoraArmadura = false, Natureza natureza = Natureza.Fisico)
+        {
+            int defesa = (ignoraArmadura ? 0 : Protecao) + (natureza == Natureza.Magico ? Resguardo : 0);
+            return defesa == 0 ? dano : Math.Max((dano + 2) / 3, dano - defesa);
+        }
 
         public Estatisticas Estatisticas => EstatisticasDo(ConjuntoAtivo);
         // Se o conjunto em uso fosse este
@@ -222,7 +236,8 @@ namespace Motor
                 outro.Inventario.Add(new InventarioItem(peca, 1) { Lugar = new Lugar(peca.Slot, peca.Slot is Slot.MaoPrincipal or Slot.MaoSecundaria ? 1 : 0) });
             var arma = outro.Arma;
             var (minimo, maximo) = outro.DanoCom(arma);
-            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo, arma as ArmaADistancia, arma is ArmaADistancia arco ? outro.PuxadaCom(arco) : 0, outro.ManaMaxima);
+            return new Estatisticas(minimo, maximo, 1 / outro.IntervaloCom(arma), outro.CriticoCom(arma), arma.AlvosMaximos, arma.Alcance, outro.Protecao, outro.VidaMaximaEfetiva, outro.Cura, outro.Escudo, arma as ArmaADistancia, arma is ArmaADistancia arco ? outro.PuxadaCom(arco) : 0, outro.ManaMaxima,
+                outro.FeiticoCom(arma), outro.Retorno, outro.Resguardo);
         }
 
         /*  O antes e o depois de pôr a peça no lugar. Para o que vai nas mãos, compara-se

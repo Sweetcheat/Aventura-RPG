@@ -24,7 +24,9 @@ using Motor;
              pela frente e sai do resto). As últimas colunas são do bloqueio. --variante=<físico %>,<mágico %>,<ângulo>,<sustento>
              troca os números do escudo, para comparar.
              Arco (personagens com um): Arqueira (guarda distância e recua atirando), Fixa (só sai do lugar para
-             escapar de um golpe) e Hibrida (de perto, passa ao conjunto 1; com --escudo, a espada e ele). As
+             escapar de um golpe), Hibrida (de perto, passa ao conjunto 1; com --escudo, a espada e ele) e Reveza (os
+             Dobrados: traz o cajado do conjunto 1 à mão só para o orbe). --armadura=<ID> troca a de todos (0: nenhuma); --vida=<vezes>
+             estica as lutas do combate, para ver a mana acabar. As
              colunas do arco: flechas soltas, acerto, tempo puxando e recuando, dano por segundo. --mouse mira com o
              cursor, à frente de quem corre; sem isso, com a ajuda do teclado. --arco=<puxada>,<passo>,<alcance>,
              <velocidade>,<mín>,<máx>,<intervalo> troca os números do arco, para comparar.
@@ -114,8 +116,13 @@ public partial class Arena : Jogo
         ("Mago, Cajado de espelhos e Brigandina (10)", 10, Mundo.ITEM_ID_CAJADO_DE_ESPELHOS, 0, 0, 1, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
         ("Híbrido, Cana e Maça (10)", 10, Mundo.ITEM_ID_CANA_DO_VIDREIRO, 1, 0, 1, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
         ("Híbrido, Cana e Punhal (10)", 10, Mundo.ITEM_ID_CANA_DO_VIDREIRO, 0, 1, 1, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
+        // Dois conjuntos à distância (Fase 22-B.1-B): o segundo, no 1, é sempre a Cana
+        ("Dobrado, Arco da Sentinela e Cana (10)", 10, Mundo.ITEM_ID_ARCO_DA_SENTINELA, 0, 1, 1, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
+        ("Dobrado, Cajado de espelhos e Cana (10)", 10, Mundo.ITEM_ID_CAJADO_DE_ESPELHOS, 0, 0, 1, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
     };
     private const int PrimeiroArqueiro = 27;
+    // Onde o piloto leva o arco ou o cajado; o que é de perto, no 1
+    private const int DeLonge = 3;
 
     private static readonly int[] DoVale = { 14, 15, 16, 17, 18, 19, 22, 23, 25, 26 }, DaCidade = { 17, 18, 19, 20, 21, 22, 23, 25, 26 };
 
@@ -128,6 +135,8 @@ public partial class Arena : Jogo
     private double? _espera;
     private int? _gole;
     private double[] _modeloDeMana;
+    private int? _armadura;
+    private double _vidaDeles = 1;
     private int _pocoesDeMana, _feiticos;
     private double _manaGasta;
     protected int _escudo;
@@ -179,6 +188,8 @@ public partial class Arena : Jogo
         _comMouse = OS.GetCmdlineUserArgs().Contains("--mouse");
         _modeloDeMana = Opcao("--mana")?.Split(',').Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         _pocoesDeMana = int.Parse(Opcao("--pocoes-de-mana") ?? "0");
+        _armadura = Opcao("--armadura") is { } veste ? int.Parse(veste) : null;
+        _vidaDeles = double.Parse(Opcao("--vida") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
         _gole = Opcao("--gole") is { } gole ? int.Parse(gole) : null;
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
@@ -294,6 +305,8 @@ public partial class Arena : Jogo
         _vidaAntes = jogador.VidaAtual;
         _tempo = _sofrido = 0;
         _total = tipos.Count;
+        foreach (var m in _partida.MonstrosAtuais)
+            m.VidaAtual = m.VidaMaxima = (int)(m.VidaMaxima * _vidaDeles);
     }
 
     private void UsaModeloDeMana()
@@ -306,6 +319,7 @@ public partial class Arena : Jogo
     {
         NovaAventura(1, null, _aparencia); // sem passar pela tela de título
         var (_, nivel, arma, forca, agilidade, vigor, inteligencia, armadura, joias) = Personagens[personagem];
+        armadura = _armadura ?? armadura;
         var jogador = _partida.Jogador;
         jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(nivel);
         jogador.Forca += forca * (nivel - 1);
@@ -326,7 +340,14 @@ public partial class Arena : Jogo
             jogador.Inventario.RemoveAll(ii => ii.Detalhes.ID == arma);
             jogador.AdicioneItemAoInventario(outro);
         }
-        _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
+        bool arqueiro = Mundo.ItemPorID(arma) is ArmaADistancia;
+        if (arqueiro)
+        {
+            _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == arma), new Lugar(Slot.MaoPrincipal, DeLonge));
+            _partida.AtivarConjunto(DeLonge);
+        }
+        else
+            _partida.SelecionarArma((Arma)Mundo.ItemPorID(arma));
         if (armadura != 0)
         {
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(armadura));
@@ -340,12 +361,13 @@ public partial class Arena : Jogo
         if (_partida.ArmaSelecionada.ID != arma || jogador.Inventario.Count(ii => ii.Lugar is { NaMao: false }) != joias.Length + (armadura != 0 ? 1 : 0))
             GD.PrintErr($"{Personagens[personagem].Nome}: não atende aos requisitos do que levaria");
         // O outro conjunto, para experimentar as trocas: a Faca ou, com ela na mão (ou com o escudo de um arqueiro), a Espada
-        bool arqueiro = jogador.ConjuntoAtivo == Conjuntos.ADistancia;
         int outra = arma == Mundo.ITEM_ID_FACA_DE_CACA || arqueiro && _escudo != 0 ? Mundo.ITEM_ID_ESPADA_ENFERRUJADA : Mundo.ITEM_ID_FACA_DE_CACA;
         if (arqueiro && _escudo == 0 && nivel >= 10)
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_PUNHAL_DE_VIDRO));
         if (forca > 0 && inteligencia > 0) // o híbrido de Força leva uma arma dela
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_MACA_DA_GUARDA));
+        if (Personagens[personagem].Nome.StartsWith("Dobrado"))
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_CANA_DO_VIDREIRO));
         if (_pocoesDeMana > 0)
             _partida.DefinirConsumivel(1, Mundo.ITEM_ID_POCAO_DE_MANA);
         _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == outra), new Lugar(Slot.MaoPrincipal, arqueiro ? 1 : 3 - jogador.ConjuntoAtivo));
@@ -470,7 +492,7 @@ public partial class Arena : Jogo
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
-    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil, Teimosa, Muralha, Escuda, Alterna, Arqueira, Fixa, Hibrida }
+    private enum Tatica { Parado, Anda, Esquiva, Mista, Habil, Teimosa, Muralha, Escuda, Alterna, Arqueira, Fixa, Hibrida, Reveza }
     private static bool DeEscudo(Tatica t) => t is Tatica.Muralha or Tatica.Escuda or Tatica.Alterna;
 
     protected override bool MostraDefesa(Defesa defesa, Vector2 origem, int dano)
@@ -499,11 +521,12 @@ public partial class Arena : Jogo
         GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções | seguro físico | seguro mágico | segurados | por fora | rompidas | fôlego gasto || flechas | acerto | puxando | recuperando | dano causado/s || feitiços | mana gasta | poções de mana");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in (e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 }).Concat(e >= 19 ? new[] { 31, 32, 37, 38, 39, 40 } : e >= 14 ? new[] { 28, 29, 30, 35, 36 } : new[] { 27, 33, 34 }))
+                foreach (int personagem in (e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 }).Concat(e >= 19 ? new[] { 31, 32, 37, 38, 39, 40, 41, 42 } : e >= 14 ? new[] { 28, 29, 30, 35, 36 } : new[] { 27, 33, 34 }))
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
-                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)) || DeEscudo(tatica) && _escudo == 0 || personagem >= PrimeiroArqueiro != tatica >= Tatica.Arqueira)
+                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)) || DeEscudo(tatica) && _escudo == 0 || personagem >= PrimeiroArqueiro != tatica >= Tatica.Arqueira
+                            || tatica == Tatica.Reveza && !nome.Contains("Dobrado"))
                             continue;
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
                         int bebidas = 0;
@@ -531,11 +554,11 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in (local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 }).Concat(local.ID >= Mundo.LOCAL_ID_LADEIRA ? new[] { 31, 32, 37, 38, 39, 40 } : new[] { 28, 29, 35, 36 }))
-                    foreach (var tatica in personagem >= PrimeiroArqueiro ? new[] { Tatica.Arqueira, Tatica.Fixa, Tatica.Hibrida } : new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
+                foreach (int personagem in (local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 }).Concat(local.ID >= Mundo.LOCAL_ID_LADEIRA ? new[] { 31, 32, 37, 38, 39, 40, 41, 42 } : new[] { 28, 29, 35, 36 }))
+                    foreach (var tatica in personagem >= PrimeiroArqueiro ? new[] { Tatica.Arqueira, Tatica.Fixa, Tatica.Hibrida, Tatica.Reveza } : new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
-                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)))
+                        if (!filtro.Split(';').Any(f => f.Split('+').All(nome.Contains)) || tatica == Tatica.Reveza && !nome.Contains("Dobrado"))
                             continue;
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
                         int pocoes = 0, vida = 1;
@@ -559,7 +582,7 @@ public partial class Arena : Jogo
         ("Espada, Força", 0, new[] { Atributo.Forca, Atributo.Vigor, Atributo.Forca }, Tatica.Habil, Nada),
         ("Faca, Agilidade", 0, new[] { Atributo.Agilidade, Atributo.Vigor, Atributo.Agilidade }, Tatica.Habil, new[] { Mundo.ITEM_ID_FACA_DE_CACA }),
         ("Arqueiro", Mundo.ACHADO_ID_ARCO_DA_PRACA, new[] { Atributo.Agilidade, Atributo.Vigor, Atributo.Agilidade }, Tatica.Arqueira, Nada),
-        ("Mago", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Inteligencia }, Tatica.Arqueira, Nada),
+        ("Mago", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Inteligencia }, Tatica.Arqueira, new[] { Mundo.ITEM_ID_VESTE_DE_APRENDIZ }),
         ("Híbrido, espada e cajado", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Forca }, Tatica.Hibrida, Nada),
         ("Híbrido, faca e cajado", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Agilidade }, Tatica.Hibrida, new[] { Mundo.ITEM_ID_FACA_DE_CACA }),
     };
@@ -632,6 +655,8 @@ public partial class Arena : Jogo
             await Aperta();
             if (!jogador.Fez(achado))
                 throw new InvalidOperationException($"{estilo.Nome}: o achado {achado} não foi alcançado");
+            if (jogador.Inventario.Find(ii => ii.Detalhes is ArmaADistancia) is { } deLonge) // cada um no conjunto em que o piloto o procura
+                Pede(() => _partida.Equipar(deLonge, new Lugar(Slot.MaoPrincipal, DeLonge)));
         }
         void Gasta()
         {
@@ -646,7 +671,7 @@ public partial class Arena : Jogo
             foreach (var item in jogador.LocalAtual.Lojas.SelectMany(l => l.Itens).Where(i => estilo.Lojas.Contains(i.ID) && !jogador.Tem(i) && jogador.Ouro >= i.Preco).ToList())
             {
                 Pede(() => _partida.Comprar(item));
-                Pede(() => _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes == item), new Lugar(Slot.MaoPrincipal, 1)));
+                Pede(() => _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes == item), item is Armadura ? new Lugar(Slot.Torso) : new Lugar(Slot.MaoPrincipal, 1)));
             }
             var cura = Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
             while (jogador.LocalAtual.Lojas.Any(l => l.Itens.Contains(cura)) && _partida.Quantidade(cura) < 3 && jogador.Ouro >= cura.Preco)
@@ -670,8 +695,8 @@ public partial class Arena : Jogo
                     await Compra();
                 }
                 await Anda(local);
-                if (jogador.Inventario.Any(ii => ii.Lugar is { } l && l.Slot == Slot.MaoPrincipal && l.Conjunto == Conjuntos.ADistancia))
-                    _UnhandledInput(new InputEventAction { Action = $"conjunto_{Conjuntos.ADistancia}", Pressed = true });
+                if (jogador.Inventario.Any(ii => ii.Lugar is { } l && l.Slot == Slot.MaoPrincipal && l.Conjunto == DeLonge))
+                    _UnhandledInput(new InputEventAction { Action = $"conjunto_{DeLonge}", Pressed = true });
                 await Quadros(2);
                 int pocoes = Pocoes(), vida = jogador.VidaMaximaEfetiva;
                 var r = await Joga(() => _total = _partida.MonstrosAtuais.Count, estilo.Tatica, $"{estilo.Nome} {local}");
@@ -711,7 +736,7 @@ public partial class Arena : Jogo
             if (estilo.Achado == Mundo.ACHADO_ID_CAJADO_DA_CABANA)
             {
                 await Examina(estilo.Achado);
-                _UnhandledInput(new InputEventAction { Action = $"conjunto_{Conjuntos.ADistancia}", Pressed = true });
+                _UnhandledInput(new InputEventAction { Action = $"conjunto_{DeLonge}", Pressed = true });
             }
             await Compra();
             Etapa($"Antes de lutar: {_partida.ArmaSelecionada.Nome}, {jogador.Habilidades.Count} habilidade(s)");
@@ -824,6 +849,11 @@ public partial class Arena : Jogo
             bool deLonge = tatica >= Tatica.Arqueira && jogador.Arma is ArmaADistancia;
             if (tatica == Tatica.Hibrida && alvo != null && (deLonge ? alvo.Distancia < 100f : alvo.Distancia > 170f))
                 _UnhandledInput(new InputEventAction { Action = deLonge ? "conjunto_1" : "conjunto_3", Pressed = true });
+            if (tatica == Tatica.Reveza && _uso == null && !_puxando)
+            {
+                bool orbe = Enumerable.Range(0, Jogador.AtalhosPorArma).Any(v => jogador.NoAtalho(TipoDeArma.Cajado, v) is { Forma: Forma.Tiro } h && _partida.Recarga(h) <= 0 && _partida.Mana >= h.Mana);
+                _UnhandledInput(new InputEventAction { Action = $"conjunto_{(orbe ? 1 : DeLonge)}", Pressed = true });
+            }
             deLonge &= jogador.Arma is ArmaADistancia;
             bool atira = false;
             if (deLonge && alvo != null)

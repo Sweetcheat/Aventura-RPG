@@ -24,7 +24,7 @@ namespace Motor
             // Uma parede: firme, larga e lenta, até para golpear
             Itens.Add(new Escudo(ITEM_ID_PAVES_DA_GUARDA, "Pavês da Guarda", "Paveses da Guarda")
                 { Fisico = 78, Magico = 25, Angulo = 150, Sustento = 20, Passo = 0.4, Abertura = 0.5, Ritmo = -10, Material = Material.Metal, NivelExigido = 8, VigorExigido = 12 });
-            // Contra som e luz, que nenhuma armadura apara
+            // Contra som e luz, que o ferro não apara
             Itens.Add(new Escudo(ITEM_ID_ESCUDO_DE_CACOS, "Escudo de cacos", "Escudos de cacos")
                 { Fisico = 52, Magico = 40, Angulo = 120, Sustento = 15, Passo = 0.55, Abertura = 0.35, Material = Material.Vidro, NivelExigido = 10 });
         }

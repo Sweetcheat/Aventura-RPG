@@ -172,7 +172,7 @@ disso consulta o feito (`Jogador.Fez`) e precisa ter uma versão para quem não 
 | **Zito** | Mensageiro. Entrega na grade as cartas dos outros bairros, e elas somem | Tem uma resposta antiga para Campanário: "Já não recebemos cartas. Não por não querermos" | De quem, [?] |
 | **Serafim** | Estalajadeiro | Pôs o oitavo prato quando os sete pediram | Assinou no livro algo que não se lembra de ter escrito |
 | **Corvina** | Viajante. Chegou "ontem" | Vinha comprar vidro para vender na Ribeira | Não sabe que a Ribeira se alagou. Os textos não lho contam |
-| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta | Olavo **não** conhece a alquimista do povoado. O Escudo de cacos de Brites é só ofício: "o que vem de luz bate aí e se perde" [R], e não explica o que os espelhos fazem. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401. O Cajado de espelhos também é ofício dela, e a poção de mana, de Olavo: "Violeta, e não me pergunte por quê" |
+| **Brites, Olavo, Mirela** | Ferreira, alquimista, joalheira | Olavo admira quem mediu as poções do protagonista, e não quer saber o nome. Mirela já contou 401 espelhos. Desde a 21-B a forja está acesa ("pegou depois da terceira ofensa"), o caldeirão ferve, e Mirela tira os desenhos da gaveta. Mirela faz o Manto das candeias com seis pavios da Rua: para ela é algodão que não acende, bom para uma bainha, e "contei duas vezes" [R] | Olavo **não** conhece a alquimista do povoado. O Escudo de cacos de Brites é só ofício: "o que vem de luz bate aí e se perde" [R], e não explica o que os espelhos fazem. Mirela monta o Colar de cacos com os cacos "virados para fora": é cisma dela, e não explica o espelho 401. O Cajado de espelhos também é ofício dela, e a poção de mana, de Olavo: "Violeta, e não me pergunte por quê" |
 | **Custódio** | Feirante | — | — |
 | **O último inquilino** | Um caderno, sem assinatura | Ver a cronologia | [?] Quem foi, e para onde foi |
 
@@ -325,7 +325,7 @@ O que o jogador espera ver retomado. São promessas, e não um roteiro.
 | O espelho 401 | Mirela |
 | A resposta a Campanário, que Zito não consegue entregar | O protagonista |
 | O branco no mapa de Eulália | O povoado |
-| O que fazer com o que o Silêncio deixa (retalho, pavio) | Os três artesãos: nenhum disse saber |
+| O que fazer com o que o Silêncio deixa (retalho, pavio) | Os três artesãos: nenhum disse saber. Desde a 22-B.1-B Mirela costura pavios numa bainha, como algodão que não pega fogo: usa-os, e não sabe o que são. O gancho continua |
 | O Reflexo que diz o seu nome | O protagonista |
 | O sino da Cidade | Irene; quem tocou o de Campanário |
 | Voltar à alquimista sabendo mais | O povoado. É o lar: precisa continuar importando |
@@ -367,4 +367,6 @@ Pela regra do mistério [D], a causa não se revela antes do Ato III.
 | Fase 21-B | O cofre do vidreiro (Ribeira) passa a servir ao Colar de cacos: Mirela pede para ver um molde de vidreiro. O texto do cofre não mudou |
 | Fase 22-A.1 | Dois achados novos (o armeiro do Posto e o pavês da Ponte) e uma fala de receita de Brites. Nenhum texto antigo mudou, e nenhum mistério foi tocado |
 | Fase 22-A.2 | Um achado novo (o arco da sentinela, na Ladeira) e uma fala de receita de Brites, sobre a corda de seda. O capitão e Tomé ensinam a usar o arco, sem fala nova. Nenhum texto antigo mudou, e nenhum mistério foi tocado: o achado não diz quem era a sentinela nem o que ela esperava |
-| Fase 22-B.1 | A magia entra na história, **por confirmar pelo proprietário**. Três achados novos: o cajado na parede da Cabana, o arco que a sentinela da Praça empresta (antes, o feirante o vendia) e a cana de soprar vidro, na Ribeira. Duas falas de receita, de Olavo e de Mirela. Nenhum texto antigo mudou, e nenhum mistério foi respondido: a alquimista desconversa, a magia não explica o Silêncio, e de quem era o cajado fica em aberto (seção 8) |
+| Fase 22-B.1 | A magia entra na história (confirmada: ver abaixo). Três achados novos: o cajado na parede da Cabana, o arco que a sentinela da Praça empresta (antes, o feirante o vendia) e a cana de soprar vidro, na Ribeira. Duas falas de receita, de Olavo e de Mirela. Nenhum texto antigo mudou, e nenhum mistério foi respondido: a alquimista desconversa, a magia não explica o Silêncio, e de quem era o cajado fica em aberto (seção 8) |
+| 26/12/2026 | O proprietário aprova a Fase 22-B.1 inteira, narrativa incluída: o que estava por confirmar deixa de ser provisório |
+| Fase 22-B.1-B | Um achado novo, a veste no cabide da Ribeira, entre as duas oficinas: alguém trabalhava com vidro e cortou as mangas; de quem era não se diz, e não há nome nenhum nela. Uma fala de receita de Mirela, para o Manto das candeias, e quatro descrições de peças. O pavio passa a servir para alguma coisa sem que se saiba o que é. Nenhum texto antigo mudou, e nenhum mistério foi tocado |

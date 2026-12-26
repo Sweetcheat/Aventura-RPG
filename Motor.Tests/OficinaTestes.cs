@@ -42,7 +42,7 @@ static partial class Program
     static void ReceitasDoMundo()
     {
         Cabecalho("As receitas");
-        Verificar(Mundo.Receitas.Count == 10 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 10 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "dez receitas, cada uma com o seu ID");
+        Verificar(Mundo.Receitas.Count == 11 && Mundo.Receitas.Select(r => r.ID).Distinct().Count() == 11 && Mundo.Receitas.All(r => Mundo.ReceitaPorID(r.ID) == r), "onze receitas, cada uma com o seu ID");
         Verificar(Mundo.Receitas.All(r => r.Resultado != null && r.Rende >= 1 && r.Preco > 0 && r.Ingredientes.Count is >= 1 and <= 4 && !string.IsNullOrEmpty(r.Descricao)), "todas têm resultado, preço, ingredientes e o que o artesão diz");
         Verificar(Mundo.Receitas.All(r => r.Ingredientes.All(i => i.Detalhes != null && i.Quantidade > 0) && r.Ingredientes.Select(i => i.Detalhes.ID).Distinct().Count() == r.Ingredientes.Count), "ingredientes existem, em quantidade, sem repetição");
         Verificar(Mundo.Receitas.All(r => !Partida.EhEquipamento(r.Resultado) || r.Rende == 1), "equipamento sai um de cada vez");
@@ -55,7 +55,7 @@ static partial class Program
         Verificar(ingredientes.All(Renovavel), "todo ingrediente é renovável");
         Verificar(ingredientes.All(i => Mundo.CategoriaDe(i) == Categoria.Material) && !ingredientes.Any(i => Mundo.Achados.Any(a => a.ItemExigido == i) || Mundo.Locais.Any(l => l.ItemNecessarioEntrar == i)), "nenhum é item de quest, equipamento ou consumível");
         Verificar(Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_PASSE_AVENTUREIRO)) == Categoria.Quest && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_CARTA_DE_LINA)) == Categoria.Quest
-            && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_PAVIO)) == Categoria.Lembranca && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_POCAO_FORTE)) == Categoria.Consumivel && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_COLAR_DE_CACOS)) == Categoria.Equipamento, "cada item sabe para que serve");
+            && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_PAVIO)) == Categoria.Material && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_RETALHO_SEM_COR)) == Categoria.Lembranca && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_POCAO_FORTE)) == Categoria.Consumivel && Mundo.CategoriaDe(Coisa(Mundo.ITEM_ID_COLAR_DE_CACOS)) == Categoria.Equipamento, "cada item sabe para que serve");
         // Nada do que sai de uma oficina se revende: não há ciclo que dê ouro
         var p = NoPatio();
         foreach (var r in Mundo.Receitas)
@@ -75,10 +75,10 @@ static partial class Program
         {
             var c = NoPatio();
             DaIngredientes(c, r);
-            Da(c, Mundo.ITEM_ID_PAVIO, 2);
+            Da(c, Mundo.ITEM_ID_RETALHO_SEM_COR, 2);
             Verificar(c.VezesPossiveis(r) == 1 && c.ImpedeFabricar(r) == null, $"{r.Resultado.Nome}: dá para uma");
             c.Fabricar(r);
-            Verificar(Tem(c, r.Resultado.ID) == r.Rende && c.Jogador.Ouro == 1000 - r.Preco && r.Ingredientes.All(i => Tem(c, i.Detalhes.ID) == 0) && Tem(c, Mundo.ITEM_ID_PAVIO) == 2, "gasta os ingredientes e o ouro, entrega o resultado, e mais nada");
+            Verificar(Tem(c, r.Resultado.ID) == r.Rende && c.Jogador.Ouro == 1000 - r.Preco && r.Ingredientes.All(i => Tem(c, i.Detalhes.ID) == 0) && Tem(c, Mundo.ITEM_ID_RETALHO_SEM_COR) == 2, "gasta os ingredientes e o ouro, entrega o resultado, e mais nada");
             string depois = Salvamento.ParaTexto(c);
             c.Fabricar(r);
             Verificar(Salvamento.ParaTexto(c) == depois, "repetir o pedido sem material não faz nada");
@@ -188,16 +188,15 @@ static partial class Program
         var materiais = Mundo.Itens.Where(i => Mundo.CategoriaDe(i) == Categoria.Material).ToList();
         foreach (var m in materiais)
             Da(p, m.ID, 5);
-        Da(p, Mundo.ITEM_ID_PAVIO, 2);
-        Da(p, Mundo.ITEM_ID_RETALHO_SEM_COR, 1);
+        Da(p, Mundo.ITEM_ID_RETALHO_SEM_COR, 3);
         Da(p, Mundo.ITEM_ID_CARTA_DE_LINA, 1);
-        Verificar(j.ValorDasLembrancas == 42, "o botão conta só o que nenhuma oficina usa");
+        Verificar(j.ValorDasLembrancas == 30, "o botão conta só o que nenhuma oficina usa");
         p.VenderLembrancas();
-        Verificar(j.Ouro == 1042 && materiais.All(m => Tem(p, m.ID) == 5) && Tem(p, Mundo.ITEM_ID_PAVIO) == 0 && Tem(p, Mundo.ITEM_ID_CARTA_DE_LINA) == 1, "vender tudo leva pavio e retalho, e poupa os materiais");
-        Verificar(p.VenderLembrancas().Single().Contains("não tem") && j.Ouro == 1042, "de novo, não há o que vender");
+        Verificar(j.Ouro == 1030 && materiais.All(m => Tem(p, m.ID) == 5) && Tem(p, Mundo.ITEM_ID_RETALHO_SEM_COR) == 0 && Tem(p, Mundo.ITEM_ID_CARTA_DE_LINA) == 1, "vender tudo leva os retalhos, e poupa os materiais");
+        Verificar(p.VenderLembrancas().Single().Contains("não tem") && j.Ouro == 1030, "de novo, não há o que vender");
         var seda = Coisa(Mundo.ITEM_ID_SEDA_DE_ARANHA);
         p.Vender(seda, 2);
-        Verificar(Tem(p, seda.ID) == 3 && j.Ouro == 1042 + 80, "um a um, o material se vende");
+        Verificar(Tem(p, seda.ID) == 3 && j.Ouro == 1030 + 80, "um a um, o material se vende");
         string antes = Salvamento.ParaTexto(p);
         foreach (int n in new[] { 0, -1, 4, int.MaxValue, int.MinValue })
             p.Vender(seda, n);

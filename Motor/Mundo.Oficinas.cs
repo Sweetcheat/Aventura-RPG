@@ -28,6 +28,7 @@ namespace Motor
         public const int RECEITA_ID_ARCO_DE_SEDA     = 8;
         public const int RECEITA_ID_CAJADO_DE_ESPELHOS = 9;
         public const int RECEITA_ID_POCAO_DE_MANA    = 10;
+        public const int RECEITA_ID_MANTO_DAS_CANDEIAS = 11;
 
         public static readonly Oficina Forja = new Oficina("Forja de Brites", "Brites", "Forjar", ACHADO_ID_BRITES);
         public static readonly Oficina Caldeirao = new Oficina("Caldeirão de Olavo", "Olavo", "Preparar", ACHADO_ID_OLAVO);
@@ -49,7 +50,7 @@ namespace Motor
             // Dois cortes por golpe: num alvo só, perde do Punhal de vidro; contra dois, ganha
             Itens.Add(new Arma(ITEM_ID_GARRA_DA_MATA, "Garra da Mata", "Garras da Mata", 4, 6, 0.4, 2, 0, 3, 8)
                 { Alcance = 1.15, Tipo = TipoDeArma.Faca, NivelExigido = 10, AgilidadeExigida = 15 });
-            // Vida em vez de placa: vale também contra o que nenhuma armadura apara
+            // Vida em vez de placa: vale também contra o que o ferro não apara
             Itens.Add(new Armadura(ITEM_ID_CASACAO_DE_PELES, "Casacão de peles", "Casacões de peles", 4, -4)
                 { Vida = 20, NivelExigido = 10, VigorExigido = 12 });
             Itens.Add(new Armadura(ITEM_ID_ANEL_DE_ESCAMAS, "Anel de escamas", "Anéis de escamas", 0, 0, 5) { Slot = Slot.Anel, Agilidade = 2 });
@@ -89,6 +90,9 @@ namespace Motor
             Receitas.Add(new Receita(RECEITA_ID_CAJADO_DE_ESPELHOS, Bancada, ITEM_ID_CAJADO_DE_ESPELHOS, 1, 180,
                 "\"Uma vara, seda para amarrar, oito cacos na ponta. O que sair daí vai bater em um e escapar para o lado, à procura de outro. Espelho é assim.\"")
                 .Com(ITEM_ID_CACO_DE_ESPELHO, 8).Com(ITEM_ID_PELE_DE_LOBO, 3).Com(ITEM_ID_SEDA_DE_ARANHA, 1));
+            Receitas.Add(new Receita(RECEITA_ID_MANTO_DAS_CANDEIAS, Bancada, ITEM_ID_MANTO_DAS_CANDEIAS, 1, 200,
+                "\"Pavio é algodão torcido, e este não pega fogo de jeito nenhum: ótimo para uma bainha. Seda no forro, pó de asa na cor. São seis pavios. Contei duas vezes.\"")
+                .Com(ITEM_ID_PAVIO, 6).Com(ITEM_ID_PO_DE_ASA, 8).Com(ITEM_ID_SEDA_DE_ARANHA, 2));
             Receitas.Add(new Receita(RECEITA_ID_COLAR_DE_CACOS, Bancada, ITEM_ID_COLAR_DE_CACOS, 1, 100,
                 "\"Seis cacos, virados para fora. Para dentro, não. Já tenho quatrocentos virados para dentro.\"")
                 {

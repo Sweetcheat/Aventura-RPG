@@ -40,7 +40,7 @@ static partial class Program
     {
         Cabecalho("Os escudos");
         var escudos = Mundo.Itens.OfType<Escudo>().ToList();
-        Verificar(escudos.Count == 4 && escudos.All(e => e.Slot == Slot.MaoSecundaria && !e.ADistancia && e.Protecao == 0), "quatro escudos, na outra mão, e nenhum protege parado");
+        Verificar(escudos.Count == 4 && escudos.All(e => e.Slot == Slot.MaoSecundaria && e.Protecao == 0), "quatro escudos, na outra mão, e nenhum protege parado");
         Verificar(escudos.All(e => e.Fisico is >= 40 and <= 80 && e.Magico is > 0 and <= 40 && e.Magico < e.Fisico && e.Angulo is >= 90 and <= 160 && e.Sustento > 0 && e.Passo is > 0 and < 1 && e.Abertura > 0), "seguram mais o que tem corpo, de um lado só, e prendem os pés");
         // Nenhum ganha de outro em tudo
         double[] Virtudes(Escudo e) => new[] { e.Fisico, e.Magico, e.Angulo, e.Sustento, e.Passo, -e.Abertura, e.Ritmo, -e.NivelExigido, -e.Preco };
@@ -217,7 +217,7 @@ static partial class Program
                 continue; // já estava ali
             Verificar((tabuas.Lugar == outra) == !arma.DuasMaos && (!arma.DuasMaos || mensagens.Any(m => m.Contains("Não cabem") && m.Contains("Escudo de tábuas"))), $"{arma.Nome}: {(arma.DuasMaos ? "pede as duas mãos, e isso é dito" : "deixa uma livre")}");
         }
-        Verificar(p.Equipar(tabuas, new Lugar(Slot.MaoSecundaria, 3)).Single().Contains("não serve") && p.Equipar(tabuas, Mao(1)).Single().Contains("não serve"), "nem no conjunto à distância, nem na mão da arma");
+        Verificar(p.Equipar(tabuas, Mao(1)).Single().Contains("não serve") && p.Equipar(tabuas, new Lugar(Slot.MaoSecundaria, 4)).Single().Contains("não serve"), "nem na mão da arma, nem num quarto conjunto");
         Verificar(Posses(p) == posses && Coerentes(p), "nada se perde");
 
         // Cada peça num conjunto só; o parado não protege

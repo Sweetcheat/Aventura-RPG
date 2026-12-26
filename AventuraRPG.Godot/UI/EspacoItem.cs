@@ -8,6 +8,7 @@ using Motor;
 public partial class EspacoItem : PanelContainer
 {
     public const int Lado = 60;
+    public const int LadoNoConjunto = 52; // três conjuntos de dois lugares, na largura da coluna
 
     public InventarioItem Item { get; }
     public Lugar? Lugar { get; }

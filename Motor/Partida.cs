@@ -551,10 +551,11 @@ namespace Motor
             if (Apara(monstro, dePerto, mensagens))
                 return;
             int danoAoJogador = GeradorNumeroAleatorio.NumeroEntre(monstro.DanoMinimo, monstro.DanoMaximo);
-            int aparado = danoAoJogador - Jogador.DanoRecebido(danoAoJogador, monstro.IgnoraArmadura);
+            var natureza = dePerto ? monstro.Natureza : monstro.NaturezaDeLonge ?? monstro.Natureza;
+            int aparado = danoAoJogador - Jogador.DanoRecebido(danoAoJogador, monstro.IgnoraArmadura, natureza);
             int sorteado = danoAoJogador;
             danoAoJogador -= aparado;
-            int seguro = SeguraNoEscudo(danoAoJogador, dePerto ? monstro.Natureza : monstro.NaturezaDeLonge ?? monstro.Natureza, chegada);
+            int seguro = SeguraNoEscudo(danoAoJogador, natureza, chegada);
             danoAoJogador -= seguro;
             if (Firmeza > 0)
                 danoAoJogador -= danoAoJogador * _aparaDaFirmeza / 100;
@@ -598,16 +599,17 @@ namespace Motor
             }
         }
 
-        // Onde a peça vai, se o jogador não diz: a arma, no conjunto em uso (se servir nele) ou
-        // num vazio; o escudo, também, salvo se lá a arma pede as duas mãos e noutro não
+        // Onde a peça vai, se o jogador não diz: no conjunto em uso. Se lá ela tiraria algo da outra
+        // mão (uma arma de duas mãos e um escudo), num em que não tire, se houver: a arma, num
+        // vazio; o escudo, num com arma ou, na falta dele, num vazio: nada desarma quem não pediu
         public Lugar LugarPadrao(Equipamento peca)
         {
             if (new Lugar(peca.Slot) is { NaMao: false } corpo)
                 return corpo;
             var lugares = Enumerable.Range(1, Conjuntos.Total).Select(c => new Lugar(peca.Slot, c)).Where(peca.Cabe).OrderBy(l => l.Conjunto != Jogador.ConjuntoAtivo).ToList();
-            bool Serve(Lugar l) => peca.Slot == Slot.MaoPrincipal ? l.Conjunto == Jogador.ConjuntoAtivo || Jogador.Em(l) == null
-                : (l.Conjunto == Jogador.ConjuntoAtivo || Pronto(l.Conjunto)) && !Jogador.Disputados(peca, l).Any();
-            return lugares.Where(Serve).Append(lugares[0]).First();
+            bool Serve(Lugar l) => !Jogador.Disputados(peca, l).Any()
+                && (l.Conjunto == Jogador.ConjuntoAtivo || (peca.Slot == Slot.MaoPrincipal ? Jogador.Em(l) == null : Pronto(l.Conjunto)));
+            return lugares.Where(Serve).Concat(lugares.Where(l => Jogador.Em(l) == null && !Jogador.Disputados(peca, l).Any())).Append(lugares[0]).First();
         }
 
         /*  Põe a peça no lugar. A que estava ali vai para onde esta estava, se servir, ou

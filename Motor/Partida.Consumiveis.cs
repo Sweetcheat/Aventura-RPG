@@ -9,8 +9,10 @@ namespace Motor
         nada. Acabado o item, a escolha fica, à espera do próximo. */
     public partial class Partida
     {
-        // O que o jogador pôs na vaga: 0 (vazia), Jogador.MelhorCura ou o ID do consumível
-        public int EscolhaDaVaga(int vaga) => Jogador.Consumiveis[vaga];
+        // O que há na vaga: 0 (vazia), Jogador.MelhorCura ou o ID do consumível
+        public int EscolhaDaVaga(int vaga) => VagaIntocada(vaga) ? 0 : Jogador.Consumiveis[vaga];
+        // Vazia, e o jogador nunca mexeu nela
+        public bool VagaIntocada(int vaga) => Jogador.Consumiveis[vaga] == Jogador.NuncaMexida;
 
         // O que a tecla usaria agora (nulo = vaga vazia)
         public Consumivel ConsumivelDaVaga(int vaga) => EscolhaDaVaga(vaga) switch
@@ -21,16 +23,17 @@ namespace Motor
 
         public int Quantidade(Item item) => Jogador.Inventario.Where(ii => ii.Detalhes.ID == item.ID).Sum(ii => ii.Quantidade);
 
-        // Só entra o que ele tem. Se a escolha já estava na outra vaga, as duas trocam
+        // Só entra o que ele tem. Se a escolha já estava na outra vaga, as duas trocam. Vazia por
+        // este caminho é uma escolha como as outras: fica vazia até ele dizer o contrário
         public bool DefinirConsumivel(int vaga, int escolha)
         {
-            if (vaga is < 0 or >= Jogador.VagasDeConsumivel)
+            if (vaga is < 0 or >= Jogador.VagasDeConsumivel || escolha < Jogador.MelhorCura)
                 return false;
             int antes = escolha == 0 ? -1 : Array.IndexOf(Jogador.Consumiveis, escolha);
             if (antes < 0 && escolha is not (0 or Jogador.MelhorCura) && !(Mundo.ItemPorID(escolha) is Consumivel item && Quantidade(item) > 0))
                 return false;
             if (antes >= 0)
-                Jogador.Consumiveis[antes] = Jogador.Consumiveis[vaga];
+                Jogador.Consumiveis[antes] = EscolhaDaVaga(vaga);
             Jogador.Consumiveis[vaga] = escolha;
             return true;
         }

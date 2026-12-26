@@ -17,6 +17,13 @@ namespace Motor
         public int Vigor { get; set; }
         public int Inteligencia { get; set; }
         public int Vida { get; set; }
+        // O que as vestimentas arcanas dão (Fase 22-B.1-B): mana máxima; dano dos feitiços, somado ao do
+        // cajado (%); quanto a mais os dardos devolvem de mana ao acertar (%); e proteção que só vale
+        // contra som e luz (Natureza.Magico), mesmo os que atravessam a armadura
+        public int Mana { get; set; }
+        public int Feitico { get; set; }
+        public int Retorno { get; set; }
+        public int Resguardo { get; set; }
         public int Cura { get; set; }
 
         public Armadura(int id, string nome, string nomePlural, int protecao, int ritmo = 0, int critico = 0, int preco = 0)

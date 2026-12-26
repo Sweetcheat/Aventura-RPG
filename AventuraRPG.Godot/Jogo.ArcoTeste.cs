@@ -56,6 +56,9 @@ public partial class Jogo
         foreach (var h in Mundo.Habilidades)
             jogador.Aprende(h);
         _partida.PassaTempo(100);
+        // No conjunto 3, para não tirar a arma que os testes têm noutro
+        if (Mundo.ItemPorID(arco) is ArmaADistancia && Peca(arco).Lugar == null)
+            _partida.Equipar(Peca(arco), new Lugar(Slot.MaoPrincipal, 3));
         _partida.SelecionarArma((Arma)Mundo.ItemPorID(arco));
         jogador.VidaAtual = 100000;
         _partida.Mana = jogador.ManaMaxima;
@@ -638,7 +641,7 @@ public partial class Jogo
 
         AlternaPainel(_painelInventario);
         await Quadros(2);
-        bool cabe = _painelInventario.Textos.Contains("3: À distância");
+        bool cabe = _painelInventario.Textos.Contains("Conjunto 3");
         foreach (var espaco in _painelInventario.FindChildren("*", "PanelContainer", true, false).OfType<EspacoItem>().Where(e => e.Item?.Detalhes is Arma).ToList())
         {
             espaco.GrabFocus();
@@ -674,7 +677,7 @@ public partial class Jogo
         await Vai(Mundo.LOCAL_ID_PRACA);
         await Le(Mundo.ACHADO_ID_ARCO_DA_PRACA);
         FechaPainelAberto();
-        Confere(_partida.Pronto(3) && _mensagens.Texto.Contains("O arco tem o seu próprio conjunto"), "o primeiro está num cavalete da Praça, e diz-se como usá-lo");
+        Confere(_partida.Pronto(2) && _mensagens.Texto.Contains("O arco está no conjunto 2: X o traz à mão"), "o primeiro está num cavalete da Praça, e diz-se como usá-lo");
         await Vai(Mundo.LOCAL_ID_LADEIRA, vazio: true);
         await Le(Mundo.ACHADO_ID_ARCO_DA_SENTINELA);
         FechaPainelAberto();

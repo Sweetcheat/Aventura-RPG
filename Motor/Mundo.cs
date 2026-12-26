@@ -163,7 +163,7 @@ namespace Motor
             casa.TemCama = casa.PodeSerRefugio = true;
 
             // Comércio: a alquimista cuida do corpo; o feirante negocia coisas
-            cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA), ItemPorID(ITEM_ID_POCAO_DE_MANA) }, false, true);
+            cabanaAlquimistas.Loja = new Loja("Alquimista", new List<Item> { ItemPorID(ITEM_ID_POCAO_DE_CURA), ItemPorID(ITEM_ID_POCAO_DE_MANA), ItemPorID(ITEM_ID_VESTE_DE_APRENDIZ) }, false, true);
             praca.Loja = new Loja("Feirante", new List<Item> { ItemPorID(ITEM_ID_FACA_DE_CACA) }, true, false);
 
             // Liga os locais pelo mapa (desenhado à mão para não errar as conexões)
@@ -207,8 +207,8 @@ namespace Motor
         // Sem arma no conjunto em uso. Não é um item: não se tem, não se guarda nem se vende
         public static readonly Arma MaosVazias = new Arma(0, "Mãos vazias", "Mãos vazias", 1, 3, 0.6, 1, 3, 2) { Alcance = 0.8 };
 
-        // Os lugares que alguma peça do Mundo ocupa, na ordem da tela. Um slot novo, ou o
-        // conjunto à distância, passa a existir com o primeiro item que serve nele
+        // Os lugares que alguma peça do Mundo ocupa, na ordem da tela. Um slot novo
+        // passa a existir com o primeiro item que serve nele
         public static IEnumerable<Lugar> Lugares =>
             System.Enum.GetValues<Slot>().SelectMany(s => new Lugar(s).NaMao ? Enumerable.Range(1, Conjuntos.Total).Select(c => new Lugar(s, c)) : new[] { new Lugar(s) })
                 .Where(l => Itens.OfType<Equipamento>().Any(e => e.Cabe(l)));

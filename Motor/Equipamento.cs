@@ -4,11 +4,10 @@ namespace Motor
     // um. Só aparecem na tela os que alguma peça do Mundo ocupa (Mundo.Lugares)
     public enum Slot { Cabeca = 1, Torso = 2, Maos = 3, Pes = 4, Costas = 5, MaoPrincipal = 6, MaoSecundaria = 7, Amuleto = 8, Anel = 9 }
 
-    /*  Os conjuntos de armas: dois corpo a corpo e um à distância, em que só entram
-        arcos e cajados. Um está em uso de cada vez; o que está nos outros não vale nada. */
+    /*  Os conjuntos de armas: três iguais, e em cada um cabe qualquer arma (Fase 22-B.1-B).
+        Um está em uso de cada vez; o que está nos outros não vale nada. */
     public static class Conjuntos
     {
-        public const int ADistancia = 3;
         public const int Total = 3;
     }
 
@@ -24,8 +23,6 @@ namespace Motor
     public abstract class Equipamento : Item
     {
         public Slot Slot { get; set; }
-        // Do conjunto à distância (só para o que vai nas mãos)
-        public bool ADistancia { get; set; }
 
         // O que pede de quem a usa: nível e pontos dados a cada atributo, sem contar as
         // joias (0 = nada). Só o que é avançado pede algo (Jogador.Falta)
@@ -38,6 +35,6 @@ namespace Motor
         protected Equipamento(int id, string nome, string nomePlural, Slot slot, int preco) : base(id, nome, nomePlural, preco) => Slot = slot;
 
         public bool Cabe(Lugar lugar) => lugar.Slot == Slot
-            && (lugar.NaMao ? lugar.Conjunto is >= 1 and <= Conjuntos.Total && ADistancia == (lugar.Conjunto == Conjuntos.ADistancia) : lugar.Conjunto == 0);
+            && (lugar.NaMao ? lugar.Conjunto is >= 1 and <= Conjuntos.Total : lugar.Conjunto == 0);
     }
 }

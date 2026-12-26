@@ -215,19 +215,20 @@ public partial class Jogo
         for (int i = 0; i < 3; i++)
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_SEDA_DE_ARANHA));
         jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_PAVIO));
+        jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_RETALHO_SEM_COR));
         _areaAtiva.Jogador.Position = new Vector2(850, 368);
         await Quadros(3);
         Tecla(Key.E);
         await Quadros(3);
         var loja = _areaAtiva.LojaPerto;
         Button Linha(int i) => _painelLoja.FindChildren("*", "Button", true, false).OfType<Button>().ElementAt(loja.Itens.Count + 1 + i);
-        int ouro = jogador.Ouro, seda = Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA), presas = Quantos(Mundo.ITEM_ID_PRESA_DE_ARANHA);
+        int ouro = jogador.Ouro, seda = Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA), presas = Quantos(Mundo.ITEM_ID_PRESA_DE_ARANHA), pavios = Quantos(Mundo.ITEM_ID_PAVIO), retalhos = 10 * Quantos(Mundo.ITEM_ID_RETALHO_SEM_COR);
         Linha(0).GrabFocus();
         await Quadros(2);
         Confere(_painelLoja.Textos.Contains("servem às oficinas"), "a venda em conjunto diz o que fica");
         Tecla(Key.Enter);
         await Quadros(2);
-        Confere(jogador.Ouro == ouro + 16 && Quantos(Mundo.ITEM_ID_PAVIO) == 0 && Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == seda && Quantos(Mundo.ITEM_ID_PRESA_DE_ARANHA) == presas, "e leva só o pavio");
+        Confere(jogador.Ouro == ouro + retalhos && Quantos(Mundo.ITEM_ID_RETALHO_SEM_COR) == 0 && Quantos(Mundo.ITEM_ID_PAVIO) == pavios && pavios > 0 && Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == seda && Quantos(Mundo.ITEM_ID_PRESA_DE_ARANHA) == presas, "e leva só o retalho");
         int qual = Enumerable.Range(1, 12).First(i => ((Label)Linha(i).GetChild(0).GetChild(1)).Text.Contains("Seda"));
         Linha(qual).GrabFocus();
         await Quadros(2);
@@ -236,14 +237,14 @@ public partial class Jogo
         Confere(((Label)Linha(qual).GetChild(0).GetChild(1)).Text == $"Vender 2 de {seda}: Seda de aranha" && Linha(qual).HasFocus(), "para o lado, duas sedas, e o foco não sai da linha");
         Tecla(Key.Enter);
         await Quadros(2);
-        Confere(jogador.Ouro == ouro + 16 + 80 && Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == seda - 2, "e se vendem as duas");
+        Confere(jogador.Ouro == ouro + retalhos + 80 && Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == seda - 2, "e se vendem as duas");
         Confere(((Label)Linha(qual).GetChild(0).GetChild(1)).Text.StartsWith("Vender 1 de"), "a venda seguinte começa de uma");
         for (int i = 0; i < 4; i++)
         {
             Tecla(Key.Enter);
             await Quadros(2);
         }
-        Confere(Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == 0 && jogador.Ouro == ouro + 16 + 40 * seda && Linha(qual).HasFocus() && _painelLoja.Textos.Contains("Seda de aranha: acabou"), "acabada, a linha fica, e insistir não vende outra coisa");
+        Confere(Quantos(Mundo.ITEM_ID_SEDA_DE_ARANHA) == 0 && jogador.Ouro == ouro + retalhos + 40 * seda && Linha(qual).HasFocus() && _painelLoja.Textos.Contains("Seda de aranha: acabou"), "acabada, a linha fica, e insistir não vende outra coisa");
         FechaPainelAberto();
 
         // As que uma quest pede ficam, e a linha diz por quê

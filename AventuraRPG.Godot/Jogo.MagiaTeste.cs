@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -43,7 +44,7 @@ public partial class Jogo
             int ouro = _partida.Jogador.Ouro;
             await Vai(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS);
             await Le(Mundo.ACHADO_ID_CAJADO_DA_CABANA);
-            Confere(_partida.Pronto(3) && _painelLeitura.Textos.Contains("Cajado de aprendiz") && _mensagens.Texto.Contains("O cajado vai no conjunto 3"), "antes de qualquer luta, a alquimista deixa levar um cajado, e se diz como usá-lo");
+            Confere(_partida.Pronto(2) && _painelLeitura.Textos.Contains("Cajado de aprendiz") && _mensagens.Texto.Contains("O cajado está no conjunto 2: X o traz à mão"), "antes de qualquer luta, a alquimista deixa levar um cajado, e se diz como usá-lo");
             FechaPainelAberto();
             Confere(_hud.TextoMana == "30/30", $"e a barra de mana aparece, cheia ({_hud.TextoMana})");
             _areaAtiva.Jogador.Position = new Vector2(416, 142);
@@ -55,7 +56,7 @@ public partial class Jogo
             await Quadros(2);
             Confere(_partida.Jogador.Sabe(Hab(Mundo.HABILIDADE_ID_ORBE_ARCANO)) && _partida.Jogador.Ouro == ouro && _mensagens.Texto.Contains("Feitiços gastam mana"), "e ensina o primeiro feitiço sem cobrar");
             FechaPainelAberto();
-            Aciona("conjunto_3");
+            Aciona("conjunto_2");
             await Quadros(2);
             Confere(_partida.ArmaSelecionada is Cajado && _cinta.TextoHabilidades.StartsWith("1:pronta"), "pronto para o primeiro rato");
             await Vai(Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS);
@@ -69,7 +70,10 @@ public partial class Jogo
             Confere(await Ate(() => _partida.MonstrosAtuais.Sum(m => m.VidaAtual) < vida, 120), "que o dardo alcança");
             await Vai(Mundo.LOCAL_ID_PRACA);
             await Le(Mundo.ACHADO_ID_ARCO_DA_PRACA);
-            Confere(_partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, 3))?.Detalhes is Cajado && _mensagens.Texto.Contains("o arco ficou na mochila"), "o arco, achado depois, espera na mochila, e isso é dito");
+            Confere(_partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, 2))?.Detalhes is Cajado && _partida.Jogador.Em(new Lugar(Slot.MaoPrincipal, 3))?.Detalhes is Arco && _mensagens.Texto.Contains("O arco está no conjunto 3"), "o arco, achado depois, tem o seu, e isso é dito");
+            int antes = _mensagens.Texto.Length;
+            Pede(() => { _partida.Jogador.AdicioneItemAoInventario(Mundo.ItemPorID(Mundo.ITEM_ID_CAJADO_FERRADO)); return new List<string>(); });
+            Confere(!_mensagens.Texto[antes..].Contains("está no conjunto") && !_mensagens.Texto[antes..].Contains("ficou na mochila"), "e o segundo cajado não repete a lição");
             FechaPainelAberto();
         }
     }

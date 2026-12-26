@@ -84,8 +84,9 @@ namespace Motor
         // versão anterior não conhece). 9: Fase 21 (só itens, lugares e quests da Cidade, pelo mesmo
         // motivo: a v0.7.0-alpha diz "versão futura", e não "corrompido", e o original fica guardado).
         // 10: Fase 22-A.2 (só arcos e as habilidades deles, pelo mesmo motivo). 11: Fase 22-B.1 (Inteligência,
-        // mana, a espera das poções de mana, cajados e feitiços)
-        public const int VersaoAtual = 11;
+        // mana, a espera das poções de mana, cajados e feitiços). 12: Fase 22-B.1-B (a vaga de consumível vazia
+        // por escolha se distingue da que nunca se mexeu; as vestimentas arcanas, pelo motivo da 9)
+        public const int VersaoAtual = 12;
 
         public class EstadoJogo
         {
@@ -332,6 +333,15 @@ namespace Motor
                 estado.Feitos.Add(Mundo.FEITO_ID_PODE_REPENSAR);
         }
 
+        // Até a versão 11, 0 era tanto a vaga esvaziada como a que nunca se mexeu. A primeira nasce
+        // cheia: vazia, foi ele. A segunda, só se ele já teve poção de mana (o Motor guarda na lista
+        // até as que acabaram), porque a primeira que se ganha a ocupava
+        private static void MigraDaVersao11(EstadoJogo estado)
+        {
+            if (estado.Consumiveis is { Count: > 1 } vagas && vagas[1] == 0 && !estado.Inventario.Exists(i => Mundo.ItemPorID(i.ItemId) is PocaoMana))
+                vagas[1] = Jogador.NuncaMexida;
+        }
+
         // Cada equipamento é uma peça só, num lugar em que cabe e que ninguém mais ocupa.
         // O que um arquivo editado disser de outro modo vai para a mochila: não se perde
         // a peça nem a aventura
@@ -382,10 +392,10 @@ namespace Motor
         // Uma escolha que não existe, não é consumível ou se repete deixa a vaga vazia
         private static void ArrumaConsumiveis(EstadoJogo estado)
         {
-            var lidas = estado.Consumiveis ?? new List<int> { Jogador.MelhorCura };
+            var lidas = estado.Consumiveis ?? new List<int> { Jogador.MelhorCura, Jogador.NuncaMexida };
             var vagas = new int[Jogador.VagasDeConsumivel];
             for (int i = 0; i < Math.Min(vagas.Length, lidas.Count); i++)
-                if ((lidas[i] == Jogador.MelhorCura || Mundo.ItemPorID(lidas[i]) is Consumivel) && !vagas.Contains(lidas[i]))
+                if ((lidas[i] is Jogador.MelhorCura or Jogador.NuncaMexida || Mundo.ItemPorID(lidas[i]) is Consumivel) && !vagas.Contains(lidas[i]))
                     vagas[i] = lidas[i];
             estado.Consumiveis = vagas.ToList();
         }
@@ -443,6 +453,8 @@ namespace Motor
                 MigraDaVersao7(lido);
             if (lido.Versao < 11)
                 MigraDaVersao10(lido);
+            if (lido.Versao < 12)
+                MigraDaVersao11(lido);
             ArrumaEquipamento(lido);
             ArrumaHabilidades(lido);
             ArrumaConsumiveis(lido);

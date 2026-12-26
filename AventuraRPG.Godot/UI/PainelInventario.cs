@@ -346,18 +346,22 @@ public partial class PainelInventario : PainelJanela
         var estilo = Estilo.Espaco(ativo ? Estilo.Latao : Estilo.LataoEscuro);
         if (ativo)
             estilo.BgColor = new Color("3a2a17");
-        estilo.SetContentMarginAll(6);
+        estilo.SetContentMarginAll(4);
         placa.AddThemeStyleboxOverride("panel", estilo);
         var coluna = new VBoxContainer();
         coluna.AddThemeConstantOverride("separation", 6);
         placa.AddChild(coluna);
-        var titulo = Estilo.Rotulo(numero == Conjuntos.ADistancia ? $"{numero}: À distância" : $"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
+        var titulo = Estilo.Rotulo($"Conjunto {numero}", ativo ? Estilo.Latao : Estilo.TextoSuave);
         coluna.AddChild(titulo);
         var linha = new HBoxContainer();
         linha.AddThemeConstantOverride("separation", 4);
         coluna.AddChild(linha);
         foreach (var lugar in lugares)
-            linha.AddChild(Cria(_partida.Jogador.Em(lugar), lugar, ativo ? Estilo.Latao : Estilo.LataoEscuro));
+        {
+            var espaco = Cria(_partida.Jogador.Em(lugar), lugar, ativo ? Estilo.Latao : Estilo.LataoEscuro);
+            espaco.CustomMinimumSize = new Vector2(EspacoItem.LadoNoConjunto, EspacoItem.LadoNoConjunto);
+            linha.AddChild(espaco);
+        }
         if (ativo)
         {
             var emUso = Estilo.Rotulo("Em uso", Estilo.Latao);
@@ -386,7 +390,7 @@ public partial class PainelInventario : PainelJanela
         var textos = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         textos.AddThemeConstantOverride("separation", 2);
         textos.AddChild(Estilo.Rotulo(NomeDaVaga(vaga), Estilo.Latao));
-        textos.AddChild(Estilo.Rotulo(_partida.EscolhaDaVaga(vaga) switch { 0 => "Vazia", Jogador.MelhorCura => "Automática", _ => "Fixa" }, Estilo.TextoSuave));
+        textos.AddChild(Estilo.Rotulo(_partida.EscolhaDaVaga(vaga) switch { 0 => _partida.VagaIntocada(vaga) ? "Livre" : "Vazia", Jogador.MelhorCura => "Automática", _ => "Fixa" }, Estilo.TextoSuave));
         linha.AddChild(textos);
         return linha;
     }
@@ -422,8 +426,8 @@ public partial class PainelInventario : PainelJanela
             acoes.Add(($"Pôr {item.Nome}", null, () => PoeNaVaga(vaga, item.ID)));
         if (escolha != Jogador.MelhorCura)
             acoes.Add(("Deixar automática", null, () => PoeNaVaga(vaga, Jogador.MelhorCura)));
-        if (escolha != 0)
-            acoes.Add(("Esvaziar", null, () => PoeNaVaga(vaga, 0)));
+        if (escolha != 0 || _partida.VagaIntocada(vaga))
+            acoes.Add((escolha != 0 ? "Esvaziar" : "Manter vazia", null, () => PoeNaVaga(vaga, 0)));
         return acoes;
     }
 
@@ -478,7 +482,8 @@ public partial class PainelInventario : PainelJanela
             int escolha = _partida.EscolhaDaVaga(vaga);
             Paragrafo(escolha switch
             {
-                0 => "Vazia. Escolha o que esta tecla usa, ou arraste um consumível da mochila até aqui.",
+                0 when _partida.VagaIntocada(vaga) => "Livre: a primeira poção de mana que você ganhar vem para cá. Escolha o que esta tecla usa, ou arraste um consumível da mochila até aqui.",
+                0 => "Vazia, porque você quis assim: nada entra aqui sozinho. Escolha o que esta tecla usa, ou arraste um consumível da mochila até aqui.",
                 Jogador.MelhorCura => "Automática: bebe a poção de cura mais fraca que baste para o que falta de vida ou, se nenhuma basta, a mais forte.",
                 _ => $"{usa.Nome}: {(_partida.Quantidade(usa) is > 0 and var quantas ? $"você tem {quantas}." : "acabou. A escolha fica, à espera da próxima.")}",
             }, Estilo.Pergaminho);
@@ -618,7 +623,7 @@ public partial class PainelInventario : PainelJanela
     {
         if (item is Arma arma)
         {
-            string arco = arma is Cajado c ? $"\nConjurar leva {c.Puxada:0.0#} s, a {c.Passo * 100:0}% do passo. O dardo não gasta mana, devolve um pouco ao acertar e procura quem está à frente. Segurar {Controles.Texto("bloquear")} segura a mira." + (c.Feitico != 0 ? $" Os feitiços ferem {c.Feitico:+0;-0}%." : "")
+            string arco = arma is Cajado c ? $"\nConjurar leva {c.Puxada:0.0#} s, a {c.Passo * 100:0}% do passo. O dardo não gasta mana, devolve um pouco ao acertar e procura quem está à frente. Segurar {Controles.Texto("bloquear")} segura a mira." + (c.Feitico != 0 ? $" Dano dos feitiços: {c.Feitico:+0;-0}%." : "")
                 : arma is not Arco a ? "" : $"\nPuxar a corda leva {a.Puxada:0.0#} s, a {a.Passo * 100:0}% do passo; {(a.Firme ? "um golpe sofrido não a tira dos dedos" : "um golpe sofrido a desfaz")}. Segurar {Controles.Texto("bloquear")} segura a mira. As flechas não acabam.";
             string escala = string.Join(" e ", new[] { (arma.EscalaForca, "Força"), (arma.EscalaAgilidade, "Agilidade"), (arma.EscalaInteligencia, "Inteligência") }
                 .Where(e => e.Item1 > 0).Select(e => $"{e.Item2} (+{e.Item1}%)"));
@@ -631,16 +636,19 @@ public partial class PainelInventario : PainelJanela
                 + (escudo.Ritmo != 0 ? $" Ritmo dos golpes: {escudo.Ritmo:+0;-0}%." : "") + " Pede uma arma de uma mão.";
         if (item is Armadura { Slot: Slot.Anel or Slot.Amuleto } joia)
         {
-            string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Inteligencia, " de Inteligência"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"),
+            string soma = string.Join(", ", new[] { (joia.Forca, " de Força"), (joia.Agilidade, " de Agilidade"), (joia.Vigor, " de Vigor"), (joia.Inteligencia, " de Inteligência"), (joia.Protecao, " de proteção"), (joia.Vida, " de vida máxima"), (joia.Mana, " de mana máxima"),
                 (joia.Ritmo, "% de ritmo"), (joia.Critico, "% de crítico"), (joia.Cura, "% de cura das poções") }.Where(b => b.Item1 != 0).Select(b => $"{b.Item1:+0;-0}{b.Item2}"));
             return (item.Descricao != null ? item.Descricao + "\n" : "") + $"Enquanto se usa: {soma}.";
         }
         if (item is Armadura armadura)
-            return $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
+            return (item.Descricao != null ? item.Descricao + "\n" : "") + $"Cada golpe fere {armadura.Protecao} a menos (um terço sempre passa)."
                 + (armadura.Ritmo != 0 ? $" Ritmo dos golpes: {armadura.Ritmo:+0;-0}%." : "")
                 + (armadura.Critico != 0 ? $" Chance de crítico: {armadura.Critico:+0;-0}%." : "")
                 + (armadura.Vida != 0 ? $" Vida máxima: {armadura.Vida:+0;-0}." : "")
-                + " Não apara cuspe nem som.";
+                + (armadura.Mana != 0 ? $" Mana máxima: {armadura.Mana:+0;-0}." : "")
+                + (armadura.Feitico != 0 ? $" Dano dos feitiços: {armadura.Feitico:+0;-0}%." : "")
+                + (armadura.Retorno != 0 ? $" Mana que os dardos devolvem: {armadura.Retorno:+0;-0}%." : "")
+                + (armadura.Resguardo != 0 ? $" Som e luz ferem mais {armadura.Resguardo} a menos, mesmo os que atravessam armadura. Não apara cuspe." : " Não apara cuspe nem som.");
         if (item.Descricao != null)
             return item.Descricao;
         if (item is PocaoCura pocao)

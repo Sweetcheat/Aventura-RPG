@@ -95,6 +95,22 @@ public static class Figurino
             SobreOsBracos = true,
             Rolando = new[] { (Colete, new uint[] { 0x8f93ab, 0xdfe2f0, 0xf4fbf6 }), (Camisa, new uint[] { 0xb4b8d0, 0xf4fbf6 }) },
         }),
+        (Mundo.ITEM_ID_VESTE_DE_APRENDIZ, new("peca_aprendiz", 7, (Colete, new uint[] { 0x6d5c92, 0x9583b8, 0xb9a8d8 }))),
+        (Mundo.ITEM_ID_MANTO_DO_PEREGRINO, new("peca_peregrino", 8,
+            (Colete, new uint[] { 0x45355a, 0x5c4870, 0x7f668e }), (Camisa, new uint[] { 0x5e5068, 0x8a7a90 }))
+        {
+            SobreOsBracos = true,
+            Rolando = new[] { (Colete, new uint[] { 0x5c4870, 0x7f668e, 0xd9a441 }) },
+        }),
+        // Sem mangas: a camisa toma a cor da pele
+        (Mundo.ITEM_ID_VESTE_DO_VIDREIRO, new("peca_vidreiro", 9,
+            (Colete, new uint[] { 0x302c68, 0x474392, 0x6a63b8 }), (Camisa, new uint[] { 0xbd7c5c, 0xeab58c }))),
+        (Mundo.ITEM_ID_MANTO_DAS_CANDEIAS, new("peca_candeias", 10,
+            (Colete, new uint[] { 0x45307a, 0x5f489c, 0x7d64bc }), (Camisa, new uint[] { 0xb8a4cc, 0xead9f4 }))
+        {
+            SobreOsBracos = true,
+            Rolando = new[] { (Colete, new uint[] { 0x5a3790, 0x7a4fb0, 0xb48fe0 }), (Camisa, new uint[] { 0x7a4fb0, 0xffd98a }) },
+        }),
     };
     public static bool Desenha(int itemId) => Pecas.Any(p => p.ItemId == itemId);
 

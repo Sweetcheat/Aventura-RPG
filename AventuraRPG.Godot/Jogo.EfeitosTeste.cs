@@ -92,7 +92,7 @@ public partial class Jogo
             var eu = await ComTudoNoCampo(Rato);
             string nome = quem == 0 ? "ele" : "ela";
             bool certo = _partida.Jogador.Aparencia == (Aparencia)quem;
-            foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => !a.ADistancia))
+            foreach (var arma in Mundo.Itens.OfType<Arma>().Where(a => a is not ArmaADistancia))
             {
                 Dispoe(new Vector2(28, 0));
                 string normal = arma.Tipo is TipoDeArma.Martelo or TipoDeArma.Porrete ? "martelo" : "corte";

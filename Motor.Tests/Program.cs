@@ -1351,6 +1351,11 @@ static partial class Program
         ManaETrocaDeArma();
         ComecoDeCadaEstilo();
         MagiaNoSave();
+        ConjuntosUniversais();
+        TrocaEntreIguais();
+        VestimentasArcanas();
+        VagasEEscolhas();
+        SaveDaVersao11();
         SaqueDaAranha();
         RegrasDosLugares();
         RegrasDosConjuntos();
