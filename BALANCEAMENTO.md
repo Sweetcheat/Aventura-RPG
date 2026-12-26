@@ -944,7 +944,7 @@ O que mudou desde que os 35% foram escolhidos: a seda entrou em duas receitas, u
 
 Continua ao acaso e a pedir viagem. Presa, preço, receitas e os outros saques não mudaram.
 
-## Magia (Fase 22-B.1, à espera da aprovação)
+## Magia (Fase 22-B.1, aprovada pelo proprietário em 26/12/2026)
 
 Nenhum número de arma, escudo, monstro ou poção de cura mudou. O piloto da Arena compara; não diz se conjurar é bom de jogar.
 
@@ -1038,7 +1038,79 @@ o mago derruba de 18 a 23; o arqueiro, de 9 a 23; a espada, de 7 a 39; as híbri
 Dardos, com 8 inimigos: 0,8 ms por quadro sem nenhum, 1,3 com um novo por quadro (42 no ar), 3,9 com cinco (204 no ar). Com 25 inimigos e vinte por quadro (818 no
 ar), 15 ms. Uma flecha custa um pouco menos. Três segundos depois de parar não resta nenhum.
 
+## Vestimentas e conjuntos universais (Fase 22-B.1-B, à espera da aprovação)
+
+Nenhum número de arma, escudo, monstro, feitiço ou poção mudou. Tudo abaixo é simulação ou piloto; se vestir isto é bom, só quem joga diz.
+
+| Vestimenta | Proteção | Mana | Feitiços | Mana do dardo | Som e luz | Pede | Custa |
+|---|---|---|---|---|---|---|---|
+| Veste de aprendiz | 1 | +6 | | | | nada | 30 de ouro, na Cabana |
+| Manto do peregrino | 3 | +8 | | | 2 | nada | 180 de ouro, no Pouso |
+| Veste do vidreiro | 1 | +10 | +20% | | | nível 8, Inteligência 12 | achada, na Ribeira |
+| Manto das candeias | 4 | | | +35% | 5 | nível 10, Inteligência 10 | 200 de ouro, 6 pavios, 8 pós de asa, 2 sedas |
+
+### Cinco lutas do nível 10
+
+Vale misto, Reflexos 4, Alferes e guarda, Apagadores e Ocos, Mestre da Ronda; 4 sementes, campo aberto, 2 poções de mana. Média das cinco; todas venceram todas.
+
+| Veste | Mago, Cana: tempo / sofre por s / causa por s | Mago, espelhos |
+|---|---|---|
+| nenhuma | 19,3 s / 5,4 / 31,6 | 17,7 s / 5,4 / 33,8 |
+| Brigandina | 19,8 / 4,9 / 30,2 | 16,9 / 5,2 / 36,2 |
+| de aprendiz | 19,3 / 5,3 / 31,6 | 17,6 / 5,3 / 33,9 |
+| do peregrino | 19,3 / 4,5 / 31,6 | 17,6 / 4,8 / 34,2 |
+| do vidreiro | 17,8 / 4,4 / 34,5 | 15,0 / 5,0 / 40,6 |
+| das candeias | 19,6 / 4,0 / 31,3 | 17,3 / 4,1 / 34,9 |
+
+- **Cada uma no seu lugar.** A do vidreiro causa 10 a 20% a mais. Contra o Mestre, que só bate, a Brigandina deixa passar 1,0 por segundo, e qualquer arcana, 2,3 ou mais.
+  A das candeias é a melhor quando há Reflexos e Acendedores.
+- **Nas híbridas quase não mudam o tempo**: o piloto passa a maior parte da luta com a arma de perto e lança 1 a 3 feitiços. O que elas ganham é a proteção.
+- **No portão da Ponte**, a luta mais apertada, nenhuma muda o quadro (4 sementes): com a Cana, 1 de 4 seja qual for a roupa; com os espelhos, 4 com a Brigandina e 3 com as arcanas.
+- **No Campanário**, no nível 7, Gibão, aprendiz e peregrino dão o mesmo: 12 de 12, perto de 16,5 s por luta.
+
+### A mana numa luta comprida
+
+O simulador, com a Cana e o Orbe sempre que volta, diz por quantos segundos uma barra o paga:
+
+| | 10 | 15 | 20 | 30 |
+|---|---|---|---|---|
+| Brigandina | 46 s | 67 | 90 | 150 |
+| de aprendiz | 51 | 72 | 96 | 160 |
+| do vidreiro | 53 | 74 | 99 | 163 |
+| das candeias | 59 | 89 | 129 | 268 |
+
+Com o Pulso junto acaba muito antes. Na Arena, com inimigos de quatro vezes a vida (`--vida=4`), o Manto das candeias lança uns 6% mais feitiços do que o do peregrino.
+Nas lutas de hoje, quase nada: acabam antes da mana. **Por que 35%, e não 50**: com 50, a partir do nível 20 o dardo pagaria o Orbe quase sozinho.
+
+### Dois conjuntos à distância
+
+A tática Reveza traz a Cana à mão só para o Orbe e volta ao outro conjunto. As mesmas cinco lutas, sem poção de mana:
+
+| Quem | Tempo | Sofre por s | Causa por s |
+|---|---|---|---|
+| Maça e Brigandina (Força) | 18,8 s | 2,1 | 32,2 |
+| Punhal e Casaco (Agilidade) | 14,2 | 0,5 | 40,3 |
+| Vigor, Maça e Escudo de cacos, nível 12 | 25,1 | 3,4 | 25,6 |
+| Arco da Sentinela (arqueiro) | 15,3 | 5,2 | 39,6 |
+| Cajado de espelhos (mago) | 17,0 | 5,2 | 36,1 |
+| Cana e Maça (Força e Inteligência) | 27,7 | 1,0 | 22,6 |
+| Cana e Punhal (Agilidade e Inteligência) | 21,6 | 0,4 | 29,1 |
+| Arco e Cana, a revezar | 17,3 | 2,8 | 33,9 |
+| o mesmo, só com o arco | 24,6 (18 de 20) | 5,6 | 23,9 |
+| Espelhos e Cana, a revezar | 18,4 | 1,7 | 31,8 |
+
+- **Revezar dois cajados não é truque**: causa menos do que ficar com um. As recargas são do feitiço, e a troca custa o tempo dela.
+- **Arco e cajado** é a mistura que os conjuntos universais abriram. Rende perto dos especialistas sem os passar, e só com os dois: com os mesmos pontos e só o arco, perde.
+
+### A jornada, outra vez
+
+Os seis estilos, uma semente cada, foram de uma aventura nova à Estrada Velha; o mago comprou a Veste de aprendiz. As lutas do vale e da Cidade foram vencidas por mago, arco com cajado
+e as duas híbridas, menos o portão pelo mago (uma semente).
+
 ## A observar
+
+- **Manto das candeias**: a mana que devolve pouco se nota hoje. Se ninguém o vestir por ela, é o retorno o primeiro número a rever, e nunca acima de 50%.
+- **Veste do vidreiro com os espelhos**: a maior soma de dano mágico. Se virar a única roupa de mago, são os 20% o primeiro número a rever.
 
 - **Cajado ferrado**: a Loba Branca cai em 9,6 s, a melhor marca do nível 7. São orbes num alvo só, e em grupo ele não se destaca. Se destacar, o primeiro número a rever é o Orbe.
 - **Mago nas lutas do nível 10**: um pouco atrás das outras builds, sobretudo com a Cana. Se quem joga também o sentir, é o dano dela o primeiro a rever.

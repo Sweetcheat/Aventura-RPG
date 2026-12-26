@@ -91,17 +91,31 @@ foreach (var (nome, id, pontos) in new[]
     ("Agi. e Int., Cana", Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Agilidade, Atributo.Vigor }),
     ("Agi. e Int., Punhal", Mundo.ITEM_ID_PUNHAL_DE_VIDRO, new[] { Atributo.Inteligencia, Atributo.Agilidade, Atributo.Vigor }),
 })
+    Tabela(nome, id, pontos);
+
+Console.WriteLine();
+Console.WriteLine("As vestimentas (Fase 22-B.1-B): Inteligência, Cana do vidreiro, com cada uma");
+foreach (var veste in Mundo.Itens.OfType<Armadura>().Where(a => a.Slot == Slot.Torso && a.ForcaExigida + a.AgilidadeExigida == 0))
+    Tabela(veste.Nome, Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Inteligencia, Atributo.Vigor }, veste);
+
+static void Tabela(string nome, int id, Atributo[] pontos, Armadura veste = null) =>
     Console.WriteLine($"{nome,-33}" + string.Join("", new[] { 10, 15, 20, 30 }.Select(level =>
     {
         var (arma, orbe) = ((Arma)Mundo.ItemPorID(id), Mundo.HabilidadePorID(Mundo.HABILIDADE_ID_ORBE_ARCANO));
-        var jogador = new Partida().Jogador;
+        var partida = new Partida();
+        var jogador = partida.Jogador;
         Prepara(jogador, pontos, level);
+        if (veste != null)
+        {
+            jogador.AdicioneItemAoInventario(veste);
+            partida.Vestir(veste);
+        }
         double dps = jogador.DanoPorSegundoCom(arma);
         string feitico = "";
         if (arma is Cajado)
         {
             var e = jogador.Com(orbe, arma);
-            double ciclo = orbe.Recarga, gasto = orbe.Mana - jogador.ManaNatural * new Partida().ManaPorSegundoGolpeando * (ciclo - e.Preparo - e.Recuperacao);
+            double ciclo = orbe.Recarga, gasto = orbe.Mana - jogador.ManaNatural * new Partida().ManaPorSegundoGolpeando * (100 + jogador.Retorno) / 100 * (ciclo - e.Preparo - e.Recuperacao);
             double soma = (e.DanoMinimo + e.DanoMaximo) / 2.0 * (1 + jogador.CriticoCom(arma) / 100.0) / ciclo + dps * (1 - (e.Preparo + e.Recuperacao) / ciclo);
             feitico = $"/{soma:0} por {(gasto > 0 ? $"{jogador.ManaMaxima / gasto * ciclo:0} s" : "sempre")}";
         }
