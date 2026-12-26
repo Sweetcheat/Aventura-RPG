@@ -1,9 +1,10 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 24/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 25/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.10.0-alpha**, os arcos e o combate à distância (Fase 22-A.2). Anteriores: `v0.9.0-alpha`, os escudos e a
+Versão atual: **v0.10.1-alpha**, os efeitos visuais do combate e a estabilidade da memória (Fase 22-B.0). Anteriores: `v0.10.0-alpha`,
+os arcos e o combate à distância (Fase 22-A.2); `v0.9.0-alpha`, os escudos e a
 defesa ativa (Fase 22-A.1); `v0.8.0-alpha`, o começo do Ato II:
 a Cidade Partida, as oficinas e a fabricação, e a cura das poções revista (Fases 21 e 21-B); `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
 consumível (Fases 20 e 20-B); `v0.6.0-alpha`, as habilidades ativas e as
@@ -12,8 +13,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. A 22-B.0, os efeitos visuais feitos com o PixelFX, tem seis deles no jogo,
-**à espera da validação do proprietário**. A próxima, **não iniciada**: a 22-B, magia; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. A próxima etapa, **não iniciada**: a 22-B.1,
+fundamentos da magia; ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -861,11 +862,18 @@ Arco de seda fabricado, que não se interrompe na puxada e volta equipado do sav
 mochila reorganizada; e as regras de fabricação e a economia, preservadas. As limitações estão em "Pendências conhecidas". A tag
 `v0.10.0-alpha` marca esta fase.
 
-## Fase 22-B.0 — Efeitos visuais com o PixelFX (integrada, à espera de validação)
+## Fase 22-B.0 — Efeitos visuais com o PixelFX (concluída e aprovada)
 
 O laboratório comparou os efeitos, e o proprietário aprovou seis para a campanha: corte, crítico, martelo, martelo em área, bloqueio e cura. A flecha
 fica como era; a magia continua experimental até a 22-B, em violeta; o item raro espera a 23. Só apresentação: regras, números e saves são os
 mesmos. Origem, licença e como fazer um efeito: [ASSETS.md](ASSETS.md).
+
+Em 25/12/2026 o proprietário concluiu os 12 itens do checklist manual, dos efeitos e da revisão de estabilidade, sem notar regressão no jogo, na
+legibilidade nem na fluidez: **a fase está aprovada por inteiro**. Ficam aprovados os seis efeitos; o impacto de flecha original, preservado; o
+crítico dito pelo Motor, e não deduzido pela tela; o violeta como preferência para a futura magia arcana; os recursos guardados até o fim; e a
+coleta de lixo pedida só ao trocar de área, no lugar da forçada a cada 2 MB. Antes de publicar, o gerador, num clone limpo e com o PixelFX baixado de
+novo na revisão fixada, refez as 50 folhas idênticas, byte a byte. A tag `v0.10.1-alpha` marca esta fase. Os riscos que restam estão em "A
+coleta de lixo".
 
 - **O caminho**: PixelFX (Node, só ferramenta) → PNG e `efeitos.json` → `EfeitoVisual` (um `Node2D` com até três `Sprite2D`). Os do jogo em
   `assets/efeitos`, os experimentais em `Experimentos/vfx`, fora da exportação; só o laboratório os inclui (`EfeitoVisual.Inclui`).
@@ -1031,6 +1039,9 @@ Convenções em uso:
 - Nomes e barras de inimigos juntos podem se cruzar.
 - Carregar um save numa área grande devolve o jogador à entrada dela.
 - Desempenho medido só num PC potente.
+- A corrida do Godot entre o finalizador e `GD.Load` continua no motor gráfico: o jogo só a evita. E uma luta longa sem trocar de área ainda
+  pode dar um tranco de até 60 ms (ver "A coleta de lixo").
+- As folhas de efeitos são desenhadas na frente de todos, sem se ordenar por Y com quem está nelas.
 - A Estrada Velha leva uns 0,16 s para abrir num PC potente, sob a cortina da troca.
 - Inimigo sem encontro (Prólogo e arena) esquece o jogador a 150 px, mesmo a meio de
   um contorno.

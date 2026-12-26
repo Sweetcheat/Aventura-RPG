@@ -4,7 +4,8 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Versão atual: **v0.10.0-alpha**. Traz os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
+Versão atual: **v0.10.1-alpha**. Traz efeitos visuais novos para o corte, o crítico, o martelo (no golpe e em área), o bloqueio e a cura, e
+menos pausas no meio das lutas. As regras e os saves são os da v0.10.0-alpha, que trouxe os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
 conjunto de armas só para eles e duas habilidades de arqueiro. O inventário passou a ter tamanho fixo. Das versões anteriores vêm os escudos e o bloqueio
 ativo, que só protege do lado para onde se vira e gasta fôlego; a Soleira, o primeiro distrito da Cidade, que abre o Ato II, e as suas
 oficinas, que fabricam armas, armaduras, joias e poções com o que os monstros deixam; as poções que curam pelo
@@ -37,7 +38,8 @@ executável do Godot:
 Num clone novo, abra o projeto no editor uma vez (ou rode `verificar.ps1`) para o
 Godot importar os recursos.
 
-Toda a arte, a fonte, os sons e a música são originais e já vêm no repositório.
+A arte, a fonte, os sons e a música são originais e já vêm no repositório. A exceção são as folhas de efeitos visuais, derivadas do
+[PixelFX](https://github.com/patch-gg/pixelfx) (MIT), que também já vêm prontas: para jogar não é preciso instalar nada dele.
 Veja [ASSETS.md](ASSETS.md) para as fontes editáveis e as licenças.
 
 ## Controles

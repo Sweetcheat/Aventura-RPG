@@ -138,7 +138,7 @@ recusa outra revisão ou uma cópia alterada. O mesmo comando dá sempre as mesm
   resto do jogo.
 
 Licença MIT, © 2026 Patch e © 2026 Hugo Duprez. Várias receitas vêm dos efeitos do Sprite Fusion, por meio dele. O aviso completo
-acompanha o código e as imagens (`LICENCA-PIXELFX.txt`, nas duas pastas). A fonte Patch Pixel, da galeria dele, **não** é MIT e não se
+acompanha o código e as imagens (`LICENCA-PIXELFX.txt`, em `ferramentas/vfx` e nas duas pastas de imagens). A fonte Patch Pixel, da galeria dele, **não** é MIT e não se
 usa. O aviso está também em `LICENCAS.txt`, que acompanha o jogo exportado: enquanto houver um efeito destes no jogo, não o tire dali.
 
 ### Um efeito novo, do começo ao fim
