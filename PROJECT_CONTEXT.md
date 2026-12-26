@@ -13,8 +13,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. A próxima etapa, **não iniciada**: a 22-B.1,
-fundamentos da magia; ver o roadmap em GAME_DESIGN.md.
+são tags anotadas do Git; não há executável publicado. **Feita, à espera da aprovação do proprietário** e ainda sem tag: a 22-B.1,
+fundamentos da magia (seria a `v0.11.0-alpha`). A seguinte, não iniciada: a 22-B.2, elementos e resistências.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -41,9 +41,9 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0; `Jogo.MagiaTeste.cs`: os da 22-B.1.
 - `Jogo.Apresenta` (em `Jogo.cs`): o efeito visual de cada momento do combate. `World/EfeitoVisual.cs`: toca uma folha de `assets/efeitos`.
-- `Jogo.Arco.cs`: o arco no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha em voo.
+- `Jogo.Arco.cs`: o arco e o cajado no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha, o dardo e o orbe em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
 - `Jogo.Habilidades.cs`: as habilidades no mundo (tecla, mira, tempos, quem está ao alcance).
 - `Player/Figurino.cs`: monta a aparência e o retrato do protagonista, em camadas.
@@ -78,7 +78,7 @@ poções e save/load.
 
 ### Regras de personagem e combate (Fase 16)
 
-- **Atributos** (`Jogador`): Força, Agilidade e Vigor, 3 pontos por nível. Dano,
+- **Atributos** (`Jogador`): Força, Agilidade, Vigor e Inteligência, 3 pontos por nível. Dano,
   ritmo, crítico e vida são derivados (`DanoCom`, `IntervaloCom`,
   `CriticoCom`, `VidaNatural`, `VidaMaximaEfetiva`, `CuraCom`); nível e pontos livres também, e não são
   salvos. Cada `Arma` diz quanto aproveita cada atributo.
@@ -343,8 +343,44 @@ o conjunto está vazio. Todo arco é de duas mãos. Os benefícios são só os d
 
 - Uma habilidade de flechas é uma `Habilidade` com `Forma.Tiro` (uma flecha, até `Alvos` inimigos) ou `Forma.Leque` (várias, abertas em
   `Abertura` graus). `Interrompe` corta o aviso de quem ela fere. O resto é como em qualquer habilidade (abaixo).
-- Outro projétil do jogador (a magia da 22-B) precisa de uma origem de números que não seja um `Arco`: `Partida.Solta` já os recebe à
-  parte. `Flecha2D` só conhece alcance, velocidade e o que fazer ao encontrar alguém; falta separar dela o desenho.
+- Outra arma que solte projéteis é uma `ArmaADistancia`: `Flecha2D` escolhe o desenho pelo tipo de dano dela.
+
+### Magia (Fase 22-B.1)
+
+Dados em `Motor/Mundo.Magia.cs` (itens) e `Mundo.Habilidades.cs` (feitiços); a peça em `Motor/Cajado.cs`, sobre `Motor/ArmaADistancia.cs`, que
+o `Arco` também usa; a mana, a Barreira e a poção em `Motor/Partida.Magia.cs`. No mundo, os mesmos `Jogo.Arco.cs`, `Jogo.Habilidades.cs` e `Flecha2D`.
+
+- **Inteligência** começa em 5, como os outros. Dá mana máxima (`Jogador.ManaMaxima`) e dano a quem a declara (`Arma.EscalaInteligencia`; o feitiço é uma
+  porcentagem do golpe do cajado, mais `Cajado.Feitico`). Não toca em custo, recarga, regeneração, poção nem defesa.
+- **Mana**: máxima de 30, +1 por nível e +2 por ponto de Inteligência acima de 5. A *natural* é a mesma conta sem a Inteligência, e é dela que se tiram
+  a regeneração e a poção. Em combate não volta sozinha; o dardo que acerta devolve 3% da natural por segundo do seu intervalo; em paz, 12% por segundo.
+  Descansar, dormir e acordar depois de cair a enchem. Subir de nível e vestir um anel aumentam o máximo, e não a enchem.
+- **O dardo** é uma `Flecha` com `Guia` (graus por segundo que corrige). Só procura quem está à frente e à vista; atrás de um muro, não. O mouse mira
+  como no arco, e no teclado o alvo é o mesmo.
+- **Feitiço** é uma `Habilidade` com `Mana` e `Custo = 0`: aprender, atalhos, recarga, preparo, interrupção e save são os de sempre. A mana é cobrada
+  ao usar; interromper não a devolve.
+- **Barreira** (`Forma.Si`): absorve o que passou da armadura, do escudo e do Brado. Não se soma a outra, acompanha a troca de arma e de lugar, e não vai para
+  o save: carregar a desfaz, e a recarga continua.
+- **A barra de mana** só existe para quem tem um cajado num conjunto (`Partida.UsaMagia`).
+- **Tipo do dano**: `Arma.TipoDeDano` (`Fisico` ou `Arcano`) vai na `Flecha` e no `Golpe`, com o dano, o crítico e o efetivo. A tela escolhe o efeito por ele.
+- **Save 11**: Inteligência, mana e a espera da poção de mana. Uma aventura anterior abre com 5 de Inteligência, a mana cheia, os mesmos pontos e, se já os
+  tinha distribuído, uma redistribuição de graça (`FEITO_ID_PODE_REPENSAR`).
+
+| Trocar de conjunto... | O que acontece |
+|---|---|
+| com dardo ou orbe no ar | Seguem, com os números do cajado |
+| no preparo de um feitiço | Interrompe-o, sem devolver a mana nem a recarga |
+| com a Barreira erguida | Continua, com o que lhe resta |
+| com mana, fôlego ou recargas a meio | Não mexe em nenhum |
+
+**Um cajado novo**: um ID e um `new Cajado` em `Mundo.Magia.cs`, com `Puxada`, `Passo`, `Alcance`, `Velocidade` e, se fizer diferença, `Guia`, `Largura` e
+`Feitico`; de onde ele vem; 16 quadros em `cajados.txt`, a linha em `Boneco` e o ícone (ASSETS.md); um personagem em `Arena.Personagens`, e medir.
+
+**Um feitiço novo**: os passos de uma habilidade (abaixo), com `Arma = TipoDeArma.Cajado`, `Custo = 0` e `Mana`. O efeito visual entra em `Jogo.Apresenta`.
+
+**Para a 22-B.2**: um elemento é um valor em `TipoDeDano`, dito pela arma ou, se o feitiço tiver o seu, por uma propriedade em `Habilidade`. A resistência do
+monstro entra num só ponto, `Partida.GolpeiaMonstro`, que já recebe o tipo; o que foi mitigado e a condição deixada vão no `Golpe`. Os golpes dos
+monstros têm outra classificação (`Natureza`, físico ou mágico), que é a dos escudos: não convém juntar as duas antes de haver defesa por elemento.
 
 ### Menus, preferências e teclas (Fase 16-B)
 
@@ -579,8 +615,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (1055 checks).
-- AutoTests: rodam sozinhos em modo headless (1678 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (1187 checks).
+- AutoTests: rodam sozinhos em modo headless (1762 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -951,6 +987,15 @@ A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primei
 
 Três segundos depois de cada linha não sobra nenhum nó. É um PC potente (Ryzen 7 5800X3D, RTX 4090): a proporção vale em outros, os milissegundos não. A
 janela tem de ficar à vista: coberta, o Windows a segura. As folhas do jogo somam cerca de 28 MB de textura.
+## Fase 22-B.1 — Fundamentos da magia (feita, à espera da aprovação do proprietário)
+
+Regras em "Magia", acima; filosofia em GAME_DESIGN.md, seções 6 e 7; números e modelos de mana comparados em BALANCEAMENTO.md. O que mudou no que já
+existia: o Arco curto deixou de ser vendido e está com a sentinela da Praça; o feirante vende só a Faca; o Vidro da primeira lente dá também
+Inteligência; a tela de habilidades rola; o terceiro conjunto chama-se "À distância". Nenhum número de arma, escudo, monstro ou poção de cura mudou.
+
+O que o piloto da Arena mostra e o que não mostra: uma aventura nova, com cada um de seis estilos, vai da Casa à Estrada Velha pelas portas, lojas,
+lições e quests de verdade (`--medir=jornada`). Que a magia seja *agradável* de jogar, só uma pessoa pode dizer.
+
 ## Direção de arte
 
 Um povoado medieval acolhedor ao entardecer: pixel art de 32 px, luz quente,
@@ -1071,12 +1116,17 @@ Convenções em uso:
 - Um save com escudos (ou com qualquer item que a versão não conheça) aberto numa versão anterior do jogo aparece como
   corrompido. O arquivo não é alterado: volta a abrir na versão atual.
 - O escudo não aparece no retrato, e some durante o rolamento da esquiva. Um elmo já funcionaria, mas o desenho no corpo está por testar.
-- O dano mágico de hoje é pouco (Eco, Acendedor, Sineira de longe): o Escudo de cacos rende menos do que renderá com a 22-B.
+- O dano mágico dos monstros é pouco (Eco, Acendedor, Sineira de longe): o Escudo de cacos rende menos do que renderá quando houver mais.
+- O dardo e os feitiços são "arcanos", mas nenhum monstro resiste ou é fraco a isso: a diferença, por ora, é só do que se vê.
+- O portão da Ponte dos Nove Arcos é a luta mais apertada para quem luta de longe: no nível 10, o piloto mago ou híbrido vence de metade a três
+  quartos das vezes, e o arqueiro e quem luta de perto, sempre. O piloto não usa a Barreira nem bebe mana.
+- O Cajado ferrado derruba a Loba Branca mais depressa do que as outras armas do nível 7. Os orbes bem gastos num só alvo; fica a observar.
+- A barreira não se vê no retrato nem na barra de vida: só em volta do corpo, e nos números que sobem.
 - O piloto da Arena não substitui quem joga: se mirar e puxar é agradável, só uma pessoa pode dizer.
 - Com o teclado, a flecha vai para onde o alvo está, e não para onde estará: contra quem corre de lado, erra. O mouse resolve, e é de propósito.
 - De costas, o arco em repouso fica quase todo atrás do corpo. A linha de mira mostra sempre a direção.
 - Um tronco ou a quina de uma casa detém a flecha pela base que tem no chão, e não pelo desenho da copa ou do telhado.
-- Um save da versão 10 aberto numa versão anterior do jogo é recusado como de versão futura, sem ser alterado.
+- Um save da versão 11 aberto numa versão anterior do jogo é recusado como de versão futura, sem ser alterado.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.
 - A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels

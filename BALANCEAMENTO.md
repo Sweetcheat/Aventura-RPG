@@ -11,14 +11,17 @@ do Git (commit `41cdf67`).
 |---|---|
 | Experiência total para o nível *n* | 25 · n · (n − 1): 50, 150, 300, 500... |
 | Pontos por nível | 3 |
-| Atributos iniciais | 5 em cada |
+| Atributos iniciais | 5 em cada (Força, Agilidade, Vigor, Inteligência) |
 | Vida máxima | 50, +5 por nível, +5 por ponto de Vigor |
 | Força | dano: +3% (Espada), +7% (Porrete) por ponto |
 | Agilidade | +2% de ritmo, +1% de crítico; dano: +2% (Espada), +3% (Faca) |
 | Crítico | 5% + Agilidade + bônus da arma; dano x2 |
 | Poção | 30% da vida natural (50, +5 por nível; sem Vigor nem peças), 15 de ouro; encorpada, 45% e uma carga de fôlego, 40 de ouro; 5 s entre uma e outra, de qualquer tipo (Fase 20-B) |
 | Redistribuir pontos | 10 de ouro por nível |
-| Subir de nível | enche a vida |
+| Mana máxima | 30, +1 por nível, +2 por ponto de Inteligência acima de 5 |
+| Mana que volta | em paz, 12% da natural (sem a Inteligência) por segundo; em combate, só acertando dardos: 3% por segundo de golpe |
+| Poção de mana | 50% da mana natural, 15 de ouro; 10 s entre uma e outra, à parte das de cura |
+| Subir de nível | enche a vida, e não a mana |
 
 | Arma | Dano | Intervalo | Alvos | Origem |
 |---|---|---|---|---|
@@ -941,7 +944,104 @@ O que mudou desde que os 35% foram escolhidos: a seda entrou em duas receitas, u
 
 Continua ao acaso e a pedir viagem. Presa, preço, receitas e os outros saques não mudaram.
 
+## Magia (Fase 22-B.1, à espera da aprovação)
+
+Nenhum número de arma, escudo, monstro ou poção de cura mudou. O piloto da Arena compara; não diz se conjurar é bom de jogar.
+
+| Cajado | Dano | Intervalo | Preparo | Passo | Alcance | Dardo | Mais |
+|---|---|---|---|---|---|---|---|
+| de aprendiz | 4 a 8 | 1,05 s | 0,35 s | 75% | 4 | 5,5 | de graça, na Cabana |
+| ferrado | 9 a 14 | 1,35 s | 0,6 s | 50% | 4,6 | 6,5 | quase não se desvia; 260 de ouro |
+| Cana do vidreiro | 6 a 10 | 1,05 s | 0,35 s | 75% | 4,2 | 6 | feitiços +45%; nível 8, Inteligência 12 |
+| de espelhos | 9 a 13 | 1,05 s | 0,4 s | 65% | 5 | 6,5 | 2 alvos; nível 10, Inteligência 15; 180 de ouro, 8 cacos, 3 peles, 1 seda |
+
+Todos: +5% de dano por ponto de Inteligência. Agilidade dá a eles o que dá a qualquer arma, ritmo e crítico.
+
+| Feitiço | Mana | Preparo | Recarga | O que faz |
+|---|---|---|---|---|
+| Orbe | 10 | 0,5 s | 4 s | 260% num inimigo |
+| Pulso | 14 | 0,35 s | 7 s | 130% em todos a 85 px, afasta e atordoa 0,4 s |
+| Barreira | 12 | nenhum | 14 s | absorve 12, +1,5 por ponto de Inteligência, por 6 s |
+
+### Os modelos de mana
+
+Quatro, no mesmo combate, com 4 sementes. **A**: 4% da natural por segundo, sempre. **B**: nada em combate. **C**: nada, salvo acertando dardos (3%).
+**P**: C, com 3 poções de mana. Tempo (s) e feitiços por luta:
+
+| Encontro | A | B | C | P |
+|---|---|---|---|---|
+| Misto 14, mago nível 1 | 37,1 / 6,3 (3 vitórias de 4) | 50,2 / 2,0 | 43,6 / 5,0 | 35,4 / 8,3 |
+| Misto 14, mago nível 4 | 33,9 / 7,5 | 43,1 / 4,0 | 35,8 / 5,5 | 30,2 / 8,5 |
+| Aranha e 6, mago nível 1 | 48,2 / 8,0 | 56,8 / 2,0 | 50,8 / 5,0 | 45,9 / 8,8 |
+| Aranha e 6, mago nível 4 | 36,5 / 7,8 | 38,0 / 4,0 | 35,0 / 6,0 | 31,6 / 9,5 |
+
+No Prólogo inteiro (`--medir=jornada`), 90 s de Estrada dão 10 a 16 feitiços em A, 4 ou 5 em B e 10 ou 11 em C.
+
+**Ficou C.** B seca justamente quem está a aprender: dois feitiços e um cajado. A paga também a quem foge e espera, e o melhor jeito de ter mana passa a ser não
+lutar. C rende quase o mesmo que A a quem continua a bater, e nada a quem se afasta. A poção é o que dá um feitiço a mais na hora certa.
+
+A primeira versão dava 3 de mana por ponto e 2 por nível: no nível 10 ela nunca acabava, e os três modelos davam o mesmo resultado. Com 2 e 1, uma
+barra cheia (perto de 80 no nível 10) paga uma luta difícil, que gasta de 45 a 80.
+
+### Ao lado das outras builds
+
+Tempo (s), 4 sementes, reação de 0,25 s, 3 poções de cura; todas venceram todas. A armadura é a do nível.
+
+| Encontro (nível) | De perto | Arqueiro | Mago | Híbrido (cajado e arma) |
+|---|---|---|---|---|
+| Misto 5 (4) | 9,6 | 11,1 | 9,9 | 9,6 a 10,6 |
+| Aranha (4) | 15 a 26 | 25,7 | 24,5 | 19,8 a 21,6 |
+| Loba Branca (7) | 13,2 a 14,4 | 13,5 | 9,6 | — |
+| Ocos e Ecos (7) | 12,9 a 29 | 15,3 | 12,9 | — |
+| Vale misto (10) | 11,5 a 13,6 | 12,7 | 17,7 a 20,5 | 16,1 a 21,6 |
+| Alferes (10) | 12,2 a 22,5 | 15,4 | 19,1 a 20,8 | 20,9 a 25,9 |
+| Mestre da Ronda (10) | 13,1 a 23,6 | 14,3 a 17,1 | 21,4 a 23,0 | 25,7 a 36,0 |
+
+- **Vigor puro** continua o mais lento e o mais seguro: 29 s na Loba, 51 no Vale misto. Um mago de Vigor (dois terços nele) faz a Loba em 11,9.
+- **O Alferes no portão**, com os guardas e sem espaço, é o pior caso. No nível 10: Maça, Punhal e arqueiros, 4 de 4; Cana e Maça, 2; Cana e Punhal, 3; magos, 2 e 3.
+  O piloto não ergue a Barreira nem bebe mana, que são as respostas do mago a isso.
+- **Com um escudo**, a híbrida segura o Vale misto e perde para o Alferes com guardas (1 e 0 de 4). O piloto troca o cajado pela guarda e fica parado; não se conclui
+  mais do que isso.
+- Nos encontros da Estrada, do Campanário, da Ladeira e da Ponte, fora o portão, os magos venceram todos (2 sementes), no tempo dos arqueiros.
+- Com reação de 0,6 s no lugar de 0,25, os magos ainda vencem os cinco encontros medidos, gastando até três poções.
+
+### Níveis altos
+
+Simulador, 2 pontos de 3 no atributo da arma. Dano por segundo num alvo parado; nos cajados, sem feitiço e com o Orbe sempre que volta:
+
+| Build | 10 | 15 | 20 | 30 |
+|---|---|---|---|---|
+| Força, Maça | 41 | 53 | 64 | 86 |
+| Agilidade, Punhal de vidro | 54 | 78 | 104 | 181 |
+| Agilidade, Arco da Sentinela | 36 | 51 | 70 | 121 |
+| Inteligência, Cajado de espelhos | 27 / 38 | 33 / 46 | 40 / 55 | 52 / 73 |
+| Inteligência, Cana | 20 / 34 | 24 / 40 | 29 / 49 | 39 / 64 |
+| Força e Inteligência, Maça na mão | 32 | 37 | 43 | 54 |
+| Agilidade e Inteligência, Cana na mão | 20 / 31 | 26 / 40 | 32 / 48 | 48 / 69 |
+
+A Inteligência cresce em linha reta, como a Força: não dispara. Quem dispara é a Agilidade, como já se sabia (abaixo). Uma barra cheia paga 47 s de Orbes no
+nível 10 e 155 no 30: em níveis altos a mana deixa de apertar em lutas curtas.
+
+### A poção
+
+15 de ouro, o preço da de cura. Olavo faz 2 com 8 de ouro, 1 pó de asa e 2 presas de cobra. Como nenhuma poção se revende, fabricá-las só serve a quem as bebe (há um
+teste). Ela não cresce com a Inteligência: 15 de mana no nível 1, 20 no 10, um Orbe e meio a dois.
+
+### A jornada
+
+Seis estilos, de uma aventura nova à Estrada Velha, com 4 sementes cada: 24 de 24 chegaram. O mago tem o cajado e o Orbe antes de qualquer luta, vence os três ratos em
+6 a 9 s e chega à Aranha no nível 3. Quem luta de longe cai em média uma vez para ela antes de vencer; quem luta de perto, quase nunca. Nos 90 s de Estrada,
+o mago derruba de 18 a 23; o arqueiro, de 9 a 23; a espada, de 7 a 39; as híbridas, de 15 a 35.
+
+### Desempenho
+
+Dardos, com 8 inimigos: 0,8 ms por quadro sem nenhum, 1,3 com um novo por quadro (42 no ar), 3,9 com cinco (204 no ar). Com 25 inimigos e vinte por quadro (818 no
+ar), 15 ms. Uma flecha custa um pouco menos. Três segundos depois de parar não resta nenhum.
+
 ## A observar
+
+- **Cajado ferrado**: a Loba Branca cai em 9,6 s, a melhor marca do nível 7. São orbes num alvo só, e em grupo ele não se destaca. Se destacar, o primeiro número a rever é o Orbe.
+- **Mago nas lutas do nível 10**: um pouco atrás das outras builds, sobretudo com a Cana. Se quem joga também o sentir, é o dano dela o primeiro a rever.
 
 - **Escudos**: se só bloquear bastar contra algum chefe, o primeiro número a rever é o sustento; se ninguém o usar, o passo e a volta do golpe.
 

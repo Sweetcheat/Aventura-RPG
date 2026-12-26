@@ -39,6 +39,7 @@ quadros de 32x36:
 | `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
 | `escudos` (20x26) | 3 por escudo: de frente, de lado (voltado para a direita) e por dentro |
 | `arcos` (36x36) | 16 por arco: 8 em repouso e 8 com a corda puxada e a flecha nela, a girar no sentido horário a partir do leste, com o punho no centro |
+| `cajados` (36x36) | 16 por cajado, como os arcos: 8 em repouso e 8 com a ponta acesa |
 | `flecha` (20x7) | 2, voltadas para o leste: a comum e a pesada, da Flecha perfurante. O jogo as gira |
 
 ### Um equipamento novo, do começo ao fim
@@ -80,6 +81,11 @@ Também é uma imagem à parte, na mão do `Boneco`, a mesma para os dois protag
 3. O ícone em `itens.txt`; `gerar-arte.ps1 arcos` e `gerar-arte.ps1 itens`; importar.
 4. Ver na arena, com `--ela` e sem: as oito direções, em repouso e puxado.
 
+### Um cajado
+
+Como um arco: 16 quadros em `cajados.txt` (8 em repouso, 8 com a ponta acesa), uma linha em `Boneco.FolhasDosCajados`, o ícone em `itens.txt`. A ponta acesa tem de
+se distinguir da apagada também pelo tamanho do brilho. `cajado_parede.txt` e `cavalete_arco.txt` são os dois achados do Prólogo.
+
 A linha de mira e as lascas são desenhadas por código (`World/Efeitos.cs`); os sons `puxar`, `flecha`, `flecha_corpo`, `cravou`, `leque` e `perfurante`, sintetizados em `World/Som.cs`.
 
 O som do bloqueio vem do `Material` (madeira, metal, vidro), em `World/Som.cs`; o arco e o escudo riscado são desenhados por código.
@@ -110,8 +116,9 @@ Três grupos, que não se confundem:
   flecha, as faíscas do Revide, a poeira). Não devem nada ao PixelFX.
 - **Do jogo, derivados do PixelFX** (aprovados pelo proprietário na Fase 22-B.0): `corte`, `corte_critico`, `martelo`, `martelo_area`,
   `martelo_area_maior`, `bloqueio` e `cura`. Adaptados especificamente para o projeto: o desenho e o movimento são nossos, feitos com o
-  pintor e as receitas de partículas dele. Ficam em `assets/efeitos` e vão na exportação.
-- **Experimentais, derivados do PixelFX**: a magia, a flecha e o item raro. Ficam em `Experimentos/vfx`, só o laboratório
+  pintor e as receitas de partículas dele. Ficam em `assets/efeitos` e vão na exportação. Desde a 22-B.1, também o arcano: `arcano_dardo`,
+  `arcano_estalo`, `arcano_orbe_violeta`, `arcano_impacto_violeta`, `arcano_conjura`, `arcano_pulso` (raio de 85 px, o alcance exato) e `arcano_barreira`.
+- **Experimentais, derivados do PixelFX**: fogo, gelo, raio, a flecha e o item raro. Ficam em `Experimentos/vfx`, só o laboratório
   (`Experimentos/LaboratorioVFX.tscn`) os usa, e não vão na exportação. A flecha não foi adotada: o jogo mantém as lascas. O item raro
   está reservado para a Fase 23.
 

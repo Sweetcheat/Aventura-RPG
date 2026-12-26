@@ -246,6 +246,10 @@ Estrutura provisória **[E]**; existem o Prólogo, o Ato I e o começo do Ato II
 | Badalada | Martelo | O meio de um grupo | Força: área |
 | Brado | Qualquer | Vários avisos ao mesmo tempo | Vigor: menos dano sofrido |
 
+| Orbe arcano | Cajado | Um inimigo que vale a mana | Inteligência: alcance |
+| Pulso arcano | Cajado | Chegaram perto demais | Inteligência: atordoamento |
+| Barreira arcana | Cajado | O golpe que não se vai evitar | Inteligência: dano absorvido |
+
 O Revide é da Espada, e não um bloqueio: vale meio segundo e pede a hora certa. O bloqueio
 direcional continua reservado ao escudo.
 
@@ -358,7 +362,7 @@ jeito melhor de andar.
 
 | Arco | Para quem | Onde |
 |---|---|---|
-| curto | O primeiro: aprender. Puxada curta, anda-se quase bem | O feirante da Praça |
+| curto | O primeiro: aprender. Puxada curta, anda-se quase bem | A sentinela da Praça o empresta (até a v0.10.1, o feirante o vendia) |
 | de caça | O equilibrado: mais dano, mais alcance | Tomé, no Pouso |
 | da Sentinela | Um tiro que pesa: puxada longa, quase parado, flecha rápida e distante | Achado na Ladeira; nível 8, Agilidade 12 |
 | de seda | Atirar de perto e em movimento: um golpe não desfaz a puxada | Brites, no Pátio; nível 10, Agilidade 15 |
@@ -370,6 +374,31 @@ jeito melhor de andar.
 
 **[F]** Munição especial, só como proposta: flechas incendiárias, perfurantes, envenenadas, explosivas e de controle, e a fabricação delas. Devem
 acrescentar possibilidades, e nunca a obrigação de as colher.
+
+### Magia: cajados, mana e feitiços
+
+**[E]** Fase 22-B.1, à espera da avaliação do proprietário.
+
+- **A magia é um jeito de lutar, e não uma classe.** Está à mão antes da primeira luta obrigatória: um cajado na parede da Cabana, e o
+  primeiro feitiço de graça com a alquimista. Quem não o quiser perde um cajado, e mais nada.
+- **O dardo é o golpe comum do cajado.** Não gasta mana, procura devagar quem está à frente e bate mais fraco que uma flecha. Sem mana ainda
+  se luta. Não é um arco violeta: o arco pede pontaria e ritmo; o cajado, posição e escolha do que gastar.
+- **A mana é o que se trouxe para a luta.** O fôlego volta sozinho, mesmo lutando; a mana, não. Acertar dardos devolve um pouco, e a poção, metade
+  da natural. Em paz, volta em segundos: cada luta começa inteira, e ninguém espera sentado. Fugir não a devolve depressa; bater, sim.
+- **Três feitiços, três perguntas**: vale gastar neste (Orbe)? chegaram perto (Pulso)? este golpe vai entrar (Barreira)?
+- **O feitiço é do cajado.** Só se conjura com ele na mão. A Barreira já erguida acompanha quem troca de arma: é a ponte para as híbridas.
+
+| Cajado | Para quem | Onde |
+|---|---|---|
+| de aprendiz | O primeiro: leve, anda-se quase bem | Cabana dos Alquimistas, de graça |
+| ferrado | Um dardo pesado, lento, que quase não se desvia | Tomé, no Pouso |
+| Cana do vidreiro | Dardo fraco, feitiços 45% mais fortes | Achada na Ribeira; nível 8, Inteligência 12 |
+| de espelhos | Cada dardo passa de um inimigo ao seguinte | Mirela, no Pátio; nível 10, Inteligência 15 |
+
+**Tipos de dano.** O Motor diz de que é feito cada golpe do jogador: físico ou arcano. Hoje a diferença é só do que se vê e ouve: nenhum monstro
+resiste a nada. É o alicerce da 22-B.2, e a tela nunca o deduz da cor.
+
+**[F]** Varinhas, grimórios e focos (magia de uma mão, que caberia com um escudo), fogo, gelo e eletricidade, resistências e condições.
 
 ### Preparação para o que vem
 
@@ -397,6 +426,7 @@ inválida numa região.
 | **Força** | Dano, sobretudo com armas pesadas |
 | **Agilidade** | Ritmo do golpe, chance de crítico e dano com armas leves |
 | **Vigor** | Vida máxima. Não muda quanto uma poção cura |
+| **Inteligência** (22-B.1) | Mana máxima, e a força dos cajados e dos feitiços. Não muda custos, recargas, poções nem quanta mana volta |
 
 **[E]**
 
@@ -407,8 +437,17 @@ inválida numa região.
 - Builds do Prólogo: **Esmagador** (Força e Porrete), **Lâmina veloz**
   (Agilidade e Faca de Caça), **Resistente** (Vigor e poções), e misturas.
 
-**[F]** Mente ou Vontade (quando houver magia).
-Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
+**Liberdade desde o Prólogo** (Fase 22-B.1). **[D]** do proprietário: sem classes nem árvores que prendam.
+
+- **Todo estilo começa no povoado**: a espada em Casa, o arco e a Faca na Praça, o cajado na Cabana, o Porrete na primeira quest, o escudo no Posto. O
+  arco passou a ser emprestado, e não vendido: custava as duas primeiras quests, e o cajado é de graça.
+- **Misturar não rende bônus nem castigo.** O preço é o natural: os pontos de um atributo não estão no outro. Uma híbrida de nível 10
+  leva mais tempo numa luta, de um quinto a mais ao dobro da melhor arma dela, e em troca responde de perto e de longe (BALANCEAMENTO.md).
+- **Trocar de arma não é truque.** Não devolve mana nem fôlego, não apressa recargas e não muda o que já está no ar.
+- **Um terceiro conjunto basta.** Arcos e cajados o dividem. Um quarto, para levar os dois, foi pensado e recusado: não há build que peça os dois ao mesmo
+  tempo (Agilidade e Inteligência repartidas ficam atrás de qualquer uma), e seria mais uma tecla para todos. Rever se varinhas ou focos chegarem.
+
+**[F]** Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
 somam sozinhos, não.
 
 ### Força e Agilidade: dois caminhos para o poder
@@ -465,7 +504,7 @@ Nenhuma peça é exigida.
 aparência do personagem como parte de sua implementação. Vale para o corpo no mundo, em
 todos os gestos e nos dois protagonistas, e para o retrato, se aparece nele. Uma peça que
 não se vê (um anel, um amuleto sob a roupa) é uma exceção, e fica declarada aqui e no
-AutoTest que confere a regra. **Exceções hoje: os cinco anéis e os cinco amuletos (Fases 20 e 21).**
+AutoTest que confere a regra. **Exceções hoje: os anéis e os amuletos (treze, com o Anel de âmbar).**
 Um anel teria menos de um pixel na mão de 32 px, e o amuleto fica sob o lenço, que é a marca do
 protagonista. Os dois aparecem nos seus lugares do inventário.
 
@@ -543,8 +582,11 @@ poção mais fraca que baste. Uma vaga fixa obedece: acabada a poção, a tecla 
 A segunda só aparece na tela quando há o que escolher. As escolhas são da aventura; as teclas, do
 jogador.
 
-**[F]** Mana, poções de mana, elixires e pergaminhos entram pelas mesmas vagas. A recarga de cinco
-segundos é das poções de cura: cada categoria nova pode ter a sua espera, dividir uma ou não ter nenhuma.
+**[E]** Poção de mana (Fase 22-B.1): metade da mana natural, 15 de ouro, nas mesmas vagas. Espera 10 segundos entre uma e outra, à parte da
+espera das de cura: beber uma não atrasa a outra. Não cresce com a Inteligência, pelo mesmo motivo por que a de cura não cresce com o Vigor. Não
+se revende, como as outras poções: fabricar para vender não dá lucro.
+
+**[F]** Elixires e pergaminhos entram pelas mesmas vagas, cada categoria com a sua espera, dividindo uma ou sem nenhuma.
 
 ### Fabricação: a filosofia
 
@@ -618,8 +660,8 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 | Onde | O que se aprende |
 |---|---|
 | Casa | Mover, sair, curar-se |
-| Praça | Um rato sozinho: golpe e aviso. O feirante mostra a Faca e o Arco curto: primeiros objetivos de ouro |
-| Cabana | Quest, comércio, círculo |
+| Praça | Um rato sozinho: golpe e aviso. O feirante mostra a Faca, o primeiro objetivo de ouro; a sentinela empresta um arco |
+| Cabana | Quest, comércio, círculo. O cajado na parede e o primeiro feitiço |
 | Jardim | Três ratos: posição importa |
 | Primeiro nível | Pontos (o HUD avisa enquanto houver algum) |
 | Primeira quest entregue | Porrete: a primeira troca real de estilo |
@@ -659,7 +701,9 @@ quando ajudam.
   luz e movimento, e nunca só pela cor: o orbe do jogador tem contorno escuro, miolo claro e cauda; a ameaça é um pingo cheio, sem rastro de luz.
 - **Os efeitos de magia continuam experimentais** até a 22-B. O brilho de item raro espera a Fase 23.
 
-**[F]** Do laboratório, para a Fase 22-B. São propostas; nenhuma regra de magia foi decidida nem escrita.
+**[E]** O arcano entrou no jogo na 22-B.1: dardo, estalo, orbe, impacto, conjuração, pulso e barreira. Fogo, gelo e raio continuam no laboratório.
+
+**[F]** Do laboratório, para a Fase 22-B. As que a 22-B.1 seguiu valem agora para o que vier.
 
 - **De quem é, à primeira vista.** O perigo já é vermelho no chão e magenta, azul-claro ou âmbar no ar. O gelo chega perto da onda azul, como o
   violeta do magenta: a cauda e a ponta têm de dizer o que a cor não diz.
@@ -778,7 +822,7 @@ Entregue assim, e o que ainda falta para cada um:
 | Elmo, luvas, botas, capa, anel, amuleto | Lugar, soma de proteção, ritmo e crítico, save, tela, comparação | O item, o ícone e o desenho no corpo |
 | Escudo | Lugar da outra mão em cada conjunto, proteção só no conjunto em uso | O bloqueio direcional (seção 6) e o escudo na mão, no desenho |
 | Arma de duas mãos | `DuasMaos`: guarda o que estava na outra mão. A Lança e o Martelo (19-C) | Algo para a outra mão |
-| Cajado | O terceiro conjunto, a troca, o save, a mira e o projétil (22-A.2) | A magia e o seu custo |
+| Cajado | Entregue na 22-B.1 | — |
 | Peças com propriedades próprias (Ato II) | Cada peça possuída já é uma entrada própria no save | Guardar as propriedades nela e somá-las em `Jogador` |
 
 **Fase 19-C — Habilidades e especializações** (aprovada, v0.6.0-alpha)
@@ -827,8 +871,8 @@ Decidida com o proprietário, a partir também das ideias de 2014/2015 ([LEGADO.
   propriedades sorteadas.
 - **[D] Contratos** no lugar de quests repetitivas: opcionais e variados (caça, investigação,
   recuperação, exploração, encontros especiais).
-- **[F] Magia sem classes**: Inteligência como quarto atributo, cajados, habilidades mágicas,
-  recursos, resistências e tipos de dano. Chega quando a história a justificar.
+- **[F] Magia sem classes**: Inteligência como quarto atributo, cajados, habilidades mágicas e recurso
+  próprio entraram na 22-B.1; elementos e resistências, na 22-B.2.
 - **[F] Animais, companheiros e invocações** são três sistemas distintos: o cosmético, o que luta
   ao lado e o que se conjura. Nenhum agora.
 - **[F] Crafting** só depois da itemização, com artesãos do mundo.
@@ -848,8 +892,8 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B.0 — Efeitos visuais e PixelFX** (aprovada, v0.10.1-alpha) | Um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx); seis deles no jogo, sem mudar regra nenhuma. As decisões e o que se aprendeu estão na seção 12 |
-| **22-B.1 — Fundamentos da magia** (próxima, não iniciada) | A primeira etapa da 22-B. O que entra nela ainda não foi decidido |
-| **22-B — Magia** (não iniciada) | Inteligência, cajados, primeiras magias, mana e poções de mana, tipos de dano e resistências |
+| **22-B.1 — Fundamentos da magia** (feita, à espera da aprovação do proprietário) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
+| **22-B.2 — Elementos** (não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |
