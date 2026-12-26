@@ -28,9 +28,14 @@ using Motor;
              colunas do arco: flechas soltas, acerto, tempo puxando e recuando, dano por segundo. --mouse mira com o
              cursor, à frente de quem corre; sem isso, com a ajuda do teclado. --arco=<puxada>,<passo>,<alcance>,
              <velocidade>,<mín>,<máx>,<intervalo> troca os números do arco, para comparar.
+             Mana (Fase 22-B.1): magos usam as táticas do arco. --mana=<em combate>,<golpeando> são as frações da
+             mana natural que voltam por segundo (0,0.03: as do jogo); --pocoes-de-mana=N (0). As três últimas
+             colunas: feitiços, mana gasta e poções de mana.
+             --medir=jornada: uma aventura nova, sem nada de presente, da Casa aos primeiros 90 s da Estrada Velha, para cada estilo
+             (--filtro=Mago): saídas, achados, lojas, quests, pontos e lutas são os do jogo.
              Poções: --pocoes=N[,encorpadas] (3), --espera=<segundos entre uma e outra> (a do jogo; 0: como
              até a Fase 20), --cura=<% da comum>,<% da encorpada> (as do jogo), --gole=<% da vida abaixo da qual o piloto bebe> (um terço).
-             Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;...
+             Fotografar (com janela e --fotos): --panorama, ou --ver=local,x,y,segundos;..., com --personagem=N.
    O F5 daqui grava num arquivo temporário, longe do save do jogo. */
 public partial class Arena : Jogo
 {
@@ -60,46 +65,55 @@ public partial class Arena : Jogo
     };
     private static readonly string[] Mapas = { "Campo aberto", "Pedras", "Corredor" };
     private static readonly int[] Nada = Array.Empty<int>();
-    private static readonly (string Nome, int Nivel, int Arma, int Forca, int Agilidade, int Vigor, int Armadura, int[] Joias)[] Personagens =
+    private static readonly (string Nome, int Nivel, int Arma, int Forca, int Agilidade, int Vigor, int Inteligencia, int Armadura, int[] Joias)[] Personagens =
     {
-        ("Iniciante, Espada (1)", 1, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 0, 0, 0, 0, Nada),
-        ("Equilibrado, Espada (4)", 4, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, 0, Nada),
-        ("Esmagador, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, Nada),
-        ("Lâmina, Faca (4)", 4, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, Nada),
-        ("Resistente, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 0, 0, 3, 0, Nada),
-        ("Esmagador, Porrete (12)", 12, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, Nada),
-        ("Lâmina, Faca (12)", 12, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, Nada),
+        ("Iniciante, Espada (1)", 1, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 0, 0, 0, 0, 0, Nada),
+        ("Equilibrado, Espada (4)", 4, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, 0, 0, Nada),
+        ("Esmagador, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, 0, Nada),
+        ("Lâmina, Faca (4)", 4, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, 0, Nada),
+        ("Resistente, Porrete (4)", 4, Mundo.ITEM_ID_PORRETE, 0, 0, 3, 0, 0, Nada),
+        ("Esmagador, Porrete (12)", 12, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, 0, Nada),
+        ("Lâmina, Faca (12)", 12, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, 0, Nada),
         // A campanha além da Floresta
-        ("Esmagador, Porrete (5)", 5, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, Nada),
-        ("Lâmina, Faca (5)", 5, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, Nada),
-        ("Equilibrado, Lança e Gibão (7)", 7, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Esmagador, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
-        ("Lâmina, Faca e Gibão (7)", 7, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Sineiro, Martelo e Cota (9)", 9, Mundo.ITEM_ID_MARTELO_DAS_HORAS, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
-        ("Equilibrado, Espada e Gibão (7)", 7, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Esmagador, Porrete (5)", 5, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, 0, Nada),
+        ("Lâmina, Faca (5)", 5, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, 0, Nada),
+        ("Equilibrado, Lança e Gibão (7)", 7, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Esmagador, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
+        ("Lâmina, Faca e Gibão (7)", 7, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Sineiro, Martelo e Cota (9)", 9, Mundo.ITEM_ID_MARTELO_DAS_HORAS, 2, 0, 1, 0, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
+        ("Equilibrado, Espada e Gibão (7)", 7, Mundo.ITEM_ID_ESPADA_ENFERRUJADA, 1, 1, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
         // Quem chega ao vale com o que já tinha, e quem usa o que ele dá
-        ("Vale: Lança e Gibão (8)", 8, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Vale: Porrete e Cota (8)", 8, Mundo.ITEM_ID_PORRETE, 2, 0, 1, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
-        ("Vale: Faca e Gibão (8)", 8, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Vale: Espada da Patrulha e Brigandina (10)", 10, Mundo.ITEM_ID_ESPADA_DA_PATRULHA, 1, 1, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
-        ("Vale: Maça e Brigandina (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
-        ("Vale: Punhal e Casaco (10)", 10, Mundo.ITEM_ID_PUNHAL_DE_VIDRO, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
-        ("Cidade: Cutelo e Sobretudo (11)", 11, Mundo.ITEM_ID_CUTELO, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_BROCHE_DA_SOLEIRA }),
-        ("Cidade: Vara e Sobretudo (11)", 11, Mundo.ITEM_ID_VARA_DA_RONDA, 1, 1, 1, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_VIDRO_DA_JANELA }),
+        ("Vale: Lança e Gibão (8)", 8, Mundo.ITEM_ID_LANCA_DE_PESCA, 1, 1, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Vale: Porrete e Cota (8)", 8, Mundo.ITEM_ID_PORRETE, 2, 0, 1, 0, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
+        ("Vale: Faca e Gibão (8)", 8, Mundo.ITEM_ID_FACA_DE_CACA, 0, 2, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Vale: Espada da Patrulha e Brigandina (10)", 10, Mundo.ITEM_ID_ESPADA_DA_PATRULHA, 1, 1, 1, 0, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
+        ("Vale: Maça e Brigandina (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, 0, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
+        ("Vale: Punhal e Casaco (10)", 10, Mundo.ITEM_ID_PUNHAL_DE_VIDRO, 0, 2, 1, 0, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Cidade: Cutelo e Sobretudo (11)", 11, Mundo.ITEM_ID_CUTELO, 1, 1, 1, 0, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_BROCHE_DA_SOLEIRA }),
+        ("Cidade: Vara e Sobretudo (11)", 11, Mundo.ITEM_ID_VARA_DA_RONDA, 1, 1, 1, 0, Mundo.ITEM_ID_SOBRETUDO, new[] { Mundo.ITEM_ID_ANEL_DE_COMPASSO, Mundo.ITEM_ID_VIDRO_DA_JANELA }),
         // O que se fabrica no Pátio (Fase 21-B), ao lado do que se acha: a mesma build, uma peça trocada
-        ("Oficina: Garra e Casaco (10)", 10, Mundo.ITEM_ID_GARRA_DA_MATA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
-        ("Oficina: Maça e Casacão (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, Mundo.ITEM_ID_CASACAO_DE_PELES, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
+        ("Oficina: Garra e Casaco (10)", 10, Mundo.ITEM_ID_GARRA_DA_MATA, 0, 2, 1, 0, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Oficina: Maça e Casacão (10)", 10, Mundo.ITEM_ID_MACA_DA_GUARDA, 2, 0, 1, 0, Mundo.ITEM_ID_CASACAO_DE_PELES, new[] { Mundo.ITEM_ID_ANEL_DE_FERRO }),
         // Todos os pontos em Vigor, com o que ele deixa vestir
-        ("Vigor, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
-        ("Vigor, Porrete e Casacão (10)", 10, Mundo.ITEM_ID_PORRETE, 0, 0, 3, Mundo.ITEM_ID_CASACAO_DE_PELES, Nada),
-        ("Vigor, Maça e Brigandina (12)", 12, Mundo.ITEM_ID_MACA_DA_GUARDA, 1, 0, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
+        ("Vigor, Porrete e Cota (7)", 7, Mundo.ITEM_ID_PORRETE, 0, 0, 3, 0, Mundo.ITEM_ID_COTA_REMENDADA, Nada),
+        ("Vigor, Porrete e Casacão (10)", 10, Mundo.ITEM_ID_PORRETE, 0, 0, 3, 0, Mundo.ITEM_ID_CASACAO_DE_PELES, Nada),
+        ("Vigor, Maça e Brigandina (12)", 12, Mundo.ITEM_ID_MACA_DA_GUARDA, 1, 0, 2, 0, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_RAIZ }),
         // Arcos (Fase 22-A.2): a build da Faca, com arco; e quem não investiu em Agilidade
-        ("Arqueiro, Arco curto (4)", 4, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, 0, Nada),
-        ("Arqueiro, Arco curto e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Arqueiro, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Equilibrado, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 1, 1, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
-        ("Arqueiro, Arco da Sentinela e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DA_SENTINELA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
-        ("Arqueiro, Arco de seda e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DE_SEDA, 0, 2, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Arqueiro, Arco curto (4)", 4, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, 0, 0, Nada),
+        ("Arqueiro, Arco curto e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_CURTO, 0, 2, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Arqueiro, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 0, 2, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Equilibrado, Arco de caça e Gibão (7)", 7, Mundo.ITEM_ID_ARCO_DE_CACA, 1, 1, 1, 0, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Arqueiro, Arco da Sentinela e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DA_SENTINELA, 0, 2, 1, 0, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        ("Arqueiro, Arco de seda e Casaco (10)", 10, Mundo.ITEM_ID_ARCO_DE_SEDA, 0, 2, 1, 0, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_JUNCO, Mundo.ITEM_ID_AMULETO_DE_ASA }),
+        // Cajados (Fase 22-B.1), do Prólogo ao Pátio, e as misturas
+        ("Mago, Cajado de aprendiz (1)", 1, Mundo.ITEM_ID_CAJADO_DE_APRENDIZ, 0, 0, 0, 0, 0, Nada),
+        ("Mago, Cajado de aprendiz (4)", 4, Mundo.ITEM_ID_CAJADO_DE_APRENDIZ, 0, 0, 1, 2, 0, Nada),
+        ("Mago, Cajado ferrado e Gibão (7)", 7, Mundo.ITEM_ID_CAJADO_FERRADO, 0, 0, 1, 2, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Mago de Vigor, Cajado ferrado e Gibão (7)", 7, Mundo.ITEM_ID_CAJADO_FERRADO, 0, 0, 2, 1, Mundo.ITEM_ID_GIBAO_DE_COURO, Nada),
+        ("Mago, Cana e Brigandina (10)", 10, Mundo.ITEM_ID_CANA_DO_VIDREIRO, 0, 0, 1, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
+        ("Mago, Cajado de espelhos e Brigandina (10)", 10, Mundo.ITEM_ID_CAJADO_DE_ESPELHOS, 0, 0, 1, 2, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
+        ("Híbrido, Cana e Maça (10)", 10, Mundo.ITEM_ID_CANA_DO_VIDREIRO, 1, 0, 1, 1, Mundo.ITEM_ID_BRIGANDINA, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
+        ("Híbrido, Cana e Punhal (10)", 10, Mundo.ITEM_ID_CANA_DO_VIDREIRO, 0, 1, 1, 1, Mundo.ITEM_ID_CASACO_DE_ASAS, new[] { Mundo.ITEM_ID_ANEL_DE_AMBAR }),
     };
     private const int PrimeiroArqueiro = 27;
 
@@ -113,6 +127,9 @@ public partial class Arena : Jogo
     private int[] _pocoes = { 3, 0 }; // comuns e encorpadas
     private double? _espera;
     private int? _gole;
+    private double[] _modeloDeMana;
+    private int _pocoesDeMana, _feiticos;
+    private double _manaGasta;
     protected int _escudo;
     private int[] _variante;
     private double[] _varianteDoArco;
@@ -160,6 +177,8 @@ public partial class Arena : Jogo
         _variante = Opcao("--variante")?.Split(',').Select(int.Parse).ToArray();
         _varianteDoArco = Opcao("--arco")?.Split(',').Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         _comMouse = OS.GetCmdlineUserArgs().Contains("--mouse");
+        _modeloDeMana = Opcao("--mana")?.Split(',').Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        _pocoesDeMana = int.Parse(Opcao("--pocoes-de-mana") ?? "0");
         _gole = Opcao("--gole") is { } gole ? int.Parse(gole) : null;
         CriaPainel();
         Protagonista(OS.GetCmdlineUserArgs().Contains("--ela") ? 1 : 0);
@@ -222,7 +241,7 @@ public partial class Arena : Jogo
         foreach (string lugar in lugares.Split(';'))
         {
             var n = lugar.Split(',').Select(int.Parse).ToArray();
-            Visita(n[0], new Vector2(n[1], n[2]), n[0] >= Mundo.LOCAL_ID_LADEIRA ? 17 : 2);
+            Visita(n[0], new Vector2(n[1], n[2]), OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--personagem=")) is { } quem ? int.Parse(quem[13..]) : n[0] >= Mundo.LOCAL_ID_LADEIRA ? 17 : 2);
             _partida.Jogador.Feitos.UnionWith(n.Skip(4));
             if (n.Contains(Mundo.FEITO_ID_ALFERES) || n.Contains(Mundo.FEITO_ID_MESTRE_DA_RONDA))
                 _partida.MonstrosAtuais.Clear();
@@ -277,17 +296,25 @@ public partial class Arena : Jogo
         _total = tipos.Count;
     }
 
+    private void UsaModeloDeMana()
+    {
+        if (_modeloDeMana is { } modelo)
+            (_partida.ManaPorSegundoEmCombate, _partida.ManaPorSegundoGolpeando) = (modelo[0], modelo[1]);
+    }
+
     private Jogador CriaPersonagem(int personagem)
     {
         NovaAventura(1, null, _aparencia); // sem passar pela tela de título
-        var (_, nivel, arma, forca, agilidade, vigor, armadura, joias) = Personagens[personagem];
+        var (_, nivel, arma, forca, agilidade, vigor, inteligencia, armadura, joias) = Personagens[personagem];
         var jogador = _partida.Jogador;
         jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(nivel);
         jogador.Forca += forca * (nivel - 1);
         jogador.Agilidade += agilidade * (nivel - 1);
         jogador.Vigor += vigor * (nivel - 1);
+        jogador.Inteligencia += inteligencia * (nivel - 1);
+        UsaModeloDeMana();
         foreach (int id in new[] { Mundo.ITEM_ID_PORRETE, Mundo.ITEM_ID_FACA_DE_CACA }
-            .Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_DE_CURA, _pocoes[0])).Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_FORTE, _pocoes[1])))
+            .Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_DE_CURA, _pocoes[0])).Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_FORTE, _pocoes[1])).Concat(Enumerable.Repeat(Mundo.ITEM_ID_POCAO_DE_MANA, _pocoesDeMana)))
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(id));
         _partida.EsperaDaPocao = _espera ?? _partida.EsperaDaPocao;
         if (!jogador.Tem(Mundo.ItemPorID(arma)))
@@ -317,6 +344,10 @@ public partial class Arena : Jogo
         int outra = arma == Mundo.ITEM_ID_FACA_DE_CACA || arqueiro && _escudo != 0 ? Mundo.ITEM_ID_ESPADA_ENFERRUJADA : Mundo.ITEM_ID_FACA_DE_CACA;
         if (arqueiro && _escudo == 0 && nivel >= 10)
             jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_PUNHAL_DE_VIDRO));
+        if (forca > 0 && inteligencia > 0) // o híbrido de Força leva uma arma dela
+            jogador.AdicioneItemAoInventario(Mundo.ItemPorID(outra = Mundo.ITEM_ID_MACA_DA_GUARDA));
+        if (_pocoesDeMana > 0)
+            _partida.DefinirConsumivel(1, Mundo.ITEM_ID_POCAO_DE_MANA);
         _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes.ID == outra), new Lugar(Slot.MaoPrincipal, arqueiro ? 1 : 3 - jogador.ConjuntoAtivo));
         if (_escudo != 0)
         {
@@ -333,6 +364,7 @@ public partial class Arena : Jogo
             foreach (var h in Mundo.Habilidades.OrderBy(h => h.ID == Mundo.HABILIDADE_ID_BRADO))
                 jogador.Aprende(h);
         jogador.VidaAtual = jogador.VidaMaximaEfetiva;
+        _partida.Mana = jogador.ManaMaxima;
         return jogador;
     }
 
@@ -416,7 +448,9 @@ public partial class Arena : Jogo
         await Quadros(5);
         try
         {
-            if (oQue == "campanha")
+            if (oQue == "jornada")
+                await MedeJornada(filtro, sementes);
+            else if (oQue == "campanha")
                 await MedeCampanha(filtro, sementes);
             else if (oQue == "desempenho")
                 await MedeDesempenho(filtro);
@@ -462,10 +496,10 @@ public partial class Arena : Jogo
     // versões, não um jogador: não planeja e não se cansa
     private async Task MedeCombate(string filtro, int sementes)
     {
-        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções | seguro físico | seguro mágico | segurados | por fora | rompidas | fôlego gasto || flechas | acerto | puxando | recuperando | dano causado/s");
+        GD.Print("encontro | mapa | personagem | tática | vitórias | tempo (s) | derrotados | dano sofrido/s | golpes sofridos/s | avisos/s | evitados | poções | seguro físico | seguro mágico | segurados | por fora | rompidas | fôlego gasto || flechas | acerto | puxando | recuperando | dano causado/s || feitiços | mana gasta | poções de mana");
         for (int e = 0; e < Encontros.Length; e++)
             for (int mapa = 0; mapa < Mapas.Length; mapa++)
-                foreach (int personagem in (e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 }).Concat(e >= 19 ? new[] { 31, 32 } : e >= 14 ? new[] { 28, 29, 30 } : new[] { 27 }))
+                foreach (int personagem in (e >= 28 ? DaCidade : e >= 19 ? DoVale : e >= 14 ? new[] { 9, 10, 11, 12, 13, 24 } : new[] { 0, 1, 2, 3, 4, 5 }).Concat(e >= 19 ? new[] { 31, 32, 37, 38, 39, 40 } : e >= 14 ? new[] { 28, 29, 30, 35, 36 } : new[] { 27, 33, 34 }))
                     foreach (Tatica tatica in Enum.GetValues<Tatica>())
                     {
                         string nome = $"{Encontros[e].Nome} | {Mapas[mapa]} | {Personagens[personagem].Nome} | {tatica}";
@@ -474,16 +508,19 @@ public partial class Arena : Jogo
                         var r = new List<(bool Venceu, double Tempo, int Derrotados, int Dano, int Golpes, int Avisos)>();
                         int bebidas = 0;
                         _seguroFisico = _seguroMagico = _rompidas = _segurados = _porFora = 0;
-                        _folegoGasto = _causado = 0;
+                        _folegoGasto = _causado = _manaGasta = 0;
+                        _feiticos = 0;
+                        int deMana = 0;
                         _soltas = _acertos = _quadrosPuxando = _quadrosDepois = _quadros = 0;
                         for (int s = 1; s <= sementes; s++)
                         {
                             int semente = s;
                             r.Add(await Joga(() => Monta(e, mapa, personagem, semente), tatica, $"{Encontros[e].Nome} {Mapas[mapa]} {personagem} {s}"));
                             bebidas += Bebidas;
+                            deMana += _pocoesDeMana - _partida.Quantidade(Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_MANA));
                         }
                         double tempo = r.Sum(x => x.Tempo);
-                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}% | {bebidas / (double)sementes:0.0}" + (_escudo == 0 ? "" : $" | {_seguroFisico / (double)sementes:0} | {_seguroMagico / (double)sementes:0} | {_segurados / (double)sementes:0.0} | {_porFora / (double)sementes:0.0} | {_rompidas / (double)sementes:0.0} | {_folegoGasto / sementes:0.0}") + (tatica < Tatica.Arqueira ? $" || {_causado / tempo:0.0}" : $" || {_soltas / (double)sementes:0.0} | {100 * _acertos / Math.Max(1, _soltas)}% | {100 * _quadrosPuxando / Math.Max(1, _quadros)}% | {100 * _quadrosDepois / Math.Max(1, _quadros)}% | {_causado / tempo:0.0}"));
+                        GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0} | {r.Sum(x => x.Dano) / tempo:0.0} | {r.Sum(x => x.Golpes) / tempo:0.00} | {r.Sum(x => x.Avisos) / tempo:0.00} | {100.0 - 100.0 * r.Sum(x => x.Golpes) / Math.Max(1, r.Sum(x => x.Avisos)):0}% | {bebidas / (double)sementes:0.0}" + (_escudo == 0 ? "" : $" | {_seguroFisico / (double)sementes:0} | {_seguroMagico / (double)sementes:0} | {_segurados / (double)sementes:0.0} | {_porFora / (double)sementes:0.0} | {_rompidas / (double)sementes:0.0} | {_folegoGasto / sementes:0.0}") + (tatica < Tatica.Arqueira ? $" || {_causado / tempo:0.0}" : $" || {_soltas / (double)sementes:0.0} | {100 * _acertos / Math.Max(1, _soltas)}% | {100 * _quadrosPuxando / Math.Max(1, _quadros)}% | {100 * _quadrosDepois / Math.Max(1, _quadros)}% | {_causado / tempo:0.0}") + (_feiticos == 0 ? "" : $" || {_feiticos / (double)sementes:0.0} | {_manaGasta / sementes:0} | {deMana / (double)sementes:0.0}"));
                     }
     }
 
@@ -494,7 +531,7 @@ public partial class Arena : Jogo
         GD.Print("local, encontro | personagem | tática | vitórias | tempo (s) | derrotados | vida perdida (barras) | poções | XP");
         foreach (var local in Mundo.Locais.Where(l => l.Encontros.Count > 0))
             foreach (var encontro in local.Encontros)
-                foreach (int personagem in (local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 }).Concat(local.ID >= Mundo.LOCAL_ID_LADEIRA ? new[] { 31, 32 } : new[] { 28, 29 }))
+                foreach (int personagem in (local.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? new[] { 7, 8, 9, 24 } : local.ID >= Mundo.LOCAL_ID_SOLEIRA ? DaCidade : local.ID >= Mundo.LOCAL_ID_LADEIRA ? DoVale : new[] { 9, 10, 11, 12, 24 }).Concat(local.ID >= Mundo.LOCAL_ID_LADEIRA ? new[] { 31, 32, 37, 38, 39, 40 } : new[] { 28, 29, 35, 36 }))
                     foreach (var tatica in personagem >= PrimeiroArqueiro ? new[] { Tatica.Arqueira, Tatica.Fixa, Tatica.Hibrida } : new[] { Tatica.Anda, Tatica.Mista, Tatica.Habil, Tatica.Teimosa })
                     {
                         string nome = $"{local.Nome}, {encontro.Nome} | {Personagens[personagem].Nome} | {tatica}";
@@ -511,6 +548,199 @@ public partial class Arena : Jogo
                         }
                         GD.Print($"{nome} | {r.Count(x => x.Venceu)}/{sementes} | {r.Average(x => x.Tempo):0.0} | {r.Average(x => x.Derrotados):0.0}/{encontro.Quantidade} | {r.Average(x => x.Dano) / vida:0.00} | {pocoes / (double)sementes:0.0} | {Enumerable.Range(encontro.Inicio, encontro.Quantidade).Sum(v => local.MonstrosVivosAqui[v].PontosExperienciaRecompensa)}");
                     }
+    }
+
+    // ---- A jornada ----
+
+    private bool _naJornada;
+
+    private static readonly (string Nome, int Achado, Atributo[] Pontos, Tatica Tatica, int[] Lojas)[] Estilos =
+    {
+        ("Espada, Força", 0, new[] { Atributo.Forca, Atributo.Vigor, Atributo.Forca }, Tatica.Habil, Nada),
+        ("Faca, Agilidade", 0, new[] { Atributo.Agilidade, Atributo.Vigor, Atributo.Agilidade }, Tatica.Habil, new[] { Mundo.ITEM_ID_FACA_DE_CACA }),
+        ("Arqueiro", Mundo.ACHADO_ID_ARCO_DA_PRACA, new[] { Atributo.Agilidade, Atributo.Vigor, Atributo.Agilidade }, Tatica.Arqueira, Nada),
+        ("Mago", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Inteligencia }, Tatica.Arqueira, Nada),
+        ("Híbrido, espada e cajado", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Forca }, Tatica.Hibrida, Nada),
+        ("Híbrido, faca e cajado", Mundo.ACHADO_ID_CAJADO_DA_CABANA, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Agilidade }, Tatica.Hibrida, new[] { Mundo.ITEM_ID_FACA_DE_CACA }),
+    };
+
+    private async Task MedeJornada(string filtro, int sementes)
+    {
+        GD.Print("estilo | semente | etapa | nível | lutas | tempo (s) | vida perdida (barras) | poções | feitiços | mana gasta | quedas | noites | ouro | mana");
+        foreach (var estilo in Estilos.Where(e => e.Nome.Contains(filtro)))
+            for (int s = 1; s <= sementes; s++)
+                await Jornada(estilo, s);
+    }
+
+    private async Task Jornada((string Nome, int Achado, Atributo[] Pontos, Tatica Tatica, int[] Lojas) estilo, int semente)
+    {
+        GeradorNumeroAleatorio.Semear(semente);
+        NovaAventura(1, null, _aparencia);
+        _naJornada = true;
+        UsaModeloDeMana();
+        await Quadros(3);
+        var jogador = _partida.Jogador;
+        int lutas = 0, quedas = 0, noites = 0, bebidas = 0;
+        double tempo = 0, barras = 0;
+        (_feiticos, _manaGasta) = (0, 0);
+
+        void Etapa(string nome)
+        {
+            GD.Print($"{estilo.Nome} | {semente} | {nome} | {jogador.Level} | {lutas} | {tempo:0} | {barras:0.00} | {bebidas} | {_feiticos} | {_manaGasta:0} | {quedas} | {noites} | {jogador.Ouro} | {_partida.Mana:0}/{jogador.ManaMaxima}");
+            (lutas, tempo, barras, bebidas, _feiticos, _manaGasta, quedas, noites) = (0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        async Task Aperta()
+        {
+            // Pela tela: as saídas ouvem a tecla por conta própria
+            foreach (bool apertada in new[] { true, false })
+                GetViewport().PushInput(new InputEventKey { Keycode = Key.E, PhysicalKeycode = Key.E, Pressed = apertada });
+            await Quadros(4);
+            FechaPainelAberto();
+            await Quadros(2);
+        }
+        // Pelas saídas, uma a uma, como quem anda
+        var fechadas = new HashSet<(Local, Local)>(); // atalhos que ainda não se abriram
+        async Task Anda(int destino)
+        {
+            while (jogador.LocalAtual.ID != destino)
+            {
+                var veio = new Dictionary<Local, Local> { [jogador.LocalAtual] = null };
+                var fila = new Queue<Local>(veio.Keys);
+                var de = jogador.LocalAtual;
+                while (fila.Count > 0 && fila.Dequeue() is var l)
+                    foreach (var v in new[] { l.LocalParaNorte, l.LocalParaSul, l.LocalParaLeste, l.LocalParaOeste }.Where(v => v != null && !veio.ContainsKey(v) && !fechadas.Contains((l, v))))
+                    {
+                        veio[v] = l;
+                        fila.Enqueue(v);
+                    }
+                var passo = Mundo.LocalPorID(destino);
+                if (!veio.ContainsKey(passo))
+                    throw new InvalidOperationException($"não há caminho de {de.Nome} para {passo.Nome}");
+                while (veio[passo] != jogador.LocalAtual)
+                    passo = veio[passo];
+                _areaAtiva.Jogador.Position = _areaAtiva.Saidas.Single(x => x.Destino == passo).Position;
+                await Quadros(4);
+                await Aperta();
+                if (jogador.LocalAtual == de)
+                    fechadas.Add((de, passo));
+            }
+        }
+        async Task Examina(int achado)
+        {
+            _areaAtiva.Jogador.Position = _areaAtiva.Pontos.Single(p => p.Achado?.ID == achado).Position + new Vector2(0, 14);
+            await Quadros(4);
+            await Aperta();
+            if (!jogador.Fez(achado))
+                throw new InvalidOperationException($"{estilo.Nome}: o achado {achado} não foi alcançado");
+        }
+        void Gasta()
+        {
+            while (jogador.PontosDisponiveis > 0)
+                _partida.DistribuirPonto(estilo.Pontos[jogador.PontosDistribuidos % 3]);
+            AtualizaInterface();
+        }
+        async Task Compra()
+        {
+            foreach (var h in jogador.LocalAtual.Lojas.SelectMany(l => l.Ensina).Where(h => _partida.ImpedeAprender(h) == null && h.Arma == _partida.ArmaSelecionada.Tipo).ToList())
+                Pede(() => _partida.Aprender(h));
+            foreach (var item in jogador.LocalAtual.Lojas.SelectMany(l => l.Itens).Where(i => estilo.Lojas.Contains(i.ID) && !jogador.Tem(i) && jogador.Ouro >= i.Preco).ToList())
+            {
+                Pede(() => _partida.Comprar(item));
+                Pede(() => _partida.Equipar(jogador.Inventario.First(ii => ii.Detalhes == item), new Lugar(Slot.MaoPrincipal, 1)));
+            }
+            var cura = Mundo.ItemPorID(Mundo.ITEM_ID_POCAO_DE_CURA);
+            while (jogador.LocalAtual.Lojas.Any(l => l.Itens.Contains(cura)) && _partida.Quantidade(cura) < 3 && jogador.Ouro >= cura.Preco)
+                Pede(() => _partida.Comprar(cura));
+            await Quadros(2);
+        }
+        // Limpa a área; caiu, volta de onde acordou. Abaixo de metade da vida, dorme antes de seguir
+        async Task Limpa(int local)
+        {
+            for (int vez = 0; vez < 16; vez++)
+            {
+                if (jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva)
+                {
+                    await Anda(Mundo.LOCAL_ID_CASA);
+                    Pede(_partida.Dormir);
+                    noites++;
+                }
+                if (Pocoes() < 3 && jogador.Ouro >= 15) // e reabastece com a alquimista
+                {
+                    await Anda(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS);
+                    await Compra();
+                }
+                await Anda(local);
+                if (jogador.Inventario.Any(ii => ii.Lugar is { } l && l.Slot == Slot.MaoPrincipal && l.Conjunto == Conjuntos.ADistancia))
+                    _UnhandledInput(new InputEventAction { Action = $"conjunto_{Conjuntos.ADistancia}", Pressed = true });
+                await Quadros(2);
+                int pocoes = Pocoes(), vida = jogador.VidaMaximaEfetiva;
+                var r = await Joga(() => _total = _partida.MonstrosAtuais.Count, estilo.Tatica, $"{estilo.Nome} {local}");
+                lutas++;
+                tempo += r.Item2;
+                barras += r.Item4 / (double)vida;
+                bebidas += Math.Max(0, pocoes - Pocoes());
+                Gasta();
+                if (r.Item1)
+                    return;
+                GD.Print($"   {estilo.Nome}, {Mundo.LocalPorID(local).Nome}: {(jogador.LocalAtual.ID == local ? "o tempo acabou" : "caiu")} em {r.Item2:0} s, {r.Item3} derrotados, {bebidas} poções, mana {_partida.Mana:0}, vida {jogador.VidaAtual}/{jogador.VidaMaximaEfetiva}");
+                if (jogador.LocalAtual.ID != local)
+                    quedas++;
+            }
+            throw new InvalidOperationException($"{estilo.Nome}: dezesseis tentativas e ainda há inimigos em {Mundo.LocalPorID(local).Nome}");
+        }
+        int Pocoes() => jogador.Inventario.Where(ii => ii.Detalhes is PocaoCura).Sum(ii => ii.Quantidade);
+        async Task Quest(int casa, int campo, string nome)
+        {
+            await Anda(casa);
+            int feitas = jogador.Quests.Count(q => q.Completado);
+            for (int vez = 0; vez < 12 && jogador.Quests.Count(q => q.Completado) == feitas; vez++)
+            {
+                await Limpa(campo);
+                await Anda(casa);
+                await Compra();
+            }
+            Etapa(nome);
+        }
+
+        try
+        {
+            await Anda(Mundo.LOCAL_ID_PRACA);
+            if (estilo.Achado == Mundo.ACHADO_ID_ARCO_DA_PRACA)
+                await Examina(estilo.Achado);
+            await Anda(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS);
+            if (estilo.Achado == Mundo.ACHADO_ID_CAJADO_DA_CABANA)
+            {
+                await Examina(estilo.Achado);
+                _UnhandledInput(new InputEventAction { Action = $"conjunto_{Conjuntos.ADistancia}", Pressed = true });
+            }
+            await Compra();
+            Etapa($"Antes de lutar: {_partida.ArmaSelecionada.Nome}, {jogador.Habilidades.Count} habilidade(s)");
+            await Quest(Mundo.LOCAL_ID_CABANA_DOS_ALQUIMISTAS, Mundo.LOCAL_ID_JARDIM_DOS_ALQUIMISTAS, "Ratos no Jardim, primeira quest");
+            await Anda(Mundo.LOCAL_ID_PRACA);
+            await Compra();
+            await Quest(Mundo.LOCAL_ID_CASA_DA_FAZENDA, Mundo.LOCAL_ID_AREA_DOS_CAMPONESES, "Cobras, e o Passe");
+            await Anda(Mundo.LOCAL_ID_PRACA);
+            await Compra();
+            await Anda(Mundo.LOCAL_ID_POSTO_DE_GUARDA);
+            if (_partida.Pronto(1) && estilo.Tatica != Tatica.Arqueira)
+                _UnhandledInput(new InputEventAction { Action = $"conjunto_{1}", Pressed = true }); // a lição de graça, para a arma de perto
+            await Compra();
+            await Limpa(Mundo.LOCAL_ID_CAMPO_DAS_ARANHAS);
+            Etapa("Ponte, Floresta e a Aranha Gigante");
+            // A Estrada é longa: descansado, um minuto e meio dela
+            await Anda(Mundo.LOCAL_ID_CASA);
+            Pede(_partida.Dormir);
+            await Anda(Mundo.LOCAL_ID_ESTRADA_VELHA);
+            int pocoes = Pocoes(), vida = jogador.VidaMaximaEfetiva;
+            var estrada = await Joga(() => _total = _partida.MonstrosAtuais.Count, estilo.Tatica, $"{estilo.Nome} estrada");
+            (lutas, tempo, barras, bebidas, quedas) = (1, estrada.Item2, estrada.Item4 / (double)vida, Math.Max(0, pocoes - Pocoes()), jogador.LocalAtual.ID == Mundo.LOCAL_ID_ESTRADA_VELHA ? 0 : 1);
+            Gasta();
+            Etapa($"Estrada Velha: {estrada.Item3} derrotados");
+        }
+        catch (InvalidOperationException e)
+        {
+            GD.Print($"{estilo.Nome} | {semente} | INTERROMPIDA: {e.Message}");
+        }
     }
 
     private void VaiAoEncontro(Local local, Encontro encontro, int personagem, int semente)
@@ -554,6 +784,9 @@ public partial class Arena : Jogo
             if ((_gole is { } gole ? jogador.VidaAtual * 100 < jogador.VidaMaximaEfetiva * gole : jogador.VidaAtual * 3 < jogador.VidaMaximaEfetiva) && _partida.RecargaDaPocao <= 0)
                 _UnhandledInput(new InputEventAction { Action = "usar_pocao", Pressed = true });
 
+            if (_pocoesDeMana > 0 && _partida.UsaMagia && _partida.Mana < 14 && _partida.RecargaDaPocaoDeMana <= 0)
+                _UnhandledInput(new InputEventAction { Action = Controles.Consumiveis[1], Pressed = true });
+
             // Perigos já percebidos: quem avisa e me alcança, e o que voa para cá
             while (alarme.Count > 0 && (alarme.Peek().Quadro < quadro - 40 || !_areaAtiva.Inimigos.Contains(alarme.Peek().De)))
                 alarme.Dequeue();
@@ -588,10 +821,10 @@ public partial class Arena : Jogo
             var alvo = _areaAtiva.Inimigos.MinBy(i => i.Distancia);
             var rumo = fuga.Length() > 0.1f && tatica != Tatica.Parado ? fuga.Normalized()
                 : alvo != null && alvo.Distancia > 42f && tatica != Tatica.Parado ? passos.Direcao(eu.Position, alvo.Position) is { } passo && passo != Vector2.Zero && alvo.Distancia > 60f ? passo : (alvo.Position - eu.Position).Normalized() : Vector2.Zero;
-            bool deLonge = tatica >= Tatica.Arqueira && jogador.Arma is Arco;
+            bool deLonge = tatica >= Tatica.Arqueira && jogador.Arma is ArmaADistancia;
             if (tatica == Tatica.Hibrida && alvo != null && (deLonge ? alvo.Distancia < 100f : alvo.Distancia > 170f))
                 _UnhandledInput(new InputEventAction { Action = deLonge ? "conjunto_1" : "conjunto_3", Pressed = true });
-            deLonge &= jogador.Arma is Arco;
+            deLonge &= jogador.Arma is ArmaADistancia;
             bool atira = false;
             if (deLonge && alvo != null)
             {
@@ -612,7 +845,13 @@ public partial class Arena : Jogo
                 rumo = Mathf.Abs(eu.Frente.AngleTo(frente)) > Mathf.DegToRad(25f) ? frente.Normalized() : Vector2.Zero;
             // Longe das bordas
             if (!escuda && rumo != Vector2.Zero && !limites.Grow(-60).HasPoint(eu.Position))
-                rumo = (rumo + (limites.GetCenter() - eu.Position).Normalized() * 1.5f).Normalized();
+            {
+                var dentro = (limites.GetCenter() - eu.Position).Normalized();
+                // Na jornada, quem entra pela porta e a encontra tapada sai rente à parede
+                if (_naJornada && alvo != null && alvo.Distancia < 130f && dentro.Dot((alvo.Position - eu.Position).Normalized()) > 0.6f)
+                    dentro = dentro.Orthogonal() * (limites.GetCenter().Y > eu.Position.Y + 60f == dentro.Orthogonal().Y > 0 ? 1f : -1f);
+                rumo = (rumo + dentro * 1.5f).Normalized();
+            }
             if (tatica == Tatica.Habil || tatica >= Tatica.Arqueira && _comHabilidades)
                 UsaHabilidades(perigos);
             bool usaEsquiva = _uso == null && fuga != Vector2.Zero && (tatica == Tatica.Esquiva || tatica is Tatica.Mista or Tatica.Habil or Tatica.Alterna or >= Tatica.Arqueira && (perigos.Count > 1 || deLonge && _puxando || jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva));
@@ -632,7 +871,7 @@ public partial class Arena : Jogo
             // A Muralha golpeia por toques, quando nada vem
             if (tatica == Tatica.Muralha && frente == Vector2.Zero && _recargaGolpe <= 0 && alvo != null && alvo.Distancia < 60f)
                 _UnhandledInput(new InputEventAction { Action = "atacar", Pressed = true });
-            double folego = _partida.Folego;
+            double folego = _partida.Folego, mana = _partida.Mana;
             var vidas = _areaAtiva.Inimigos.Sum(i => i.Monstro.VidaAtual);
             await Quadros(1);
             _causado += Math.Max(0, vidas - (_areaAtiva == arena ? _partida.MonstrosAtuais.Sum(m => m.VidaAtual) : vidas));
@@ -640,6 +879,8 @@ public partial class Arena : Jogo
             _quadrosPuxando += _puxando ? 1 : 0;
             _quadrosDepois += deLonge && _recargaGolpe > 0 ? 1 : 0;
             _folegoGasto += Math.Max(0, folego - (_partida?.Folego ?? folego));
+            if (_partida != null && _partida.Mana < mana - 5)
+                (_feiticos, _manaGasta) = (_feiticos + 1, _manaGasta + mana - _partida.Mana);
             if (_fotos != null && quadro % 50 == 40)
                 GetViewport().GetTexture().GetImage().SavePng($"{_fotos}/{rotulo} {tatica} {quadro:0000}.png".Replace(' ', '_'));
             int perda = vida - jogador.VidaAtual;
@@ -676,7 +917,7 @@ public partial class Arena : Jogo
         if (!_comMouse)
             return;
         var eu = _areaAtiva.Jogador.Position;
-        float voo = eu.DistanceTo(alvo.Position) / (50f * (float)((_partida.ArmaSelecionada as Arco)?.Velocidade ?? 9));
+        float voo = eu.DistanceTo(alvo.Position) / (50f * (float)((_partida.ArmaSelecionada as ArmaADistancia)?.Velocidade ?? 9));
         var onde = alvo.Position + alvo.Velocity * voo * 0.8f - new Vector2(0, Flecha2D.Altura);
         _cursor = () => onde;
     }
@@ -695,6 +936,9 @@ public partial class Arena : Jogo
             bool sozinho = _partida.MonstrosAtuais.Count <= 2 && alvo is { Especial: true };
             bool usa = h.Forma switch
             {
+                Forma.Si => perigos.Count > 0,
+                Forma.Tiro when h.Mana > 0 => alvo != null && alvo.Distancia < alcance && Avista(alvo) && alvo.Monstro.VidaAtual > 10 && perigos.Count == 0,
+                Forma.EmVolta when h.Mana > 0 => perto >= 2 || perto == 1 && alvo.Distancia < 45f,
                 Forma.Leque => _areaAtiva.Inimigos.Count(i => i.Distancia < alcance * 0.8f) >= 3 && Avista(alvo),
                 Forma.Tiro => alvo != null && alvo.Distancia < alcance && Avista(alvo) && (alvo.AtacaDeLonge && alvo.Avisando || alvo.Especial && perigos.Count == 0 || _areaAtiva.Inimigos.Count(i => i.Distancia < alcance && Mathf.Abs((i.Position - eu.Position).AngleTo(alvo.Position - eu.Position)) < 0.12f) >= 3),
                 Forma.Guarda => perigos.Any(p => p.Distancia < p.AlcanceDoGolpe + 10f && p.FaltaDoAviso < 0.3),
@@ -732,15 +976,17 @@ public partial class Arena : Jogo
             await MedeQuadros("");
         }
         // Projéteis: muito mais flechas do que um arco solta (o de seda, umas 2 por segundo)
-        foreach (var (encontro, porQuadro) in filtro is "" or "flechas" ? new[] { (6, 0), (6, 1), (6, 5), (10, 5), (10, 20) } : new (int, int)[0])
+        // e dardos, que procuram alvo e são duas camadas de luz cada um
+        foreach (var (encontro, porQuadro, quem) in (filtro is "" or "flechas" ? new[] { (6, 0, 32), (6, 1, 32), (6, 5, 32), (10, 5, 32), (10, 20, 32) } : new (int, int, int)[0])
+            .Concat(filtro is "" or "dardos" ? new[] { (6, 0, 38), (6, 1, 38), (6, 5, 38), (10, 5, 38), (10, 20, 38) } : new (int, int, int)[0]))
         {
-            Monta(encontro, 1, 32, 1);
+            Monta(encontro, 1, quem, 1);
             _flechasPorQuadro = porQuadro;
-            await MedeQuadros($" {porQuadro} flechas por quadro");
+            await MedeQuadros($" {porQuadro} {(quem == 38 ? "dardos" : "flechas")} por quadro");
             _flechasPorQuadro = 0;
             int voando = _areaAtiva.GetChildren().OfType<Flecha2D>().Count();
             await Quadros(180);
-            GD.Print($"         |      |     |     | flechas na área: {voando} ao parar, {_areaAtiva.GetChildren().OfType<Flecha2D>().Count()} três segundos depois");
+            GD.Print($"         |      |     |     | na área: {voando} ao parar, {_areaAtiva.GetChildren().OfType<Flecha2D>().Count()} três segundos depois");
         }
         // Os Locais de verdade, no meio do maior encontro e com todos atentos
         foreach (var local in Mundo.Locais.Where(l => (l.Encontros.Count > 0 || l.ID == Mundo.LOCAL_ID_SOLEIRA) && l.Nome.Contains(filtro)))
@@ -770,6 +1016,7 @@ public partial class Arena : Jogo
             for (int vaga = 0; habilidades && vaga < Jogador.AtalhosPorArma; vaga++)
             {
                 _partida.Folego = Partida.FolegoMaximo;
+                _partida.Mana = _partida.Jogador.ManaMaxima;
                 if (_uso != null || _partida.NoAtalho(vaga) is not { } h || _partida.Impedimento(h) != null)
                     continue;
                 PedeHabilidade(vaga);

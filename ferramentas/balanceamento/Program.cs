@@ -75,6 +75,39 @@ foreach (var build in builds)
         return $"  L{level}: {jogador.DanoPorSegundoCom(build.Arma),4:0} {Golpes(Mundo.MONSTRO_ID_RATO)}/{Golpes(Mundo.MONSTRO_ID_COBRA)} vida {jogador.VidaMaximaEfetiva}";
     })));
 
+// A longo prazo, com 2 pontos de 3 no atributo da arma (ou 1 em cada, nas misturas) e o resto em Vigor. Os
+// feitiços: quanto somam por segundo enquanto há mana, e por quantos segundos ela os paga
+Console.WriteLine("\nNíveis altos: dano por segundo num alvo (com o Orbe, enquanto dura a mana) e vida");
+foreach (var (nome, id, pontos) in new[]
+{
+    ("Força, Maça da guarda", Mundo.ITEM_ID_MACA_DA_GUARDA, new[] { Atributo.Forca, Atributo.Forca, Atributo.Vigor }),
+    ("Agilidade, Punhal de vidro", Mundo.ITEM_ID_PUNHAL_DE_VIDRO, new[] { Atributo.Agilidade, Atributo.Agilidade, Atributo.Vigor }),
+    ("Agilidade, Arco da Sentinela", Mundo.ITEM_ID_ARCO_DA_SENTINELA, new[] { Atributo.Agilidade, Atributo.Agilidade, Atributo.Vigor }),
+    ("Inteligência, Cajado de espelhos", Mundo.ITEM_ID_CAJADO_DE_ESPELHOS, new[] { Atributo.Inteligencia, Atributo.Inteligencia, Atributo.Vigor }),
+    ("Inteligência, Cana do vidreiro", Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Inteligencia, Atributo.Vigor }),
+    ("Int. e Vigor, Cana", Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Vigor, Atributo.Vigor }),
+    ("Força e Int., Cana", Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Forca, Atributo.Vigor }),
+    ("Força e Int., Maça", Mundo.ITEM_ID_MACA_DA_GUARDA, new[] { Atributo.Inteligencia, Atributo.Forca, Atributo.Vigor }),
+    ("Agi. e Int., Cana", Mundo.ITEM_ID_CANA_DO_VIDREIRO, new[] { Atributo.Inteligencia, Atributo.Agilidade, Atributo.Vigor }),
+    ("Agi. e Int., Punhal", Mundo.ITEM_ID_PUNHAL_DE_VIDRO, new[] { Atributo.Inteligencia, Atributo.Agilidade, Atributo.Vigor }),
+})
+    Console.WriteLine($"{nome,-33}" + string.Join("", new[] { 10, 15, 20, 30 }.Select(level =>
+    {
+        var (arma, orbe) = ((Arma)Mundo.ItemPorID(id), Mundo.HabilidadePorID(Mundo.HABILIDADE_ID_ORBE_ARCANO));
+        var jogador = new Partida().Jogador;
+        Prepara(jogador, pontos, level);
+        double dps = jogador.DanoPorSegundoCom(arma);
+        string feitico = "";
+        if (arma is Cajado)
+        {
+            var e = jogador.Com(orbe, arma);
+            double ciclo = orbe.Recarga, gasto = orbe.Mana - jogador.ManaNatural * new Partida().ManaPorSegundoGolpeando * (ciclo - e.Preparo - e.Recuperacao);
+            double soma = (e.DanoMinimo + e.DanoMaximo) / 2.0 * (1 + jogador.CriticoCom(arma) / 100.0) / ciclo + dps * (1 - (e.Preparo + e.Recuperacao) / ciclo);
+            feitico = $"/{soma:0} por {(gasto > 0 ? $"{jogador.ManaMaxima / gasto * ciclo:0} s" : "sempre")}";
+        }
+        return $"  L{level}: {dps:0}{feitico} vida {jogador.VidaMaximaEfetiva}";
+    })));
+
 static void Prepara(Jogador jogador, Atributo[] pontos, int level)
 {
     jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(level);
@@ -86,6 +119,7 @@ static void Soma(Jogador jogador, Atributo atributo)
 {
     if (atributo == Atributo.Forca) jogador.Forca++;
     else if (atributo == Atributo.Agilidade) jogador.Agilidade++;
+    else if (atributo == Atributo.Inteligencia) jogador.Inteligencia++;
     else jogador.Vigor++;
 }
 
