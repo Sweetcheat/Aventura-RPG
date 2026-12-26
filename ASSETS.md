@@ -35,7 +35,7 @@ quadros de 32x36:
 | `peca_*` | Trios de frente, costas e lado, nesta ordem; só o primeiro é obrigatório: 1. por baixo dos braços e do lenço; 2. por cima de tudo (ombreiras); 3. por trás do corpo (a queda de uma capa); 4. por trás, em movimento; 5. o primeiro trio em movimento |
 | `heroi_rolando` | A esquiva: as cores mudam com o personagem e a roupa |
 | `retrato` (48x48) | 4: ele bem e ferido, ela bem e ferida |
-| `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto, brigandina, casaco de asas, sobretudo, casacão de peles |
+| `retrato_trajes` (48x48) | 1 por armadura, para os quatro rostos: gibão, cota, manto, brigandina, casaco de asas, sobretudo, casacão de peles, veste de aprendiz, manto do peregrino, veste do vidreiro, manto das candeias |
 | `armas` (36x36) | 8 por arma, a girar no sentido horário a partir do leste, com o punho no centro |
 | `escudos` (20x26) | 3 por escudo: de frente, de lado (voltado para a direita) e por dentro |
 | `arcos` (36x36) | 16 por arco: 8 em repouso e 8 com a corda puxada e a flecha nela, a girar no sentido horário a partir do leste, com o punho no centro |
@@ -45,7 +45,7 @@ quadros de 32x36:
 ### Um equipamento novo, do começo ao fim
 
 1. **O item**: um ID e uma linha em `Mundo` (`Arma` ou `Armadura`). Fora do comum: `Slot` (elmo,
-   escudo, anel são `Armadura`), `DuasMaos`, `ADistancia`, `Alcance`. E de onde ele vem: loja, saque,
+   escudo, anel são `Armadura`), `DuasMaos`, `Alcance`. E de onde ele vem: loja, saque,
    quest ou achado. O lugar na tela, a comparação e o save já o aceitam.
 2. **O ícone**: um quadro 24x24 em `itens.txt`, na ordem dos IDs.
 3. **No corpo**: armadura, uma peça (abaixo); arma, 8 quadros em `armas.txt` e uma linha em

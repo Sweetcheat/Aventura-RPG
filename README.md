@@ -9,7 +9,7 @@ feitiços arcanos; e nenhuma classe, com misturas à vontade.
 
 Versão atual: **v0.10.1-alpha**. Traz efeitos visuais novos para o corte, o crítico, o martelo (no golpe e em área), o bloqueio e a cura, e
 menos pausas no meio das lutas. As regras e os saves são os da v0.10.0-alpha, que trouxe os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
-conjunto de armas só para eles e duas habilidades de arqueiro. O inventário passou a ter tamanho fixo. Das versões anteriores vêm os escudos e o bloqueio
+conjunto de armas e duas habilidades de arqueiro. O inventário passou a ter tamanho fixo. Das versões anteriores vêm os escudos e o bloqueio
 ativo, que só protege do lado para onde se vira e gasta fôlego; a Soleira, o primeiro distrito da Cidade, que abre o Ato II, e as suas
 oficinas, que fabricam armas, armaduras, joias e poções com o que os monstros deixam; as poções que curam pelo
 nível, e não pelo Vigor; o vale além de Campanário, que conclui o
@@ -71,7 +71,7 @@ funcionam nos menus.
 
 No inventário, o mouse por cima (ou as setas) mostra a peça e o que ela muda em você; um
 clique a fixa, para alcançar os botões. Enter, clique duplo ou botão direito a usa, e as peças
-também se arrastam. Se a ficha for comprida, a roda do mouse ou Page Up e Page Down a rolam. Com uma arma escolhida, 1 e 2 a põem no conjunto 1 ou 2, e 3 põe um arco ou um cajado no terceiro; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
+também se arrastam. Se a ficha for comprida, a roda do mouse ou Page Up e Page Down a rolam. Com uma arma escolhida, 1, 2 ou 3 a põe nesse conjunto: qualquer arma cabe em qualquer um; com uma poção, na tecla R ou T. As duas vagas ficam embaixo da
 mochila: arraste até elas, ou escolha-as para trocar, esvaziar ou deixar automática (bebe a poção
 mais fraca que baste). Entre uma poção de cura e outra passam 5 segundos; quanto cada uma
 devolve está na mochila e na ficha do personagem. Opções > Tela tem o
@@ -82,7 +82,7 @@ e só pela frente: as teclas de mover o viram, e parado ele se ergue para a amea
 fôlego; sem fôlego, a guarda se rompe por dois segundos. Um toque no ataque golpeia e abre a guarda por um instante. O que
 traz um escudo riscado não se bloqueia: saia de lá.
 
-Arcos e cajados dividem o terceiro conjunto; a sentinela da Praça empresta o primeiro arco. Segurar o ataque puxa a corda e solta a flecha,
+Os três conjuntos levam o que se quiser, arcos e cajados incluídos. A sentinela da Praça empresta o primeiro arco. Segurar o ataque puxa a corda e solta a flecha,
 uma atrás da outra. Com o mouse, ela vai para onde está o cursor; só com o teclado, para um inimigo à vista, de preferência o da direção
 em que se anda, e a linha mostra onde ela vai bater. A flecha voa de verdade: o alvo pode sair da frente, outro pode entrar, e paredes a
 detêm. Puxando, anda-se devagar; esquivar, trocar de arma ou levar um golpe desfaz a puxada. As flechas não acabam.

@@ -341,7 +341,7 @@ jeito melhor de andar.
 | de tábuas | O primeiro: aprender | O armeiro do Posto, de graça, antes da Floresta |
 | Broquel | Quem não para quieto: segura menos, quase não prende os pés, volta logo depois do golpe | Tomé, no Pouso |
 | Pavês da Guarda | Quem quer ser uma parede: segura mais, por um arco maior, e atrasa tudo | Ponte dos Nove Arcos; nível 8, Vigor 12 |
-| de cacos | Som e luz, que nenhuma armadura apara | Brites, no Pátio; nível 10 |
+| de cacos | Som e luz, que o ferro não apara | Brites, no Pátio; nível 10 |
 
 **[F]** Magia inimiga que dê mais trabalho ao Escudo de cacos (22-B); propriedades em escudos (23); animação própria de golpe bloqueado.
 
@@ -357,7 +357,7 @@ jeito melhor de andar.
 - **Sem munição a contar.** **[D]** do proprietário: as flechas básicas não acabam, não se compram e não se fabricam.
 - **Sem recurso próprio**: as habilidades de arco gastam o mesmo fôlego que tudo o mais.
 - **Quem é ferido de longe reage**: vem, com os vizinhos, ou sai da vista se não tem por onde. Não há lugar seguro de onde derrubar um a um.
-- **Arma de um conjunto, não uma classe.** O terceiro conjunto acompanha qualquer build. Abrir com o arco e fechar com a espada e o escudo é um jeito
+- **Arma de um conjunto, não uma classe.** Cabe em qualquer dos três e acompanha qualquer build. Abrir com o arco e fechar com a espada e o escudo é um jeito
   de lutar tão bom quanto os outros.
 
 | Arco | Para quem | Onde |
@@ -377,7 +377,7 @@ acrescentar possibilidades, e nunca a obrigação de as colher.
 
 ### Magia: cajados, mana e feitiços
 
-**[E]** Fase 22-B.1, à espera da avaliação do proprietário.
+**[E]** Fase 22-B.1, aprovada pelo proprietário em 26/12/2026.
 
 - **A magia é um jeito de lutar, e não uma classe.** Está à mão antes da primeira luta obrigatória: um cajado na parede da Cabana, e o
   primeiro feitiço de graça com a alquimista. Quem não o quiser perde um cajado, e mais nada.
@@ -444,8 +444,9 @@ inválida numa região.
 - **Misturar não rende bônus nem castigo.** O preço é o natural: os pontos de um atributo não estão no outro. Uma híbrida de nível 10
   leva mais tempo numa luta, de um quinto a mais ao dobro da melhor arma dela, e em troca responde de perto e de longe (BALANCEAMENTO.md).
 - **Trocar de arma não é truque.** Não devolve mana nem fôlego, não apressa recargas e não muda o que já está no ar.
-- **Um terceiro conjunto basta.** Arcos e cajados o dividem. Um quarto, para levar os dois, foi pensado e recusado: não há build que peça os dois ao mesmo
-  tempo (Agilidade e Inteligência repartidas ficam atrás de qualquer uma), e seria mais uma tecla para todos. Rever se varinhas ou focos chegarem.
+- **Três conjuntos universais.** **[D]** do proprietário (Fase 22-B.1-B): exatamente três, e qualquer arma em qualquer um. Três cajados, arco e cajado e espada,
+  ou nenhum arco: quem joga decide. Substitui a regra da 22-B.1, em que arcos e cajados dividiam o terceiro. Um quarto conjunto continua recusado.
+- **Trocar é resposta, e não atalho.** As recargas são dos feitiços e não dos cajados: três cajados não são três orbes.
 
 **[F]** Builds "quebradas" são bem-vindas se exigirem montagem; multiplicadores que se
 somam sozinhos, não.
@@ -523,8 +524,8 @@ que se lê numa linha. Sem raridade nem sorteio.
   à mochila; nada se perde nem vale duas vezes.
 - Lugares previstos: cabeça, corpo, mãos, pés, costas, amuleto, anel, arma e outra mão. Na
   tela só existem os que alguma peça do jogo ocupa; hoje, corpo, arma, outra mão, anel e amuleto.
-- Dois conjuntos de armas corpo a corpo, um em uso de cada vez, e um terceiro, à distância,
-  que passa a existir com o primeiro arco ou cajado. O que está num conjunto parado não vale nada.
+- Três conjuntos de armas, um em uso de cada vez, e qualquer arma em qualquer um (até a 22-B.1, dois
+  corpo a corpo e um à distância). O que está num conjunto parado não vale nada.
 - Uma tecla (F) troca de conjunto, na hora e a qualquer momento, até no meio da luta. Trocar
   não encurta a recarga do golpe já dado: a arma pesada cobra o seu preço mesmo guardada.
 - A tecla nunca leva a um conjunto vazio. Quem guarda a própria arma luta de mãos vazias:
@@ -533,6 +534,27 @@ que se lê numa linha. Sem raridade nem sorteio.
 - A comparação mostra o que muda no personagem, número a número, e não diz qual é melhor:
   o Martelo perde da Faca em ritmo e ganha em grupo, e quem decide é o jogador.
 - Sem peso, tamanho nem limite de mochila.
+
+**As famílias do que se veste** (Fase 22-B.1-B). **[D]** do proprietário: são um guia para desenhar peças. Não são classes, não restringem ninguém e não há bônus por usar o conjunto.
+
+| Família | O que promete | O que cobra | Hoje |
+|---|---|---|---|
+| Pesados | Aguentar: a maior proteção | Ritmo, e às vezes Força | Cota remendada, Brigandina, Casacão de peles |
+| Leves | Ritmo, crítico, versatilidade | Menos proteção, e às vezes Agilidade | Gibão, Manto da Loba, Casaco de asas, Sobretudo |
+| Arcanos | Mana, feitiços, resguardo contra som e luz | Quase nada contra ferro e dentes | As quatro abaixo |
+
+**[E]** As vestimentas arcanas. Depois da primeira, nenhuma é melhor que outra em tudo:
+
+| Vestimenta | Para quem | Onde |
+|---|---|---|
+| Veste de aprendiz | Quem começa: um pouco mais de mana, desde o Prólogo, por 30 de ouro | A alquimista |
+| Manto do peregrino | Quem mistura: proteção de gibão, mana e algum resguardo, sem pedir atributo nenhum | Tomé, no Pouso |
+| Veste do vidreiro | O especialista: feitiços mais fortes, e o corpo quase nu | Achada na Ribeira; nível 8, Inteligência 12 |
+| Manto das candeias | Quem fica na luta: aguenta mais, sobretudo som e luz, e recupera mana batendo | Mirela, no Pátio; nível 10, Inteligência 10 |
+
+- **O que elas não fazem**: não baixam custos nem recargas, não mexem nas poções e não multiplicam o bônus do cajado (somam-se a ele). Nenhuma paga feitiços sem fim.
+- **O ferro continua a valer**: contra quem bate, a Brigandina é melhor escolha para um mago do que qualquer uma delas (BALANCEAMENTO.md).
+- **O resguardo não é resistência a elementos.** É a mesma distinção físico e mágico dos escudos. As resistências são da 22-B.2.
 
 **[E]** O equipamento da Soleira (Fase 21) é alternativa, e não degrau: o Cutelo fere mais que a Espada da
 Patrulha, e um só de cada vez; a Vara da Ronda alcança mais que o Pique, e fere menos; o Sobretudo fica
@@ -579,7 +601,8 @@ Assim, dois personagens do mesmo nível são curados no mesmo tanto, e cada prop
 **[D]** Vagas de consumível (Fase 20-B, aprovada): duas teclas, R e T, e em cada uma o jogador
 põe o que quiser beber, na mochila. A primeira começa **automática**, como a tecla R sempre foi: bebe a
 poção mais fraca que baste. Uma vaga fixa obedece: acabada a poção, a tecla não gasta outra no lugar.
-A segunda só aparece na tela quando há o que escolher. As escolhas são da aventura; as teclas, do
+A segunda só aparece na tela quando há o que escolher, e recebe sozinha a primeira poção de mana, se nunca se mexeu nela. O que se
+escolheu à mão, vaga vazia incluída, só muda à mão (Fase 22-B.1-B). As escolhas são da aventura; as teclas, do
 jogador.
 
 **[E]** Poção de mana (Fase 22-B.1): metade da mana natural, 15 de ouro, nas mesmas vagas. Espera 10 segundos entre uma e outra, à parte da
@@ -600,7 +623,7 @@ O jogador decide o que caçar porque a oficina e o diário dizem o que falta e d
 | Fabrica-se | Com quem | Por que querer |
 |---|---|---|
 | Garra da Mata (faca, 2 alvos) | Brites | A primeira arma ágil que fere dois. Perde do Punhal num chefe, ganha num bando grande |
-| Casacão de peles (corpo) | Brites | Vida em vez de placa: ajuda contra o cuspe, o som e a luz, que nenhuma armadura apara |
+| Casacão de peles (corpo) | Brites | Vida em vez de placa: ajuda contra o cuspe, o som e a luz, que o ferro não apara |
 | Poção de cura x2 e Poção encorpada | Olavo | Mais baratas que na loja para quem voltou da caça; a loja serve a quem não voltou |
 | Anel de escamas | Mirela | Agilidade e crítico, para a build ágil |
 | Colar de cacos | Mirela | Proteção e vida. Só depois de ver o molde no cofre do vidreiro, na Ribeira: a exploração abre a receita |
@@ -610,8 +633,8 @@ Um equipamento de cada, por aventura, e nada do que se fabrica se revende: não 
 - **Primeira versão determinística** (21-B): receita conhecida e materiais certos dão sempre o mesmo item.
   Sem chance de falha, sem sorteio.
 - **Depois** (24): modificar propriedades, encantar, especializar-se num ofício.
-- **Material de monstro serve para algo.** Onze dos treze já servem. Faltam o retalho sem cor e o pavio: os do
-  Silêncio pedem receitas que só eles permitam, e por isso esperam. Também há o que se acha explorando.
+- **Material de monstro serve para algo.** Doze dos treze já servem: o pavio entra no Manto das candeias. Falta o retalho sem cor,
+  que espera uma receita que só ele permita. Também há o que se acha explorando.
 - **Voltar vale a pena.** As receitas misturam materiais do povoado, da Floresta, da Estrada, do Vale e da
   Cidade, para que nenhuma região morra ao ser vencida.
 - **Caçar compensa e nunca é obrigatório** na campanha principal: o que se fabrica é alternativa ao que se
@@ -892,8 +915,9 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B.0 — Efeitos visuais e PixelFX** (aprovada, v0.10.1-alpha) | Um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx); seis deles no jogo, sem mudar regra nenhuma. As decisões e o que se aprendeu estão na seção 12 |
-| **22-B.1 — Fundamentos da magia** (feita, à espera da aprovação do proprietário) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
-| **22-B.2 — Elementos** (não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
+| **22-B.1 — Fundamentos da magia** (aprovada, v0.11.0-alpha por publicar) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
+| **22-B.1-B — Equipamentos arcanos e conjuntos universais** (feita, à espera da aprovação do proprietário) | Quatro vestimentas arcanas, três conjuntos para qualquer arma, as vagas de consumível corrigidas |
+| **22-B.2 — Elementos** (o próximo passo, não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |

@@ -1,6 +1,6 @@
 # Aventura RPG — Contexto do projeto
 
-Referência para sessões de desenvolvimento. Atualizado em 25/12/2026. O código e
+Referência para sessões de desenvolvimento. Atualizado em 26/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
 Versão atual: **v0.10.1-alpha**, os efeitos visuais do combate e a estabilidade da memória (Fase 22-B.0). Anteriores: `v0.10.0-alpha`,
@@ -13,8 +13,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. **Feita, à espera da aprovação do proprietário** e ainda sem tag: a 22-B.1,
-fundamentos da magia (seria a `v0.11.0-alpha`). A seguinte, não iniciada: a 22-B.2, elementos e resistências.
+são tags anotadas do Git; não há executável publicado. **Aprovada pelo proprietário em 26/12/2026**, ainda sem tag: a 22-B.1, fundamentos da
+magia. **Feita, à espera da aprovação**: a 22-B.1-B, equipamentos arcanos e conjuntos universais. As duas formam a `v0.11.0-alpha`, que se publica
+depois da validação desta. A seguinte, não iniciada: a 22-B.2, elementos e resistências.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -41,7 +42,7 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0; `Jogo.MagiaTeste.cs`: os da 22-B.1.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0; `Jogo.MagiaTeste.cs`: os da 22-B.1. As regras da 22-B.1-B estão em `Motor.Tests/ConjuntosTestes.cs`.
 - `Jogo.Apresenta` (em `Jogo.cs`): o efeito visual de cada momento do combate. `World/EfeitoVisual.cs`: toca uma folha de `assets/efeitos`.
 - `Jogo.Arco.cs`: o arco e o cajado no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha, o dardo e o orbe em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
@@ -174,7 +175,7 @@ Vigia, o último espelho mostra a Cidade.
 - **Joias**: `Armadura` com `Slot` de anel ou amuleto. Somam atributo, vida, ritmo, crítico ou cura
   das poções; não têm desenho no corpo.
 - **Vagas de consumível** (Fase 20-B, `Partida.Consumiveis`): duas (`Jogador.VagasDeConsumivel`), cada uma
-  com 0 (vazia), `Jogador.MelhorCura` (automática: `PocaoIndicada` escolhe pelo que falta de vida) ou o
+  com 0 (esvaziada), `Jogador.NuncaMexida` (livre), `Jogador.MelhorCura` (automática: `PocaoIndicada` escolhe pelo que falta de vida) ou o
   ID de um `Consumivel`. A vaga guarda a escolha, nunca o item: mexer nela não gasta nem cria nada, e
   acabado o item ela continua. Uma escolha nunca se repete nas duas: elas trocam. Vão para o save
   (`Consumiveis`, campo novo do save 8; ausente = automática e vazia, o jogo de sempre). As teclas são
@@ -316,8 +317,8 @@ Dados em `Motor/Mundo.Arcos.cs`, a peça e a flecha em `Motor/Arco.cs`, regras e
   encontro. Quem não tem caminho até lá recua para fora da vista, em vez de servir de alvo. Uma flecha comum não corta o aviso de quem
   ataca de longe; a perfurante corta.
 
-**Terceiro conjunto.** Só para armas `ADistancia` (`Conjuntos.ADistancia`), que por sua vez não cabem nos outros dois
-(`Equipamento.Cabe`). F passa pelos conjuntos que têm arma; `conjunto_1`, `conjunto_2` e `conjunto_3` (Z, X e V) vão direto, e dizem quando
+**Os três conjuntos são iguais** (Fase 22-B.1-B, por decisão do proprietário): qualquer arma cabe em qualquer um, com escudo ou não
+(`Equipamento.Cabe`). Até a 22-B.1, o terceiro era só de arcos e cajados. F passa pelos conjuntos que têm arma; `conjunto_1`, `conjunto_2` e `conjunto_3` (Z, X e V) vão direto, e dizem quando
 o conjunto está vazio. Todo arco é de duas mãos. Os benefícios são só os do conjunto em uso, e a trava em combate é a de sempre.
 
 | Trocar de conjunto... | O que acontece |
@@ -361,7 +362,10 @@ o `Arco` também usa; a mana, a Barreira e a poção em `Motor/Partida.Magia.cs`
   ao usar; interromper não a devolve.
 - **Barreira** (`Forma.Si`): absorve o que passou da armadura, do escudo e do Brado. Não se soma a outra, acompanha a troca de arma e de lugar, e não vai para
   o save: carregar a desfaz, e a recarga continua.
-- **A barra de mana** só existe para quem tem um cajado num conjunto (`Partida.UsaMagia`).
+- **A barra de mana** só existe para quem tem um cajado num conjunto, seja qual for dos três (`Partida.UsaMagia`).
+- **As vestimentas** (Fase 22-B.1-B) são `Armadura` com quatro propriedades novas, todas do Motor: `Mana` (máxima; vestir não a enche), `Feitico` (% de dano,
+  que se soma ao do cajado em `Jogador.FeiticoCom`, e só vale com um na mão), `Retorno` (% a mais da mana que o dardo devolve) e `Resguardo` (proteção só contra golpes de
+  `Natureza.Magico`, valha ou não a armadura contra eles; um terço do golpe passa sempre). Custo, recarga e poções não dependem de peça nenhuma.
 - **Tipo do dano**: `Arma.TipoDeDano` (`Fisico` ou `Arcano`) vai na `Flecha` e no `Golpe`, com o dano, o crítico e o efetivo. A tela escolhe o efeito por ele.
 - **Save 11**: Inteligência, mana e a espera da poção de mana. Uma aventura anterior abre com 5 de Inteligência, a mana cheia, os mesmos pontos e, se já os
   tinha distribuído, uma redistribuição de graça (`FEITO_ID_PODE_REPENSAR`).
@@ -375,6 +379,9 @@ o `Arco` também usa; a mana, a Barreira e a poção em `Motor/Partida.Magia.cs`
 
 **Um cajado novo**: um ID e um `new Cajado` em `Mundo.Magia.cs`, com `Puxada`, `Passo`, `Alcance`, `Velocidade` e, se fizer diferença, `Guia`, `Largura` e
 `Feitico`; de onde ele vem; 16 quadros em `cajados.txt`, a linha em `Boneco` e o ícone (ASSETS.md); um personagem em `Arena.Personagens`, e medir.
+
+**Uma vestimenta nova**: um ID e uma `Armadura` em `Mundo.Magia.cs`, com `InteligenciaExigida` se for avançada; de onde ela vem; a arte (ASSETS.md); e medir, com
+`--armadura=<ID>` na Arena e a tabela do simulador.
 
 **Um feitiço novo**: os passos de uma habilidade (abaixo), com `Arma = TipoDeArma.Cajado`, `Custo = 0` e `Mana`. O efeito visual entra em `Jogo.Apresenta`.
 
@@ -477,7 +484,8 @@ O arquivo guarda IDs e números; level, dados do Mundo e tudo que é visual são
 reconstruídos. Um arquivo inválido não altera a partida. A escrita vai para um
 temporário, é forçada ao disco e só então substitui o save anterior.
 
-O formato tem versão (`Salvamento.VersaoAtual`, hoje 10). A 10 trouxe os arcos e o terceiro conjunto, que num save anterior começa vazio; a 9, só os
+O formato tem versão (`Salvamento.VersaoAtual`, hoje 12). A 12 separa a vaga de consumível em que nunca se mexeu da que se esvaziou (abaixo) e
+traz as vestimentas; as peças ficam nos conjuntos em que estavam. A 11 trouxe a magia; a 10, os arcos e o terceiro conjunto, que num save anterior começa vazio; a 9, só os
 itens, lugares e quests da Cidade; a 8, os lugares visitados, para o mapa, e as joias; a 7, as habilidades; a 6, o
 lugar de cada peça e o conjunto em uso; a 5, nome e aparência; a 4, refúgio,
 descanso, tempo de jogo e data do salvamento; a 3, feitos, armadura, objetivos de
@@ -535,6 +543,11 @@ Todas as armaduras têm peça desde a 19-B. Como desenhar uma: [ASSETS.md](ASSET
 - **Sem arma**: `Mundo.MaosVazias` (ID 0, fora de `Mundo.Itens`): `ArmaSelecionada` nunca é nula.
 - **Tudo que entra** passa por `Partida.Recebe`: uma arma nova ocupa um conjunto vazio que não
   seja o ativo.
+- **Equipar sem dizer onde** (`Partida.LugarPadrao`): no conjunto em uso; se isso tiraria algo da outra mão (uma arma de duas mãos
+  sobre um escudo, ou o contrário), num que não perca nada, se houver; o escudo prefere um conjunto com arma.
+- **Vagas de consumível** (`Partida.Consumiveis`): uma vaga guarda um item, `Jogador.MelhorCura` (automática), 0 (esvaziada) ou `Jogador.NuncaMexida`. Só
+  esta última, e só na segunda vaga, recebe sozinha a primeira poção de mana. O que se escolhe à mão nunca muda sozinho, nem quando a poção acaba. Num save
+  da versão 11 o 0 dizia as duas coisas: a segunda vaga vazia de quem já teve poção de mana passa por esvaziada; a de quem nunca teve, por livre.
 - **Troca no Godot** (`Jogo.Equipa`): não toca em `_recargaGolpe`. A arma nova aparece na mão por
   0,45 s, com som, sem interromper golpe nem esquiva. A ação continua se chamando
   `trocar_arma`, para não perder a tecla que o jogador escolheu.
@@ -987,14 +1000,25 @@ A primeira vez de um efeito também custa (`--vfx=primeira`): uns 4 ms no primei
 
 Três segundos depois de cada linha não sobra nenhum nó. É um PC potente (Ryzen 7 5800X3D, RTX 4090): a proporção vale em outros, os milissegundos não. A
 janela tem de ficar à vista: coberta, o Windows a segura. As folhas do jogo somam cerca de 28 MB de textura.
-## Fase 22-B.1 — Fundamentos da magia (feita, à espera da aprovação do proprietário)
+## Fase 22-B.1 — Fundamentos da magia (concluída e aprovada)
+
+O proprietário jogou e aprovou tudo em 26/12/2026: a lista de validação inteira, o equilíbrio e a experiência.
 
 Regras em "Magia", acima; filosofia em GAME_DESIGN.md, seções 6 e 7; números e modelos de mana comparados em BALANCEAMENTO.md. O que mudou no que já
 existia: o Arco curto deixou de ser vendido e está com a sentinela da Praça; o feirante vende só a Faca; o Vidro da primeira lente dá também
-Inteligência; a tela de habilidades rola; o terceiro conjunto chama-se "À distância". Nenhum número de arma, escudo, monstro ou poção de cura mudou.
+Inteligência; a tela de habilidades rola. Nenhum número de arma, escudo, monstro ou poção de cura mudou.
 
 O que o piloto da Arena mostra e o que não mostra: uma aventura nova, com cada um de seis estilos, vai da Casa à Estrada Velha pelas portas, lojas,
 lições e quests de verdade (`--medir=jornada`). Que a magia seja *agradável* de jogar, só uma pessoa pode dizer.
+
+## Fase 22-B.1-B — Equipamentos arcanos e conjuntos universais (feita, à espera da aprovação do proprietário)
+
+- **Três conjuntos universais**, e só três: decisão do proprietário. Regras em "Os três conjuntos são iguais" e "Equipamentos e conjuntos de armas".
+- **Quatro vestimentas arcanas**: Veste de aprendiz (Cabana), Manto do peregrino (Pouso), Veste do vidreiro (Ribeira) e Manto das candeias (Mirela). Regras em
+  "Magia"; a filosofia das famílias em GAME_DESIGN.md, seção 8; números e medições em BALANCEAMENTO.md.
+- **O defeito das vagas**: na 22-B.1, a segunda vaga, esvaziada de propósito, voltava a encher-se com a poção de mana seguinte. Corrigido como acima.
+- **O que mudou no que já existia**: o pavio apagado passou de lembrança a material, porque entra no Manto das candeias, e "vender as lembranças" já não o
+  leva; o inventário mostra os três conjuntos sempre, com espaços um pouco menores. Nenhum número de arma, escudo, monstro, feitiço ou poção mudou.
 
 ## Direção de arte
 
@@ -1097,7 +1121,9 @@ Convenções em uso:
 - Números de dano podem se cobrir quando um golpe acerta três alvos juntos, ou cobrir o "!" e
   o nome de um inimigo, e a
   interface ainda pode encobrir um inimigo na borda da tela.
-- Retalho sem cor e pavio apagado (considerados e recusados para o Escudo de cacos) ainda não entram em receita nenhuma: são lembranças, e a venda em conjunto os leva.
+- O retalho sem cor ainda não entra em receita nenhuma: é uma lembrança, e a venda em conjunto o leva.
+- Num save da versão 11 em que a segunda vaga foi esvaziada por quem já teve poção de mana, ela fica vazia; quem apenas a tinha trocado de lugar volta a escolhê-la à mão.
+- A mana devolvida pelo Manto das candeias só se nota em lutas de um minuto ou mais: nas de hoje, quase sempre acabam antes dela.
 - Das oficinas, só o que se fabrica tem som próprio: o trabalho em si não tem animação do artesão.
 - As portas das casas da Praça são só decoração.
 - O executável independente ainda não foi gerado nem validado: faltam os templates de exportação na
@@ -1126,7 +1152,7 @@ Convenções em uso:
 - Com o teclado, a flecha vai para onde o alvo está, e não para onde estará: contra quem corre de lado, erra. O mouse resolve, e é de propósito.
 - De costas, o arco em repouso fica quase todo atrás do corpo. A linha de mira mostra sempre a direção.
 - Um tronco ou a quina de uma casa detém a flecha pela base que tem no chão, e não pelo desenho da copa ou do telhado.
-- Um save da versão 11 aberto numa versão anterior do jogo é recusado como de versão futura, sem ser alterado.
+- Um save da versão 12 aberto numa versão anterior do jogo é recusado como de versão futura, sem ser alterado.
 - Sem arma no conjunto em uso, guardá-la é permitido: luta-se de mãos vazias.
 - A aparência não muda depois da criação; o nome, sim.
 - Em janelas fora dos tamanhos oferecidos, a fonte e a arte ficam com pixels
