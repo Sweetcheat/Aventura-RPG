@@ -117,6 +117,7 @@ namespace Motor
             public List<int> Visitados { get; set; } = new List<int>(); // ausente até a versão 7
             public int RefugioId { get; set; }  // 0, ou um que não serve mais: a Casa
             public int Descanso { get; set; }
+            public double EsperaDoSono { get; set; } // segundos até poder dormir outra vez (ausente = 0: não pede outra versão)
             public int Forca { get; set; } = Jogador.AtributoInicial;
             public int Agilidade { get; set; } = Jogador.AtributoInicial;
             public int Vigor { get; set; } = Jogador.AtributoInicial;
@@ -158,6 +159,7 @@ namespace Motor
                 Aparencia = partida.Jogador.Aparencia,
                 RefugioId = partida.Refugio.ID,
                 Descanso = partida.Jogador.Descanso,
+                EsperaDoSono = Math.Round(partida.EsperaDoSono, 2),
                 LocalId = partida.Jogador.LocalAtual?.ID ?? 0,
                 VidaAtual = partida.Jogador.VidaAtual,
                 VidaMaxima = partida.Jogador.VidaMaxima,
@@ -208,7 +210,7 @@ namespace Motor
         {
             var estado = ParaEstado(partida);
             estado.TempoDeJogo = 0;
-            estado.Folego = estado.Combate = estado.RecargaDaPocao = estado.Mana = estado.RecargaDaPocaoDeMana = 0;
+            estado.Folego = estado.Combate = estado.RecargaDaPocao = estado.Mana = estado.RecargaDaPocaoDeMana = estado.EsperaDoSono = 0;
             estado.Recargas.Clear();
             return JsonSerializer.Serialize(estado, Opcoes);
         }

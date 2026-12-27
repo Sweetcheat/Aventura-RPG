@@ -84,6 +84,12 @@ public partial class Jogo
 
     private void Dorme()
     {
+        if (_partida.ImpedeDormir is { } impede)
+        {
+            Avisa(impede, true);
+            Som.Toca(this, "negado", -8f);
+            return;
+        }
         FechaPainelAberto();
         Transicao(() =>
         {

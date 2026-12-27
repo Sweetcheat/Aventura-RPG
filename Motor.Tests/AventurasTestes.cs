@@ -321,6 +321,7 @@ static partial class Program
         // Só o combate conta
         p.Jogador.PontosExperiencia = Jogador.ExperienciaParaLevel(4);
         Vai(p, Mundo.LOCAL_ID_CASA);
+        p.PassaTempo(Partida.EntreSonos); // o sono volta
         p.Dormir();
         Verificar(p.Jogador.Descanso == 40, "a reserva cresce com o nível (40 no 4)");
         xp = p.Jogador.PontosExperiencia;
@@ -351,6 +352,81 @@ static partial class Program
         Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
         p.Descansar();
         Verificar(p.Jogador.Descanso == reserva, "o fogo cura e repovoa, sem mexer na reserva");
+    });
+
+    static void EsperaDoSono() => NumaPasta(raiz =>
+    {
+        Cabecalho("A espera entre um sono e outro");
+        string caminho = Path.Combine(raiz, "save.json");
+        const double Inteira = Partida.EntreSonos;
+        // Recusado: diz por quê, e nada muda
+        bool Recusa(Partida q, params string[] porque)
+        {
+            q.Jogador.VidaAtual = 7;
+            string antes = Salvamento.ParaTexto(q);
+            double espera = q.EsperaDoSono, mana = q.Mana;
+            var ditas = q.Dormir();
+            return ditas.Count == 1 && porque.All(ditas[0].Contains) && Salvamento.ParaTexto(q) == antes && q.EsperaDoSono == espera && q.Mana == mana && q.Jogador.VidaAtual == 7;
+        }
+
+        var p = DepoisDaAranha();
+        Vai(p, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        Verificar(p.EsperaDoSono == 0 && p.ImpedeDormir == null, "uma aventura nova pode dormir");
+        p.Dormir();
+        int cheia = p.Jogador.Descanso;
+        Verificar(p.EsperaDoSono == Inteira && cheia > 0, "dormir começa a espera");
+        Verificar(Recusa(p, "ainda rende", "5 min") && Recusa(p, "ainda rende", "5 min"), "insistir não cura, não renova o bônus e não estica a espera");
+
+        // As duas condições, uma de cada vez
+        p.PassaTempo(Inteira - 75);
+        Verificar(Recusa(p, "1 min 15 s"), "a recusa diz quanto falta");
+        p.PassaTempo(75 - 0.4);
+        Verificar(Recusa(p, " 1 s "), "até o último segundo");
+        p.PassaTempo(1);
+        Verificar(p.EsperaDoSono == 0 && Recusa(p, "ainda rende") && !p.ImpedeDormir.Contains("sono só volta"), "passada a espera, o bônus que resta ainda impede");
+        p.Jogador.Descanso = 0;
+        Verificar(p.ImpedeDormir == null && p.Dormir()[0].Contains("dormiu bem") && p.Jogador.Descanso == cheia, "gasto o bônus e passada a espera, dorme-se outra vez");
+        p.Jogador.Descanso = 0;
+        Verificar(Recusa(p, "5 min") && p.Jogador.Descanso == 0, "e gastar o bônus depressa não apressa o sono");
+
+        // De cama em cama, e o que mais se faz num lugar seguro
+        p.PassaTempo(100);
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA, Mundo.LOCAL_ID_POUSO_DA_LEGUA);
+        p.DefinirRefugio();
+        p.Jogador.VidaAtual = 5;
+        p.Descansar();
+        Verificar(p.EsperaDoSono == Inteira - 100 && p.Jogador.VidaAtual == p.Jogador.VidaMaximaEfetiva && p.Refugio.ID == Mundo.LOCAL_ID_POUSO_DA_LEGUA && p.Jogador.Descanso == 0, "viajar, o fogo e o refúgio funcionam sem sono, e não mexem na espera");
+        foreach (var cama in Mundo.Locais.Where(l => l.TemCama))
+        {
+            var antes = p.Jogador.LocalAtual;
+            p.Jogador.LocalAtual = cama;
+            Verificar(Recusa(p, "3 min 20 s"), $"a mesma espera em {cama.Nome}");
+            Verificar(cama.TemDescanso || cama.ID == Mundo.LOCAL_ID_CASA, "onde, sem sono, ainda há como se curar");
+            p.Jogador.LocalAtual = antes;
+        }
+
+        // Morrer, salvar e carregar
+        Vai(p, Mundo.LOCAL_ID_ESTRADA_VELHA);
+        p.Jogador.VidaAtual = 1;
+        p.AtaqueDoMonstro(p.MonstrosAtuais[0]);
+        Verificar(Aqui(p) == Mundo.LOCAL_ID_POUSO_DA_LEGUA && p.EsperaDoSono == Inteira - 100 && p.Jogador.Descanso == 0, "morrer não a apaga nem a recomeça, e não dá bônus");
+        p.Salvar(caminho);
+        var outra = NovaPartida();
+        Verificar(outra.EsperaDoSono == 0 && outra.ImpedeDormir == null, "outra aventura não a tem");
+        Verificar(outra.Carregar(caminho) && outra.EsperaDoSono == Inteira - 100 && Recusa(outra, "3 min 20 s"), "ela volta com o save, exata");
+        string texto = Salvamento.ParaTexto(p);
+        p.PassaTempo(30);
+        Verificar(p.EsperaDoSono == Inteira - 130 && outra.EsperaDoSono == Inteira - 100 && Salvamento.ParaTexto(p) == texto, "cada uma com a sua; e o tempo passar não é progresso por salvar");
+
+        // Saves de antes dela, e editados
+        string com = File.ReadAllText(caminho), linha = com.Split('\n').Single(l => l.Contains("EsperaDoSono"));
+        File.WriteAllText(caminho, com.Replace(linha + "\n", ""));
+        Verificar(outra.Carregar(caminho) && outra.EsperaDoSono == 0 && outra.ImpedeDormir == null, "um save sem o campo abre, e pode dormir");
+        foreach (var (valor, vale) in new[] { ("-50", 0.0), ("1e300", Inteira) })
+        {
+            File.WriteAllText(caminho, com.Replace(linha, $"  \"EsperaDoSono\": {valor},"));
+            Verificar(outra.Carregar(caminho) && outra.EsperaDoSono == vale, $"um valor impossível é aparado ({valor})");
+        }
     });
 
     static void TrancaDoAtalho()

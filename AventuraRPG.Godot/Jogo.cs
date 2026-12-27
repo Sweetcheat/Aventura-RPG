@@ -1247,7 +1247,7 @@ void fragment() {
         try
         {
             // --so=N corre só uma das partes (ao mexer nela)
-            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos, TestaEfeitos, TestaMagia };
+            var partes = new Func<Task<int>>[] { TestaTitulo, AutoTeste, TestaMenus, TestaCombate, TestaEstrada, TestaAventuras, TestaPersonagem, TestaEquipamento, TestaHabilidades, TestaVale, TestaCidade, TestaOficinas, TestaEscudos, TestaArcos, TestaEfeitos, TestaMagia, TestaJanelas };
             string so = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--so="));
             falhas = 0;
             if (so != null && so != "--so=0")

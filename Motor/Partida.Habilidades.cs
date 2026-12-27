@@ -64,6 +64,7 @@ namespace Motor
                 foreach (int id in _recargas.Keys.ToList())
                     DefineRecarga(id, _recargas[id] - segundos);
             RecargaDaPocao = Math.Max(0, RecargaDaPocao - segundos);
+            EsperaDoSono = Math.Max(0, EsperaDoSono - segundos);
             Guarda = Math.Max(0, Guarda - segundos);
             Firmeza = Math.Max(0, Firmeza - segundos);
             _combate = Math.Max(0, _combate - segundos);

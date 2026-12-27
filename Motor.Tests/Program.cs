@@ -1325,6 +1325,7 @@ static partial class Program
         MigracaoInterrompida();
         RefugioEMorte();
         CamaEDescanso();
+        EsperaDoSono();
         TrancaDoAtalho();
         NomesPossiveis();
         IdentidadeNoSave();

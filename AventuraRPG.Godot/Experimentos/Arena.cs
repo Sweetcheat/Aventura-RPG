@@ -686,8 +686,9 @@ public partial class Arena : Jogo
                 if (jogador.VidaAtual * 2 < jogador.VidaMaximaEfetiva)
                 {
                     await Anda(Mundo.LOCAL_ID_CASA);
-                    Pede(_partida.Dormir);
-                    noites++;
+                    if (_partida.ImpedeDormir == null)
+                        noites++;
+                    Pede(_partida.Dormir); // sem sono, chegar em casa já curou
                 }
                 if (Pocoes() < 3 && jogador.Ouro >= 15) // e reabastece com a alquimista
                 {

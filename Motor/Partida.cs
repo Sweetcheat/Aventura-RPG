@@ -317,17 +317,45 @@ namespace Motor
         }
 
         /*  Dorme numa cama (Local.TemCama): um descanso completo e, ao acordar, a
-            reserva de Jogador.Descanso cheia. Dormir de novo a enche outra vez; nunca
-            soma. Não muda o refúgio nem salva. */
+            reserva de Jogador.Descanso cheia. Só com sono: gasta a reserva e passada a
+            EsperaDoSono, a mesma em qualquer cama. Recusado, nada muda. Não muda o
+            refúgio nem salva. */
         public List<string> Dormir()
         {
             var mensagens = new List<string>();
             if (Jogador.LocalAtual?.TemCama != true)
                 return mensagens;
+            if (ImpedeDormir is { } impede)
+            {
+                mensagens.Add(impede + Environment.NewLine);
+                return mensagens;
+            }
             Descansa();
+            EsperaDoSono = EntreSonos;
             Jogador.Descanso = Jogador.DescansoCheio;
             mensagens.Add($"Você dormiu bem: +{Jogador.BonusDoDescanso}% de experiência por inimigo derrotado, até render mais {Jogador.Descanso}.{Environment.NewLine}");
             return mensagens;
+        }
+
+        // Segundos de jogo (PassaTempo: em pausa, não passam) entre um sono e outro
+        public const double EntreSonos = 300;
+        public double EsperaDoSono { get; private set; }
+
+        // Por que não dá para dormir agora (nulo = dá)
+        public string ImpedeDormir
+        {
+            get
+            {
+                var porque = new List<string>();
+                if (Jogador.Descanso > 0)
+                    porque.Add($"o último descanso ainda rende (mais {Jogador.Descanso} de experiência, lutando)");
+                if (EsperaDoSono > 0)
+                {
+                    int s = (int)Math.Ceiling(EsperaDoSono);
+                    porque.Add($"o sono só volta depois de {(s < 60 ? "" : $"{s / 60} min")}{(s >= 60 && s % 60 > 0 ? " " : "")}{(s % 60 > 0 ? $"{s % 60} s" : "")} de aventura");
+                }
+                return porque.Count == 0 ? null : $"Ainda sem sono: {string.Join(", e ", porque)}.";
+            }
         }
 
         // Onde o jogador acorda se cair. Só muda quando ele pede
@@ -1019,6 +1047,7 @@ namespace Motor
             Jogador.Ouro = estado.Ouro;
             Jogador.PontosExperiencia = estado.PontosExperiencia;
             Jogador.Descanso = Math.Clamp(estado.Descanso, 0, Jogador.DescansoCheio);
+            EsperaDoSono = Math.Clamp(estado.EsperaDoSono, 0, EntreSonos);
             Jogador.RecebeuRecompensaPorrete = estado.RecebeuRecompensaPorrete;
             Jogador.Feitos.Clear();
             Jogador.Feitos.UnionWith(estado.Feitos);
