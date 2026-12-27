@@ -550,7 +550,7 @@ As medições acima foram feitas sem o bônus. É um cálculo sobre as regras, n
 medição de jogo. O proprietário jogou e aprovou o
 bônus em 22/12/2026. Como dormir é de graça, perto de casa ele era quase permanente.
 
-### A espera do sono (refinamentos da 22-B.1-B, à espera da aprovação)
+### A espera do sono (refinamentos da 22-B.1-B, aprovados pelo proprietário em 26/12/2026)
 
 Cinco minutos de jogo entre um sono e outro, e só com a reserva gasta. O bônus em si não mudou.
 
@@ -560,7 +560,7 @@ Cinco minutos de jogo entre um sono e outro, e só com a reserva gasta. O bônus
 - **O que muda.** Antes, indo e voltando da cama, até 25% a mais em toda luta. Agora, no máximo um quinto de nível a cada cinco minutos.
 - **O que não muda.** Cura, repovoamento, morte, poções e refúgio. Curar-se de graça junto ao fogo ou entrando em casa continua sem espera nenhuma.
   Fica registrado como questão à parte: não se mexeu nisso.
-- Para rever: `Partida.EntreSonos`.
+- **Definitivo**: o proprietário jogou com os cinco minutos e os aprovou. O número é `Partida.EntreSonos`.
 
 ## A Soleira (Fase 21)
 

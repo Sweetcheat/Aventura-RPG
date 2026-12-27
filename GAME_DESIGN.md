@@ -919,9 +919,9 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **22-A.1 — Escudos e defesa ativa** (aprovada, v0.9.0-alpha) | Escudos, bloqueio direcional, mitigação física e mágica por equipamento |
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B.0 — Efeitos visuais e PixelFX** (aprovada, v0.10.1-alpha) | Um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx); seis deles no jogo, sem mudar regra nenhuma. As decisões e o que se aprendeu estão na seção 12 |
-| **22-B.1 — Fundamentos da magia** (aprovada, v0.11.0-alpha por publicar) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
-| **22-B.1-B — Equipamentos arcanos e conjuntos universais** (aprovada em 26/12/2026; os refinamentos finais, à espera) | Quatro vestimentas arcanas, três conjuntos para qualquer arma, as vagas de consumível corrigidas. Refinamentos: janelas que não mudam de tamanho e a espera do sono |
-| **22-B.2 — Elementos** (o próximo passo, não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
+| **22-B.1 — Fundamentos da magia** (aprovada, v0.11.0-alpha) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
+| **22-B.1-B — Equipamentos arcanos e conjuntos universais** (aprovada, v0.11.0-alpha) | Quatro vestimentas arcanas, três conjuntos para qualquer arma, as vagas de consumível corrigidas. Refinamentos: janelas que não mudam de tamanho e a espera do sono |
+| **22-B.2 — Magia elemental** (o próximo passo, não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
 | **25 em diante** | Companheiros, animais, invocações, especializações avançadas, a continuação da campanha |

@@ -3,7 +3,8 @@
 Referência para sessões de desenvolvimento. Atualizado em 26/12/2026. O código e
 o Git são a fonte de verdade: se algo aqui divergir, corrija este arquivo.
 
-Versão atual: **v0.10.1-alpha**, os efeitos visuais do combate e a estabilidade da memória (Fase 22-B.0). Anteriores: `v0.10.0-alpha`,
+Versão atual: **v0.11.0-alpha**, os fundamentos da magia, os equipamentos arcanos e os conjuntos universais (Fases 22-B.1 e 22-B.1-B, com os
+refinamentos finais). Anteriores: `v0.10.1-alpha`, os efeitos visuais do combate e a estabilidade da memória (Fase 22-B.0); `v0.10.0-alpha`,
 os arcos e o combate à distância (Fase 22-A.2); `v0.9.0-alpha`, os escudos e a
 defesa ativa (Fase 22-A.1); `v0.8.0-alpha`, o começo do Ato II:
 a Cidade Partida, as oficinas e a fabricação, e a cura das poções revista (Fases 21 e 21-B); `v0.7.0-alpha`, a conclusão do Ato I, a recarga das poções e as vagas de
@@ -13,9 +14,8 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. **Aprovadas pelo proprietário em 26/12/2026**, ainda sem tag: a 22-B.1, fundamentos da
-magia, e a 22-B.1-B, equipamentos arcanos e conjuntos universais. **Feitos, à espera da aprovação**: os refinamentos finais da 22-B.1-B, janelas que não
-mudam de tamanho e a espera entre um sono e outro. Tudo isso forma a `v0.11.0-alpha`, que se publica depois da validação deles. A seguinte, não iniciada: a 22-B.2, elementos e resistências.
+são tags anotadas do Git; não há executável publicado. A próxima etapa, **não iniciada**: a 22-B.2, magia
+elemental (elementos e resistências); ver o roadmap em GAME_DESIGN.md.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -1037,11 +1037,32 @@ lições e quests de verdade (`--medir=jornada`). Que a magia seja *agradável* 
   leva; o inventário mostra os três conjuntos sempre, com espaços um pouco menores. Nenhum número de arma, escudo, monstro, feitiço ou poção mudou.
 - **Aprovação**: o proprietário concluiu o checklist manual em 26/12/2026, com os 41 itens aprovados.
 
-### Refinamentos finais (feitos, à espera da aprovação do proprietário)
+### Refinamentos finais (concluídos e aprovados)
 
 - **Janelas paradas**: a loja, as oficinas e o diário mudavam de altura com o texto escolhido e, por ficarem centralizados, levavam tudo junto. Regra e solução em
   "Janelas de tamanho fixo".
 - **Espera do sono**: cinco minutos de jogo entre um sono e outro, e não se dorme com o bônus ainda a render. Regra em "Refúgio, morte e descanso".
+
+### A aprovação e a versão
+
+Em 26/12/2026 o proprietário aprovou por inteiro as duas fases e os refinamentos: os 41 itens do checklist da 22-B.1-B e os 19 dos refinamentos passaram,
+e nenhum ajuste de balanceamento foi pedido. A tag `v0.11.0-alpha` marca tudo isto. **Decisões definitivas**:
+
+- Inteligência e mana, e a progressão como mago desde o Prólogo, com cajados, feitiços e poções de mana. Builds puras e híbridas, sem classes.
+- Quatro vestimentas arcanas; três conjuntos universais, e só três; a vaga de consumível que obedece ao que se escolheu.
+- Janelas que não mudam de tamanho, com a descrição a rolar à parte, e listas que ficam onde estavam depois de comprar ou vender.
+- Cinco minutos de jogo entre um sono e outro, que a morte, a viagem, o salvar e o carregar não mudam; e nada de renovar o bônus antes de o gastar.
+- Dormir, descansar, salvar e definir refúgio continuam quatro coisas separadas.
+
+**Testes da versão**: 1349 verificações em Motor.Tests e 1811 nos AutoTests, sem falhas.
+
+**Limitações conhecidas**:
+
+- O portão da Ponte continua duro para magos: com a Cana, o piloto da Arena venceu 1 vez em 4, sem usar a Barreira nem poções de mana.
+- A mana que o Manto das candeias devolve quase não se nota nas lutas de hoje, que acabam antes dela; e as vestimentas pouco mudam o tempo de luta dos híbridos.
+- Num save da versão 11, a segunda vaga esvaziada por quem nunca teve poção de mana conta como livre, e recebe a primeira.
+- A espera do sono corre com o jogador parado no mapa, sem pausar. Curar-se junto ao fogo ou em casa não tem espera.
+- Os números de luta são do piloto, e não de partidas de verdade.
 
 ## Direção de arte
 

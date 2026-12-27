@@ -4,11 +4,13 @@ Aventura-RPG
 Um jogo simples de RPG, com propósito estudantil e sem fins lucrativos, por
 Lucas Barbosa. Começou em Windows Forms e hoje usa Godot 4.7 (C#) e .NET 8.
 
-Em preparação, ainda sem versão publicada: a magia, desde o Prólogo. Um quarto atributo, a Inteligência; mana e poções de mana; quatro cajados; três
-feitiços arcanos; e nenhuma classe, com misturas à vontade.
+Versão atual: **v0.11.0-alpha**. Traz a magia, desde o Prólogo: um quarto atributo, a Inteligência; mana e poções de mana; quatro cajados, três
+feitiços arcanos e quatro vestimentas; e nenhuma classe, com misturas à vontade. Os três conjuntos de armas aceitam qualquer arma, uma tecla rápida
+esvaziada fica vazia, as janelas de lojas e oficinas não mudam de tamanho, e o sono tem uma espera de cinco minutos de jogo. Os saves anteriores
+abrem todos; um save gravado nesta versão não abre nas anteriores.
 
-Versão atual: **v0.10.1-alpha**. Traz efeitos visuais novos para o corte, o crítico, o martelo (no golpe e em área), o bloqueio e a cura, e
-menos pausas no meio das lutas. As regras e os saves são os da v0.10.0-alpha, que trouxe os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
+Da v0.10.1-alpha vêm os efeitos visuais do corte, do crítico, do martelo (no golpe e em área), do bloqueio e da cura, e
+menos pausas no meio das lutas; da v0.10.0-alpha, os arcos: quatro, com flechas de verdade, que se miram, se puxam e podem errar, um terceiro
 conjunto de armas e duas habilidades de arqueiro. O inventário passou a ter tamanho fixo. Das versões anteriores vêm os escudos e o bloqueio
 ativo, que só protege do lado para onde se vira e gasta fôlego; a Soleira, o primeiro distrito da Cidade, que abre o Ato II, e as suas
 oficinas, que fabricam armas, armaduras, joias e poções com o que os monstros deixam; as poções que curam pelo
