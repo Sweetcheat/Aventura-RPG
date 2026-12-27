@@ -13,9 +13,9 @@ inventário, equipamentos e itemização (Fases 19-A e 19-B); `v0.4.0-alpha`, o
 gerenciamento de aventuras, o descanso, os refúgios e a sobrevivência (Fase 18-B); `v0.3.0-alpha`, a evolução do combate e a
 primeira expansão além do povoado (Fases 17 e 18); `v0.2.0-alpha`, as
 fundações do ARPG e os menus (Fases 16 e 16-B); `v0.1.0-alpha`, o port. As versões
-são tags anotadas do Git; não há executável publicado. **Aprovada pelo proprietário em 26/12/2026**, ainda sem tag: a 22-B.1, fundamentos da
-magia. **Feita, à espera da aprovação**: a 22-B.1-B, equipamentos arcanos e conjuntos universais. As duas formam a `v0.11.0-alpha`, que se publica
-depois da validação desta. A seguinte, não iniciada: a 22-B.2, elementos e resistências.
+são tags anotadas do Git; não há executável publicado. **Aprovadas pelo proprietário em 26/12/2026**, ainda sem tag: a 22-B.1, fundamentos da
+magia, e a 22-B.1-B, equipamentos arcanos e conjuntos universais. **Feitos, à espera da aprovação**: os refinamentos finais da 22-B.1-B, janelas que não
+mudam de tamanho e a espera entre um sono e outro. Tudo isso forma a `v0.11.0-alpha`, que se publica depois da validação deles. A seguinte, não iniciada: a 22-B.2, elementos e resistências.
 
 - Regras de trabalho e de Git: [AGENTS.md](AGENTS.md)
 - Arte, fontes editáveis e licenças: [ASSETS.md](ASSETS.md)
@@ -42,7 +42,7 @@ O Godot lê o estado do Motor para exibir, mas nunca calcula nem altera regras.
   partida. `Jogo.MenusTeste.cs`: os AutoTests disso; `Jogo.CombateTeste.cs`: os da
   Fase 17; `Jogo.EstradaTeste.cs`: os da Fase 18; `Jogo.PersonagemTeste.cs`: os da 19-A;
   `Jogo.EquipamentoTeste.cs`: os da 19-B; `Jogo.HabilidadeTeste.cs`: os da 19-C;
-  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0; `Jogo.MagiaTeste.cs`: os da 22-B.1. As regras da 22-B.1-B estão em `Motor.Tests/ConjuntosTestes.cs`.
+  `Jogo.ValeTeste.cs`: os da 20; `Jogo.EscudoTeste.cs`: os da 22-A.1; `Jogo.ArcoTeste.cs`: os da 22-A.2; `Jogo.EfeitosTeste.cs`: os da 22-B.0; `Jogo.MagiaTeste.cs`: os da 22-B.1; `Jogo.JanelasTeste.cs`: os das janelas e do sono. As regras da 22-B.1-B estão em `Motor.Tests/ConjuntosTestes.cs`.
 - `Jogo.Apresenta` (em `Jogo.cs`): o efeito visual de cada momento do combate. `World/EfeitoVisual.cs`: toca uma folha de `assets/efeitos`.
 - `Jogo.Arco.cs`: o arco e o cajado no mundo (puxar, soltar, a mira pelo mouse ou pelo teclado). `World/Flecha2D.cs`: a flecha, o dardo e o orbe em voo.
 - `Jogo.Escudo.cs`: o escudo no mundo (tecla, para onde está virado, por onde cada golpe chega, o que se vê).
@@ -97,7 +97,8 @@ poções e save/load.
 - **Pausa**: uma regra só, `Jogo.EmPausa` (ver Menus). O `Jogo` é `Always` e a
   área, `Pausable`. O que for de gameplay e viver no `Jogo` precisa perguntar
   `EmPausa`; o que viver na área para sozinho. Projéteis: criar na área.
-- Painel novo: herda de `PainelJanela` e abre por `Jogo.AlternaPainel`.
+- Painel novo: herda de `PainelJanela` e abre por `Jogo.AlternaPainel`. Se o texto depende do que se
+  escolhe, ver "Janelas de tamanho fixo".
 
 ### Combate em grupo (Fase 17)
 
@@ -421,7 +422,7 @@ Cinco coisas separadas, cada uma com o seu método na `Partida`:
 |---|---|---|
 | Salvar | F5, pausa, cama | Grava a aventura. Mais nada |
 | `Descansar` | Fogo do Pouso (`Local.TemDescanso`) | Cura e repovoa |
-| `Dormir` | Cama da Casa, hospedagem do Pouso (`TemCama`) | O mesmo, e enche o descanso |
+| `Dormir` | Cama da Casa, hospedagem do Pouso (`TemCama`) | O mesmo, e enche o descanso. Só com sono (abaixo) |
 | `DefinirRefugio` | As mesmas camas (`PodeSerRefugio`) | Muda onde se acorda. Mais nada |
 | Entrar na Casa | Porta | Cura e repovoa, como sempre |
 
@@ -438,6 +439,11 @@ Cinco coisas separadas, cada uma com o seu método na `Partida`:
   derrotado rende 25% a mais, tirados dela, até acabar. Enche ao dormir (um quinto do
   que o nível pede), nunca soma, não passa com o tempo, não se perde ao morrer e é
   salva. Quests e achados não a usam.
+- **Espera do sono** (`Partida.EsperaDoSono`): dormir pede a reserva gasta e `Partida.EntreSonos` (300 s) desde o último sono. É da aventura, e não da cama.
+  Passa em `PassaTempo`, que só corre com o jogo andando: nem em pausa, nem com uma janela aberta, nem no título. Morrer, viajar, salvar e carregar não a
+  mudam. `Partida.ImpedeDormir` diz por que não dá; um pedido recusado não muda nada. Só vale para dormir: o fogo, o refúgio, salvar e entrar em casa são
+  os de sempre, e onde há cama há sempre uma dessas curas. No save é `EsperaDoSono`, campo novo e opcional da versão 12: ausente vale 0, e por isso a
+  versão do formato não mudou.
 - **Atalho** (`Passagem.Tranca`): uma passagem cujo feito é um `Achado` se destranca
   pela própria saída, do lado onde o achado fica (`Partida.TrancaDaqui`); do outro, a
   dica diz que está trancada. Atalho novo: a `Passagem` nos dois Locais, o `Achado`
@@ -565,6 +571,16 @@ com 21 itens no jogo, a ordem basta.
 em 16:9 e nas mais largas). A ficha tem altura fixa (`AlturaDaFicha`), a leitura rola (roda, Page Up e Page Down) e os botões ficam fora da rolagem.
 Outra peça se lê do começo; a mesma, relida, fica onde estava. Uma lista de propriedades de qualquer tamanho cabe assim.
 
+**Janelas de tamanho fixo** (`UI/PainelJanela.cs`): aberta, uma janela não muda de tamanho nem tira nada do lugar. Um `PanelContainer` cresce com o que tem dentro,
+e o `CenterContainer` o recentraliza: por isso uma linha a mais de texto movia a janela inteira. Quem mostra algo que depende da escolha usa:
+- `CriaJanela(..., altura)`: a caixa é um `Control`, que não cresce com o conteúdo. `FixaAltura` muda a altura só ao abrir (a loja: uma linha por mercadoria, de cinco a nove).
+- `CriaLeitura(pai, separação)`: a coluna que rola, com a largura da barra já reservada. Page Up e Page Down vêm da base, e a tecla que o jogador deu a uma ação continua dela.
+- Botões, preços e a resposta do mercador ficam fora da leitura. Ela fica ao lado da lista, nunca embaixo: a caminho dela, o mouse escolheria outra linha.
+- `Estilo.FocoComMouse`: o mouse escolhe sem rolar a lista; só o teclado a leva atrás do foco.
+
+Usam-na a loja (e o treino), as oficinas, a cama e o inventário. O diário tem altura única quando há as duas abas. Habilidades, leitura e perguntas já não se mexiam.
+`Jogo.JanelasTeste.cs` percorre todas, pelo foco e pelo mouse, com uma peça de 40 propriedades, e acusa o que sair do lugar ou não couber.
+
 **Retrato**: `Figurino.Retrato` põe o traje da armadura (`retrato_trajes`) sobre o rosto certo, por
 baixo do lenço. HUD, ficha e cartões das aventuras usam o mesmo. A opção Retrato (Opções > Tela)
 é global, em `preferencias.cfg` (`RetratoClassico`), e não muda o corpo.
@@ -628,8 +644,8 @@ nome em `Partida.NomeDoTipo`.
 Compila a solução (avisos contam como erro), roda Motor.Tests, importa os
 recursos e roda os AutoTests. Use antes de cada commit.
 
-- Motor.Tests: `dotnet run --project Motor.Tests` (1187 checks).
-- AutoTests: rodam sozinhos em modo headless (1762 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
+- Motor.Tests: `dotnet run --project Motor.Tests` (1349 checks).
+- AutoTests: rodam sozinhos em modo headless (1811 checks, contados pelas linhas `[AutoTeste] OK`; a v0.10.0-alpha publicou 1632 por engano de contagem: eram 1619) e encerram com código
   0 ou 1. Preferir `--fixed-fps 60` (cerca de 15 s); em tempo real levam
   3 minutos, e o teste de desempenho não vale. `-- --so=4` corre só uma das partes.
 - Os AutoTests usam save e preferências temporários e conferem que os reais não
@@ -1011,7 +1027,7 @@ Inteligência; a tela de habilidades rola. Nenhum número de arma, escudo, monst
 O que o piloto da Arena mostra e o que não mostra: uma aventura nova, com cada um de seis estilos, vai da Casa à Estrada Velha pelas portas, lojas,
 lições e quests de verdade (`--medir=jornada`). Que a magia seja *agradável* de jogar, só uma pessoa pode dizer.
 
-## Fase 22-B.1-B — Equipamentos arcanos e conjuntos universais (feita, à espera da aprovação do proprietário)
+## Fase 22-B.1-B — Equipamentos arcanos e conjuntos universais (concluída e aprovada)
 
 - **Três conjuntos universais**, e só três: decisão do proprietário. Regras em "Os três conjuntos são iguais" e "Equipamentos e conjuntos de armas".
 - **Quatro vestimentas arcanas**: Veste de aprendiz (Cabana), Manto do peregrino (Pouso), Veste do vidreiro (Ribeira) e Manto das candeias (Mirela). Regras em
@@ -1019,6 +1035,13 @@ lições e quests de verdade (`--medir=jornada`). Que a magia seja *agradável* 
 - **O defeito das vagas**: na 22-B.1, a segunda vaga, esvaziada de propósito, voltava a encher-se com a poção de mana seguinte. Corrigido como acima.
 - **O que mudou no que já existia**: o pavio apagado passou de lembrança a material, porque entra no Manto das candeias, e "vender as lembranças" já não o
   leva; o inventário mostra os três conjuntos sempre, com espaços um pouco menores. Nenhum número de arma, escudo, monstro, feitiço ou poção mudou.
+- **Aprovação**: o proprietário concluiu o checklist manual em 26/12/2026, com os 41 itens aprovados.
+
+### Refinamentos finais (feitos, à espera da aprovação do proprietário)
+
+- **Janelas paradas**: a loja, as oficinas e o diário mudavam de altura com o texto escolhido e, por ficarem centralizados, levavam tudo junto. Regra e solução em
+  "Janelas de tamanho fixo".
+- **Espera do sono**: cinco minutos de jogo entre um sono e outro, e não se dorme com o bônus ainda a render. Regra em "Refúgio, morte e descanso".
 
 ## Direção de arte
 

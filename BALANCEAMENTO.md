@@ -548,7 +548,19 @@ O teto é 20% de um nível por noite, e só para quem luta o bastante para gast�
 dorme sempre que pode sobe no máximo 25% mais rápido no combate; as quests não mudam.
 As medições acima foram feitas sem o bônus. É um cálculo sobre as regras, não uma
 medição de jogo. O proprietário jogou e aprovou o
-bônus em 22/12/2026. Como dormir é de graça, perto de casa ele é quase permanente.
+bônus em 22/12/2026. Como dormir é de graça, perto de casa ele era quase permanente.
+
+### A espera do sono (refinamentos da 22-B.1-B, à espera da aprovação)
+
+Cinco minutos de jogo entre um sono e outro, e só com a reserva gasta. O bônus em si não mudou.
+
+- **Por que cinco.** Lutando sem parar, a reserva acaba em um ou dois minutos: na jornada simulada, 90 s de Estrada Velha dão de 20 a 26 derrotados, e ela
+  dura de 5 a 13. Com menos de dois minutos a espera quase não se notaria. Uma saída a uma região, com caminho, leitura e loja, leva mais do que
+  isso: quem volta de uma costuma achar o sono de volta. É um cálculo sobre medições do piloto; quanto dura uma saída de verdade, só quem joga diz.
+- **O que muda.** Antes, indo e voltando da cama, até 25% a mais em toda luta. Agora, no máximo um quinto de nível a cada cinco minutos.
+- **O que não muda.** Cura, repovoamento, morte, poções e refúgio. Curar-se de graça junto ao fogo ou entrando em casa continua sem espera nenhuma.
+  Fica registrado como questão à parte: não se mexeu nisso.
+- Para rever: `Partida.EntreSonos`.
 
 ## A Soleira (Fase 21)
 
@@ -1038,7 +1050,7 @@ o mago derruba de 18 a 23; o arqueiro, de 9 a 23; a espada, de 7 a 39; as híbri
 Dardos, com 8 inimigos: 0,8 ms por quadro sem nenhum, 1,3 com um novo por quadro (42 no ar), 3,9 com cinco (204 no ar). Com 25 inimigos e vinte por quadro (818 no
 ar), 15 ms. Uma flecha custa um pouco menos. Três segundos depois de parar não resta nenhum.
 
-## Vestimentas e conjuntos universais (Fase 22-B.1-B, à espera da aprovação)
+## Vestimentas e conjuntos universais (Fase 22-B.1-B, aprovada pelo proprietário em 26/12/2026)
 
 Nenhum número de arma, escudo, monstro, feitiço ou poção mudou. Tudo abaixo é simulação ou piloto; se vestir isto é bom, só quem joga diz.
 

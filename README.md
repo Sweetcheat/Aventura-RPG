@@ -107,8 +107,8 @@ O jogo guarda até seis aventuras, em Aventuras salvas, no menu principal. F5 e 
 valem só para a que está em jogo. Um save de versão anterior entra sozinho num dos
 espaços na primeira abertura, e o arquivo original não é alterado.
 
-Numa cama (em casa, no Pouso da Légua ou no Farol da Baixada), E permite dormir, salvar e escolher onde
-acordar se cair em combate.
+Numa cama (em casa, no Pouso da Légua, no Farol da Baixada ou na Estalagem), E permite dormir, salvar e escolher onde
+acordar se cair em combate. O sono volta depois de gasto o bônus e de cinco minutos de jogo; a pausa não conta.
 
 ## Arena experimental
 

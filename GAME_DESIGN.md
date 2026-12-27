@@ -672,7 +672,11 @@ Sineira caem uma vez: a Loba volta no descanso, a Sineira nunca.
 - **Dormir bem** rende 25% a mais de experiência por inimigo derrotado, até uma
   reserva que vale um quinto do nível. É um convite a passar na cama antes de sair, e
   não um dever: quem ignora joga com os números de sempre. A reserva só se gasta
-  lutando, então não há pressa, relógio nem fadiga. Não há fome nem sono.
+  lutando, então não há pressa nem fadiga. Não há fome.
+- **O sono tem espera.** **[D]** do proprietário (refinamentos da 22-B.1-B): dorme-se de novo só depois de gasto o
+  bônus e de cinco minutos de jogo, os mesmos em qualquer cama. A pausa não conta. É para o bônus ser o prêmio de uma
+  saída, e não um estado permanente. Só vale para dormir: curar-se junto ao fogo ou em casa continua livre, e a cama diz
+  por que ainda não dá.
 - Salvar, descansar, dormir e definir refúgio são quatro escolhas, com o efeito de
   cada uma escrito ao lado.
 
@@ -916,7 +920,7 @@ dos Atos II e III (seção 5) continuam os mesmos.
 | **22-A.2 — Combate à distância** (aprovada, v0.10.0-alpha) | Arcos, combate à distância do jogador, o terceiro conjunto de armas |
 | **22-B.0 — Efeitos visuais e PixelFX** (aprovada, v0.10.1-alpha) | Um laboratório com efeitos feitos no [PixelFX](https://github.com/patch-gg/pixelfx); seis deles no jogo, sem mudar regra nenhuma. As decisões e o que se aprendeu estão na seção 12 |
 | **22-B.1 — Fundamentos da magia** (aprovada, v0.11.0-alpha por publicar) | Inteligência, mana e a sua poção, quatro cajados, três feitiços arcanos, o tipo de dano no Motor, todo estilo desde o Prólogo |
-| **22-B.1-B — Equipamentos arcanos e conjuntos universais** (feita, à espera da aprovação do proprietário) | Quatro vestimentas arcanas, três conjuntos para qualquer arma, as vagas de consumível corrigidas |
+| **22-B.1-B — Equipamentos arcanos e conjuntos universais** (aprovada em 26/12/2026; os refinamentos finais, à espera) | Quatro vestimentas arcanas, três conjuntos para qualquer arma, as vagas de consumível corrigidas. Refinamentos: janelas que não mudam de tamanho e a espera do sono |
 | **22-B.2 — Elementos** (o próximo passo, não iniciada) | Fogo, gelo e eletricidade, resistências dos monstros e das peças, condições. O alicerce está em PROJECT_CONTEXT, "Magia" |
 | **23 — Itemização avançada** | Raridades, propriedades individuais, loot variado, sinergias, builds |
 | **24 — Artesanato avançado** | Modificar equipamentos, alquimia avançada, elixires, pergaminhos, contratos opcionais, economia de materiais |
