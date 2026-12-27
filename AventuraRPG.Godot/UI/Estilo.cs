@@ -205,7 +205,19 @@ public static class Estilo
         {
             if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero && controle.FocusMode != Control.FocusModeEnum.None && !controle.HasFocus()
                 && controle.GetViewport().GuiGetFocusOwner() is not LineEdit)
+            {
+                // Uma linha meio à vista não puxa a lista: nada anda debaixo do mouse
+                Node pai = controle.GetParent();
+                while (pai is Control and not ScrollContainer)
+                    pai = pai.GetParent();
+                var rolagem = pai as ScrollContainer;
+                bool segue = rolagem?.FollowFocus == true;
+                if (segue)
+                    rolagem.FollowFocus = false;
                 controle.GrabFocus();
+                if (segue)
+                    rolagem.FollowFocus = true;
+            }
         };
         return controle;
     }

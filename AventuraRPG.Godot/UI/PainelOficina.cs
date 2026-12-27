@@ -14,9 +14,12 @@ public partial class PainelOficina : PainelJanela
 
     public Oficina Oficina { get; set; }
 
-    private const float LarguraLista = 250, LarguraFicha = 470;
+    private const float LarguraLista = 250, LarguraFicha = 470, Altura = 680; // cabe em 720
+    private const float DuasLinhas = 40;
     private VBoxContainer _lista, _ficha;
-    private Label _ouro, _resposta;
+    private HBoxContainer _acoes;
+    private Label _ouro, _resposta, _impede;
+    private (Receita, Partida) _lida;
     private Partida _partida;
     private Receita _receita;
     private int _vezes = 1;
@@ -28,7 +31,7 @@ public partial class PainelOficina : PainelJanela
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Oficina", () => $"Setas: receita e quantidade     Enter: fabricar     {Controles.Texto("interagir")} ou Esc fechar", LarguraLista + LarguraFicha + 16);
+        var conteudo = CriaJanela("Oficina", () => $"Setas: receita e quantidade     Enter: fabricar     {Controles.Texto("interagir")} ou Esc fechar     Page Down: ler o resto", LarguraLista + LarguraFicha + 48, Altura);
         var topo = new HBoxContainer();
         topo.AddThemeConstantOverride("separation", 6);
         conteudo.AddChild(topo);
@@ -37,20 +40,29 @@ public partial class PainelOficina : PainelJanela
         _ouro = Estilo.Rotulo("", Estilo.Latao);
         topo.AddChild(_ouro);
 
-        var colunas = new HBoxContainer();
+        var colunas = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         colunas.AddThemeConstantOverride("separation", 16);
         conteudo.AddChild(colunas);
         _lista = new VBoxContainer { CustomMinimumSize = new Vector2(LarguraLista, 0) };
         _lista.AddThemeConstantOverride("separation", 6);
         colunas.AddChild(_lista);
-        // Altura fixa: a janela não muda de tamanho de uma receita para outra
-        _ficha = new VBoxContainer { CustomMinimumSize = new Vector2(LarguraFicha, 400) };
-        _ficha.AddThemeConstantOverride("separation", 6);
-        colunas.AddChild(_ficha);
+        // A receita rola; o que impede e os botões ficam sempre no mesmo lugar
+        var direita = new VBoxContainer { CustomMinimumSize = new Vector2(LarguraFicha, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        direita.AddThemeConstantOverride("separation", 6);
+        colunas.AddChild(direita);
+        _ficha = CriaLeitura(direita, 6);
+        _impede = Estilo.Rotulo("", Estilo.Dano);
+        _impede.AutowrapMode = TextServer.AutowrapMode.Word;
+        _impede.VerticalAlignment = VerticalAlignment.Bottom;
+        _impede.CustomMinimumSize = new Vector2(0, DuasLinhas);
+        direita.AddChild(_impede);
+        _acoes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, CustomMinimumSize = new Vector2(0, 38) };
+        _acoes.AddThemeConstantOverride("separation", 8);
+        direita.AddChild(_acoes);
 
         _resposta = Estilo.Rotulo("", Estilo.Cura);
         _resposta.AutowrapMode = TextServer.AutowrapMode.Word;
-        _resposta.CustomMinimumSize = new Vector2(LarguraLista + LarguraFicha, 38);
+        _resposta.CustomMinimumSize = new Vector2(LarguraLista + LarguraFicha, DuasLinhas);
         conteudo.AddChild(_resposta);
     }
 
@@ -153,15 +165,19 @@ public partial class PainelOficina : PainelJanela
     {
         var rotulo = Estilo.Rotulo(texto, cor);
         rotulo.AutowrapMode = TextServer.AutowrapMode.Word;
-        rotulo.CustomMinimumSize = new Vector2(LarguraFicha, 0);
         _ficha.AddChild(rotulo);
         return rotulo;
     }
 
     private void Mostra(Receita receita)
     {
+        // Outra receita se lê do começo; a mesma, em outra quantidade, fica onde estava
+        if (_lida != (receita, _partida))
+            Leitura.ScrollVertical = 0;
+        _lida = (receita, _partida);
         Esvazia(_ficha);
-        (_fabricar, _icone) = (null, null);
+        Esvazia(_acoes);
+        (_fabricar, _icone, _impede.Text) = (null, null, "");
         if (receita == null)
             return;
         var jogador = _partida.Jogador;
@@ -193,28 +209,22 @@ public partial class PainelOficina : PainelJanela
 
         foreach (var ingrediente in receita.Ingredientes)
             _ficha.AddChild(Ingrediente(_partida, ingrediente.Detalhes, ingrediente.Quantidade * _vezes));
+        // O preço fica à vista, ao lado do botão
         int preco = receita.Preco * _vezes;
-        var ouro = new HBoxContainer();
-        ouro.AddThemeConstantOverride("separation", 8);
-        ouro.AddChild(new Control { CustomMinimumSize = new Vector2(5, 0) });
-        ouro.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
-        ouro.AddChild(new Control { CustomMinimumSize = new Vector2(-3, 0) });
-        ouro.AddChild(Estilo.Rotulo($"Trabalho: {preco} de ouro", jogador.Ouro >= preco ? Estilo.Cura : Estilo.Dano));
-        _ficha.AddChild(ouro);
+        _acoes.AddChild(Estilo.Icone("icones_hud", 14, 2, 1));
+        var ouro = Estilo.Rotulo($"Trabalho: {preco} de ouro", jogador.Ouro >= preco ? Estilo.Cura : Estilo.Dano);
+        ouro.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _acoes.AddChild(ouro);
 
-        _ficha.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
         string impede = _partida.ImpedeFabricar(receita, _vezes);
         if (impede != null && !(equipamento && tem > 0)) // isso o título já diz
-            Texto(impede, Estilo.Dano);
-        var acoes = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
-        acoes.AddThemeConstantOverride("separation", 8);
-        _ficha.AddChild(acoes);
+            _impede.Text = impede;
         // O mouse muda a quantidade e fabrica aqui; o teclado faz o mesmo da lista
         Button Botao(string texto, float largura, Action aoUsar, bool pode)
         {
             var botao = new Button { Text = texto, CustomMinimumSize = new Vector2(largura, 38), FocusMode = FocusModeEnum.None, Disabled = !pode };
             botao.Pressed += aoUsar;
-            acoes.AddChild(botao);
+            _acoes.AddChild(botao);
             return botao;
         }
         if (!equipamento)
@@ -224,7 +234,7 @@ public partial class PainelOficina : PainelJanela
             var quantas = Estilo.Rotulo(_vezes == 1 ? "1 vez" : $"{_vezes} vezes", Estilo.Pergaminho);
             quantas.CustomMinimumSize = new Vector2(80, 0);
             quantas.HorizontalAlignment = HorizontalAlignment.Center;
-            acoes.AddChild(quantas);
+            _acoes.AddChild(quantas);
             Botao(">", 38, () => Muda(1), varias);
         }
         _fabricar = Botao(Oficina.Verbo, 130, Pede, impede == null);

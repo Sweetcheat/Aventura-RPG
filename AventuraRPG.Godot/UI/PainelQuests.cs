@@ -56,7 +56,8 @@ public partial class PainelQuests : PainelJanela
         _lista = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _lista.AddThemeConstantOverride("separation", 8);
         _rolagem.AddChild(_lista);
-        _lista.MinimumSizeChanged += () => _rolagem.CustomMinimumSize = new Vector2(0, Mathf.Min(_lista.GetCombinedMinimumSize().Y, AlturaMaxima));
+        // Com as duas abas, a altura é sempre a mesma: trocar de uma para a outra não move nada
+        _lista.MinimumSizeChanged += () => _rolagem.CustomMinimumSize = new Vector2(0, _abas.Visible ? AlturaMaxima : Mathf.Min(_lista.GetCombinedMinimumSize().Y, AlturaMaxima));
     }
 
     public override void _UnhandledInput(InputEvent evento)

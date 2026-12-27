@@ -43,7 +43,6 @@ public partial class PainelInventario : PainelJanela
     private GridContainer _grade;
     private HBoxContainer _vagas;
     private Label _ouro;
-    private ScrollContainer _leitura;
     private VBoxContainer _detalhe;
     private VBoxContainer _comparacao;
     private HFlowContainer _acoes;
@@ -119,15 +118,7 @@ public partial class PainelInventario : PainelJanela
         var coluna = new VBoxContainer();
         coluna.AddThemeConstantOverride("separation", 10);
         ficha.AddChild(coluna);
-        // O espaço da barra é reservado: a largura do texto não muda quando ela aparece
-        _leitura = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.Reserve };
-        coluna.AddChild(_leitura);
-        var folga = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        folga.AddThemeConstantOverride("margin_right", 6);
-        _leitura.AddChild(folga);
-        var texto = new VBoxContainer();
-        texto.AddThemeConstantOverride("separation", 10);
-        folga.AddChild(texto);
+        var texto = CriaLeitura(coluna, 10);
         texto.AddChild(_detalhe = new VBoxContainer());
         _detalhe.AddThemeConstantOverride("separation", 8);
         texto.AddChild(_comparacao = new VBoxContainer());
@@ -140,19 +131,9 @@ public partial class PainelInventario : PainelJanela
         VisibilityChanged += () =>
         {
             _fixo = false;
-            _leitura.ScrollVertical = 0;
+            Leitura.ScrollVertical = 0;
             SoltaArrasto();
         };
-    }
-
-    public override void _UnhandledInput(InputEvent evento)
-    {
-        if (!IsVisibleInTree() || !evento.IsPressed() || !evento.IsAction("ui_page_down") && !evento.IsAction("ui_page_up"))
-            return;
-        if (Controles.Acoes.Any(a => evento.IsAction(a.Id))) // a tecla que o jogador deu a uma ação continua dela
-            return;
-        _leitura.ScrollVertical += (int)_leitura.Size.Y / 2 * (evento.IsAction("ui_page_down") ? 1 : -1);
-        GetViewport().SetInputAsHandled();
     }
 
     // O que se arrasta é um espaço da grade, que está para ser refeita
@@ -470,7 +451,7 @@ public partial class PainelInventario : PainelJanela
         // Outra peça se lê do começo; a mesma, relida, fica onde estava
         var agora = (_item, _item == null ? _lugar : null, _vaga);
         if (agora != _lida)
-            _leitura.ScrollVertical = 0;
+            Leitura.ScrollVertical = 0;
         _lida = agora;
         Esvazia(_detalhe);
         Esvazia(_acoes);

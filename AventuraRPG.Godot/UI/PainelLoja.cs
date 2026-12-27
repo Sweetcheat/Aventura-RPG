@@ -6,7 +6,8 @@ using Motor;
 
 /* Loja: o que o mercador do Local (Local.Loja, do Motor) vende, compra e faz.
    Cada linha é um pedido ao Jogo, que chama a Partida; preços e regras são do
-   Motor. Aberta com E perto do mercador. */
+   Motor. Aberta com E perto do mercador. A altura é a das linhas que há ao abrir, e a descrição
+   fica ao lado da lista: o mouse chega a ela sem passar por outra linha. */
 public partial class PainelLoja : PainelJanela
 {
     public event Action<Item> Comprado;
@@ -26,6 +27,8 @@ public partial class PainelLoja : PainelJanela
     private Label _descricao;
     private Label _resposta;
     private int _foco;
+    private const int AlturaDaLinha = 46, MinimoDeLinhas = 5, LinhasAVista = 9, AlturaDoResto = 170; // nove linhas: 584, e cabe em 720
+    private bool _medida; // a altura se decide uma vez a cada visita
     // O que se vende avulso nesta visita: uma linha esgotada fica, e o foco não escorrega
     private readonly List<Item> _avulsos = new();
     private readonly Dictionary<int, int> _quantos = new();
@@ -34,12 +37,12 @@ public partial class PainelLoja : PainelJanela
     public string Resposta
     {
         get => _resposta.Text;
-        set => _resposta.Text = value;
+        set => _resposta.Text = string.Join(' ', value.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
     public override void _Ready()
     {
-        var conteudo = CriaJanela("Loja", () => $"Setas e Enter, ou mouse: negociar     {Controles.Texto("interagir")} ou Esc fechar", 600);
+        var conteudo = CriaJanela("Loja", () => $"Setas e Enter, ou mouse: negociar     {Controles.Texto("interagir")} ou Esc fechar     Page Down: ler o resto", 960, LinhasAVista * AlturaDaLinha + AlturaDoResto);
         var topo = new HBoxContainer();
         topo.AddThemeConstantOverride("separation", 6);
         conteudo.AddChild(topo);
@@ -56,16 +59,19 @@ public partial class PainelLoja : PainelJanela
         // Quem vende e ensina tem mais linhas do que cabem: a lista rola
         _rolagem = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _rolagem.AddChild(_lista);
-        conteudo.AddChild(_rolagem);
-        // O que faz o item em foco: cinco linhas, para a janela não mudar de tamanho
-        _descricao = Estilo.Rotulo("", Estilo.TextoSuave);
-        _descricao.CustomMinimumSize = new Vector2(0, 110);
-        _descricao.AutowrapMode = TextServer.AutowrapMode.Word;
-        conteudo.AddChild(_descricao);
-        _resposta = Estilo.Rotulo("", Estilo.Cura);
-        _resposta.AutowrapMode = TextServer.AutowrapMode.Word;
-        _resposta.CustomMinimumSize = new Vector2(0, 20);
-        conteudo.AddChild(_resposta);
+        var colunas = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        colunas.AddThemeConstantOverride("separation", 16);
+        conteudo.AddChild(colunas);
+        colunas.AddChild(_rolagem);
+        // O que faz o item em foco
+        var direita = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        colunas.AddChild(direita);
+        CriaLeitura(direita, 6).AddChild(_descricao = Estilo.Rotulo("", Estilo.TextoSuave));
+        // O que o mercador respondeu, até o próximo pedido: duas linhas, sempre reservadas
+        conteudo.AddChild(_resposta = Estilo.Rotulo("", Estilo.Cura));
+        _resposta.CustomMinimumSize = new Vector2(0, 40);
+        _resposta.AutowrapMode = _descricao.AutowrapMode = TextServer.AutowrapMode.Word;
+        VisibilityChanged += () => _medida &= Visible;
     }
 
     public override void Atualizar(Partida partida)
@@ -125,11 +131,20 @@ public partial class PainelLoja : PainelJanela
         }
 
         _descricao.Text = "";
-        // O foco continua na mesma linha depois de um pedido
+        // O foco continua na mesma linha depois de um pedido, e a lista onde estava: as linhas
+        // acabam de nascer, ainda sem lugar, e segui-las a levaria ao topo
         var linhas = _lista.GetChildren().OfType<Button>().ToList();
-        _rolagem.CustomMinimumSize = new Vector2(0, Mathf.Min(linhas.Count, 7) * 46 - 6);
+        if (!_medida)
+        {
+            _medida = true;
+            _rolagem.ScrollVertical = 0;
+            _rolagem.CustomMinimumSize = new Vector2(540, 0);
+            FixaAltura(Mathf.Clamp(linhas.Count, MinimoDeLinhas, LinhasAVista) * AlturaDaLinha + AlturaDoResto);
+        }
+        _rolagem.FollowFocus = false;
         if (linhas.Count > 0)
             linhas[Mathf.Clamp(_foco, 0, linhas.Count - 1)].GrabFocus();
+        _rolagem.FollowFocus = true;
     }
 
     // Um material, na quantidade escolhida para os lados (antes de uma, todas)
@@ -159,7 +174,7 @@ public partial class PainelLoja : PainelJanela
     private Button Linha(Item item, string texto, string preco, bool podeUsar, string descricao, Action aoUsar, Habilidade habilidade = null)
     {
         int indice = _lista.GetChildren().OfType<Button>().Count();
-        var botao = new Button { CustomMinimumSize = new Vector2(0, 40), Modulate = new Color(1f, 1f, 1f, podeUsar ? 1f : 0.5f) };
+        var botao = Estilo.FocoComMouse(new Button { CustomMinimumSize = new Vector2(0, AlturaDaLinha - 6), Modulate = new Color(1f, 1f, 1f, podeUsar ? 1f : 0.5f) });
         var linha = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         linha.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         linha.OffsetLeft = 10;
@@ -173,14 +188,10 @@ public partial class PainelLoja : PainelJanela
         linha.AddChild(Estilo.Rotulo(preco, preco.StartsWith('+') ? Estilo.Cura : Estilo.Latao));
         botao.FocusEntered += () =>
         {
+            if (_foco != indice)
+                Leitura.ScrollVertical = 0; // outra linha se lê do começo
             _foco = indice;
             _descricao.Text = descricao;
-        };
-        // Só com o mouse em movimento: parado, ele não rouba o foco do teclado quando a lista é refeita
-        botao.GuiInput += evento =>
-        {
-            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero)
-                botao.GrabFocus();
         };
         botao.Pressed += aoUsar; // sem ouro, quem recusa (e explica) é o Motor
         _lista.AddChild(botao);

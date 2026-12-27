@@ -90,7 +90,7 @@ public partial class PainelHabilidades : PainelJanela
     private Button Linha(Habilidade h)
     {
         bool sabe = _partida.Jogador.Sabe(h);
-        var botao = new Button { CustomMinimumSize = new Vector2(0, 34), Modulate = new Color(1f, 1f, 1f, sabe ? 1f : 0.5f) };
+        var botao = Estilo.FocoComMouse(new Button { CustomMinimumSize = new Vector2(0, 34), Modulate = new Color(1f, 1f, 1f, sabe ? 1f : 0.5f) });
         var linha = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         linha.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         (linha.OffsetLeft, linha.OffsetRight) = (8, -10);
@@ -108,11 +108,6 @@ public partial class PainelHabilidades : PainelJanela
                 return;
             _escolhida = h;
             MostraFicha();
-        };
-        botao.GuiInput += evento =>
-        {
-            if (evento is InputEventMouseMotion { Relative: var passo } && passo != Vector2.Zero && !botao.HasFocus())
-                botao.GrabFocus();
         };
         // Enter leva aos atalhos dela
         botao.Pressed += () =>
